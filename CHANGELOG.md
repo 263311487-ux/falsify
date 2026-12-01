@@ -7,6 +7,57 @@
 - **README / 元数据 / 落地页等用户可见面的实质更新算 bump（patch）**——用户看到的产物变了，就该有版本。
 - 保持时间倒序；`Distribution log` 是按轮次记录的透明档案。
 
+## 0.9.2 (2026-12-01)
+
+Version-stamp consistency release. No code, no behaviour, no dependency change.
+
+### Fixed
+
+- **The published 0.9.1 tarball ships `SKILL.md` stamped `version: "0.8.9"`.** Only `package.json` and `CHANGELOG.md` were bumped, so the repo's own `.github/check_consistency.py` failed on 0.9.1 (`package.json: version 0.9.1 != SKILL 0.8.9`). npm does not allow republishing 0.9.1, so 0.9.1 keeps that stale stamp permanently; 0.9.2 is the first release whose `SKILL.md`, both skill copies, six plugin manifests and `package.json` all agree.
+- README, README.zh-CN and `docs/first-success.md` no longer state a fixed "0.8.9 was published" version or tarball name.
+
+## 0.9.1 (2026-12-01)
+
+Documentation-only release. No code, no behaviour, no dependency change — `bin/`, `tests/` and all runtime logic are byte-identical to 0.9.0.
+
+### Fixed (a false statement in 0.9.0's own changelog)
+
+- **0.9.0's "Fixed (honesty)" section claimed the `agentic-awesome-skills` listing was never verified. That was false.** `falsify` is present at `skills/falsify/` in `sickn33/agentic-awesome-skills`, added by [PR #1281](https://github.com/sickn33/agentic-awesome-skills/pull/1281) (merged 2026-08-28) and updated by [PR #1287](https://github.com/sickn33/agentic-awesome-skills/pull/1287) (merged 2026-08-30). [PR #1286](https://github.com/sickn33/agentic-awesome-skills/pull/1286) was closed unmerged. The badge's actual defect was an undated hard-coded count (`45.5k`) that had drifted — the repository measured **50,642 stars on 2026-12-01** — not a fabricated listing. The badge stays removed; the stated reason is now correct.
+  - Cause: the claim was checked against local measurement files, which recorded PR merge state (with wrong PR numbers) but not the repository's contents — so "not in the data" was written down as "not verified".
+
+### Added (described, not shipped)
+
+- Two more `Known issues` entries at 0.9.0: `scripts/` is not in `package.json.files`, so `scripts/generate-demo-svg.mjs` referenced by the 0.8.7 entry is absent from the tarball; and the CLI echoes raw ANSI escapes back to the terminal (detection strips them, display does not).
+
+## 0.9.0 (2026-12-01)
+
+### Added
+
+- `npm run eval:deterministic` — a zero-key, zero-network protocol-logic evaluation. 17 assertions across 7 commented behaviour groups (red-flag detection, an ANSI regression, mode routing, observable-term recognition, determinism, language detection, incident-vs-estimate edge case).  **What it establishes:** the keyword coach detects its target patterns as designed. **What it does NOT establish:** that an agent follows the protocol, or that the protocol improves reasoning quality — those need a paired baseline, which does not exist here.
+
+### Fixed (two real CLI defects)
+
+- **ANSI-wrapped red flags were missed.** `\u001b[31m` ends in the letter `m`, which defeated the `\b` word boundary, so `definitely` inside colour codes was not detected. Measured: `falsify-skill@0.8.9 --json` returned `redFlags: []` for the wrapped input; 0.9.0 returns `["definitely"]`. Matching now strips ANSI escapes first (`stripAnsi` in `bin/falsify-core.mjs`); the echoed `claim` keeps the original bytes.
+- **Empty argument with a stdin that never closes hung.** An empty claim argument combined with a stdin that stays open (e.g. `sleep 30 | falsify-skill ''`) blocked, because stdin was read even when a claim argument was present but empty. Measured: 0.8.9 was killed at 6s (exit 124) under `sleep 30 | timeout 6 …`. A closed stdin (`echo '' | …` or `</dev/null`) did not hang in 0.8.9 and already printed the empty-input error with exit 1. 0.9.0 prints `empty input: provide a claim as an argument or on stdin` and exits 1 in the open-stdin case as well. The guard is now `!words.length` (`bin/falsify-skill.mjs`).
+
+### Fixed (honesty)
+
+- **Removed the `listed in agentic-awesome-skills (⭐45.5k)` badge from both READMEs.** The listing itself is real — falsify is at `skills/falsify/` in that repository, added by [PR #1281](https://github.com/sickn33/agentic-awesome-skills/pull/1281) (merged 2026-08-28) and updated by [PR #1287](https://github.com/sickn33/agentic-awesome-skills/pull/1287) (merged 2026-08-30); [PR #1286](https://github.com/sickn33/agentic-awesome-skills/pull/1286) was closed unmerged. The problem was the number, not the listing: the badge hard-coded `45.5k` with no date, and the repository measured **50,642 stars on 2026-12-01** — a figure that moves. A badge asserting a specific, undated, hand-written count as fact is the failure mode, not the listing itself.
+- **Replaced the hand-edited CLI example in both READMEs with verbatim output.** The previous sample omitted `(including one you doubt)`, dropped an article, and omitted the closing separator and footer note. It now matches `npx falsify-skill@latest` character for character in substance.
+
+### Changed (documentation)
+
+- README "Try the coach first" now leads with `npx falsify-skill@latest` and a real pasted output sample, instead of a source-checkout-only path. A pinned `@0.8.9` was replaced because a hard-coded version silently goes stale.
+- Added a factual comparison section explaining how falsify differs from the 28-skill catalogue `tjboudreaux/cc-thinking-skills` (1,785 stars, measured 2026-12-01). Every claim about that project cites its own published `analysis/AUDIT.md`; nothing about it is inferred.
+- `docs/failure-cases.md` now records the adversarial-input results, including a real limitation: an input that is *already* a well-formed falsifiable hypothesis (`If H then O; reject if not-O`) is still reported as `5/5 missing`, because the coach matches keywords rather than parsing protocol structure. The tool is therefore weakest for exactly the users who already understand the protocol.
+
+### Known issues (not fixed)
+
+- **`CHANGELOG` entries below reference `scripts/…` files that are not shipped.** `package.json.files` is an allowlist and does not include `scripts/`, so the repo's `scripts/generate-demo-svg.mjs` (cited in the 0.8.7 entry) is not in the published tarball. The historical entry is left as written rather than rewritten; this note exists so a reader who goes looking is not surprised.
+- **CLI echoes raw ANSI escapes back into output.** Confirmed by hand: `Rewrite “The ^[[31mcache^[[0m is definitely the cause” as:` — the escape reaches the terminal on the display path (lines showing the rewritten claim and the Hypothesis H template). Detection strips escapes before matching; display does not.
+- **`npm run test:package` cannot go green on this Windows machine.** The `spawnSync npm ENOENT` problem is **fixed** — `tests/package-smoke.mjs:12` passes `shell:true` on win32 for the `npm` call. The test now completes packing, installing and the packed-tarball CLI checks, then fails inside the *bundled* `regression.mjs` on the symlink case: `EPERM: operation not permitted, symlink ...` (`actual: 1, expected: 0`). That is the same Windows symlink limitation as `npm test`, not a packaging defect. **Consequence: on Windows this command cannot pass, so packaging must be verified by hand (unpack the tarball and run the CLI from it).**
+- `npm test` reports one failure on Windows: `symlinked skill directory is not written through` (`EPERM`, symlink creation is blocked in this environment). The test is correct; the environment cannot run it.
+
 ## 0.8.9 (2026-10-09)
 
 - Final regressions: explicit outage cues retain Incident priority during recovery estimates while production sizing remains Depth; all installation ancestors are preflighted before any target write; provenance checks remain active under optimized Python.

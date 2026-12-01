@@ -34,26 +34,78 @@ NO VERDICT WITHOUT A FALSIFIABLE HYPOTHESIS.
 没有可证伪的假设，就没有结论。
 ```
 
+## 与其他思维技能目录的区别
+
+falsify 是**一个强制执行的协议**，有硬性门槛：没有可证伪的假设就不给结论。[类别领先者](https://github.com/tjboudreaux/cc-thinking-skills)（`cc-thinking-skills`，截至 2026-12-01 为 1,785 stars）是一个包含 **28 个可选心智模型的目录**。它自己的审计报告显示，全部 28 个技能都被隔离为仅手动调用，零个技能通过自动提升审查（[AUDIT.md § 2, 4, 11](https://github.com/tjboudreaux/cc-thinking-skills/blob/main/analysis/AUDIT.md#2-product-verdict-compact)）。
+
+**何时使用 falsify：** 你想要一个一致的协议，每次都以相同方式拒绝无证据的结论。
+
+**何时目录更合适：** 你想针对不同情况选择不同的心智模型（例如事故用 OODA，复杂性分类用 Cynefin，竞争假设用 ACH）。
+
 <p align="center">⭐ <strong>如果它帮你避免过一次"自信的错误答案"，<a href="https://github.com/263311487-ux/falsify">给仓库点个 Star</a></strong> —— 让更多智能体与人信任这套协议。</p>
 
 <p align="center">
   <a href="https://263311487-ux.github.io/falsify/"><img src="https://img.shields.io/badge/在线演示-%E2%86%92-111111?style=for-the-badge&logo=github" alt="在线演示"></a>
   <img src="https://img.shields.io/badge/评测-历史记录%2026%2F28-6b7280?style=for-the-badge" alt="历史记录 26/28">
   <img src="https://img.shields.io/badge/案例-作者自评-6b7280?style=for-the-badge" alt="作者自评案例">
-  <img src="https://img.shields.io/badge/收录-agentic%2Dawesome%2Dskills%20(%E2%AD%9045.5k)-111111?style=for-the-badge" alt="收录 AAS">
 </p>
 
-0.8.9 已于 2026-10-09 发布。可直接运行 `npx falsify-skill@0.8.9 --json "检查这个主张"`，无需模型密钥。下文也提供源码 checkout 命令。见[首次运行](docs/first-success.md)。
+下文命令无需模型密钥。见[首次运行](docs/first-success.md)。
 
 ## 先试教练：无需 API 密钥
 
-需要 Node.js 16 或更新版本。命令在本地运行，不调用模型、不安装智能体技能：
+需要 Node.js 16 或更新版本。用 npx 运行（无需安装）：
+
+```bash
+npx falsify-skill@latest "这个缓存肯定是故障原因"
+```
+
+**为什么用 `@latest`？** 固定版本号如 `@0.8.9` 会过时。`@latest` 总是拉取当前发布版本，这样示例在未来版本中仍然有效。
+
+**输出示例：**
+
+```
+falsify — 证伪教练
+没有可证伪的假设，就没有结论。
+────────────────────────────────────────────────
+
+① 红旗词检测
+   检测到：肯定
+   这正是协议最警惕的词——断言越「肯定」，越需要证伪。换成可观察的表述。
+
+② 模式路由 · MODE SELECTION → Depth（深度）
+   高利害/会执行的问题 → 走完整五段式。
+
+③ 铁律改写
+   把「这个缓存肯定是故障原因」改写为：
+     H + assumptions predict O; specify noise and a rejection rule.
+
+④ 五阶段待核查提示 缺 5/5
+   ✗ 公理化 · 事实 / 假设 / 传闻分列三张清单
+   ✗ 假设化 · 写成 If-H-then-O 预测，并列出 ≥3 个互斥备选（含一个你不信的）
+   ✗ 对抗 · 先替最强的反对者辩护（钢人化）+ 3 个失效模式
+   ✗ 验证 · 证据分级 + 主动找反证 + 跑最便宜的测试
+   ✗ 收束 · 标出置信度与剩余未知，给可核查声明
+
+⑤ 改进版示范（模板）
+   假设 H：这个缓存肯定是故障原因
+   备选 A：还有别的解释（数据/环境/时序/行为）
+   预测 O：如果 H 为真，[可测量信号] 应出现
+   判死：预设噪声与辅助假设下的拒绝规则
+   证据等级：事实[ ] 假设[ ] 传闻[ ]
+   置信度：___%（基于证据，不是感觉）
+
+────────────────────────────────────────────────
+提示：这是模板化启发式，不是 LLM 判断。完整协议见 SKILL.md。
+```
+
+它是检查清单，不是裁决或已经完成的验证。
+
+**从源码 checkout 运行：**
 
 ```bash
 node bin/falsify-skill.mjs "这个缓存肯定是故障原因"
 ```
-
-它是检查清单，不是裁决或已经完成的验证。
 
 ## 预期行为（示例，不是配对实验）
 
@@ -163,11 +215,26 @@ falsify 蒸馏自 70+ 社区来源，并有学术论文背书：
 
 ## 评测
 
+**确定性协议逻辑测试（零密钥、零网络、可复现）：**
+
+```bash
+node tests/deterministic-eval.mjs
+```
+
+此测试执行真实的协议逻辑——红旗词检测、模式路由、可观察词识别——不调用任何模型或网络。运行时间不到一秒，完全可复现（确定性规则，无随机性）。**它确立的是：** 启发式教练按设计检测目标模式。**它不确立的是：** 智能体是否会遵循协议、协议是否改进推理质量、检测是否覆盖所有边缘情况。CLI 使用关键词启发式，不是语义理解。
+
 见 [evals/cases.md](evals/cases.md) 与 [evals/rubric.md](evals/rubric.md)。分模式规则、分母及 Stage-0 例外见[评测状态](evals/README.md)。
 
 作者自行选取并评分的社区案例见 [evals/dogfood-external-20260827.md](evals/dogfood-external-20260827.md)：4 个 GitHub/Stack Overflow 案例，不是独立验证，也没有与不使用技能的配对基线。
 
-**历史事故记录（2026-09）**：[home-assistant/core#181420](https://github.com/home-assistant/core/issues/181420) 期间，协议保持本地与服务端假设开放并指向判别实验。厂商 [Genie](https://github.com/home-assistant/core/issues/181420#issuecomment-5564897751) 后来称回滚了一个疑似相关的服务端变更；这支持继续检查服务端，但不足以确立完整根因或排除所有本地原因。完整记录：[evals/dogfood-cli-20260907.md](evals/dogfood-cli-20260907.md)。
+**历史事故记录（2026-09）**：[home-assistant/core#181420](https://github.com/home-assistant/core/issues/181420) 期间，协议保持"本地凭据"与"服务端"两个假设同时开放，并指向一个判别实验。它说明了什么、不说明什么：
+
+- **在应用 falsify 之前，社区已经知道什么。** 早十分钟，帖子里已经点出可能的机制：[JamieMagee](https://github.com/home-assistant/core/issues/181420) 转述 Genie 为降低轮询成本启用了 **API Gateway 缓存**，另一位评论者称之为 *"cache that is not authorization-aware"*（缓存未做授权隔离）。所以这**不是**协议发现了一个未知根因的案例——帖子当时已接近答案。
+- **协议补充了什么。** 当时帖子里仍混着两个未彻底分开的备选：HA/集成侧的凭据解析到了错误账号，还是厂商后端返回了跨租户数据。[我们的评论](https://github.com/home-assistant/core/issues/181420#issuecomment-5564897751) 把两者写成显式对立假设，公开了预测与判死规则，并给出一个不需要装 Home Assistant 的判别实验（用你自己的凭据直接调厂商 API）。它还建议在迷雾未散时**不要**反复重加集成——因为观察到每次重加会抓到不同的数据集。
+- **后来的外部报告支持什么。** 一位评论者（[cefoster0](https://github.com/home-assistant/core/issues/181420#issuecomment-5571419967)）转述 Genie **确认已回滚**疑似变更，且仍在调查。这是第三方转述，不是厂商在帖子里的直接声明。它与"服务端"假设一致，与"纯 HA 凭据串号"不一致——但它不确立完整根因，不排除所有本地原因，且数据暴露程度官方仍为 *"still unconfirmed"*。
+- **范围。** 单个作者选取的事故，无配对禁用技能的基线，无对照。它说明协议在一次真实事故中产出了可用的判别实验；不说明协议普遍有效，也不是准确率。
+
+完整记录（含其自身的"取代性解读"声明）：[evals/dogfood-cli-20260907.md](evals/dogfood-cli-20260907.md)。
 
 **历史跨模型结果（关联 v0.8.3；报告头 2026-08-26、文件名 2026-08-27，确切运行日期未确定）**：28 个用例在两个外部 DeepSeek 模型上双向运行。这是有日期的观察，不是证明，也不保证正确性：
 

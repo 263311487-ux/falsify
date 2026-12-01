@@ -4,7 +4,9 @@
 
 **场景**：home-assistant/core#181420 — Aladdin Connect 集成"自发创建门实体"事故（2026-09-06 起，62+ 评论，涉及用户安全警报触发）。
 
-**社区里的自信结论**（原始评论摘录）：
+**社区里当时的状态（原始评论摘录）**：
+- 早于本评论十分钟，[JamieMagee](https://github.com/home-assistant/core/issues/181420) 已转述 Genie 为降低轮询成本启用了 **API Gateway 缓存**；arcivanov 随即指出这是 *"cache that is not authorization-aware"*（缓存未做授权隔离）。**根因方向在社区里已接近锁定——本案例不是协议发现未知根因。**
+- 与此同时仍有把两者混为一谈的自信表达：
 - *"The doors it was displaying were obviously other users' doors."*
 - *"They definitely seem to be other people's doors."*
 - *"Definitely seems like an auth/API issue. each time [re-adding the integration] it grabs a different account."*
@@ -37,4 +39,4 @@ Issue 于 9/8 关闭（71 条评论）。用户 cefoster0 转述 Genie（Aladdin
 - **H1（HA 凭据/集成串号）被排除** ❌ —— 用户在评论中补充："the integration uses OAuth"，且 reload 即恢复，指向服务端而非本地凭据。
 - **剩余未知（协议要求的诚实收束）**：数据暴露程度与是否有人能控制他人门，官方"still unconfirmed"。协议不把"方向正确"夸大成"完全证实"。
 
-**这是 falsify 协议在真实事故上的完整闭环**：多人锁死"肯定是认证问题 / 显然是别人的门"时，协议保持两个假设开放并指向一步判死实验 → 官方后续证实服务端假设幸存。方法未给出答案，但给出了最短的验证路径。
+**这是 falsify 协议在真实事故上的完整闭环**：社区已接近根因方向、但仍在用"显然/肯定"的措辞把两种根因混在一起时，协议把两个假设写成显式对立、公开预测与判死规则、指向一步判别实验 → 官方后续报告与"服务端"假设一致。方法未给出未知答案，但给出了最短的验证路径；本案例是单例，不是普遍有效性的证据。

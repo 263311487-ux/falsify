@@ -1,6 +1,6 @@
 {
   "name": "falsify-skill",
-  "version": "0.8.9",
+  "version": "0.9.2",
   "description": "The scientific thinking protocol for AI agents — falsify before you believe. A heuristic coach and five-stage skill (axioms → hypothesis → adversarial → verify → converge), with dated, source-linked historical eval reports; it is guidance, not a guarantee of correct reasoning.",
   "keywords": [
     "falsify",
@@ -51,6 +51,7 @@
   },
   "scripts": {
     "test": "node tests/regression.mjs",
-    "test:package": "node tests/package-smoke.mjs"
+    "test:package": "node tests/package-smoke.mjs",
+    "eval:deterministic": "node tests/deterministic-eval.mjs"
   }
 }

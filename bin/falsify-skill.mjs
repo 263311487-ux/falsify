@@ -165,7 +165,7 @@ async function main() {
     return;
   }
   let claim = words.join(" ").trim();
-  if (!claim && !process.stdin.isTTY) claim = readFileSync(0, "utf8").trim();
+  if (!words.length && !process.stdin.isTTY) claim = readFileSync(0, "utf8").trim();
   if (!claim) {
     if (flags.has("--json") || !process.stdin.isTTY) throw new Error("empty input: provide a claim as an argument or on stdin");
     await interactive(); return;

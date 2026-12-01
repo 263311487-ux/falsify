@@ -29,8 +29,14 @@ function langOf(text) {
   return /[\u4e00-\u9fff]/.test(text) ? "zh" : "en";
 }
 
+// ANSI escapes carry no meaning for matching, and an escape such as "\u001b[31m"
+// ends in a word character that defeats \b boundaries. Strip them before matching only.
+function stripAnsi(text) {
+  return text.replace(/\u001b\[[0-9;?]*[ -\/]*[@-~]/g, "");
+}
+
 export function modeRoute(text) {
-  const t = text.toLowerCase();
+  const t = stripAnsi(text).toLowerCase();
   const estimate = NUDGE_WORDS.some(w => mentions(t, w));
   const highStakes = /medication|dose|medical|security|production|药物|剂量|医疗|安全|生产/.test(t);
   // An explicit active-failure cue outranks an estimate request. Environment
@@ -63,7 +69,7 @@ export function modeRoute(text) {
 
 export function checkClaim(text) {
   const lang = langOf(text);
-  const t = text.toLowerCase();
+  const t = stripAnsi(text).toLowerCase();
   const flags = RED_FLAGS.filter(w => mentions(t, w));
   const obs = OBS_WORDS.filter(w => mentions(t, w));
   const route = modeRoute(text);

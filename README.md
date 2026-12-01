@@ -36,26 +36,78 @@ NO VERDICT WITHOUT A FALSIFIABLE HYPOTHESIS.
 没有可证伪的假设，就没有结论。
 ```
 
+## How is this different from other thinking-skill catalogs?
+
+falsify is **one enforced protocol** with a hard gate: no conclusion without a falsifiable hypothesis. The [category leader](https://github.com/tjboudreaux/cc-thinking-skills) (`cc-thinking-skills`, 1,785 stars as of 2026-12-01) is a **catalog of 28 selectable mental models**. Its own audit reports that all 28 skills are quarantined to manual-only invocation, with zero skills cleared for automatic elevation ([AUDIT.md § 2, 4, 11](https://github.com/tjboudreaux/cc-thinking-skills/blob/main/analysis/AUDIT.md#2-product-verdict-compact)).
+
+**When to use falsify:** You want one consistent protocol that refuses to conclude without evidence, applied the same way every time.
+
+**When a catalog fits better:** You want to pick different mental models for different situations (e.g., OODA for incidents, Cynefin for complexity classification, ACH for competing hypotheses).
+
 <p align="center">⭐ <strong>If this saved you from one confident wrong answer, <a href="https://github.com/263311487-ux/falsify">star the repo</a></strong> — it tells other agents (and humans) this protocol is worth trusting.</p>
 
 <p align="center">
   <a href="https://263311487-ux.github.io/falsify/"><img src="https://img.shields.io/badge/Try%20the%20live%20demo-%E2%86%92-111111?style=for-the-badge&logo=github" alt="Live demo"></a>
   <img src="https://img.shields.io/badge/evals-historical%2026%2F28-6b7280?style=for-the-badge" alt="Historical 26/28 evals">
   <img src="https://img.shields.io/badge/dogfood-author%20case%20analysis-6b7280?style=for-the-badge" alt="Author case analysis">
-  <img src="https://img.shields.io/badge/listed%20in-agentic%2Dawesome%2Dskills%20(%E2%AD%9045.5k)-111111?style=for-the-badge" alt="Listed in AAS">
 </p>
 
-Version 0.8.9 was published on 2026-10-09. Try `npx falsify-skill@0.8.9 --json "Check this claim"` without a model key. The commands below also work from a source checkout. See [first success](docs/first-success.md).
+The commands below work without a model key. See [first success](docs/first-success.md).
 
 ## Try the coach first — no API key
 
-Requires Node.js 16 or newer. This runs locally without a model call or installing agent skills:
+Requires Node.js 16 or newer. Run with npx (no installation needed):
+
+```bash
+npx falsify-skill@latest "The cache is definitely the cause"
+```
+
+**Why `@latest`?** A pinned version like `@0.8.9` goes stale. `@latest` always pulls the current release, so this example stays valid across future versions.
+
+**Example output:**
+
+```
+falsify — falsification coach
+No verdict without a falsifiable hypothesis.
+────────────────────────────────────────────────
+
+① Red-flag words
+   Detected: definitely
+   These are exactly the words the protocol distrusts — the more absolute the claim, the more it needs falsification.
+
+② Mode routing · MODE SELECTION → Depth（深度）
+   High-stakes or acted-on question → run the full five stages.
+
+③ Iron Law rewrite
+   Rewrite “The cache is definitely the cause” as:
+     H + assumptions predict O; specify noise and a rejection rule.
+
+④ Five-stage prompts (not verified) 5/5 missing
+   ✗ Axiomatize · Separate facts / assumptions / hearsay into three lists
+   ✗ Hypothesize · Write an If-H-then-O prediction, list ≥3 rival hypotheses (including one you doubt)
+   ✗ Adversarialize · Steelman the strongest opponent + name 3 failure modes
+   ✗ Verify · Grade evidence, hunt disconfirming evidence, run the cheapest test
+   ✗ Converge · State calibrated confidence, remaining unknowns, a checkable claim
+
+⑤ Upgrade template
+   Hypothesis H: The cache is definitely the cause
+   Rivals: data, environment, timing, behavior
+   Prediction O: if H holds, [measurable signal] should appear
+   Kill condition: pre-specify rejection under noise and auxiliary assumptions
+   Evidence grade: fact[ ] assumption[ ] hearsay[ ]
+   Confidence: ___% (evidence-based, not felt)
+
+────────────────────────────────────────────────
+Note: heuristic template, not LLM judgment. Full protocol in SKILL.md.
+```
+
+The output is a checklist, not a verdict or completed test. 
+
+**From a source checkout:**
 
 ```bash
 node bin/falsify-skill.mjs "The cache is definitely the cause"
 ```
-
-The output is a checklist, not a verdict or completed test. From a checkout: `node bin/falsify-skill.mjs "The cache is definitely the cause"`.
 
 ## Intended behavior (illustrative, not a paired experiment)
 
@@ -171,11 +223,28 @@ The five stages (`SKILL.md` is the full protocol):
 
 ## Evals
 
+**Deterministic protocol logic test (zero-key, zero-network, reproducible):**
+
+```bash
+npm run eval:deterministic
+```
+
+(or directly: `node tests/deterministic-eval.mjs`)
+
+This test exercises the real protocol logic — red-flag detection, mode routing, and observable-term recognition — without any model calls or network access. It runs in under a second and is fully reproducible (deterministic rules, no randomness). **What it establishes:** the heuristic coach detects target patterns as designed. **What it does NOT establish:** that an agent will follow the protocol, that the protocol improves reasoning quality, or that detection covers every edge case. The CLI uses keyword heuristics, not semantic understanding.
+
 See [evals/cases.md](evals/cases.md) and [evals/rubric.md](evals/rubric.md). See [mode-aware rules and denominators](evals/README.md), including Stage-0 exceptions.
 
 Author-run community case analysis is documented in [evals/dogfood-external-20260827.md](evals/dogfood-external-20260827.md): four selected GitHub/Stack Overflow cases, self-scored by the author; this was not independent validation and had no paired no-skill baseline.
 
-**Historical incident note (2026-09)**: during [home-assistant/core#181420](https://github.com/home-assistant/core/issues/181420), the protocol kept local and server-side hypotheses open and pointed to one discriminating test. The vendor ([Genie](https://github.com/home-assistant/core/issues/181420#issuecomment-5564897751)) later reported rolling back a suspected server-side change; this supports investigating that side but does not establish the complete cause or exclude every local cause. Full write-up: [evals/dogfood-cli-20260907.md](evals/dogfood-cli-20260907.md).
+**Historical incident note (2026-09)**: during [home-assistant/core#181420](https://github.com/home-assistant/core/issues/181420), the protocol kept a local-credential hypothesis and a server-side hypothesis open and pointed to one discriminating test. Read what this does and does not show:
+
+- **What was already known before falsify was applied.** Ten minutes earlier the thread had named the probable mechanism: [JamieMagee](https://github.com/home-assistant/core/issues/181420) relayed that Genie had enabled **API Gateway caching** to cut polling cost, and another commenter called it *"cache that is not authorization-aware."* So this is **not** a case of the protocol discovering an unknown root cause. The thread was already near the answer.
+- **What the protocol added.** At that point the thread still carried two incompletely separated alternatives — HA/integration credentials resolving to the wrong account, versus the vendor returning cross-tenant data. [Our comment](https://github.com/home-assistant/core/issues/181420#issuecomment-5564897751) stated both as explicit rival hypotheses, made the prediction and the rejection rule public, and named one test that needs no Home Assistant install (call the vendor API directly with your own credentials). It also advised people **not** to keep re-adding the integration while that was unresolved, since repeated re-adds appeared to pull a different dataset each time.
+- **What later external reporting supports.** A commenter ([cefoster0](https://github.com/home-assistant/core/issues/181420#issuecomment-5571419967)) relayed that Genie **confirmed rolling back** the suspected change and was still investigating. This is third-party reporting, not a vendor statement in the thread. It is consistent with the server-side hypothesis and inconsistent with a pure HA-credential mix-up — but it does not establish the complete cause, does not exclude every local cause, and leaves the extent of data exposure officially *"still unconfirmed."*
+- **Scope.** One author-selected incident, no paired no-skill baseline, no control. It shows the protocol produced a usable discriminating test inside a live incident. It does not show the protocol is generally effective, and it is not an accuracy rate.
+
+Full write-up, including its own superseding-interpretation notice: [evals/dogfood-cli-20260907.md](evals/dogfood-cli-20260907.md).
 
 **Historical cross-model result (associated with v0.8.3; report headers 2026-08-26, filenames 2026-08-27; exact run date unresolved):** the full 28-case suite was run on two external DeepSeek models in both directions. These are dated observations, not a proof or correctness guarantee:
 
