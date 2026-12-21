@@ -9,6 +9,8 @@
 
 ## 0.10.0 (unreleased)
 
+- Check a labeled rate translation against a controlled English or Chinese statement with `--lean --against`. Report changed fields before invoking Lean and compare against an arithmetic-only control.
+
 - Add optional Lean 4 checking for exact event proportions and a counterexample to a universal claim. Run the real proof tests on Linux and Windows. No change to the standalone skill or its saved pilot inputs.
 
 - Shorten the standalone protocol. Predeclare what would preserve or change a claim, distinguish observed, blocked and planned checks, and allow a justified deferral.

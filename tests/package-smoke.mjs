@@ -37,6 +37,7 @@ try {
   run(process.execPath,[join(installed,'tests/adherence.mjs')]);
   run(process.execPath,[join(installed,'tests/paired.mjs')]);
   run(process.execPath,[join(installed,'tests/lean-rate.mjs')]);
+  run(process.execPath,[join(installed,'tests/claim-alignment.mjs')]);
   console.log('PASS tarball installation, public binary, isolated skill/resource install, packaged regressions');
   console.log(JSON.stringify({filename:pack.filename,shasum:pack.shasum,integrity:pack.integrity,files:pack.files.length}));
 } finally { rmSync(temp,{recursive:true,force:true}); }

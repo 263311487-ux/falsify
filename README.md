@@ -69,6 +69,14 @@ node bin/falsify-skill.mjs --lean "fewer events imply a lower rate"
 
 Both rates in the first example are 1%. The second command searches for a counterexample and checks it with Lean. Add `--json` to inspect the generated proof. Missing tools, invalid totals and unsupported claims defer the verdict. [Supported inputs and limits](docs/lean.md) · [Check the proofs](docs/ObservedRates.lean)
 
+### Did the translation preserve the claim?
+
+```sh
+node bin/falsify-skill.mjs --lean --against "Group A failure rate was 8/800. Group B failure rate was 10/1000. Group A failure rate was lower than group B." "failure(A:8/800) < failure(B:10/1000)"
+```
+
+The fields match, but the stated inequality is false. Change `<` to `<=` and the arithmetic becomes true while the translation changes meaning. The checker will stop before calling Lean. See [bilingual templates, examples and the 30-case comparison](docs/claim-alignment.md).
+
 ## Install the skill
 
 For this checkout run `node bin/falsify-skill.mjs --install`. It copies the skill, references and worksheet to both `~/.codex/skills/falsify/` and `~/.claude/skills/falsify/`. Existing destinations and symlinked parents cause preflight to stop. For a single agent, copy [SKILL.md](SKILL.md) into its skill directory manually. The [worksheet](templates/thinking-ledger.md) and [reference cards](references/mental-models.md) are optional.

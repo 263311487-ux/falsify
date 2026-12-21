@@ -84,8 +84,7 @@ export function verifyRate(input, run = spawnSync) {
   return { ...report, verdict: candidate, checked: true, audit: expected };
 }
 
-export function renderRate(result) {
-  const zh = /[\u4e00-\u9fff]/.test(result.input);
+export function renderRate(result, zh = /[\u4e00-\u9fff]/.test(result.input)) {
   const label = zh ? { proved: '已证明', refuted: '已反驳', deferred: '暂缓判断' }[result.verdict]
     : result.verdict.toUpperCase();
   const lines = ['Lean 4 · ' + label];

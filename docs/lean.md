@@ -2,6 +2,8 @@
 
 [中文说明](#中文说明) · [Standalone Lean proofs](ObservedRates.lean) · [Implementation](../bin/lean-rate.mjs) · [Cases](../evals/rate-cases.json)
 
+For named groups and a proposed translation, start with [source alignment](claim-alignment.md). The bare rate checker below verifies the formula as written.
+
 ## Try a claim
 
 Use Node.js 16+ and a trusted local [Lean 4.24.0 release](https://github.com/leanprover/lean4/releases/tag/v4.24.0). Put the executable on PATH as `lean` or set `FALSIFY_LEAN` to its absolute path. Check `lean --version` first. If using elan, select an installed toolchain to avoid its automatic download. No Mathlib, model key or npm dependency is required. The default coach and Markdown skill run without Lean.

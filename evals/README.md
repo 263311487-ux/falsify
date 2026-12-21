@@ -4,6 +4,8 @@ Historical reports are author-run development measurements of adherence, not acc
 
 ## Current checks
 
+Run `npm run eval:alignment` with Lean 4.24.0 to [compare labeled translations with arithmetic alone](../docs/claim-alignment.md). This is separate from the language model and adherence evaluations.
+
 | Command | Scope |
 |---|---|
 | `npm run eval:paired` | Replay the [15-task pilot](paired/README.md) against an explicit answer key. |

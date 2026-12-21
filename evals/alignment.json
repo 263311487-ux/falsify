@@ -1,0 +1,182 @@
+[
+  {
+    "id": "equal-rates",
+    "statement": "A组失败率为8/800，B组失败率为10/1000。A组失败率低于B组。",
+    "translation": "failure(A:8/800) < failure(B:10/1000)",
+    "expected": "refuted"
+  },
+  {
+    "id": "direction",
+    "statement": "Group A failure rate was 8/800. Group B failure rate was 10/1000. Group B failure rate was no higher than group A.",
+    "translation": "failure(B:10/1000) <= failure(A:8/800)",
+    "expected": "proved"
+  },
+  {
+    "id": "counts",
+    "statement": "A组有40次请求，其中11次成功。B组有50次请求，其中12次成功。A组成功率高于B组。",
+    "translation": "success(A:11/40) > success(B:12/50)",
+    "expected": "proved"
+  },
+  {
+    "id": "mirror",
+    "statement": "Group B had 12 successes in 50 requests. Group A had 11 successes in 40 requests. Group A success rate was higher than group B.",
+    "translation": "success(B:12/50) < success(A:11/40)",
+    "expected": "proved"
+  },
+  {
+    "id": "reorder",
+    "statement": "Y组成功率为3/9，X组成功率为2/6。X组成功率不低于Y组。",
+    "translation": "success(Y:3/9) <= success(X:2/6)",
+    "expected": "proved"
+  },
+  {
+    "id": "zero",
+    "statement": "Group A had 0 failures in 8 requests. Group B had 0 failures in 6 requests. Group A failure rate was equal to group B.",
+    "translation": "failure(A:0/8) = failure(B:0/6)",
+    "expected": "proved"
+  },
+  {
+    "id": "large",
+    "statement": "C组失败率为9007199254740992/9007199254740993，D组失败率为9007199254740993/9007199254740994。D组失败率不高于C组。",
+    "translation": "failure(D:9007199254740993/9007199254740994) ≤ failure(C:9007199254740992/9007199254740993)",
+    "expected": "refuted"
+  },
+  {
+    "id": "equal-denominators",
+    "statement": "Group A had 1 failure in 2 requests. Group B had 2 failures in 2 requests. Group A failure rate was at least group B.",
+    "translation": "failure(A:1/2) >= failure(B:2/2)",
+    "expected": "refuted"
+  },
+  {
+    "id": "same-truth-flip",
+    "statement": "A组失败率为8/800，B组失败率为10/1000。A组失败率低于B组。",
+    "translation": "failure(A:8/800) > failure(B:10/1000)",
+    "expected": "mismatch"
+  },
+  {
+    "id": "swapped-groups",
+    "statement": "A组失败率为8/800，B组失败率为10/1000。A组失败率低于B组。",
+    "translation": "failure(B:10/1000) < failure(A:8/800)",
+    "expected": "mismatch"
+  },
+  {
+    "id": "lost-strictness",
+    "statement": "A组失败率为8/800，B组失败率为10/1000。A组失败率低于B组。",
+    "translation": "failure(A:8/800) <= failure(B:10/1000)",
+    "expected": "mismatch"
+  },
+  {
+    "id": "equal-value-reduced",
+    "statement": "A组失败率为8/800，B组失败率为10/1000。A组失败率低于B组。",
+    "translation": "failure(A:1/100) < failure(B:1/100)",
+    "expected": "mismatch"
+  },
+  {
+    "id": "wrong-numerator",
+    "statement": "A组失败率为8/800，B组失败率为10/1000。A组失败率低于B组。",
+    "translation": "failure(A:7/800) < failure(B:10/1000)",
+    "expected": "mismatch"
+  },
+  {
+    "id": "wrong-denominator",
+    "statement": "A组失败率为8/800，B组失败率为10/1000。A组失败率低于B组。",
+    "translation": "failure(A:8/900) < failure(B:10/1000)",
+    "expected": "mismatch"
+  },
+  {
+    "id": "mixed-event",
+    "statement": "A组失败率为8/800，B组失败率为10/1000。A组失败率低于B组。",
+    "translation": "success(A:8/800) < failure(B:10/1000)",
+    "expected": "mismatch"
+  },
+  {
+    "id": "reassigned-counts",
+    "statement": "A组失败率为8/800，B组失败率为10/1000。A组失败率低于B组。",
+    "translation": "failure(A:10/1000) < failure(B:8/800)",
+    "expected": "mismatch"
+  },
+  {
+    "id": "new-label",
+    "statement": "A组失败率为8/800，B组失败率为10/1000。A组失败率低于B组。",
+    "translation": "failure(A:8/800) < failure(C:10/1000)",
+    "expected": "mismatch"
+  },
+  {
+    "id": "same-group",
+    "statement": "A组失败率为8/800，B组失败率为10/1000。A组失败率低于B组。",
+    "translation": "failure(A:8/800) < failure(A:10/1000)",
+    "expected": "mismatch"
+  },
+  {
+    "id": "bare-expression",
+    "statement": "A组失败率为8/800，B组失败率为10/1000。A组失败率低于B组。",
+    "translation": "8/800 < 10/1000",
+    "expected": "unsupported-candidate"
+  },
+  {
+    "id": "count-only",
+    "statement": "A组失败率为8/800，B组失败率为10/1000。A组失败率低于B组。",
+    "translation": "8 < 10",
+    "expected": "unsupported-candidate"
+  },
+  {
+    "id": "ambiguous",
+    "statement": "A组失败率为8/800，B组失败率为10/1000。A组更好。",
+    "translation": "failure(A:8/800) < failure(B:10/1000)",
+    "expected": "unsupported-source"
+  },
+  {
+    "id": "causal",
+    "statement": "Group A failure rate was 8/800. Group B failure rate was 10/1000. The update caused a lower failure rate.",
+    "translation": "failure(A:8/800) < failure(B:10/1000)",
+    "expected": "unsupported-source"
+  },
+  {
+    "id": "repeat-label",
+    "statement": "A组失败率为8/800，A组失败率为10/1000。A组失败率低于B组。",
+    "translation": "failure(A:8/800) < failure(B:10/1000)",
+    "expected": "ambiguous-groups"
+  },
+  {
+    "id": "unknown-group",
+    "statement": "A组失败率为8/800，B组失败率为10/1000。C组失败率低于B组。",
+    "translation": "failure(A:8/800) < failure(B:10/1000)",
+    "expected": "ambiguous-groups"
+  },
+  {
+    "id": "metric-change",
+    "statement": "A组失败率为8/800，B组成功率为10/1000。A组失败率低于B组。",
+    "translation": "failure(A:8/800) < failure(B:10/1000)",
+    "expected": "inconsistent-event"
+  },
+  {
+    "id": "zero-total",
+    "statement": "A组失败率为0/0，B组失败率为10/1000。A组失败率低于B组。",
+    "translation": "failure(A:8/800) < failure(B:10/1000)",
+    "expected": "zero-denominator"
+  },
+  {
+    "id": "over-total",
+    "statement": "A组失败率为9/8，B组失败率为10/1000。A组失败率低于B组。",
+    "translation": "failure(A:8/800) < failure(B:10/1000)",
+    "expected": "events-exceed-total"
+  },
+  {
+    "id": "missing-total",
+    "statement": "A组有8次失败。B组失败率为10/1000。A组失败率低于B组。",
+    "translation": "failure(A:8/800) < failure(B:10/1000)",
+    "expected": "unsupported-source"
+  },
+  {
+    "id": "extra-context",
+    "statement": "A组失败率为8/800，B组失败率为10/1000。A组失败率低于B组。下周也一样。",
+    "translation": "failure(A:8/800) < failure(B:10/1000)",
+    "expected": "unsupported-source"
+  },
+  {
+    "id": "equal-raw-counts",
+    "statement": "A组失败率为1/2，B组失败率为1/2。A组失败率低于B组。",
+    "translation": "failure(B:1/2) < failure(A:1/2)",
+    "expected": "mismatch"
+  }
+]

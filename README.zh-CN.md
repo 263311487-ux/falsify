@@ -67,6 +67,14 @@ node bin/falsify-skill.mjs --lean "次数更少就意味着发生率更低"
 
 第一句中两边都是 1%。第二句会触发反例搜索，Lean 核查找到的反例。加上 `--json` 可查看证明源码。数据无效、缺少 Lean 或语义超出支持范围时，程序暂缓判断。[输入格式与验证边界](docs/lean.md#中文说明) · [独立证明文件](docs/ObservedRates.lean)
 
+### 核对原句和译式
+
+```sh
+node bin/falsify-skill.mjs --lean --against "A组失败率为8/800，B组失败率为10/1000。A组失败率低于B组。" "failure(A:8/800) < failure(B:10/1000)"
+```
+
+两边都是 1%。写成 `<` 忠实表达了原句，Lean 会反驳这条主张。写成 `<=` 则改变了原意，程序会在调用 Lean 前指出比较关系不符。[查看中英文模板和 30 例测试](docs/claim-alignment.md#中文示例)。
+
 ## 安装给智能体
 
 在源码目录运行 `node bin/falsify-skill.mjs --install`，会把技能、参考卡和模板分别安装到 Codex 和 Claude Code 的个人技能目录。遇到已有目标目录或指向其他位置的符号链接，程序会在写入前停止。

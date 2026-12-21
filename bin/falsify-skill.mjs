@@ -142,17 +142,26 @@ async function interactive() {
   }
 }
 
-const HELP = "Usage: falsify-skill [--json] [--no-color] [--] <claim>\n  Omit claim to read stdin (or interactive terminal).\n  --lean     Check an observed rate (e.g. '8/800 < 10/1000') with local Lean 4. Supports --json.\n  --demo     Local examples, no API key\n  --install  Install skill + resources; refuses existing destinations\n  --help     Show this help";
+const HELP = "Usage: falsify-skill [--json] [--no-color] [--] <claim>\n  Omit claim to read stdin (or interactive terminal).\n  --lean     Check an observed rate (e.g. '8/800 < 10/1000') with local Lean 4. Supports --json.\n  --against <statement>  Check a labeled translation against the original text before --lean.\n  --demo     Local examples, no API key\n  --install  Install skill + resources; refuses existing destinations\n  --help     Show this help";
 async function main() {
   const flags = new Set(), words = [];
-  let literal = false;
-  for (const arg of process.argv.slice(2)) {
+  let literal = false, statement;
+  const args = process.argv.slice(2);
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (!literal && arg === "--against") {
+      if (statement !== undefined || !args[i + 1]?.trim() || args[i + 1].startsWith("--"))
+        throw new Error("--against requires one nonempty statement");
+      statement = args[++i];
+      continue;
+    }
     if (arg === "--" && !literal) { literal = true; continue; }
     if (!literal && arg.startsWith("--")) {
       if (!["--help", "--json", "--install", "--demo", "--no-color", "--lean"].includes(arg)) throw new Error("Unknown option: " + arg);
       flags.add(arg);
     } else words.push(arg);
   }
+  if (statement !== undefined && !flags.has("--lean")) throw new Error("--against requires --lean");
   const modes = ["--help", "--json", "--install", "--demo"].filter(f => flags.has(f));
   if (flags.has("--lean") && modes.some(f => f !== "--json")) throw new Error("--lean accepts only --json and --no-color");
   if (modes.length > 1) throw new Error("Choose only one of --help, --json, --install, --demo");
@@ -168,6 +177,13 @@ async function main() {
   if (!claim) {
     if (flags.has("--lean") || flags.has("--json") || !process.stdin.isTTY) throw new Error("empty input: provide a claim as an argument or on stdin");
     await interactive(); return;
+  }
+  if (statement !== undefined) {
+    const { verifyStatement, renderStatement } = await import("./claim-alignment.mjs");
+    const report = verifyStatement(statement, claim);
+    console.log(flags.has("--json") ? JSON.stringify(report, null, 2) : renderStatement(report));
+    process.exitCode = report.checked ? 0 : 2;
+    return;
   }
   if (flags.has("--lean")) {
     const { verifyRate, renderRate } = await import("./lean-rate.mjs");
