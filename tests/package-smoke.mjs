@@ -43,9 +43,15 @@ try {
   run(process.execPath,[join(installed,'tests/threshold.mjs')]);
   run(process.execPath,[join(installed,'tests/weights.mjs')]);
   run(process.execPath,[join(installed,'tests/report.mjs')]);
+  run(process.execPath,[join(installed,'tests/evidence.mjs')]);
+  run(process.execPath,[join(installed,'tests/replay-cases.mjs')]);
+  const evidence = JSON.parse(run(executable,[...pre,'--check','--json','--evidence',
+    join(installed,'docs/cases/blue.txt'),'<!-- falsify[blue]: 60/150 = 40/100 -->']));
+  assert.equal(evidence.results[0].evidence.match, true);
   const report = JSON.parse(run(executable,[...pre,'--check','--json','8/800 = 10/1000']));
   assert.equal(report.status, 'pass');
-  for (const file of ['docs/report-demo.html','docs/report.md','docs/example-report.md','bin/WeightBounds.lean','tests/weights-oracle.py','docs/mix-lab.html','docs/weights.md',
+  for (const file of ['docs/case-lab.html', 'docs/cases/GSM8K-LICENSE.txt', 'docs/cases/README.md',
+    'docs/report-demo.html','docs/report.md','docs/example-report.md','bin/WeightBounds.lean','tests/weights-oracle.py','docs/mix-lab.html','docs/weights.md',
     'docs/ExampleFloor.lean',
     'bin/MixThreshold.lean','tests/threshold-oracle.py','docs/cohort-demo.html','docs/FixedMix.lean','tests/cohort-oracle.py',
     'docs/RateDecomposition.lean','tests/decomposition-oracle.py'])

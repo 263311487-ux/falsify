@@ -1,5 +1,9 @@
 # First success / 首次运行
 
+Open [case-lab.html](case-lab.html) locally to catch an omitted group in a real model response. Try the correction, then [check the counts from the CLI](cases/README.md).
+
+在本机打开[蓝色线轴实验](case-lab.html)，看看模型漏掉了哪一组。选“正确改写”后，试试[用命令行复核计数](cases/README.md#中文)。
+
 Open [report-demo.html](report-demo.html) locally and choose English. Change the sample comparison from strict inequality to equality. For automation see [report checks](report.md). The published 0.9.2 coach offers prompts. The commands below use this branch.
 
 在浏览器打开[本地检查页](report-demo.html)，把示例第一条的“小于”改成“等于”。要检查自己的报告，请看[使用说明](report.md#中文)。已发布的 0.9.2 版提供教练提示。以下命令使用本分支源码。

@@ -4,6 +4,26 @@
 
 [English](README.md) · [安装给智能体](#安装给智能体) · [周报检查](docs/report.md#中文) · [调研依据](docs/research.md) · [评测说明](evals/README.md) · [更新记录](CHANGELOG.md)
 
+## 算式没错，45 个深蓝色线轴去哪了？
+
+在[一份真实的模型回答](docs/cases/records.json)里，蓝色线轴占 **15/150 = 10%**。题里有 15 个浅蓝色，还有 45 个深蓝色。合起来应该是 **60/150 = 40%**。
+
+[下载离线实验](https://github.com/263311487-ux/falsify/raw/refs/heads/feature/evidence-replay/docs/case-lab.html)，用浏览器打开。切换两份原回答，也可以自己改数字。无需账号、模型或安装程序。
+
+想在终端重现这个错误，可以[下载源码](https://github.com/263311487-ux/falsify/archive/refs/heads/feature/evidence-replay.zip)，解压后在项目目录用 Node.js 16+ 运行下面的命令。
+
+```sh
+node bin/falsify-skill.mjs --check --evidence docs/cases/blue.txt '<!-- falsify[blue]: 15/150 等于 10/100 -->'
+```
+
+```text
+原算式 · 通过 · 15/150 = 10/100
+原始计数 · 不一致 · 15/150 → 60/150
+按证据重算 · 不成立 · 60/150 = 10/100  实际为 60/150 > 10/100
+```
+
+这里的参考计数 `blue 60/150` 由项目按题意另行整理。用在自己的报告时，请从独立来源提供计数，并核实正文。运行 `npm run eval:cases` 可[重放 OpenAI 公开的 20 条算式](docs/cases/README.md#中文)，其中两份回答最终答对，取数或算式却有问题。
+
 ## “失败从 10 次降到 8 次，失败率改善了。”
 
 请求数也从 1,000 次降到 800 次。**两期失败率都是 1%。** 发周报前，先查一下这句判断。
@@ -20,12 +40,12 @@ node bin/falsify-skill.mjs --check "8/800 低于 10/1000"
 
 | 想做什么 | 从这里开始 |
 |---|---|
-| 直接试用 | [下载双语检查页](https://github.com/263311487-ux/falsify/raw/refs/heads/feature/report-checks/docs/report-demo.html)，保存后在浏览器打开，数据留在本机。 |
-| 合并前检查报告 | [下载本分支](https://github.com/263311487-ux/falsify/archive/refs/heads/feature/report-checks.zip)，解压后在源码目录用 Node.js 16+ 运行上面的命令。可以[在 Markdown 中标注比较式](docs/report.md#中文)并接入自动检查。 |
+| 直接试用 | [下载双语检查页](https://github.com/263311487-ux/falsify/raw/refs/heads/feature/evidence-replay/docs/report-demo.html)，保存后在浏览器打开，数据留在本机。 |
+| 合并前检查报告 | [下载本分支](https://github.com/263311487-ux/falsify/archive/refs/heads/feature/evidence-replay.zip)，解压后在源码目录用 Node.js 16+ 运行上面的命令。可以[在 Markdown 中标注比较式](docs/report.md#中文)并接入自动检查。 |
 | 质疑一个解释 | 把 [SKILL.md](SKILL.md) 交给智能体，问“哪一条观察最可能改变这次诊断？” |
 | 复核证明 | 配置 [Lean 4.24.0](docs/lean.md#中文说明) 后，在 `--check` 的命令上加 `--lean --json`。 |
 
-本页展示开发分支。npm 已发布的 0.9.2 版只提供教练提示。检查报告时，只核算标记内的比较式。正文是否与算式一致、有无遗漏以及数据来源仍需核实。
+本页展示开发分支。npm 已发布的 0.9.2 版只提供教练提示。检查范围为标记内的比较式，以及另行提供的左侧计数。正文是否与算式一致、有无遗漏以及数据来源仍需核实。
 
 ## 安装给智能体
 

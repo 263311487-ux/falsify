@@ -4,6 +4,26 @@
 
 [简体中文](README.zh-CN.md) · [Install the skill](#install-the-skill) · [Report checks](docs/report.md) · [Research](docs/research.md) · [Evaluations](evals/README.md) · [Changelog](CHANGELOG.md)
 
+## The math checks out. Where did 45 blue spools go?
+
+A [real model answer](docs/cases/records.json) gives **15/150 = 10%**. There are 15 light blue spools **and 45 dark blue ones**. The right share is **60/150 = 40%**.
+
+[Download the interactive example](https://github.com/263311487-ux/falsify/raw/refs/heads/feature/evidence-replay/docs/case-lab.html) and open it locally. Choose English, switch answers or edit the numbers. No account, model or install required.
+
+To try it in a terminal, [download the source](https://github.com/263311487-ux/falsify/archive/refs/heads/feature/evidence-replay.zip) and run this in the extracted folder with Node.js 16+.
+
+```sh
+node bin/falsify-skill.mjs --check --evidence docs/cases/blue.txt '<!-- falsify[blue]: 15/150 = 10/100 -->'
+```
+
+```text
+Arithmetic · PASS · 15/150 = 10/100
+Counts · mismatch · 15/150 → 60/150
+With evidence · FAIL · 60/150 = 10/100  Actual · 60/150 > 10/100
+```
+
+The reference file contains `blue 60/150`. Supply it independently and check the wording yourself. Run `npm run eval:cases` to [replay 20 equations from OpenAI's GSM8K examples](docs/cases/README.md), including two correct final answers with questionable work.
+
 ## “Failures fell from 10 to 8. The failure rate improved.”
 
 Requests also fell from 1,000 to 800. **Both rates are 1%.** Catch the error before publishing.
@@ -20,12 +40,12 @@ Change `<` to `=` and it passes. No key, model or Lean installation required.
 
 | What you want | Start here |
 |---|---|
-| Try it in a browser | [Download the offline editor](https://github.com/263311487-ux/falsify/raw/refs/heads/feature/report-checks/docs/report-demo.html), open it locally and select English. |
-| Check a report before merging | [Download this branch](https://github.com/263311487-ux/falsify/archive/refs/heads/feature/report-checks.zip), extract it and run the command above with Node.js 16+. [Mark comparisons in Markdown](docs/report.md) for CI. |
+| Try it in a browser | [Download the offline editor](https://github.com/263311487-ux/falsify/raw/refs/heads/feature/evidence-replay/docs/report-demo.html), open it locally and select English. |
+| Check a report before merging | [Download this branch](https://github.com/263311487-ux/falsify/archive/refs/heads/feature/evidence-replay.zip), extract it and run the command above with Node.js 16+. [Mark comparisons in Markdown](docs/report.md) for CI. |
 | Challenge an explanation | Give your agent [SKILL.md](SKILL.md) and ask “What single observation would change this diagnosis?” |
 | Verify a proof | Add `--lean --json` to `--check` with [Lean 4.24.0](docs/lean.md). |
 
-This preview is separate from the published 0.9.2 coach. Only marked arithmetic is checked in a document. Reviewers still need to check the words, missing claims and data sources.
+This preview is separate from the published 0.9.2 coach. Report checks cover marked comparisons and optional reference counts. Reviewers still need to check the words, missing claims and data sources.
 
 ## Install the skill
 

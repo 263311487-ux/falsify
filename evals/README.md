@@ -4,6 +4,8 @@ Historical reports are author-run development measurements of adherence, not acc
 
 ## Current checks
 
+Run `npm run eval:cases` to [replay 20 GSM8K equations](../docs/cases/README.md) with independently derived counts. The filter is retrospective. Flags track errors in arithmetic or count identity, including two records whose final answers match the reference. The replay uses saved excerpts and makes no model calls.
+
 Run `npm run eval:alignment` with Lean 4.24.0 to [compare labeled translations with arithmetic alone](../docs/claim-alignment.md). This is separate from the language model and adherence evaluations.
 
 | Command | Scope |

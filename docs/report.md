@@ -2,6 +2,8 @@
 
 [中文](#中文) · [Sample report](example-report.md) · [Offline editor](report-demo.html) · [Lean setup](lean.md)
 
+To check where the numerator and denominator came from, use [named markers and a separate counts file](cases/README.md). The CLI compares left-hand counts exactly, including sample size. This page covers ordinary unnamed markers.
+
 A weekly update says “Failures fell from ten to eight, so the failure rate went down.” There were also fewer requests. Compare this week's 8 failures in 800 requests with last week's 10 in 1,000.
 
 ```sh
@@ -63,6 +65,8 @@ node bin/falsify-skill.mjs --check --lean --json "8/800 < 10/1000"
 A checked refutation exits 1 in this mode. Each completed row contains `proof.checked`, `proof.verdict` and a standalone `proof.source` for Lean 4.24.0. A missing checker or failed proof leaves the row unchecked. The older `--lean` mode without `--check` exits 0 for both a checked proof and a checked refutation. Neither mode verifies where data came from or whether an intervention caused a change.
 
 ## 中文
+
+要核对分子、分母是否与原始计数一致，可以使用[带名称的标记和单独的计数文件](cases/README.md#中文)。下文介绍普通无名标记。
 
 “失败次数从 10 次降到 8 次，所以失败率下降了。”如果请求数也从 1,000 次降到 800 次，两期失败率就都是 1%。在本分支源码目录运行下面的命令，第一条会指出错误，第二条会通过。
 

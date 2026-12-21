@@ -9,6 +9,8 @@
 
 ## 0.10.0 (unreleased)
 
+- Match named report comparisons against independent left-hand counts with `--check --evidence FILE`. Recalculate with the recorded counts and optionally replay both formulas in Lean. Reject invalid UTF-8 input in report mode. Add a [bilingual offline example](docs/case-lab.html) and [20 source-linked GSM8K equations](docs/cases/README.md) with reproducible selection.
+
 - Check a single proportion comparison or marked Markdown report with `--check`. Get line numbers and distinct exit codes for false claims and incomplete checks. Include an offline bilingual editor. Add `--lean --json` for replayable evidence.
 
 - Verify minimum and maximum changes over common traffic mixes for 2–6 channels, including a minimum share per channel. Show the mixes attaining each bound and reject infeasible floors. Add an offline three-channel experiment and independent exact-fraction tests.

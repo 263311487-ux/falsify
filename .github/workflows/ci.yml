@@ -31,6 +31,8 @@ jobs:
         run: npm test
       - name: Check marked comparisons in the sample report
         run: node bin/falsify-skill.mjs --check < docs/example-report.md
+      - name: Check revised equations against independent source counts
+        run: node bin/falsify-skill.mjs --check --evidence docs/cases/counts.txt < docs/cases/corrected.md
       - name: Cross-check pooled rates with Python fractions
         run: |
           python tests/cohort-oracle.py

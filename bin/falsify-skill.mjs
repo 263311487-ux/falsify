@@ -143,13 +143,19 @@ async function interactive() {
   }
 }
 
-const HELP = "Usage: falsify-skill [--json] [--no-color] [--] <claim>\n  Omit claim to read stdin (or interactive terminal).\n  --check    Check a proportion or marked report on stdin. Add --lean for proofs.\n             Example: falsify-skill --check \"8/800 < 10/1000\". See docs/report.md.\n  --lean     Check rates or channel totals with local Lean 4. Supports --json.\n             See docs/cohorts.md for tables and docs/thresholds.md for common shares.\n             See docs/weights.md for minimum shares across 2-6 channels.\n  --against <statement>  Check a labeled translation against the original text before --lean.\n  --demo     Local examples, no API key\n  --install  Install skill + resources; refuses existing destinations\n  --help     Show this help";
+const HELP = "Usage: falsify-skill [--json] [--no-color] [--] <claim>\n  Omit claim to read stdin (or interactive terminal).\n  --check    Check a proportion or marked report on stdin. Add --lean for proofs.\n             Example: falsify-skill --check \"8/800 < 10/1000\". See docs/report.md.\n  --evidence FILE  Match named --check rows to independent left-hand counts. See docs/cases/README.md.\n  --lean     Check rates or channel totals with local Lean 4. Supports --json.\n             See docs/cohorts.md for tables and docs/thresholds.md for common shares.\n             See docs/weights.md for minimum shares across 2-6 channels.\n  --against <statement>  Check a labeled translation against the original text before --lean.\n  --demo     Local examples, no API key\n  --install  Install skill + resources; refuses existing destinations\n  --help     Show this help";
 async function main() {
   const flags = new Set(), words = [];
-  let literal = false, statement;
+  let literal = false, statement, evidencePath;
   const args = process.argv.slice(2);
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
+    if (!literal && arg === "--evidence") {
+      if (evidencePath !== undefined || !args[i + 1]?.trim() || args[i + 1].startsWith("--"))
+        throw new Error("--evidence requires one file path");
+      evidencePath = args[++i];
+      continue;
+    }
     if (!literal && arg === "--against") {
       if (statement !== undefined || !args[i + 1]?.trim() || args[i + 1].startsWith("--"))
         throw new Error("--against requires one nonempty statement");
@@ -162,10 +168,11 @@ async function main() {
       flags.add(arg);
     } else words.push(arg);
   }
+  if (evidencePath !== undefined && !flags.has("--check")) throw new Error("--evidence requires --check");
   if (statement !== undefined && !flags.has("--lean")) throw new Error("--against requires --lean");
   const modes = ["--help", "--json", "--install", "--demo"].filter(f => flags.has(f));
   if (flags.has("--check") && (statement !== undefined || modes.some(f => f !== "--json")))
-    throw new Error("--check accepts only --lean, --json and --no-color");
+    throw new Error("--check accepts only --evidence, --lean, --json and --no-color");
   if (flags.has("--lean") && modes.some(f => f !== "--json")) throw new Error("--lean accepts only --json and --no-color");
   if (modes.length > 1) throw new Error("Choose only one of --help, --json, --install, --demo");
   if (modes.some(f => f !== "--json") && words.length) throw new Error("This option does not accept a claim");
@@ -179,17 +186,20 @@ async function main() {
     const { byteLimit, checkReport, renderReport } = await import("./report.mjs");
     let text = words.join(" ");
     if (!words.length && !process.stdin.isTTY) {
-      process.stdin.setEncoding("utf8");
+      const chunks = [];
       let size = 0;
       for await (const chunk of process.stdin) {
-        text += chunk;
-        size += Buffer.byteLength(chunk);
+        chunks.push(chunk);
+        size += chunk.length;
         if (size > byteLimit) break;
       }
+      text = Buffer.concat(chunks);
     }
     const verify = flags.has("--lean") ? (await import("./lean-rate.mjs")).verifyRate : undefined;
-    const report = checkReport(text, verify);
-    console.log(flags.has("--json") ? JSON.stringify(report, null, 2) : renderReport(report, /[\u4e00-\u9fff]/.test(text)));
+    const evidence = evidencePath === undefined ? undefined :
+      (await import("./evidence.mjs")).readEvidence(evidencePath);
+    const report = checkReport(text, verify, evidence);
+    console.log(flags.has("--json") ? JSON.stringify(report, null, 2) : renderReport(report, text.length <= byteLimit && /[\u4e00-\u9fff]/.test(text)));
     process.exitCode = { pass: 0, fail: 1, incomplete: 2 }[report.status];
     return;
   }

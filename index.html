@@ -212,10 +212,10 @@ h2{font-size:clamp(24px,3.4vw,32px);font-weight:800;letter-spacing:-.5px;margin-
   <p class="lead">上周 1,000 次请求失败 10 次，本周 800 次失败 8 次。<b>两周都是 1%。</b> 用 falsify 在发布前检查报告中的比例，或让智能体指出哪条证据能改变结论。</p>
   <div class="btns">
     <a class="btn btn-primary" href="docs/report-demo.html">试着改一份周报 →</a>
-    <a class="btn btn-ghost" href="docs/mix-lab.html">寻找渠道反例</a>
-    <a class="btn btn-ghost" href="https://github.com/263311487-ux/falsify/tree/feature/report-checks">查看源码 ↗</a>
+    <a class="btn btn-ghost" href="docs/case-lab.html">模型漏算了 45 个线轴</a>
+    <a class="btn btn-ghost" href="https://github.com/263311487-ux/falsify/tree/feature/evidence-replay">查看源码 ↗</a>
   </div>
-  <p class="sec-sub">浏览器在本地验算标记内的比例，无需密钥。正文和数据来源仍需人工核对。</p>
+  <p class="sec-sub">浏览器在本地验算，无需密钥。还可以<a href="docs/mix-lab.html">寻找渠道反例</a>。正文和数据来源仍需另行核对。</p>
 </div>
 
 <section>
@@ -280,7 +280,9 @@ h2{font-size:clamp(24px,3.4vw,32px);font-weight:800;letter-spacing:-.5px;margin-
 
 <section style="padding-top:0">
   <div class="wrap">
-    <div class="sec-label">Evidence</div><p>历史记录缺少对照组。另一次 15 题配对试验中，两组都答对全部题目，未观察到增益。可在源码目录运行 <code>npm run eval:paired</code> 回放。<a href="https://github.com/263311487-ux/falsify/blob/feature/report-checks/evals/provenance.json">报告溯源</a> · <a href="https://github.com/263311487-ux/falsify/blob/feature/report-checks/docs/failure-cases.md">失败案例与限制</a></p>
+    <div class="sec-label">Evidence</div>
+    <p>OpenAI 公开的模型回答中，有一份把 15 个浅蓝线轴当成全部蓝色线轴。算式成立，却漏算了 45 个深蓝线轴。可在源码目录用 <code>npm run eval:cases</code> 重放 11 道题的 20 条算式。<a href="https://github.com/263311487-ux/falsify/blob/feature/evidence-replay/docs/cases/README.md#中文">样本筛选和限制</a></p>
+    <p>历史记录缺少对照组。另一次 15 题配对试验中，两组都答对全部题目，未观察到增益。可在源码目录运行 <code>npm run eval:paired</code> 回放。<a href="https://github.com/263311487-ux/falsify/blob/feature/evidence-replay/evals/provenance.json">报告溯源</a> · <a href="https://github.com/263311487-ux/falsify/blob/feature/evidence-replay/docs/failure-cases.md">失败案例与限制</a></p>
     <h2>历史评测记录</h2>
     <p class="sec-sub">历史开发评测关联 v0.8.3：报告头为 2026-08-26、文件名为 2026-08-27，日期差异未解决。以下为作者报告，不是正确性保证。</p>
     <div class="stats">
@@ -327,7 +329,7 @@ h2{font-size:clamp(24px,3.4vw,32px);font-weight:800;letter-spacing:-.5px;margin-
   <div class="wrap">
     <div class="sec-label">Install</div>
     <h2>选择使用方式</h2>
-    <p class="sec-sub">安装技能后，智能体能阅读检查步骤。周报检查和 Lean 核验是单独的工具，可<a href="https://github.com/263311487-ux/falsify/archive/refs/heads/feature/report-checks.zip">下载开发分支</a>后在本地运行。</p>
+    <p class="sec-sub">安装技能后，智能体能阅读检查步骤。周报检查和 Lean 核验是单独的工具，可<a href="https://github.com/263311487-ux/falsify/archive/refs/heads/feature/evidence-replay.zip">下载开发分支</a>后在本地运行。</p>
     <div class="install-grid">
       <div class="install">
         <h3>skills.sh 一键安装</h3>
@@ -347,7 +349,7 @@ h2{font-size:clamp(24px,3.4vw,32px);font-weight:800;letter-spacing:-.5px;margin-
   <div class="wrap">
     <div class="sec-label">Grounded</div>
     <h2>从哪来</h2>
-    <p class="sec-sub"><a href="https://github.com/263311487-ux/falsify/blob/feature/report-checks/docs/research.md">研究笔记</a>整理了相关论文、开源实现及其适用范围。以下为要点摘录。</p>
+    <p class="sec-sub"><a href="https://github.com/263311487-ux/falsify/blob/feature/evidence-replay/docs/research.md">研究笔记</a>整理了相关论文、开源实现及其适用范围。以下为要点摘录。</p>
     <div class="quotes">
       <div class="quote">「如果写不出什么能证明你错了，你就不被允许下结论。一个自信却没有证伪路径的回答不是答案——是穿着白大褂的猜测。」<span class="src">Iron Law · SKILL.md</span></div>
       <div class="quote">「结构 ≠ 真相：一张完美的论证图证明不了什么，如果它的前提是假的——要验证承重前提本身，而不是只验证逻辑。」<span class="src">Argument Mapping · references/</span></div>
@@ -359,7 +361,7 @@ h2{font-size:clamp(24px,3.4vw,32px);font-weight:800;letter-spacing:-.5px;margin-
 <div class="wrap">
   <div class="foot">
     <span>falsify · MIT License · npm: falsify-skill</span>
-    <span><a href="https://github.com/263311487-ux/falsify">GitHub</a> · <a href="https://github.com/263311487-ux/falsify/blob/feature/report-checks/evals/cases.md">Evals</a> · <a href="https://263311487-ux.github.io/falsify/">Home</a></span>
+    <span><a href="https://github.com/263311487-ux/falsify">GitHub</a> · <a href="https://github.com/263311487-ux/falsify/blob/feature/evidence-replay/evals/cases.md">Evals</a> · <a href="https://263311487-ux.github.io/falsify/">Home</a></span>
   </div>
 </div>
 
