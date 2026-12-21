@@ -52,6 +52,30 @@
   .math { padding-top:12px; border-top:1px solid var(--line); overflow-wrap:anywhere }
   #actual { font-weight:600 }
   #control { font-size:14px; color:var(--equal); margin-top:4px }
+  .breakdown { padding:26px 0; border-bottom:1px solid var(--line) }
+  .break-grid { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,4fr); gap:clamp(20px,4vw,56px); align-items:center; margin:16px 0 }
+  .effect { display:grid; grid-template-columns:7em 1fr 9ch; align-items:center; gap:10px; min-height:42px; font-size:15px }
+  .effect:last-child { border-top:1px solid var(--line); margin-top:5px; font-weight:600 }
+  .effect b,.reweighted b { font:600 17px var(--mono); text-align:right }
+  .effect[data-sign="up"] { color:var(--equal) }
+  .effect[data-sign="down"] { color:#ff9b8d }
+  .effect span { color:var(--ink) }
+  .track { position:relative; height:12px; background:var(--panel); border-radius:2px }
+  .track::after { content:""; position:absolute; left:50%; top:-6px; bottom:-6px; width:1px; background:var(--dim) }
+  .track::before { content:""; position:absolute; height:100%; left:50%; width:var(--size); background:currentColor }
+  .effect[data-sign="down"] .track::before { left:auto; right:50% }
+  .axis { display:flex; justify-content:space-between; margin:0 calc(9ch + 10px) 0 calc(7em + 10px); font-size:15px; color:var(--dim) }
+  .axis span { font:12px var(--mono); width:0; display:flex; justify-content:center }
+  .reweighted { background:var(--panel); padding:15px 18px; border-radius:10px; font-size:15px }
+  .reweighted p { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:8px }
+  .reweighted b { color:var(--search) }
+  .breakdown details { font-size:14px; color:var(--dim) }
+  .breakdown summary { cursor:pointer; color:var(--search); width:fit-content; padding:10px 0 }
+  .breakdown details p + p { margin-top:8px }
+  .comparison { display:flex; align-items:center; gap:10px 18px; flex-wrap:wrap; margin:12px 0 }
+  #weighting { color:var(--ink); flex:none }
+  #comparison { font-variant-numeric:tabular-nums; font-weight:600 }
+  #sensitivity { color:var(--feed); margin:0 0 12px; font-size:15px }
   .verify { margin-top:26px }
   .verify .help { margin:6px 0 14px }
   .copy { margin:10px 0 }
@@ -62,7 +86,8 @@
   [hidden] { display:none }
   @media (max-width:825px) {
     main { max-width:590px }
-    .board { grid-template-columns:minmax(0,1fr); padding:16px 0 }
+    .board,.break-grid { grid-template-columns:minmax(0,1fr) }
+    .board { padding:16px 0 }
     .copy { align-items:flex-start; flex-direction:column }
   }
   @media (max-width:420px) {
@@ -73,6 +98,9 @@
     h2 { font-size:17px }
     .head { flex-wrap:wrap }
     .share-label { font-size:13px }
+    .effect,.axis { font-size:13px }
+    .effect b,.reweighted b { font-size:14px }
+    .reweighted { font-size:14px; padding:12px }
   }
 </style>
 <main>
@@ -87,6 +115,7 @@
           <option value="original">每版 100 人 · 趋势反转</option>
           <option value="small">每版 11 人 · CLI 反例</option>
           <option value="fixed">每版 100 人 · 固定占比</option>
+          <option value="sensitive">每版 10 人 · 占比影响趋势</option>
           <option value="edited" disabled>自定义数据</option>
         </select>
         <button id="reset" aria-label="重置示例，恢复最初的 100 人反例">重置示例</button>
@@ -97,7 +126,7 @@
         <tbody id="inputs"></tbody>
       </table>
       <p id="error" role="alert"></p>
-      <div class="mix" id="mix">
+      <div class="mix" id="sharePanel">
         <h2>各渠道的样本占比</h2>
         <div id="shares"></div>
         <p class="note" id="explanation"></p>
@@ -117,8 +146,42 @@
       </div>
     </section>
   </div>
+  <section id="decomposition" class="breakdown" hidden>
+    <div class="head"><h2>把总体变化拆开看</h2><span class="help">单位为百分点</span></div>
+    <div class="break-grid">
+      <div aria-live="polite" aria-atomic="true">
+        <div class="axis" aria-hidden="true"><span id="axisLow"></span><span>0</span><span id="axisHigh"></span></div>
+        <div class="effect"><span>渠道内变化</span><div class="track"></div><b id="within"></b></div>
+        <div class="effect"><span>流量结构变化</span><div class="track"></div><b id="mix"></b></div>
+        <div class="effect"><span>总体净变化</span><div class="track"></div><b id="totalChange"></b></div>
+      </div>
+      <div class="reweighted">
+        <strong>如果只替换渠道占比</strong>
+        <p>新版按旧版占比重算 <b id="newAtOldShares"></b></p>
+        <p>旧版按新版占比重算 <b id="oldAtNewShares"></b></p>
+      </div>
+    </div>
+    <p class="help">两项相加就是总体净变化。先换转化率和先换渠道占比各算一次，再取平均。这是算术分解，不能据此判断因果。显示值经四舍五入，相加可能有尾差。</p>
+    <details>
+      <summary>查看两种计算顺序</summary>
+      <p id="rateFirst"></p>
+      <p id="shareFirst"></p>
+      <p>Kitagawa 对称分解按上面两种顺序分别计算。将两次替换转化率时的变化取平均，得到渠道内变化。将两次替换占比时的变化取平均，得到流量结构变化。</p>
+    </details>
+  </section>
   <section class="verify" id="verify">
     <h2>检验「新版总体转化率更高」</h2>
+    <div class="comparison">
+      <label>比较口径
+        <select id="weighting">
+          <option value="actual">使用各版实际占比</option>
+          <option value="old">统一按旧版渠道占比</option>
+          <option value="new">统一按新版渠道占比</option>
+        </select>
+      </label>
+      <p id="comparison" aria-live="polite"></p>
+    </div>
+    <p id="sensitivity" role="status" hidden></p>
     <p class="help">本页只在本地做算术演示。安装 Node.js 和 Lean 4 后，在仓库根目录运行下方 CLI 命令，即可用 Lean 检验这句主张。检验只涉及给定计数，无法确定因果关系。</p>
     <div class="copy"><p id="claim" tabindex="0"></p><button data-copy="claim">复制原句</button></div>
     <div class="copy"><code id="command" tabindex="0"></code><button data-copy="command">复制命令</button></div>
@@ -133,7 +196,8 @@
   const examples = {
     original: [[81,90], [10,10], [1,10], [18,90]],
     small: [[1,3], [3,8], [5,8], [2,3]],
-    fixed: [[81,90], [90,90], [1,10], [2,10]]
+    fixed: [[81,90], [90,90], [1,10], [2,10]],
+    sensitive: [[4,8], [2,2], [1,2], [0,8]]
   };
   const pairs = [];
   for (const [i, name] of channels.entries()) {
@@ -166,6 +230,7 @@
   const diff = ([a,b],[c,d]) => [c*b-a*d,b*d];
   const mean = ([a,b],[c,d]) => [a*d+c*b,2n*b*d];
   const pool = ([a,b],[c,d]) => [a+c,b+d];
+  const weighted = ([a,b],[c,d],x,y) => [a*d*x+c*b*y,b*d*(x+y)];
   function number([n,d]) {
     const rounded = (n * 10000n + d/2n) / d;
     if (rounded === 0n && n) return '<0.01';
@@ -178,6 +243,28 @@
     return n === 0n ? '持平' : (n > 0n ? '上升 ' : '下降 ') + number([n < 0n ? -n : n,d]) + ' 个百分点';
   }
   const direction = n => n > 0n ? '上升' : n < 0n ? '下降' : '持平';
+  function effect(id, [n,d], limit) {
+    const el = byId(id);
+    const magnitude = n < 0n ? -n : n;
+    const amount = number([magnitude,d]);
+    const sign = n < 0n ? '−' : n > 0n ? '+' : '';
+    el.textContent = sign + (/^[<>]/.test(amount) ? '('+amount+')' : amount);
+    el.parentElement.dataset.sign = n < 0n ? 'down' : n > 0n ? 'up' : 'zero';
+    el.parentElement.style.setProperty('--size', 50 * ratio([magnitude,d]) * 100 / limit + '%');
+  }
+  function decompose(A,B,C,D) {
+    const ab = diff(A,B), cd = diff(C,D), ac = diff(A,C), bd = diff(B,D);
+    const changes = {within:mean(ab,cd), mix:mean(ac,bd), totalChange:diff(A,D)};
+    const limit = [1,2,5,10,20,50,100].find(tick =>
+      Object.values(changes).every(([n,d]) => (n < 0n ? -n : n)*100n <= BigInt(tick)*d));
+    byId('axisLow').textContent = '−' + limit;
+    byId('axisHigh').textContent = '+' + limit;
+    for (const [id,value] of Object.entries(changes)) effect(id,value,limit);
+    byId('newAtOldShares').textContent = percent(B);
+    byId('oldAtNewShares').textContent = percent(C);
+    byId('rateFirst').textContent = `先换转化率，${percent(A)} → ${percent(B)}（${change(A,B)}）。再换占比，${percent(B)} → ${percent(D)}（${change(B,D)}）。`;
+    byId('shareFirst').textContent = `先换占比，${percent(A)} → ${percent(C)}（${change(A,C)}）。再换转化率，${percent(C)} → ${percent(D)}（${change(C,D)}）。`;
+  }
   let series = [];
   function draw() {
     const svg = byId('plot');
@@ -248,17 +335,20 @@
     });
     byId('feedback').textContent = '';
     byId('error').textContent = errors[0] || '';
-    for (const id of ['mix','math','verify']) byId(id).hidden = Boolean(errors.length);
+    for (const id of ['sharePanel','math','decomposition','verify']) byId(id).hidden = Boolean(errors.length);
     if (errors.length) {
       series = [];
       byId('plot').setAttribute('hidden','');
       byId('headline').textContent = '请先检查输入的计数';
-      byId('command').textContent = byId('claim').textContent = '';
+      for (const id of ['within','mix','totalChange','newAtOldShares','oldAtNewShares',
+        'rateFirst','shareFirst','command','claim','comparison','sensitivity']) byId(id).textContent = '';
       return;
     }
     byId('plot').removeAttribute('hidden');
     const [a,b,c,d] = data;
     const oldTotal = pool(a,c), newTotal = pool(b,d);
+    const newAtOld = weighted(b,d,a[1],c[1]), oldAtNew = weighted(a,c,b[1],d[1]);
+    decompose(oldTotal,newAtOld,oldAtNew,newTotal);
     const oldEqual = mean(a,c), newEqual = mean(b,d);
     const s = direction(diff(a,b)[0]), r = direction(diff(c,d)[0]), t = direction(diff(oldTotal,newTotal)[0]);
     const reversal = s === r && s !== '持平' && t !== '持平' && t !== s;
@@ -284,7 +374,18 @@
     byId('actual').innerHTML = `总体 ${oldTotal.join('/')} → ${newTotal.join('/')}，<span>${change(oldTotal,newTotal)}</span>`;
     byId('control').hidden = !showEqual;
     byId('control').textContent = `虚线假设两版中搜索、推荐各占 50%，转化率${change(oldEqual,newEqual)}。`;
-    const claim = channels.map((name,i) => `${name}渠道旧版转化率为${data[i*2].join('/')}，新版为${data[i*2+1].join('/')}。`).join('')+'新版总体转化率更高。';
+    const atOld = direction(diff(oldTotal,newAtOld)[0]);
+    const atNew = direction(diff(oldAtNew,newTotal)[0]);
+    byId('sensitivity').hidden = atOld === atNew;
+    byId('sensitivity').textContent = atOld === atNew ? '' :
+      '趋势随参照占比而变。统一用旧版占比时'+atOld+'，统一用新版占比时'+atNew+'。';
+    const [before,after,prefix] = {
+      actual: [oldTotal,newTotal,''],
+      old: [oldTotal,newAtOld,'按旧版渠道占比重算，'],
+      new: [oldAtNew,newTotal,'按新版渠道占比重算，']
+    }[byId('weighting').value];
+    byId('comparison').textContent = `旧版 ${percent(before)} → 新版 ${percent(after)}，${change(before,after)}`;
+    const claim = channels.map((name,i) => `${name}渠道旧版转化率为${data[i*2].join('/')}，新版为${data[i*2+1].join('/')}。`).join('')+prefix+'新版总体转化率更高。';
     byId('claim').textContent = claim;
     byId('command').textContent = `node bin/falsify-skill.mjs --lean "${claim}"`;
     draw();
@@ -301,8 +402,10 @@
     update();
   });
   byId('equal').addEventListener('change',update);
+  byId('weighting').addEventListener('change',update);
   byId('reset').addEventListener('click',() => {
     byId('equal').checked = true;
+    byId('weighting').value = 'actual';
     loadExample('original');
   });
   for (const button of document.querySelectorAll('[data-copy]')) {

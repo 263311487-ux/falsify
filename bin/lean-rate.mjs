@@ -12,8 +12,8 @@ const comparisons = new Map([
 const general = ['fewer events imply a lower rate', '次数更少就意味着发生率更低'];
 const theorem = 'falsify_checked';
 const scope = 'Only the stated arithmetic. Data provenance, causation and generalization require separate checks.';
-const source = (statement, proof) =>
-  'import Init\n\n' + 'theorem ' + theorem + ' :\n    ' + statement + ' := by\n  ' +
+const source = (statement, proof, prelude = '') =>
+  'import Init\n\n' + prelude + 'theorem ' + theorem + ' :\n    ' + statement + ' := by\n  ' +
   proof + '\n\n#print axioms ' + theorem + '\n';
 
 function counterexample() {

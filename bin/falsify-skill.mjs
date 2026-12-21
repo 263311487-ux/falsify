@@ -142,7 +142,7 @@ async function interactive() {
   }
 }
 
-const HELP = "Usage: falsify-skill [--json] [--no-color] [--] <claim>\n  Omit claim to read stdin (or interactive terminal).\n  --lean     Check rates or channel totals with local Lean 4. Supports --json.\n             See docs/cohorts.md for conversion tables and general claims.\n  --against <statement>  Check a labeled translation against the original text before --lean.\n  --demo     Local examples, no API key\n  --install  Install skill + resources; refuses existing destinations\n  --help     Show this help";
+const HELP = "Usage: falsify-skill [--json] [--no-color] [--] <claim>\n  Omit claim to read stdin (or interactive terminal).\n  --lean     Check rates or channel totals with local Lean 4. Supports --json.\n             See docs/cohorts.md for tables and docs/decomposition.md for traffic shares.\n  --against <statement>  Check a labeled translation against the original text before --lean.\n  --demo     Local examples, no API key\n  --install  Install skill + resources; refuses existing destinations\n  --help     Show this help";
 async function main() {
   const flags = new Set(), words = [];
   let literal = false, statement;

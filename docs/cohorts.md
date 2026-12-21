@@ -4,6 +4,8 @@
 
 Open `docs/cohort-demo.html` from a checkout or downloaded archive. Edit the counts, switch examples and compare the actual conversion rate with a hypothetical 50/50 traffic mix. The page works offline. Its chart uses rounded labels and exact comparisons. Only the separate CLI runs Lean.
 
+To compare both versions at the same traffic shares and split the observed change into two components, see [rate decomposition](decomposition.md).
+
 ## Follow the denominators
 
 The [paired pilot](../evals/paired/tasks.json) includes a question called `cohorts`. Here the two groups have been given channel names.
@@ -28,7 +30,7 @@ node bin/falsify-skill.mjs --lean "Higher conversion in every channel implies hi
 node bin/falsify-skill.mjs --lean "With two channels and unchanged traffic shares, higher conversion in both implies higher overall conversion."
 ```
 
-1. **The observed comparison is false.** Lean checks each denominator and bound, each change, the four count sums, the actual overall direction and the negation of the requested inequality. All comparisons use exact cross products. The formula lists new before old. Trend arrows run from old to new.
+1. **The observed comparison is false.** Lean checks each denominator and bound, each change, the four count sums, the actual overall direction and the negation of the requested inequality. It also checks the two standardized rates and the decomposition. All comparisons use exact cross products. The formula lists new before old. Trend arrows run from old to new.
 2. **The unconditional rule is false.** The checker searches two-channel tables with the same total of 4 through 12 observations per period and rates strictly between zero and one. It finds 1/3 → 3/8 and 5/8 → 2/3. Together they give 6/11 → 5/11. Lean proves the negation of the two-channel implication over natural counts and checks the displayed table. A single example suffices to disprove the unrestricted claim. An unsuccessful search would defer judgment.
 3. **The rule holds for two channels with fixed shares.** If the old rates are a/b and e/f, the new rates c/d and g/h, then constant shares mean b×h = d×f. Total traffic may change. The [standalone proof](FixedMix.lean) shows that the two strict improvements and this equality imply (a+e)×(d+h) < (c+g)×(b+f) for all natural counts with positive denominators. It uses only Lean's Init library. The theorem gives a sufficient condition. Some changing mixes also preserve the direction.
 
@@ -37,7 +39,7 @@ node bin/falsify-skill.mjs --lean "With two channels and unchanged traffic share
 - For observations use 2–6 distinct channels, then the overall assertion. English labels are Search, Feed, Ads, Organic, Live, Email or single letters A–Z. English matching ignores case. Use the punctuation shown above. The final period of an observation table is optional. Replace `higher` with `lower` or `unchanged` as needed.
 - Use 1–30 decimal digits per raw count, a positive denominator and a numerator at most that denominator. The total input limit for this grammar is 1,536 characters. Percentages, incomplete rows, recommendations and causal clauses are outside this grammar. An omitted channel cannot be detected if the remaining table is syntactically complete.
 - For rules, use the two complete sentences as printed, including their final punctuation. The [translation comparison](claim-alignment.md) uses its own two-group grammar. Use plain `--lean` here.
-- Add `--json` to inspect `kind`, `formula`, `source`, `checked` and `verdict`. A checked table includes `groups`, `pooled`, `claim` and `reversal`. A strict reversal requires every channel to move in the same strict direction and the pooled rate to move the other way. A tie or a dissenting channel rules it out. The program derives this flag from the checked directions. Channel names and the mapping from words to formulas remain outside Lean.
+- Add `--json` to inspect `kind`, `formula`, `source`, `checked` and `verdict`. By default the claim uses actual traffic shares. A checked table includes `groups`, `pooled`, `claim` and `reversal`. A strict reversal requires every channel to move in the same strict direction and the pooled rate to move the other way. A tie or a dissenting channel rules it out. The program derives this flag from the checked directions. Channel names and the mapping from words to formulas remain outside Lean.
 - Both `proved` and `refuted` exit 0. A failed proof, an unavailable backend or unsupported input gives `deferred` and exits 2. Usage errors exit 1. A source file by itself does not certify a result. The checker makes no inference about data provenance, statistical significance or the cause of a change.
 
 ### Reproduce the checks
@@ -51,6 +53,8 @@ lean docs/FixedMix.lean
 The Python standard library independently computes 648 expected results with `fractions.Fraction`. These generated variations cover language, row order, period swaps, ties, strict reversals, large counts and alternative conclusions. They exercise the parser and arithmetic. The real Lean suite checks 14 supported inputs and requires a proof with one corrupted sum to fail. A further 19 inputs must defer before invoking Lean. These are regression tests. They do not estimate gains in model reasoning.
 
 ## 中文示例
+
+要把两版放到同一流量结构下比较，或把总体变化拆成渠道内变化和流量结构变化，请看[分解和参照占比](decomposition.md#中文说明)。
 
 在本分支源码目录打开 [cohort-demo.html](cohort-demo.html)，可以修改数据、切换三组示例，或对比两个渠道各占一半时的结果。页面离线计算，显示的百分比会四舍五入，判断升降时使用精确分数。需要正式核验时，请[准备 Lean 4.24.0](lean.md#中文说明)，再运行
 

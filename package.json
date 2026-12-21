@@ -67,12 +67,12 @@
     "url": "https://github.com/263311487-ux/falsify/issues"
   },
   "scripts": {
-    "test": "node tests/regression.mjs && node tests/deterministic-eval.mjs && node tests/adherence.mjs && node tests/paired.mjs && node tests/lean-rate.mjs && node tests/claim-alignment.mjs && node tests/cohorts.mjs",
+    "test": "node tests/regression.mjs && node tests/deterministic-eval.mjs && node tests/adherence.mjs && node tests/paired.mjs && node tests/lean-rate.mjs && node tests/claim-alignment.mjs && node tests/cohorts.mjs && node tests/decomposition.mjs",
     "test:package": "node tests/package-smoke.mjs",
     "eval:deterministic": "node tests/deterministic-eval.mjs",
     "eval:paired": "node evals/paired.mjs",
     "eval:check": "node evals/run_evals.mjs --dry-run",
-    "test:lean": "node tests/lean-rate.mjs --real && node tests/claim-alignment.mjs --real && node tests/cohorts.mjs --real",
+    "test:lean": "node tests/lean-rate.mjs --real && node tests/claim-alignment.mjs --real && node tests/cohorts.mjs --real && node tests/decomposition.mjs --real",
     "eval:rates": "node evals/rates.mjs",
     "eval:alignment": "node evals/claim-alignment.mjs"
   }

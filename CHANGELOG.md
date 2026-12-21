@@ -9,6 +9,8 @@
 
 ## 0.10.0 (unreleased)
 
+- Compare conversion at either period's traffic shares. Verify both standardized rates, the symmetric Kitagawa decomposition and reference-sensitive trends with Lean. Extend the offline demo and exact fraction checks.
+
 - Check pooled conversion across 2–6 channels, search for a Simpson reversal and prove the two-channel rule with fixed shares. Include an offline interactive demo, bilingual templates and a Python cross-check.
 
 - Check a labeled rate translation against a controlled English or Chinese statement with `--lean --against`. Report changed fields before invoking Lean and compare against an arithmetic-only control.

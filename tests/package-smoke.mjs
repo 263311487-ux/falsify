@@ -39,7 +39,9 @@ try {
   run(process.execPath,[join(installed,'tests/lean-rate.mjs')]);
   run(process.execPath,[join(installed,'tests/claim-alignment.mjs')]);
   run(process.execPath,[join(installed,'tests/cohorts.mjs')]);
-  for (const file of ['docs/cohort-demo.html','docs/FixedMix.lean','tests/cohort-oracle.py'])
+  run(process.execPath,[join(installed,'tests/decomposition.mjs')]);
+  for (const file of ['docs/cohort-demo.html','docs/FixedMix.lean','tests/cohort-oracle.py',
+    'docs/RateDecomposition.lean','tests/decomposition-oracle.py'])
     assert.deepEqual(readFileSync(join(installed,file)),readFileSync(join(root,file)));
   console.log('PASS tarball installation, public binary, isolated skill/resource install, packaged regressions');
   console.log(JSON.stringify({filename:pack.filename,shasum:pack.shasum,integrity:pack.integrity,files:pack.files.length}));

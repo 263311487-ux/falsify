@@ -88,6 +88,8 @@ node bin/falsify-skill.mjs --lean "With two channels and unchanged traffic share
 
 The first command finds a counterexample with just 11 observations per version. The second proves the claim under fixed traffic shares. [Check raw counts for 2–6 channels](docs/cohorts.md) or open the [offline Chinese demo](docs/cohort-demo.html) from a checkout.
 
+The observed drop splits into **+10 percentage points within channels and −64 from the traffic mix** under the [symmetric decomposition](docs/decomposition.md). Try the 10-person example in the demo to see why the choice of reference shares can reverse a comparison.
+
 ## Install the skill
 
 For this checkout run `node bin/falsify-skill.mjs --install`. It copies the skill, references and worksheet to both `~/.codex/skills/falsify/` and `~/.claude/skills/falsify/`. Existing destinations and symlinked parents cause preflight to stop. For a single agent, copy [SKILL.md](SKILL.md) into its skill directory manually. The [worksheet](templates/thinking-ledger.md) and [reference cards](references/mental-models.md) are optional.
