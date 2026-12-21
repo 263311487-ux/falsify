@@ -1,6 +1,7 @@
 // Controlled statements about disjoint, exhaustive channels. Pool raw counts, never reduced ratios.
 import { readFileSync } from 'node:fs';
 import { decompose, decompositionFacts, fractionPrelude, renderDecomposition } from './decomposition.mjs';
+import { parseFloor, weightBounds, boundsSource, renderBounds } from './weight-bounds.mjs';
 import {
   findThreshold, parseShare, atShare, shareFacts, thresholdCertificate, renderThreshold,
   counterShare, refuteEveryMix,
@@ -32,7 +33,7 @@ function describe([a,b,c,d]) {
   return { old: a + '/' + b, new: c + '/' + d, trend: direction([a,b,c,d]) };
 }
 
-function summarize(rows, claim, weighting = 'actual', share) {
+function summarize(rows, claim, weighting = 'actual', share, limit) {
   const totals = [0n, 0n, 0n, 0n];
   const groups = rows.map(({ label, counts }) => {
     counts.forEach((x, i) => { totals[i] += x; });
@@ -54,15 +55,21 @@ function summarize(rows, claim, weighting = 'actual', share) {
   const evidence = { groups, pooled, reversal, claim, weighting, decomposition, sensitivity };
   if (weighting !== 'all') evidence.comparison = describePair(old, current);
   if (share) evidence.share = share;
-  if (rows.length === 2) evidence.threshold = findThreshold(rows);
-  if (weighting === 'all') {
+  let proofData;
+  if (rows.length === 2 && !limit) evidence.threshold = findThreshold(rows);
+  if (limit) {
+    const result = weightBounds(rows, limit, claim);
+    evidence.bounds = result.bounds;
+    proofData = result.proofData;
+    if (proofData.failure) evidence.counterexample = proofData.failure.point;
+  } else if (weighting === 'all') {
     const witness = counterShare(evidence.threshold, claim);
     if (witness) {
       const pair = atShare(rows, witness);
       evidence.counterexample = { share: witness, comparison: describePair(pair.old, pair.new) };
     }
   }
-  return { rows, totals, evidence };
+  return { rows, totals, evidence, proofData };
 }
 
 function parse(text) {
@@ -72,12 +79,14 @@ function parse(text) {
   let end = parts.pop().trim();
   const every = zh ? /^无论两版采用哪种相同的渠道占比，新版总体转化率都(更高|更低|不变)$/.exec(end) :
     /^At every common traffic mix, overall conversion was (higher|lower|unchanged) in the new version$/i.exec(end);
+  const bounded = zh ? /^两版采用相同的渠道占比且每个渠道占比至少为(\d+)\/(\d+)时，新版总体转化率都(更高|更低|不变)$/.exec(end) :
+    /^At every common traffic mix with each channel share at least (\d+)\/(\d+), overall conversion was (higher|lower|unchanged) in the new version$/i.exec(end);
   const custom = zh ? /^假设两版([甲乙丙丁戊己A-Z]|[\u4e00-\u9fff]{2})渠道占比均为(\d+)\/(\d+)，/.exec(end) :
     /^At a common ([a-z]+) share of (\d+)\/(\d+), /i.exec(end);
   if (custom) end = end.slice(custom[0].length);
   const conclusion = zh ? /^(?:按(旧版|新版)渠道占比重算，)?新版总体转化率(更高|更低|不变)$/.exec(end) :
     /^(?:At (old|new) traffic shares, )?Overall conversion was (higher|lower|unchanged) in the new version$/i.exec(end);
-  if (!every && (!conclusion || (custom && conclusion[1]))) return unsupported;
+  if (!every && !bounded && (!conclusion || (custom && conclusion[1]))) return unsupported;
   const format = zh
     ? /^(搜索|推荐|广告|自然|直播|邮件|[甲乙丙丁戊己A-Z])渠道旧版转化率为(\d+)\/(\d+)，新版为(\d+)\/(\d+)$/
     : /^(Search|Feed|Ads|Organic|Live|Email|[A-Z]): old (\d+)\/(\d+), new (\d+)\/(\d+)$/i;
@@ -95,8 +104,13 @@ function parse(text) {
     if (a > b || c > d) return { reason: 'events-exceed-total' };
     rows.push({ label, counts });
   }
+  if (bounded || (every && rows.length > 2)) {
+    const limit = parseFloor(bounded?.[1] || '0', bounded?.[2] || '1', rows.length);
+    if (limit.reason) return limit;
+    const direction = bounded ? bounded[3] : every[1];
+    return summarize(rows, requested.get(direction.toLowerCase()), 'all', undefined, limit);
+  }
   if (every) {
-    if (rows.length !== 2) return { reason: 'share-needs-two-channels' };
     return summarize(rows, requested.get(every[1].toLowerCase()), 'all');
   }
   const claim = requested.get(conclusion[2].toLowerCase());
@@ -159,7 +173,7 @@ function facts(table) {
   const atNew = op => 'newRate.1 * oldAtNew.2 ' + symbols[op] + ' oldAtNew.1 * newRate.2';
   const goals = [atOld(sensitivity.atOldShares), atNew(sensitivity.atNewShares)];
   if (weighting === 'custom') clauses.push(shareFacts(rows, evidence, symbols));
-  if (evidence.counterexample) clauses.push(shareFacts(rows, { ...evidence.counterexample, claim }, symbols));
+  if (evidence.counterexample?.share) clauses.push(shareFacts(rows, { ...evidence.counterexample, claim }, symbols));
   if ((weighting === 'old' || weighting === 'new') && comparison.trend !== claim) {
     goals.push('¬ (' + (weighting === 'old' ? atOld(claim) : atNew(claim)) + ')');
   }
@@ -221,6 +235,14 @@ export function cohortPlan(input, source) {
   const table = parse(text);
   if (table.reason) return table;
   const { comparison, claim, weighting } = table.evidence;
+  if (table.proofData) {
+    const { floor } = table.evidence.bounds;
+    return {
+      kind: 'cohorts', weighting, claim, floor, candidate: table.proofData.failure ? 'refuted' : 'proved',
+      formula: 'For every common mix with each share ≥ ' + floor + ', new ' + symbols[claim] + ' old',
+      evidence: table.evidence, source: boundsSource(table, source, facts(table), fractionPrelude, symbols[claim]),
+    };
+  }
   if (weighting === 'all') {
     return {
       kind: 'cohorts', weighting, claim, candidate: table.evidence.counterexample ? 'refuted' : 'proved',
@@ -248,7 +270,8 @@ export function renderCohorts(result, zh) {
     lines.push(zh ? implications.general[1] : implications.general[0]);
     if (result.checked) lines.push(zh ? '两渠道反例' : 'Two-channel counterexample');
   } else if (result.weighting === 'all') {
-    lines.push(zh ? '原主张 · 所有共同渠道占比下，新版 ' + symbols[result.claim] + ' 旧版' : result.formula);
+    const condition = result.floor ? '每个渠道至少占 ' + result.floor + ' 时，' : '';
+    lines.push(zh ? '原主张 · ' + condition + '所有共同渠道占比下，新版 ' + symbols[result.claim] + ' 旧版' : result.formula);
   } else {
     const basis = zh ? { actual: '实际占比', old: '统一用旧版占比', new: '统一用新版占比' } :
       { actual: 'actual shares', old: 'old shares for both', new: 'new shares for both' };
@@ -261,7 +284,9 @@ export function renderCohorts(result, zh) {
   if (!result.checked) return lines;
   const describeChange = ({ old, new: current, trend }) =>
     old + ' → ' + current + '  ' + (zh ? { up: '上升', down: '下降', equal: '持平' }[trend] : trend);
-  if (result.weighting === 'all') {
+  if (result.bounds) {
+    lines.push(...renderBounds(result, zh));
+  } else if (result.weighting === 'all') {
     lines.push(zh ? '范围含 0% 与 100%，两渠道权重为非负整数且总和为正。' :
       'Includes 0% and 100%. Weights are nonnegative integers with positive sum.');
     if (result.counterexample) {
@@ -273,11 +298,18 @@ export function renderCohorts(result, zh) {
     lines.push((zh ? '统一占比后 · ' : 'At common shares · ') + describeChange(result.comparison));
   }
   for (const group of result.groups) lines.push(group.label + ' · ' + describeChange(group));
-  lines.push((zh ? '实际总体 · ' : 'Observed overall · ') + describeChange(result.pooled));
+  const example = result.kind === 'cohort-counterexample';
+  const pooledLabel = example ? (zh ? '反例总体 · ' : 'Counterexample overall · ') :
+    (zh ? '实际总体 · ' : 'Observed overall · ');
+  if (result.bounds && result.floor !== '0/1') {
+    lines.push(zh ? '以下按原始数据及两期实际占比计算，不施加上述下限。' :
+      'The following comparisons use observed counts and shares without the floor.');
+  }
+  lines.push(pooledLabel + describeChange(result.pooled));
   if (result.reversal) lines.push(zh ? '辛普森悖论。渠道流量分布发生变化，总体趋势与每个渠道相反。' :
     'Simpson’s paradox. The traffic mix changed and the pooled trend reverses every channel trend.');
   if (result.threshold) lines.push(renderThreshold(result.threshold, zh));
-  lines.push(...renderDecomposition(result.decomposition, zh));
+  lines.push(...renderDecomposition(result.decomposition, zh, example));
   if (result.sensitivity.differs) {
     const { atOldShares, atNewShares } = result.sensitivity;
     const labels = { up: '上升', down: '下降', equal: '持平' };

@@ -6,7 +6,7 @@ Open `docs/cohort-demo.html` from a checkout or downloaded archive. Edit the cou
 
 To compare both versions at the same traffic shares and split the observed change into two components, see [rate decomposition](decomposition.md).
 
-For two channels, [find the exact break-even share or check every common mix](thresholds.md).
+For two channels, [find the exact break-even share or check every common mix](thresholds.md). For 2–6 channels, [set a minimum share and check both extremes](weights.md).
 
 ## Follow the denominators
 
@@ -56,7 +56,7 @@ The Python standard library independently computes 648 expected results with `fr
 
 ## 中文示例
 
-要找到两渠道趋势改变的临界点，请看[全部共同占比核验](thresholds.md#中文示例)。要把两版放到同一流量结构下比较，或把总体变化拆成渠道内变化和流量结构变化，请看[分解和参照占比](decomposition.md#中文说明)。
+要检验每个渠道都保留一定流量时能否保证提升，请看[三渠道实验和占比范围](weights.md#中文示例)。要找到两渠道趋势改变的临界点，请看[全部共同占比核验](thresholds.md#中文示例)。要把两版放到同一流量结构下比较，或把总体变化拆成渠道内变化和流量结构变化，请看[分解和参照占比](decomposition.md#中文说明)。
 
 在本分支源码目录打开 [cohort-demo.html](cohort-demo.html)，可以修改数据、切换三组示例，或对比两个渠道各占一半时的结果。页面离线计算，显示的百分比会四舍五入，判断升降时使用精确分数。需要正式核验时，请[准备 Lean 4.24.0](lean.md#中文说明)，再运行
 

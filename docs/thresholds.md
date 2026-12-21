@@ -37,10 +37,10 @@ This is a hypothetical standardization. It cannot tell us how individual users w
 ## Templates and output
 
 - Use exactly two [supported channel rows](cohorts.md#accepted-text). Follow them with either of the two assertions shown above. Choose `higher`, `lower` or `unchanged`. For one share, name either channel and give a fraction in [0,1] with up to 400 decimal digits per part and a positive denominator. The other share is its complement. Original counts remain limited to 30 digits each. The entire text must fit in 1,536 characters.
-- A checked two-channel report includes `threshold`. Its `label` always names the first row. A unique tie gives `cut`, `below`, `at` and `above`. At 0 or 1, the empty side is null. If there is no unique crossing, `constant` gives the direction everywhere and `cut` is null.
+- A checked two-channel report without a minimum share includes `threshold`. Its `label` always names the first row. A unique tie gives `cut`, `below`, `at` and `above`. At 0 or 1, the empty side is null. If there is no unique crossing, `constant` gives the direction everywhere and `cut` is null.
 - With `weighting: "custom"`, `share` identifies the named channel and its reduced fraction. `comparison` gives both standardized rates and their direction. The named channel can differ from the first row.
 - With `weighting: "all"`, there is no single `comparison`. A refutation includes `counterexample.share` and `counterexample.comparison`. A successful universal proof has no counterexample. `pooled` and `decomposition` still refer to the observed data. `sensitivity` only compares the two observed mixes.
-- Three through six channels retain the original observed, old-share and new-share modes. They have no one-dimensional threshold. Unsupported claims defer. A missing or failed Lean run withholds the threshold and any proposed counterexample. Check both `checked` and `verdict` before using a report.
+- For three to six channels, or two channels with an explicit minimum share, use the [bounds report](weights.md). It includes the mixes attaining the smallest and largest changes. Unsupported claims defer. A missing or failed Lean run withholds the threshold and any proposed counterexample. Check both `checked` and `verdict` before using a report.
 
 ## How to verify
 
@@ -68,4 +68,4 @@ node bin/falsify-skill.mjs --lean --json "搜索渠道旧版转化率为1/4，�
 
 第一条只核验指定占比，第二条核验全部共同占比。这里的全部指两个非负整数权重之和为正时能表示的所有有理占比，含 0% 和 100%。原始计数各限 30 位，指定占比的分子与分母各限 400 位。占比可以指定任一渠道，临界点始终按表中第一个渠道表达。原始数据中两个渠道的样本量都必须为正。
 
-末句可选“更高”“更低”“不变”。只有两个渠道时支持自定义占比和全部占比判断。核验结果中，`threshold.cut` 为唯一持平点，`threshold.constant` 表示全程同一趋势。反驳所有占比的断言时，`counterexample` 给出具体反例。占比重算假设各渠道内的转化率固定，无法预测重新分配流量后的真实行为。
+末句可选“更高”“更低”“不变”。自定义单一占比需要两个渠道。三至六个渠道的全部占比判断，以及两个渠道带下限的判断，见[占比范围与反例](weights.md#中文示例)。本页两个渠道的无下限核验结果中，`threshold.cut` 为唯一持平点，`threshold.constant` 表示全程同一趋势。反驳所有占比的断言时，`counterexample` 给出具体反例。占比重算假设各渠道内的转化率固定，无法预测重新分配流量后的真实行为。

@@ -41,7 +41,10 @@ try {
   run(process.execPath,[join(installed,'tests/cohorts.mjs')]);
   run(process.execPath,[join(installed,'tests/decomposition.mjs')]);
   run(process.execPath,[join(installed,'tests/threshold.mjs')]);
-  for (const file of ['bin/MixThreshold.lean','tests/threshold-oracle.py','docs/cohort-demo.html','docs/FixedMix.lean','tests/cohort-oracle.py',
+  run(process.execPath,[join(installed,'tests/weights.mjs')]);
+  for (const file of ['bin/WeightBounds.lean','tests/weights-oracle.py','docs/mix-lab.html','docs/weights.md',
+    'docs/ExampleFloor.lean',
+    'bin/MixThreshold.lean','tests/threshold-oracle.py','docs/cohort-demo.html','docs/FixedMix.lean','tests/cohort-oracle.py',
     'docs/RateDecomposition.lean','tests/decomposition-oracle.py'])
     assert.deepEqual(readFileSync(join(installed,file)),readFileSync(join(root,file)));
   console.log('PASS tarball installation, public binary, isolated skill/resource install, packaged regressions');

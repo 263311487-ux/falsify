@@ -61,7 +61,7 @@ export function decompositionFacts({ rows, totals, evidence }, goals) {
   ].join('\n     ');
 }
 
-function display(ratio, signed = false) {
+export function display(ratio, signed = false) {
   const [n,d] = ratio.split('/').map(BigInt);
   const abs = n < 0n ? -n : n;
   const rounded = (abs * 10000n + d/2n) / d;
@@ -71,13 +71,15 @@ function display(ratio, signed = false) {
   return sign + String(Number(rounded) / 100);
 }
 
-export function renderDecomposition(split, zh) {
+export function renderDecomposition(split, zh, example = false) {
   const { newAtOldShares, oldAtNewShares, within, mix, total } = split;
+  const heading = example ? (zh ? '反例变化分解（百分点）' : 'Counterexample change (pp)') :
+    (zh ? '实际变化分解（百分点）' : 'Observed change (pp)');
   const changes = [within, mix, total].map(x => display(x, true));
   return [
     (zh ? '按旧版占比重算新版 ' : 'New rates at old shares ') + display(newAtOldShares) + '%  ·  ' +
       (zh ? '按新版占比重算旧版 ' : 'Old rates at new shares ') + display(oldAtNewShares) + '%',
-    (zh ? '实际变化分解（百分点）· 渠道内 ' : 'Observed change (pp) · Within channels ') + changes[0] +
+    heading + (zh ? '· 渠道内 ' : ' · Within channels ') + changes[0] +
       (zh ? '  流量结构 ' : '  Traffic mix ') + changes[1] + (zh ? '  合计 ' : '  Total ') + changes[2],
     zh ? '两种计算顺序取平均。显示值可能有舍入误差，分解不代表因果。' :
       'Average of both calculation orders. Displayed values may round. This decomposition is descriptive.',

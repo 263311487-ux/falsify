@@ -9,6 +9,8 @@
 
 ## 0.10.0 (unreleased)
 
+- Verify minimum and maximum changes over common traffic mixes for 2–6 channels, including a minimum share per channel. Show the mixes attaining each bound and reject infeasible floors. Add an offline three-channel experiment and independent exact-fraction tests.
+
 - Find exact break-even shares for two channels. Check one hypothetical distribution or every common rational mix with Lean, return a counterexample on refutation and explore the threshold offline.
 
 - Compare conversion at either period's traffic shares. Verify both standardized rates, the symmetric Kitagawa decomposition and reference-sensitive trends with Lean. Extend the offline demo and exact fraction checks.

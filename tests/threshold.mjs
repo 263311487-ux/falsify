@@ -86,7 +86,7 @@ const invalid = [
   zh.replace('假设',''), zh.replace('1/3','1/0'), zh.replace('1/3','4/3'), zh.replace('1/3','-1/3'),
   zh.replace('1/3','33%'), zh.replace('1/3','1/' + '1'.repeat(401)), zh.replace('两版搜索','两版广告'),
   zh.replace('，新版总体','，按旧版渠道占比重算，新版总体'), en.replace('Search share', 'Unknown share'),
-  en.replace('At a', 'Ads: old 1/2, new 1/2. At a'), allEn.replace('At every', 'C: old 1/2, new 2/3. At every'),
+  en.replace('At a', 'Ads: old 1/2, new 1/2. At a'), allEn.replace('At every', 'Feed: old 1/2, new 2/3. At every'),
   allEn.replace('every', 'almost every'), all.replace('都更高','可能都更高'), en + ' Because the patch worked.',
 ];
 for (const input of invalid) {

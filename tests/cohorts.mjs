@@ -73,6 +73,8 @@ for (const input of [general, 'Higher conversion in every channel implies higher
   const r = check(input);
   assert.equal(r.verdict, 'refuted');
   assert.equal(r.kind, 'cohort-counterexample');
+  assert.match(renderRate(r), /反例总体|Counterexample overall/);
+  assert.doesNotMatch(renderRate(r), /实际总体|实际变化|Observed overall|Observed change/);
   assert.equal(r.reversal, true);
   assert.deepEqual(r.groups.map(g => g.trend), ['up', 'up']);
   assert.deepEqual(r.pooled, { old: '6/11', new: '5/11', trend: 'down' });

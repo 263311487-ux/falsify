@@ -108,6 +108,9 @@ export function renderRate(result, zh = /[\u4e00-\u9fff]/.test(result.input)) {
     const messages = {
       'count-too-long': '每个原始计数最多 30 位。',
       'share-needs-two-channels': '指定共同占比时需要恰好两个渠道。',
+      'floor-too-long': '每个渠道的占比下限须用分数表示，分子和分母各自最多 400 位。',
+      'invalid-floor': '占比下限的分母必须大于零。',
+      'infeasible-floor': '各渠道的占比下限之和超过 100%，没有可行的流量分配。',
       'unknown-channel': '指定占比的渠道必须在前面的数据中出现。',
       'invalid-share': '占比须在 0 到 1 之间，分母必须大于零。',
       'share-too-long': '占比分子和分母各自最多 400 位。',

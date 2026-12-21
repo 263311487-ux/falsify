@@ -98,6 +98,10 @@ Search improves from 1/4 to 3/4 while Feed falls from 2/4 to 1/4. The new versio
 node bin/falsify-skill.mjs --lean "Search: old 1/4, new 3/4. Feed: old 2/4, new 1/4. At every common traffic mix, overall conversion was higher in the new version."
 ```
 
+### Does a minimum share guarantee improvement?
+
+In the [three-channel experiment](docs/mix-lab.html), Search gains 40 percentage points, Feed gains 10 and Ads loses 10. With a 10% floor, assigning 80% to Ads gives **54% → 51%**. Raise the floor to 20% and the smallest gain is **4 percentage points**. [Check all allowed mixes for 2–6 channels](docs/weights.md) with Lean or open the HTML file locally to change the counts.
+
 ## Install the skill
 
 For this checkout run `node bin/falsify-skill.mjs --install`. It copies the skill, references and worksheet to both `~/.codex/skills/falsify/` and `~/.claude/skills/falsify/`. Existing destinations and symlinked parents cause preflight to stop. For a single agent, copy [SKILL.md](SKILL.md) into its skill directory manually. The [worksheet](templates/thinking-ledger.md) and [reference cards](references/mental-models.md) are optional.

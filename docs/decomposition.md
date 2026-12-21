@@ -50,7 +50,7 @@ Add `--json` to the command. A checked table includes the following fields.
 | `decomposition` | `newAtOldShares` (B), `oldAtNewShares` (C), `within`, `mix` and `total`. All are signed fraction strings in proportion units. Multiply by 100 for percentage points of change. |
 | `sensitivity` | `atOldShares`, `atNewShares` and whether these directions differ. A tie counts as a distinct direction. This flag can be true even if both comparisons refute the same claim. |
 
-The CLI accepts the [same 2–6 channel templates](cohorts.md) with an optional prefix on the overall assertion. Use `At old traffic shares, ` or `At new traffic shares, ` and choose `higher`, `lower` or `unchanged`. Two-channel tables also support [a custom share or a claim over all common mixes](thresholds.md). The demo's 50/50 line is one such reference mix.
+The CLI accepts the [same 2–6 channel templates](cohorts.md) with an optional prefix on the overall assertion. Use `At old traffic shares, ` or `At new traffic shares, ` and choose `higher`, `lower` or `unchanged`. Two-channel tables also support [a custom share or a claim over all common mixes](thresholds.md). The demo's 50/50 line is one such reference mix. The [bounds report](weights.md) checks every mix satisfying a minimum share. The decomposition still describes the original counts.
 
 Lean checks both weighted sums from raw counts, both comparison directions, each component and the sum of the components. The generated proof represents signed fractions by integer pairs with positive denominators and checks equality by cross multiplication. JSON fractions are reduced in JavaScript. Rounding and the text-to-formula translation remain outside the proof. A failed check defers judgment and withholds the computed breakdown. See [exit codes and trust assumptions](lean.md#evidence-contract).
 
@@ -66,7 +66,7 @@ lean docs/RateDecomposition.lean
 
 ## 中文说明
 
-两渠道还可以[指定共同占比或检验所有共同占比](thresholds.md#中文示例)。
+要检验所有满足占比下限的组合，请看[占比范围与反例](weights.md#中文示例)。分解仍按原始计数计算。两渠道还可以[指定共同占比或检验所有共同占比](thresholds.md#中文示例)。
 
 打开[离线演示](cohort-demo.html)，切换示例并调整“比较口径”。在项目目录使用以下命令，可以分别核验同一份数据的三个判断。
 
