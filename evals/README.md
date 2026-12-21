@@ -10,6 +10,7 @@ Run `npm run eval:alignment` with Lean 4.24.0 to [compare labeled translations w
 |---|---|
 | `python tests/cohort-oracle.py` | Cross-check 648 [channel tables and claims](../docs/cohorts.md) with exact fractions. |
 | `python tests/decomposition-oracle.py` | Check [symmetric decomposition and reference weights](../docs/decomposition.md) in 1,728 generated cases. |
+| `python tests/threshold-oracle.py` | Cross-check 1,000 [common-share calculations](../docs/thresholds.md) and 174 universal candidates, including returned counterexamples. |
 | `npm run test:lean` | Run the real Lean checks for comparisons, translations and channel tables. |
 | `npm run eval:paired` | Replay the [15-task pilot](paired/README.md) against an explicit answer key. |
 | `npm run eval:check` | Parse all 28 prompts, modes, rubric and skill offline. No model scores. |

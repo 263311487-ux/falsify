@@ -72,9 +72,35 @@
   .breakdown details { font-size:14px; color:var(--dim) }
   .breakdown summary { cursor:pointer; color:var(--search); width:fit-content; padding:10px 0 }
   .breakdown details p + p { margin-top:8px }
+  .probe { padding:24px 0 28px; border-bottom:1px solid var(--line) }
+  .probe .head { flex-wrap:wrap; margin-bottom:8px }
+  .probe-grid { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,4fr); gap:clamp(20px,4vw,56px); margin-top:18px; align-items:center }
+  .boundary { background:var(--panel); padding:18px; border-radius:10px }
+  .boundary strong { display:block; font-size:15px; color:var(--dim) }
+  #threshold { font:600 23px/1.4 var(--mono); overflow-wrap:anywhere }
+  #thresholdInfo { margin-top:6px; font-size:15px }
+  .probe-actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px }
+  #atThreshold { border-color:var(--search); color:var(--search) }
+  #atThreshold:hover { color:var(--ink); border-color:currentColor }
+  .share-value { display:flex; gap:8px; flex-wrap:wrap; justify-content:space-between; color:var(--ink); font-size:16px }
+  #shareValue { overflow-wrap:anywhere; font:600 17px/1.5 var(--mono); color:var(--search) }
+  .slider { position:relative; height:48px }
+  .slider:focus-within { outline:2px solid var(--search); border-radius:6px }
+  #share { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:ew-resize; appearance:none; touch-action:pan-y }
+  #share::-webkit-slider-thumb { appearance:none; width:24px; height:24px }
+  #share::-moz-range-thumb { width:24px; height:24px; border:none }
+  #band { position:absolute; inset:17px 12px; border-radius:3px; background:linear-gradient(90deg, var(--left) 0 var(--split), var(--right) var(--split) 100%) }
+  #divider { position:absolute; left:var(--split); transform:translateX(-50%); top:-7px; bottom:-7px; width:2px; background:var(--ink); box-shadow:0 0 0 2px var(--bg) }
+  #band::after { content:""; position:absolute; top:50%; left:var(--current); transform:translate(-50%,-50%); width:16px; height:16px; border-radius:50%; border:4px solid var(--ink); background:var(--bg); box-shadow:0 0 0 2px var(--bg) }
+  .limits { display:flex; justify-content:space-between; color:var(--dim); font-size:14px }
+  #probeResult { margin-top:18px; font-weight:600; font-variant-numeric:tabular-nums }
+  #snapHint { margin-top:6px; color:var(--feed) }
+  #boundaryTitle { margin-bottom:4px }
+  .key { display:inline-flex; align-items:center; gap:5px }
+  .key::before { content:""; width:10px; height:10px; border-radius:2px; background:var(--key) }
   .comparison { display:flex; align-items:center; gap:10px 18px; flex-wrap:wrap; margin:12px 0 }
   #weighting { color:var(--ink); flex:none }
-  #comparison { font-variant-numeric:tabular-nums; font-weight:600 }
+  #comparison { font-variant-numeric:tabular-nums; font-weight:600; overflow-wrap:anywhere }
   #sensitivity { color:var(--feed); margin:0 0 12px; font-size:15px }
   .verify { margin-top:26px }
   .verify .help { margin:6px 0 14px }
@@ -86,7 +112,7 @@
   [hidden] { display:none }
   @media (max-width:825px) {
     main { max-width:590px }
-    .board,.break-grid { grid-template-columns:minmax(0,1fr) }
+    .board,.break-grid,.probe-grid { grid-template-columns:minmax(0,1fr) }
     .board { padding:16px 0 }
     .copy { align-items:flex-start; flex-direction:column }
   }
@@ -116,6 +142,7 @@
           <option value="small">每版 11 人 · CLI 反例</option>
           <option value="fixed">每版 100 人 · 固定占比</option>
           <option value="sensitive">每版 10 人 · 占比影响趋势</option>
+          <option value="third">每版 8 人 · 临界点 1/3</option>
           <option value="edited" disabled>自定义数据</option>
         </select>
         <button id="reset" aria-label="重置示例，恢复最初的 100 人反例">重置示例</button>
@@ -169,6 +196,39 @@
       <p>Kitagawa 对称分解按上面两种顺序分别计算。将两次替换转化率时的变化取平均，得到渠道内变化。将两次替换占比时的变化取平均，得到流量结构变化。</p>
     </details>
   </section>
+  <section id="probe" class="probe" hidden>
+    <div class="head">
+      <h2>找到趋势翻转的临界点</h2>
+      <button id="tryThird">载入 1/3 示例</button>
+    </div>
+    <p class="help">让两版的搜索占比相同，剩余样本都来自推荐。拖动滑块，下方检验就会同步使用这个占比。</p>
+    <div class="help" style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px 18px">
+      <span class="key" style="--key:#ff9b8d">旧版更高</span>
+      <span class="key" style="--key:var(--equal)">新版更高</span>
+      <span class="key" style="--key:var(--dim)">持平</span>
+    </div>
+    <div class="probe-grid">
+      <div>
+        <label for="share" class="share-value">两版搜索占比 <span id="shareValue"></span></label>
+        <div class="slider">
+          <div id="band" aria-hidden="true"><span id="divider"></span></div>
+          <input type="range" id="share" min="0" max="100" step="1" value="50" aria-describedby="thresholdInfo snapHint">
+        </div>
+        <div class="limits"><span>0% · 全部推荐</span><span>100% · 全部搜索</span></div>
+        <p id="probeResult" role="status"></p>
+        <p class="help" id="snapHint" hidden></p>
+      </div>
+      <div class="boundary">
+        <strong id="boundaryTitle">两版持平时的搜索占比</strong>
+        <span id="threshold"></span>
+        <p id="thresholdInfo"></p>
+        <div class="probe-actions">
+          <button id="atThreshold" hidden>精确定位到持平点</button>
+          <button id="checkAll" aria-controls="weighting comparison">检验所有共同占比</button>
+        </div>
+      </div>
+    </div>
+  </section>
   <section class="verify" id="verify">
     <h2>检验「新版总体转化率更高」</h2>
     <div class="comparison">
@@ -177,6 +237,8 @@
           <option value="actual">使用各版实际占比</option>
           <option value="old">统一按旧版渠道占比</option>
           <option value="new">统一按新版渠道占比</option>
+          <option value="custom">使用滑块所选占比</option>
+          <option value="all">检验所有共同占比</option>
         </select>
       </label>
       <p id="comparison" aria-live="polite"></p>
@@ -197,7 +259,8 @@
     original: [[81,90], [10,10], [1,10], [18,90]],
     small: [[1,3], [3,8], [5,8], [2,3]],
     fixed: [[81,90], [90,90], [1,10], [2,10]],
-    sensitive: [[4,8], [2,2], [1,2], [0,8]]
+    sensitive: [[4,8], [2,2], [1,2], [0,8]],
+    third: [[1,4], [3,4], [2,4], [1,4]]
   };
   const pairs = [];
   for (const [i, name] of channels.entries()) {
@@ -243,6 +306,88 @@
     return n === 0n ? '持平' : (n > 0n ? '上升 ' : '下降 ') + number([n < 0n ? -n : n,d]) + ' 个百分点';
   }
   const direction = n => n > 0n ? '上升' : n < 0n ? '下降' : '持平';
+  const winner = n => n > 0n ? '新版更高' : n < 0n ? '旧版更高' : '两版持平';
+  const hue = n => n > 0n ? 'var(--equal)' : n < 0n ? '#ff9b8d' : 'var(--dim)';
+  const abs = n => n < 0n ? -n : n;
+  function reduce(n,d) {
+    let a = n, b = d;
+    while (b) [a,b] = [b,a%b];
+    return [n/a,d/a];
+  }
+  let chosen = [1n,2n], threshold = null, comparisons = null;
+  function findThreshold([a,b,c,d]) {
+    // The new-minus-old gap is linear between feed at x=0 and search at x=1.
+    const [f,g] = diff(c,d), [s,t] = diff(a,b);
+    const flat = f === 0n && s === 0n;
+    threshold = flat || f*s > 0n ? null : reduce(abs(f)*t,abs(f)*t+abs(s)*g);
+    byId('threshold').textContent = threshold ? threshold.join('/') : flat ? '全程持平' : '无';
+    byId('atThreshold').hidden = byId('divider').hidden = !threshold;
+    const band = byId('band');
+    band.style.setProperty('--left',hue(f || s));
+    band.style.setProperty('--right',hue(s || f));
+    band.style.setProperty('--split',threshold ? 100*ratio(threshold)+'%' : '50%');
+    let info;
+    if (flat) info = '两个渠道内的新旧转化率都相等，任何占比都不会改变结果。';
+    else if (!threshold) info = '从 0% 到 100%，始终是'+winner(f)+'。';
+    else if (!f) info = '只有搜索占比为 0% 时持平。只要有搜索样本，'+winner(s)+'。';
+    else if (!s) info = '只有搜索占比为 100% 时持平。只要有推荐样本，'+winner(f)+'。';
+    else info = '低于临界点，'+winner(f)+'。高于临界点，'+winner(s)+'。';
+    byId('thresholdInfo').textContent = info;
+  }
+  function allShares([a,b,c,d]) {
+    if (diff(a,b)[0] > 0n && diff(c,d)[0] > 0n) {
+      return '两个渠道的转化率都上升。所有共同占比下（含 0% 和 100%），新版都更高。';
+    }
+    const [n,q] = threshold || [1n,2n];
+    const before = weighted(a,c,n,q-n), after = weighted(b,d,n,q-n);
+    const share = threshold ? threshold.join('/') : '50%';
+    const result = diff(before,after)[0] === 0n
+      ? '两版持平，均为 '+percent(before)
+      : '旧版 '+percent(before)+'，高于新版 '+percent(after);
+    return `主张不成立。共同占比包括 0% 和 100%。反例是两版搜索占比均为 ${share} 时，${result}。`;
+  }
+  function showComparison() {
+    if (!comparisons) return;
+    const {data,actual,old,newer} = comparisons;
+    const [a,b,c,d] = data;
+    const [n,q] = chosen;
+    const left = weighted(a,c,n,q-n), right = weighted(b,d,n,q-n);
+    const gap = diff(left,right)[0];
+    const slider = byId('share');
+    const offStep = n*100n % q !== 0n;
+    slider.value = String((100n*n+q/2n)/q);
+    const shareLabel = chosen.join('/') + '（' + (n*10000n%q ? '约 ' : '') + percent(chosen) + '）';
+    byId('shareValue').textContent = shareLabel;
+    slider.setAttribute('aria-valuetext',shareLabel);
+    byId('band').style.setProperty('--current',100*ratio(chosen)+'%');
+    byId('snapHint').hidden = !offStep;
+    byId('snapHint').textContent = offStep ? '当前按精确分数计算。重新拖动滑块将改用整数百分比。' : '';
+    byId('probeResult').textContent = `旧版 ${percent(left)} → 新版 ${percent(right)}，${winner(gap)}`;
+    const mode = byId('weighting').value;
+    let suffix;
+    if (mode === 'all') {
+      byId('comparison').textContent = allShares(data);
+      suffix = '无论两版采用哪种相同的渠道占比，新版总体转化率都更高。';
+    } else {
+      const [before,after,prefix] = {
+        actual: [...actual,''],
+        old: [...old,'按旧版渠道占比重算，'],
+        new: [...newer,'按新版渠道占比重算，'],
+        custom: [left,right,`假设两版搜索渠道占比均为${chosen.join('/')}，`]
+      }[mode];
+      byId('comparison').textContent = `旧版 ${percent(before)} → 新版 ${percent(after)}，${change(before,after)}`;
+      suffix = prefix+'新版总体转化率更高。';
+    }
+    const claim = channels.map((name,i) => `${name}渠道旧版转化率为${data[i*2].join('/')}，新版为${data[i*2+1].join('/')}。`).join('')+suffix;
+    byId('claim').textContent = claim;
+    byId('command').textContent = `node bin/falsify-skill.mjs --lean "${claim}"`;
+    byId('feedback').textContent = '';
+  }
+  function chooseShare(value) {
+    chosen = value;
+    byId('weighting').value = 'custom';
+    showComparison();
+  }
   function effect(id, [n,d], limit) {
     const el = byId(id);
     const magnitude = n < 0n ? -n : n;
@@ -335,12 +480,16 @@
     });
     byId('feedback').textContent = '';
     byId('error').textContent = errors[0] || '';
-    for (const id of ['sharePanel','math','decomposition','verify']) byId(id).hidden = Boolean(errors.length);
+    for (const id of ['sharePanel','math','decomposition','probe','verify']) byId(id).hidden = Boolean(errors.length);
     if (errors.length) {
       series = [];
+      threshold = comparisons = null;
+      byId('atThreshold').hidden = true;
+      byId('share').removeAttribute('aria-valuetext');
       byId('plot').setAttribute('hidden','');
       byId('headline').textContent = '请先检查输入的计数';
       for (const id of ['within','mix','totalChange','newAtOldShares','oldAtNewShares',
+        'threshold','thresholdInfo','probeResult','shareValue','snapHint',
         'rateFirst','shareFirst','command','claim','comparison','sensitivity']) byId(id).textContent = '';
       return;
     }
@@ -379,15 +528,9 @@
     byId('sensitivity').hidden = atOld === atNew;
     byId('sensitivity').textContent = atOld === atNew ? '' :
       '趋势随参照占比而变。统一用旧版占比时'+atOld+'，统一用新版占比时'+atNew+'。';
-    const [before,after,prefix] = {
-      actual: [oldTotal,newTotal,''],
-      old: [oldTotal,newAtOld,'按旧版渠道占比重算，'],
-      new: [oldAtNew,newTotal,'按新版渠道占比重算，']
-    }[byId('weighting').value];
-    byId('comparison').textContent = `旧版 ${percent(before)} → 新版 ${percent(after)}，${change(before,after)}`;
-    const claim = channels.map((name,i) => `${name}渠道旧版转化率为${data[i*2].join('/')}，新版为${data[i*2+1].join('/')}。`).join('')+prefix+'新版总体转化率更高。';
-    byId('claim').textContent = claim;
-    byId('command').textContent = `node bin/falsify-skill.mjs --lean "${claim}"`;
+    comparisons = {data,actual:[oldTotal,newTotal],old:[oldTotal,newAtOld],newer:[oldAtNew,newTotal]};
+    findThreshold(data);
+    showComparison();
     draw();
   }
   function loadExample(name) {
@@ -402,8 +545,39 @@
     update();
   });
   byId('equal').addEventListener('change',update);
-  byId('weighting').addEventListener('change',update);
+  byId('weighting').addEventListener('change',showComparison);
+  byId('checkAll').addEventListener('click',() => {
+    byId('weighting').value = 'all';
+    showComparison();
+    byId('weighting').focus({preventScroll:true});
+    byId('verify').scrollIntoView({block:'nearest'});
+  });
+  byId('tryThird').addEventListener('click',() => loadExample('third'));
+  byId('share').addEventListener('input',event => chooseShare(reduce(BigInt(event.target.value),100n)));
+  byId('share').addEventListener('click',event => {
+    // Clicking the nearest integer tick can leave the native range value unchanged.
+    if (event.detail && chosen[0]*100n % chosen[1]) chooseShare(reduce(BigInt(event.target.value),100n));
+  });
+  byId('share').addEventListener('keydown',event => {
+    const [n,q] = chosen;
+    if (n*100n % q === 0n) return;
+    if (event.key === 'Home' || event.key === 'End') {
+      event.preventDefault();
+      chooseShare([event.key === 'Home' ? 0n : 1n,1n]);
+      return;
+    }
+    // Move to the adjacent integer tick on either side of an exact fraction.
+    const up = ['ArrowRight','ArrowUp'].includes(event.key);
+    if (up || ['ArrowLeft','ArrowDown'].includes(event.key)) {
+      event.preventDefault();
+      chooseShare(reduce(n*100n/q + (up ? 1n : 0n),100n));
+    }
+  });
+  byId('atThreshold').addEventListener('click',() => {
+    if (threshold) chooseShare(threshold);
+  });
   byId('reset').addEventListener('click',() => {
+    chosen = [1n,2n];
     byId('equal').checked = true;
     byId('weighting').value = 'actual';
     loadExample('original');

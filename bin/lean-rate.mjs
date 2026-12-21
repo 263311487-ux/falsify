@@ -107,6 +107,10 @@ export function renderRate(result, zh = /[\u4e00-\u9fff]/.test(result.input)) {
   } else {
     const messages = {
       'count-too-long': '每个原始计数最多 30 位。',
+      'share-needs-two-channels': '指定共同占比时需要恰好两个渠道。',
+      'unknown-channel': '指定占比的渠道必须在前面的数据中出现。',
+      'invalid-share': '占比须在 0 到 1 之间，分母必须大于零。',
+      'share-too-long': '占比分子和分母各自最多 400 位。',
       'duplicate-channel': '每个渠道只能出现一次。',
       'zero-denominator': '每个样本量都必须大于零。',
       'events-exceed-total': '转化或事件数不能超过样本量。',

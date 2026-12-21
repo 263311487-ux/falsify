@@ -90,6 +90,14 @@ The first command finds a counterexample with just 11 observations per version. 
 
 The observed drop splits into **+10 percentage points within channels and −64 from the traffic mix** under the [symmetric decomposition](docs/decomposition.md). Try the 10-person example in the demo to see why the choice of reference shares can reverse a comparison.
 
+### Where does the comparison flip?
+
+Search improves from 1/4 to 3/4 while Feed falls from 2/4 to 1/4. The new version wins at a common Search share of 34% and loses at 33%. The [exact threshold](docs/thresholds.md) is **1/3**, where both versions convert 5/12. Try a claim over every common mix.
+
+```sh
+node bin/falsify-skill.mjs --lean "Search: old 1/4, new 3/4. Feed: old 2/4, new 1/4. At every common traffic mix, overall conversion was higher in the new version."
+```
+
 ## Install the skill
 
 For this checkout run `node bin/falsify-skill.mjs --install`. It copies the skill, references and worksheet to both `~/.codex/skills/falsify/` and `~/.claude/skills/falsify/`. Existing destinations and symlinked parents cause preflight to stop. For a single agent, copy [SKILL.md](SKILL.md) into its skill directory manually. The [worksheet](templates/thinking-ledger.md) and [reference cards](references/mental-models.md) are optional.

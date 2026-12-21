@@ -1,5 +1,5 @@
 // All rates and changes are signed fractions. Only round at the display boundary.
-function fraction(n, d) {
+export function fraction(n, d) {
   let a = n < 0n ? -n : n, b = d;
   while (b) [a,b] = [b,a % b];
   return [n / a, d / a];

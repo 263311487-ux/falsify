@@ -33,6 +33,7 @@ jobs:
         run: |
           python tests/cohort-oracle.py
           python tests/decomposition-oracle.py
+          python tests/threshold-oracle.py
       - name: Validate historical report provenance
         run: |
           python .github/check_provenance.py
