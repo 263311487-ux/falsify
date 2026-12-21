@@ -77,6 +77,17 @@ node bin/falsify-skill.mjs --lean --against "Group A failure rate was 8/800. Gro
 
 The fields match, but the stated inequality is false. Change `<` to `<=` and the arithmetic becomes true while the translation changes meaning. The checker will stop before calling Lean. See [bilingual templates, examples and the 30-case comparison](docs/claim-alignment.md).
 
+### Can every channel improve while the total falls?
+
+Search goes from 90% to 100% and Feed from 10% to 20%. As Feed grows from 10% to 90% of traffic, the overall rate **drops from 82% to 28%**.
+
+```sh
+node bin/falsify-skill.mjs --lean "Higher conversion in every channel implies higher overall conversion."
+node bin/falsify-skill.mjs --lean "With two channels and unchanged traffic shares, higher conversion in both implies higher overall conversion."
+```
+
+The first command finds a counterexample with just 11 observations per version. The second proves the claim under fixed traffic shares. [Check raw counts for 2–6 channels](docs/cohorts.md) or open the [offline Chinese demo](docs/cohort-demo.html) from a checkout.
+
 ## Install the skill
 
 For this checkout run `node bin/falsify-skill.mjs --install`. It copies the skill, references and worksheet to both `~/.codex/skills/falsify/` and `~/.claude/skills/falsify/`. Existing destinations and symlinked parents cause preflight to stop. For a single agent, copy [SKILL.md](SKILL.md) into its skill directory manually. The [worksheet](templates/thinking-ledger.md) and [reference cards](references/mental-models.md) are optional.

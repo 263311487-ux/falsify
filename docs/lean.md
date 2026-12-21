@@ -2,7 +2,7 @@
 
 [中文说明](#中文说明) · [Standalone Lean proofs](ObservedRates.lean) · [Implementation](../bin/lean-rate.mjs) · [Cases](../evals/rate-cases.json)
 
-For named groups and a proposed translation, start with [source alignment](claim-alignment.md). The bare rate checker below verifies the formula as written.
+For changes across channels, see [pooled conversion, counterexamples and the fixed-share theorem](cohorts.md). For named groups and a proposed translation, start with [source alignment](claim-alignment.md). The bare rate checker below verifies the formula as written.
 
 ## Try a claim
 
@@ -30,7 +30,7 @@ Write `a/b operator c/d` with 1–30 ASCII digits per count, positive denominato
 | ≥ or >= | is at least | 不低于 |
 | > | is higher than | 高于、严格高于 |
 
-Only the two exact universal phrases in the examples trigger counterexample search. Additional qualifiers, causal statements, raw Lean code, conventional percentage changes and free-form descriptions fall outside this grammar. Confirm the normalized formula before applying any result to a decision.
+For bare rates, the exact universal phrases above and below trigger counterexample search. Additional qualifiers, causal statements, raw Lean code, conventional percentage changes and free-form descriptions fall outside this grammar. Confirm the normalized formula before applying any result to a decision.
 
 ## Evidence contract
 
@@ -57,6 +57,8 @@ This is a small, authored smoke test. It has no independent sampling, frozen una
 The [Beyond Compilation study](https://arxiv.org/abs/2606.31002) and [its repository](https://github.com/grenadeComing/beyond-compilation) illustrate why translated mathematical statements also require semantic review. We deliberately expose a small grammar and its normalized output. This checker does not translate arbitrary natural language or measure general autoformalization quality.
 
 ## 中文说明
+
+如要合并多个渠道的转化数据，请查看[辛普森悖论和固定占比定理](cohorts.md#中文示例)。
 
 在独立分支的源码目录运行以下命令。使用官方 Lean 4.24.0，可通过环境变量 `FALSIFY_LEAN` 指向可信的本地可执行文件。普通教练无需安装 Lean。
 

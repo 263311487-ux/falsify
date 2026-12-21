@@ -8,6 +8,8 @@ Run `npm run eval:alignment` with Lean 4.24.0 to [compare labeled translations w
 
 | Command | Scope |
 |---|---|
+| `python tests/cohort-oracle.py` | Cross-check 648 [channel tables and claims](../docs/cohorts.md) with exact fractions. |
+| `npm run test:lean` | Run the real Lean checks for comparisons, translations and channel tables. |
 | `npm run eval:paired` | Replay the [15-task pilot](paired/README.md) against an explicit answer key. |
 | `npm run eval:check` | Parse all 28 prompts, modes, rubric and skill offline. No model scores. |
 | `npm test` | CLI behavior, heuristic tests, simulated reviews and paired scoring. |

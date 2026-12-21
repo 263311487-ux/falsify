@@ -29,6 +29,8 @@ jobs:
         run: grep -q "npx skills add" README.md && echo "README install OK"
       - name: Deterministic core and CLI regression tests
         run: npm test
+      - name: Cross-check pooled rates with Python fractions
+        run: python tests/cohort-oracle.py
       - name: Validate historical report provenance
         run: |
           python .github/check_provenance.py

@@ -75,6 +75,17 @@ node bin/falsify-skill.mjs --lean --against "A组失败率为8/800，B组失败�
 
 两边都是 1%。写成 `<` 忠实表达了原句，Lean 会反驳这条主张。写成 `<=` 则改变了原意，程序会在调用 Lean 前指出比较关系不符。[查看中英文模板和 30 例测试](docs/claim-alignment.md#中文示例)。
 
+### 两个渠道都在涨，总体呢？
+
+搜索的转化率从 90% 升到 100%，推荐从 10% 升到 20%。推荐渠道的流量占比却从 10% 升到 90%，实际总体从 **82% 降到 28%**。
+
+```sh
+node bin/falsify-skill.mjs --lean "每个渠道的转化率都提高了，总体转化率就一定提高。"
+node bin/falsify-skill.mjs --lean "两个渠道的流量占比不变时，各渠道转化率都提高，总体转化率就一定提高。"
+```
+
+第一句能找到每版仅 11 人的反例。第二句加上占比不变的条件，Lean 可以证明结论。[打开离线演示](docs/cohort-demo.html)可修改数据，[核验自己的原始计数](docs/cohorts.md#中文示例)支持 2 至 6 个渠道。
+
 ## 安装给智能体
 
 在源码目录运行 `node bin/falsify-skill.mjs --install`，会把技能、参考卡和模板分别安装到 Codex 和 Claude Code 的个人技能目录。遇到已有目标目录或指向其他位置的符号链接，程序会在写入前停止。

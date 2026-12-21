@@ -1,5 +1,6 @@
 // Optional, closed grammar. Only decimal digits and fixed tokens reach Lean.
 import { spawnSync } from 'node:child_process';
+import { cohortPlan, renderCohorts } from './cohorts.mjs';
 
 const comparisons = new Map([
   ['<', '<'], ['is lower than', '<'], ['低于', '<'], ['严格低于', '<'],
@@ -38,7 +39,9 @@ function counterexample() {
 }
 
 export function formalize(input) {
-  if (typeof input !== 'string' || input.length > 256) return { reason: 'unsupported-claim' };
+  if (typeof input !== 'string' || input.length > 1536) return { reason: 'unsupported-claim' };
+  if (/渠道|conversion/i.test(input)) return cohortPlan(input, source);
+  if (input.length > 256) return { reason: 'unsupported-claim' };
   const text = input.trim().toLowerCase().replace(/[ \t]+/g, ' ');
   if (general.includes(text)) return counterexample();
   const match = /^([0-9]+)\/([0-9]+) *([a-z]+(?: [a-z]+)*|[\u4e00-\u9fff]+|<=|>=|[<=>≤≥]) *([0-9]+)\/([0-9]+)$/u.exec(text);
@@ -64,8 +67,10 @@ export function formalize(input) {
 }
 
 export function verifyRate(input, run = spawnSync) {
-  const { candidate, reason, ...plan } = formalize(input);
+  const { candidate, reason, evidence, ...plan } = formalize(input);
   const report = { input, scope, ...plan, verdict: 'deferred', checked: false };
+  if (evidence || plan.kind === 'fixed-mix') report.scope =
+    'Assumes disjoint, exhaustive channels and consistent conversion definitions. ' + scope;
   if (reason) return { ...report, reason };
   // The executable is chosen by the local operator, never by a claim.
   const lean = process.env.FALSIFY_LEAN || 'lean';
@@ -81,14 +86,16 @@ export function verifyRate(input, run = spawnSync) {
   const expected = "'" + theorem + "' does not depend on any axioms";
   if (proc.stderr.trim() || proc.stdout.trim() !== expected)
     return { ...report, reason: 'unexpected-lean-output' };
-  return { ...report, verdict: candidate, checked: true, audit: expected };
+  return { ...report, ...evidence, verdict: candidate, checked: true, audit: expected };
 }
 
 export function renderRate(result, zh = /[\u4e00-\u9fff]/.test(result.input)) {
   const label = zh ? { proved: '已证明', refuted: '已反驳', deferred: '暂缓判断' }[result.verdict]
     : result.verdict.toUpperCase();
   const lines = ['Lean 4 · ' + label];
-  if (result.formula) lines.push(zh && result.kind === 'universal' ? general[1] : result.formula);
+  const cohorts = ['cohorts', 'cohort-counterexample', 'fixed-mix'].includes(result.kind);
+  if (cohorts) lines.push(...renderCohorts(result, zh));
+  else if (result.formula) lines.push(zh && result.kind === 'universal' ? general[1] : result.formula);
   if (result.checked) {
     if (result.witness) lines.push((zh ? '反例 · ' : 'Counterexample · ') + result.witness.replace('despite', zh ? '尽管' : 'despite'));
     if (result.crossProducts) {
@@ -98,12 +105,19 @@ export function renderRate(result, zh = /[\u4e00-\u9fff]/.test(result.input)) {
     }
     lines.push(zh ? '证明不依赖额外公理。' : result.audit);
   } else {
-    lines.push(result.reason);
+    const messages = {
+      'count-too-long': '每个原始计数最多 30 位。',
+      'duplicate-channel': '每个渠道只能出现一次。',
+      'zero-denominator': '每个样本量都必须大于零。',
+      'events-exceed-total': '转化或事件数不能超过样本量。',
+    };
+    lines.push(zh && messages[result.reason] ? messages[result.reason] : result.reason);
     if (result.reason === 'unsupported-claim')
-      lines.push(zh ? '仅接受明确的发生率比较，例如 8/800 低于 10/1000。' : 'Try an explicit comparison such as 8/800 < 10/1000.');
+      lines.push(zh ? '请用明确的比例比较或完整的渠道模板。简单示例为 8/800 低于 10/1000。' : 'Try an explicit comparison such as 8/800 < 10/1000.');
     if (result.reason === 'lean-unavailable')
       lines.push(zh ? '请指定本机 Lean 4 路径 FALSIFY_LEAN。' : 'Set FALSIFY_LEAN to a local Lean 4 executable.');
   }
-  lines.push(zh ? '仅核验给定数字的算术关系。数据来源、因果关系和外推需另行核实。' : result.scope);
+  if (cohorts && zh) lines.push('假设渠道不重叠、覆盖全部样本且转化口径一致。');
+  lines.push(zh ? '仅核验算术关系。数据来源、因果关系和外推需另行核实。' : result.scope);
   return lines.join('\n');
 }
