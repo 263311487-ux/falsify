@@ -4,6 +4,8 @@
 
 For changes across channels, see [pooled conversion, counterexamples and the fixed-share theorem](cohorts.md). For named groups and a proposed translation, start with [source alignment](claim-alignment.md). The bare rate checker below verifies the formula as written.
 
+For a report or CI job see [marked comparisons](report.md). Add `--check` to fail on a false ratio comparison. This page describes standalone Lean exit codes.
+
 ## Try a claim
 
 Use Node.js 16+ and a trusted local [Lean 4.24.0 release](https://github.com/leanprover/lean4/releases/tag/v4.24.0). Put the executable on PATH as `lean` or set `FALSIFY_LEAN` to its absolute path. Check `lean --version` first. If using elan, select an installed toolchain to avoid its automatic download. No Mathlib, model key or npm dependency is required. The default coach and Markdown skill run without Lean.
@@ -57,6 +59,8 @@ This is a small, authored smoke test. It has no independent sampling, frozen una
 The [Beyond Compilation study](https://arxiv.org/abs/2606.31002) and [its repository](https://github.com/grenadeComing/beyond-compilation) illustrate why translated mathematical statements also require semantic review. We deliberately expose a small grammar and its normalized output. This checker does not translate arbitrary natural language or measure general autoformalization quality.
 
 ## 中文说明
+
+要在自动检查中拦下错误的比例判断，请看[周报检查](report.md#中文)。本页的退出码适用于单独运行的 Lean 模式。
 
 如要合并多个渠道的转化数据，请查看[辛普森悖论和固定占比定理](cohorts.md#中文示例)。
 

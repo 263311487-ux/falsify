@@ -42,7 +42,10 @@ try {
   run(process.execPath,[join(installed,'tests/decomposition.mjs')]);
   run(process.execPath,[join(installed,'tests/threshold.mjs')]);
   run(process.execPath,[join(installed,'tests/weights.mjs')]);
-  for (const file of ['bin/WeightBounds.lean','tests/weights-oracle.py','docs/mix-lab.html','docs/weights.md',
+  run(process.execPath,[join(installed,'tests/report.mjs')]);
+  const report = JSON.parse(run(executable,[...pre,'--check','--json','8/800 = 10/1000']));
+  assert.equal(report.status, 'pass');
+  for (const file of ['docs/report-demo.html','docs/report.md','docs/example-report.md','bin/WeightBounds.lean','tests/weights-oracle.py','docs/mix-lab.html','docs/weights.md',
     'docs/ExampleFloor.lean',
     'bin/MixThreshold.lean','tests/threshold-oracle.py','docs/cohort-demo.html','docs/FixedMix.lean','tests/cohort-oracle.py',
     'docs/RateDecomposition.lean','tests/decomposition-oracle.py'])

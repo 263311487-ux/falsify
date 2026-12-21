@@ -4,6 +4,7 @@
 //   falsify-skill "<claim>"          → analyze one claim
 //   falsify-skill --json "<claim>"   → machine-readable analysis
 //   falsify-skill --install          → install SKILL.md into agent skill directories
+//   falsify-skill --check           → check an assertion or marked report on stdin
 //   falsify-skill --demo             → run through the built-in examples
 
 import { mkdirSync, copyFileSync, readFileSync, lstatSync, readdirSync } from "node:fs";
@@ -142,7 +143,7 @@ async function interactive() {
   }
 }
 
-const HELP = "Usage: falsify-skill [--json] [--no-color] [--] <claim>\n  Omit claim to read stdin (or interactive terminal).\n  --lean     Check rates or channel totals with local Lean 4. Supports --json.\n             See docs/cohorts.md for tables and docs/thresholds.md for common shares.\n             See docs/weights.md for minimum shares across 2-6 channels.\n  --against <statement>  Check a labeled translation against the original text before --lean.\n  --demo     Local examples, no API key\n  --install  Install skill + resources; refuses existing destinations\n  --help     Show this help";
+const HELP = "Usage: falsify-skill [--json] [--no-color] [--] <claim>\n  Omit claim to read stdin (or interactive terminal).\n  --check    Check a proportion or marked report on stdin. Add --lean for proofs.\n             Example: falsify-skill --check \"8/800 < 10/1000\". See docs/report.md.\n  --lean     Check rates or channel totals with local Lean 4. Supports --json.\n             See docs/cohorts.md for tables and docs/thresholds.md for common shares.\n             See docs/weights.md for minimum shares across 2-6 channels.\n  --against <statement>  Check a labeled translation against the original text before --lean.\n  --demo     Local examples, no API key\n  --install  Install skill + resources; refuses existing destinations\n  --help     Show this help";
 async function main() {
   const flags = new Set(), words = [];
   let literal = false, statement;
@@ -157,12 +158,14 @@ async function main() {
     }
     if (arg === "--" && !literal) { literal = true; continue; }
     if (!literal && arg.startsWith("--")) {
-      if (!["--help", "--json", "--install", "--demo", "--no-color", "--lean"].includes(arg)) throw new Error("Unknown option: " + arg);
+      if (!["--help", "--json", "--install", "--demo", "--no-color", "--lean", "--check"].includes(arg)) throw new Error("Unknown option: " + arg);
       flags.add(arg);
     } else words.push(arg);
   }
   if (statement !== undefined && !flags.has("--lean")) throw new Error("--against requires --lean");
   const modes = ["--help", "--json", "--install", "--demo"].filter(f => flags.has(f));
+  if (flags.has("--check") && (statement !== undefined || modes.some(f => f !== "--json")))
+    throw new Error("--check accepts only --lean, --json and --no-color");
   if (flags.has("--lean") && modes.some(f => f !== "--json")) throw new Error("--lean accepts only --json and --no-color");
   if (modes.length > 1) throw new Error("Choose only one of --help, --json, --install, --demo");
   if (modes.some(f => f !== "--json") && words.length) throw new Error("This option does not accept a claim");
@@ -170,6 +173,24 @@ async function main() {
   if (flags.has("--install")) { install(); return; }
   if (flags.has("--demo")) {
     for (const claim of ["接口延迟升到 200ms，显然是缓存失效了。", "The new feature is definitely working", "API 肯定能扛住 10 万并发请求。"]) console.log(render(checkClaim(claim)));
+    return;
+  }
+  if (flags.has("--check")) {
+    const { byteLimit, checkReport, renderReport } = await import("./report.mjs");
+    let text = words.join(" ");
+    if (!words.length && !process.stdin.isTTY) {
+      process.stdin.setEncoding("utf8");
+      let size = 0;
+      for await (const chunk of process.stdin) {
+        text += chunk;
+        size += Buffer.byteLength(chunk);
+        if (size > byteLimit) break;
+      }
+    }
+    const verify = flags.has("--lean") ? (await import("./lean-rate.mjs")).verifyRate : undefined;
+    const report = checkReport(text, verify);
+    console.log(flags.has("--json") ? JSON.stringify(report, null, 2) : renderReport(report, /[\u4e00-\u9fff]/.test(text)));
+    process.exitCode = { pass: 0, fail: 1, incomplete: 2 }[report.status];
     return;
   }
   let claim = words.join(" ").trim();

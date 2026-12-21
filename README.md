@@ -1,13 +1,39 @@
 # falsify
 
-**Falsify before you believe.** A single Markdown skill for AI agents. It asks what could change a conclusion, checks the evidence and makes uncertainty visible.
+**Falsify before you believe.** Give your AI agent a [single Markdown skill](SKILL.md) for challenging claims. Check the numbers in its report with a local command.
 
-[简体中文](README.zh-CN.md) · [Protocol](SKILL.md) · [Research](docs/research.md) · [Evaluations](evals/README.md) · [Changelog](CHANGELOG.md)
+[简体中文](README.zh-CN.md) · [Install the skill](#install-the-skill) · [Report checks](docs/report.md) · [Research](docs/research.md) · [Evaluations](evals/README.md) · [Changelog](CHANGELOG.md)
 
-> **The Iron Law**
-> No verdict without a falsifiable hypothesis.
+## “Failures fell from 10 to 8. The failure rate improved.”
 
-## A check you can actually run
+Requests also fell from 1,000 to 800. **Both rates are 1%.** Catch the error before publishing.
+
+```sh
+node bin/falsify-skill.mjs --check "8/800 < 10/1000"
+```
+
+```text
+Line 1 · FAIL · 8/800 < 10/1000  Actual · 8/800 = 10/1000
+```
+
+Change `<` to `=` and it passes. No key, model or Lean installation required.
+
+| What you want | Start here |
+|---|---|
+| Try it in a browser | [Download the offline editor](https://github.com/263311487-ux/falsify/raw/refs/heads/feature/report-checks/docs/report-demo.html), open it locally and select English. |
+| Check a report before merging | [Download this branch](https://github.com/263311487-ux/falsify/archive/refs/heads/feature/report-checks.zip), extract it and run the command above with Node.js 16+. [Mark comparisons in Markdown](docs/report.md) for CI. |
+| Challenge an explanation | Give your agent [SKILL.md](SKILL.md) and ask “What single observation would change this diagnosis?” |
+| Verify a proof | Add `--lean --json` to `--check` with [Lean 4.24.0](docs/lean.md). |
+
+This preview is separate from the published 0.9.2 coach. Only marked arithmetic is checked in a document. Reviewers still need to check the words, missing claims and data sources.
+
+## Install the skill
+
+Run `node bin/falsify-skill.mjs --install` from this checkout. Keep the checkout for CLI use. The installer copies the skill, references and worksheet to both `~/.codex/skills/falsify/` and `~/.claude/skills/falsify/`. Existing destinations and symlinked parents cause preflight to stop. For a single agent, copy [SKILL.md](SKILL.md) into its skill directory manually. The [worksheet](templates/thinking-ledger.md) and [reference cards](references/mental-models.md) are optional.
+
+For the default GitHub branch use `npx skills add 263311487-ux/falsify`. Then try “Challenge my thinking. What result would change this recommendation?”
+
+## What would rule out a cache bug?
 
 "The cache is definitely serving the old price." Try the same item, region and snapshot through two routes. Verify that the second route really bypasses the cache.
 
@@ -19,7 +45,9 @@
 
 This worked example illustrates the protocol. No test was run on your service.
 
-## Try the local coach
+<details>
+<summary>Optional coach for free-form claims</summary>
+
 
 Node.js 16+ runs the offline tools without dependencies. From a checkout of this version, run
 
@@ -58,6 +86,8 @@ The coach recognizes words and suggests checks. It has no model and does not exe
 
 In JSON, check `stagesApplicable` before showing the checklist. The legacy fields `fiveStages` and `missingCount` are unfilled placeholders, never a quality score. Keyword matching can miss context, negation and urgency. The agent decides when clarification is necessary.
 
+</details>
+
 ## Optional Lean 4 check
 
 Did fewer failures imply a lower failure rate? With Lean 4.24.0 available, run
@@ -67,7 +97,7 @@ node bin/falsify-skill.mjs --lean "8/800 is lower than 10/1000"
 node bin/falsify-skill.mjs --lean "fewer events imply a lower rate"
 ```
 
-Both rates in the first example are 1%. The second command searches for a counterexample and checks it with Lean. Add `--json` to inspect the generated proof. Missing tools, invalid totals and unsupported claims defer the verdict. [Supported inputs and limits](docs/lean.md) · [Check the proofs](docs/ObservedRates.lean)
+With standalone `--lean`, both proved and refuted results exit 0. For CI, use `--check` to fail on a false comparison. Both rates in the first example are 1%. The second command searches for a counterexample and checks it with Lean. Add `--json` to inspect the generated proof. Missing tools, invalid totals and unsupported claims defer the verdict. [Supported inputs and limits](docs/lean.md) · [Check the proofs](docs/ObservedRates.lean)
 
 ### Did the translation preserve the claim?
 
@@ -101,12 +131,6 @@ node bin/falsify-skill.mjs --lean "Search: old 1/4, new 3/4. Feed: old 2/4, new 
 ### Does a minimum share guarantee improvement?
 
 In the [three-channel experiment](docs/mix-lab.html), Search gains 40 percentage points, Feed gains 10 and Ads loses 10. With a 10% floor, assigning 80% to Ads gives **54% → 51%**. Raise the floor to 20% and the smallest gain is **4 percentage points**. [Check all allowed mixes for 2–6 channels](docs/weights.md) with Lean or open the HTML file locally to change the counts.
-
-## Install the skill
-
-For this checkout run `node bin/falsify-skill.mjs --install`. It copies the skill, references and worksheet to both `~/.codex/skills/falsify/` and `~/.claude/skills/falsify/`. Existing destinations and symlinked parents cause preflight to stop. For a single agent, copy [SKILL.md](SKILL.md) into its skill directory manually. The [worksheet](templates/thinking-ledger.md) and [reference cards](references/mental-models.md) are optional.
-
-For the default GitHub branch use `npx skills add 263311487-ux/falsify`. Then try “Challenge my thinking. What result would change this recommendation?”
 
 ## What changes in an answer?
 

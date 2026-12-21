@@ -9,6 +9,8 @@
 
 ## 0.10.0 (unreleased)
 
+- Check a single proportion comparison or marked Markdown report with `--check`. Get line numbers and distinct exit codes for false claims and incomplete checks. Include an offline bilingual editor. Add `--lean --json` for replayable evidence.
+
 - Verify minimum and maximum changes over common traffic mixes for 2–6 channels, including a minimum share per channel. Show the mixes attaining each bound and reject infeasible floors. Add an offline three-channel experiment and independent exact-fraction tests.
 
 - Find exact break-even shares for two channels. Check one hypothetical distribution or every common rational mix with Lean, return a counterexample on refutation and explore the threshold offline.

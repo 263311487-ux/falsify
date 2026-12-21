@@ -1,14 +1,8 @@
 // Optional, closed grammar. Only decimal digits and fixed tokens reach Lean.
 import { spawnSync } from 'node:child_process';
 import { cohortPlan, renderCohorts } from './cohorts.mjs';
+import { compareRates } from './observed.mjs';
 
-const comparisons = new Map([
-  ['<', '<'], ['is lower than', '<'], ['低于', '<'], ['严格低于', '<'],
-  ['<=', '≤'], ['≤', '≤'], ['is at most', '≤'], ['不高于', '≤'],
-  ['=', '='], ['is equal to', '='], ['等于', '='],
-  ['>=', '≥'], ['≥', '≥'], ['is at least', '≥'], ['不低于', '≥'],
-  ['>', '>'], ['is higher than', '>'], ['高于', '>'], ['严格高于', '>'],
-]);
 const general = ['fewer events imply a lower rate', '次数更少就意味着发生率更低'];
 const theorem = 'falsify_checked';
 const scope = 'Only the stated arithmetic. Data provenance, causation and generalization require separate checks.';
@@ -44,24 +38,15 @@ export function formalize(input) {
   if (input.length > 256) return { reason: 'unsupported-claim' };
   const text = input.trim().toLowerCase().replace(/[ \t]+/g, ' ');
   if (general.includes(text)) return counterexample();
-  const match = /^([0-9]+)\/([0-9]+) *([a-z]+(?: [a-z]+)*|[\u4e00-\u9fff]+|<=|>=|[<=>≤≥]) *([0-9]+)\/([0-9]+)$/u.exec(text);
-  const op = comparisons.get(match?.[3]);
-  if (!op) return { reason: 'unsupported-claim' };
-  const counts = [match[1], match[2], match[4], match[5]];
-  if (counts.some(n => n.length > 30)) return { reason: 'count-too-long' };
-  const [a,b,c,d] = counts.map(BigInt);
-  if (!b || !d) return { reason: 'zero-denominator' };
-  if (a > b || c > d) return { reason: 'events-exceed-total' };
-  const left = a * d, right = c * b;
-  const holds = { '<': left < right, '≤': left <= right, '=': left === right,
-    '≥': left >= right, '>': left > right }[op];
+  const exact = compareRates(input);
+  if (exact.reason) return exact;
+  const { counts: [a,b,c,d], op, holds, formula, crossProducts } = exact;
   const comparison = a + ' * ' + d + ' ' + op + ' ' + c + ' * ' + b;
   const goal = (holds ? '' : '¬ ') + '(' + comparison + ')';
   const bounds = '0 < ' + b + ' ∧ ' + a + ' ≤ ' + b + ' ∧ 0 < ' + d + ' ∧ ' + c + ' ≤ ' + d;
   return {
     kind: 'observed', candidate: holds ? 'proved' : 'refuted',
-    formula: a + '/' + b + ' ' + op + ' ' + c + '/' + d,
-    crossProducts: { left: String(left), right: String(right) },
+    formula, crossProducts,
     source: source(bounds + ' ∧ ' + goal, 'decide'),
   };
 }

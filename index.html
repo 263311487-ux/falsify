@@ -31,7 +31,9 @@ a{color:var(--accent);text-decoration:none}
 a:hover{text-decoration:underline}
 
 /* ── hero ─────────────────────────── */
-.hero{position:relative;padding:72px 0 56px;text-align:center}
+.hero{position:relative;padding:72px 20px 40px;text-align:center}
+.hero .sec-sub{max-width:620px;margin:18px auto 0;text-wrap:balance}
+.hero .lead{text-wrap:balance}
 .hero::before{content:"";position:absolute;inset:-20% -20% 0;z-index:0;
   background:
     radial-gradient(600px 300px at 50% 0%,rgba(77,163,255,.14),transparent 70%),
@@ -46,14 +48,9 @@ a:hover{text-decoration:underline}
 .logo-name{font-size:17px;font-weight:700;letter-spacing:.4px}
 .logo-sub{font-size:12px;color:var(--dim)}
 .hero .en{display:block;font-size:14px;font-weight:600;letter-spacing:4px;color:var(--accent);text-transform:uppercase;margin-bottom:16px}
-.hero h1{font-size:clamp(34px,6vw,58px);font-weight:800;line-height:1.18;letter-spacing:-1.5px;margin-bottom:18px}
+.hero h1{font-size:clamp(30px,8.4vw,58px);font-weight:800;line-height:1.18;letter-spacing:-1.5px;margin-bottom:18px}
 .hero h1 .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero .lead{font-size:17px;color:var(--dim);max-width:680px;margin:0 auto 30px}
-.iron{display:inline-block;background:var(--panel);border:1px solid var(--line);
-  border-left:3px solid var(--accent);border-radius:10px;padding:14px 26px;
-  font-family:var(--mono);font-size:14px;color:var(--ink);margin-bottom:34px}
-.iron b{color:var(--accent)}
-.iron .zh{color:var(--dim)}
 .btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
 .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 26px;border-radius:10px;font-size:15px;font-weight:600;
   transition:transform .15s,box-shadow .15s,background .15s}
@@ -61,8 +58,6 @@ a:hover{text-decoration:underline}
 .btn-primary{background:var(--grad);color:#04121a;box-shadow:0 6px 22px rgba(77,163,255,.3)}
 .btn-ghost{background:var(--panel);color:var(--ink);border:1px solid var(--line2)}
 .btn-ghost:hover{background:var(--panel2)}
-.pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:30px}
-.pill{font-size:12.5px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:5px 14px}
 .pill b{color:var(--ink);font-weight:600}
 
 /* ── section ──────────────────────── */
@@ -192,7 +187,10 @@ h2{font-size:clamp(24px,3.4vw,32px);font-weight:800;letter-spacing:-.5px;margin-
   .stage-flow{grid-template-columns:repeat(2,1fr)}
   .stats{grid-template-columns:repeat(2,1fr)}
   .quotes{grid-template-columns:1fr}
-  .hero{padding:48px 0 40px}
+  .hero{padding:44px 18px 32px}
+  .hero .btns{gap:10px}
+  .hero .btn{padding:10px 15px}
+  .hero .btn-primary{width:100%;max-width:330px;justify-content:center}
 }
 @media (max-width:480px){
   .stage-flow{grid-template-columns:1fr}
@@ -210,21 +208,14 @@ h2{font-size:clamp(24px,3.4vw,32px);font-weight:800;letter-spacing:-.5px;margin-
     </div>
   </div>
   <span class="en">Falsify before you believe</span>
-  <h1>先证伪，再相信。<br>先标不确定，再下结论。<br><span class="grad">没有可证伪的假设，就没有结论。</span></h1>
-  <p class="lead">falsify 是一个单 Markdown 技能，给任何 AI 智能体装上五段式科学思维协议：<b>公理 → 假设 → 对抗 → 验证 → 收束</b>。它提醒智能体检验自信结论，适用于能读取技能文件的智能体。</p>
-  <div class="iron"><b>NO VERDICT WITHOUT A FALSIFIABLE HYPOTHESIS.</b><br><span class="zh">没有可证伪的假设，就没有结论。</span></div>
+  <h1>失败次数少了，<br><span class="grad">失败率就下降了吗？</span></h1>
+  <p class="lead">上周 1,000 次请求失败 10 次，本周 800 次失败 8 次。<b>两周都是 1%。</b> 用 falsify 在发布前检查报告中的比例，或让智能体指出哪条证据能改变结论。</p>
   <div class="btns">
-    <a class="btn btn-primary" href="https://github.com/263311487-ux/falsify">GitHub 仓库 ↗</a>
-    <a class="btn btn-ghost" href="https://github.com/263311487-ux/falsify/blob/main/SKILL.md">阅读协议</a>
-    <a class="btn btn-ghost" href="https://github.com/263311487-ux/falsify/releases">已发布版本</a>
+    <a class="btn btn-primary" href="docs/report-demo.html">试着改一份周报 →</a>
+    <a class="btn btn-ghost" href="docs/mix-lab.html">寻找渠道反例</a>
+    <a class="btn btn-ghost" href="https://github.com/263311487-ux/falsify/tree/feature/report-checks">查看源码 ↗</a>
   </div>
-  <div class="pills">
-    <span class="pill">⚡ 5 阶段协议</span>
-    <span class="pill">🧪 28 个历史评测用例</span>
-    <span class="pill">🔎 逐条核对证据</span>
-    <span class="pill">📦 npm · skills.sh 一键安装</span>
-    <span class="pill">🧩 单文件协议</span>
-  </div>
+  <p class="sec-sub">浏览器在本地验算标记内的比例，无需密钥。正文和数据来源仍需人工核对。</p>
 </div>
 
 <section>
@@ -289,7 +280,7 @@ h2{font-size:clamp(24px,3.4vw,32px);font-weight:800;letter-spacing:-.5px;margin-
 
 <section style="padding-top:0">
   <div class="wrap">
-    <div class="sec-label">Evidence</div><p>历史记录缺少对照组。新版另有 15 道判断题，可在源码目录运行 <code>npm run eval:paired</code> 回放。<a href="https://github.com/263311487-ux/falsify/blob/main/evals/provenance.json">报告溯源</a> · <a href="https://github.com/263311487-ux/falsify/blob/main/docs/failure-cases.md">失败案例与限制</a></p>
+    <div class="sec-label">Evidence</div><p>历史记录缺少对照组。另一次 15 题配对试验中，两组都答对全部题目，未观察到增益。可在源码目录运行 <code>npm run eval:paired</code> 回放。<a href="https://github.com/263311487-ux/falsify/blob/feature/report-checks/evals/provenance.json">报告溯源</a> · <a href="https://github.com/263311487-ux/falsify/blob/feature/report-checks/docs/failure-cases.md">失败案例与限制</a></p>
     <h2>历史评测记录</h2>
     <p class="sec-sub">历史开发评测关联 v0.8.3：报告头为 2026-08-26、文件名为 2026-08-27，日期差异未解决。以下为作者报告，不是正确性保证。</p>
     <div class="stats">
@@ -335,18 +326,18 @@ h2{font-size:clamp(24px,3.4vw,32px);font-weight:800;letter-spacing:-.5px;margin-
 <section style="padding-top:0">
   <div class="wrap">
     <div class="sec-label">Install</div>
-    <h2>30 秒装好</h2>
-    <p class="sec-sub">一个 Markdown 文件，零依赖。它不会运行脚本、不访问网络、不碰凭据——只是改变智能体「如何下结论」。</p>
+    <h2>选择使用方式</h2>
+    <p class="sec-sub">安装技能后，智能体能阅读检查步骤。周报检查和 Lean 核验是单独的工具，可<a href="https://github.com/263311487-ux/falsify/archive/refs/heads/feature/report-checks.zip">下载开发分支</a>后在本地运行。</p>
     <div class="install-grid">
       <div class="install">
         <h3>skills.sh 一键安装</h3>
         <div class="cmd"><span class="c">$</span> npx skills add 263311487-ux/falsify</div>
-        <div class="hint">自动安装到 Codex / Claude Code / Cursor / Gemini CLI 等</div>
+        <div class="hint">从 GitHub 默认分支安装技能，按提示选择目标平台。</div>
       </div>
       <div class="install">
         <h3>npm · 证伪教练</h3>
         <div class="cmd"><span class="c">$</span> npx falsify-skill "这个慢查询显然是缓存的问题"</div>
-        <div class="hint">npm 包本身就是证伪教练——粘一句结论即跑五段检查，无需装进 agent（支持 <code>--json</code> / 管道 / 交互）。<br>装进 agent：<code>npx falsify-skill --install</code></div>
+        <div class="hint">已发布的 0.9.2 版提供教练提示。安装到智能体可运行 <code>npx falsify-skill --install</code></div>
       </div>
     </div>
   </div>
@@ -356,7 +347,7 @@ h2{font-size:clamp(24px,3.4vw,32px);font-weight:800;letter-spacing:-.5px;margin-
   <div class="wrap">
     <div class="sec-label">Grounded</div>
     <h2>从哪来</h2>
-    <p class="sec-sub"><a href="https://github.com/263311487-ux/falsify/blob/main/docs/research.md">研究笔记</a>整理了相关论文、开源实现及其适用范围。以下为要点摘录。</p>
+    <p class="sec-sub"><a href="https://github.com/263311487-ux/falsify/blob/feature/report-checks/docs/research.md">研究笔记</a>整理了相关论文、开源实现及其适用范围。以下为要点摘录。</p>
     <div class="quotes">
       <div class="quote">「如果写不出什么能证明你错了，你就不被允许下结论。一个自信却没有证伪路径的回答不是答案——是穿着白大褂的猜测。」<span class="src">Iron Law · SKILL.md</span></div>
       <div class="quote">「结构 ≠ 真相：一张完美的论证图证明不了什么，如果它的前提是假的——要验证承重前提本身，而不是只验证逻辑。」<span class="src">Argument Mapping · references/</span></div>
@@ -368,7 +359,7 @@ h2{font-size:clamp(24px,3.4vw,32px);font-weight:800;letter-spacing:-.5px;margin-
 <div class="wrap">
   <div class="foot">
     <span>falsify · MIT License · npm: falsify-skill</span>
-    <span><a href="https://github.com/263311487-ux/falsify">GitHub</a> · <a href="https://github.com/263311487-ux/falsify/blob/main/evals/cases.md">Evals</a> · <a href="https://263311487-ux.github.io/falsify/">Home</a></span>
+    <span><a href="https://github.com/263311487-ux/falsify">GitHub</a> · <a href="https://github.com/263311487-ux/falsify/blob/feature/report-checks/evals/cases.md">Evals</a> · <a href="https://263311487-ux.github.io/falsify/">Home</a></span>
   </div>
 </div>
 

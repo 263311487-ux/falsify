@@ -1,10 +1,37 @@
 # falsify · 先证伪，再相信
 
-一份可以独立使用的 Markdown 技能。让智能体在下结论前说清楚，什么观察能改变判断，实际查到了什么，还有哪些事不能确定。
+用[一份 Markdown 技能](SKILL.md)让智能体主动寻找反例。用一条本地命令，核对它写进报告的数字。
 
-[English](README.md) · [完整协议](SKILL.md) · [调研依据](docs/research.md) · [评测说明](evals/README.md) · [更新记录](CHANGELOG.md)
+[English](README.md) · [安装给智能体](#安装给智能体) · [周报检查](docs/report.md#中文) · [调研依据](docs/research.md) · [评测说明](evals/README.md) · [更新记录](CHANGELOG.md)
 
-> **没有可证伪的假设，就没有结论。**
+## “失败从 10 次降到 8 次，失败率改善了。”
+
+请求数也从 1,000 次降到 800 次。**两期失败率都是 1%。** 发周报前，先查一下这句判断。
+
+```sh
+node bin/falsify-skill.mjs --check "8/800 低于 10/1000"
+```
+
+```text
+第 1 行 · 不成立 · 8/800 < 10/1000  实际为 8/800 = 10/1000
+```
+
+把“低于”改成“等于”就能通过。无需模型、密钥或 Lean。
+
+| 想做什么 | 从这里开始 |
+|---|---|
+| 直接试用 | [下载双语检查页](https://github.com/263311487-ux/falsify/raw/refs/heads/feature/report-checks/docs/report-demo.html)，保存后在浏览器打开，数据留在本机。 |
+| 合并前检查报告 | [下载本分支](https://github.com/263311487-ux/falsify/archive/refs/heads/feature/report-checks.zip)，解压后在源码目录用 Node.js 16+ 运行上面的命令。可以[在 Markdown 中标注比较式](docs/report.md#中文)并接入自动检查。 |
+| 质疑一个解释 | 把 [SKILL.md](SKILL.md) 交给智能体，问“哪一条观察最可能改变这次诊断？” |
+| 复核证明 | 配置 [Lean 4.24.0](docs/lean.md#中文说明) 后，在 `--check` 的命令上加 `--lean --json`。 |
+
+本页展示开发分支。npm 已发布的 0.9.2 版只提供教练提示。检查报告时，只核算标记内的比较式。正文是否与算式一致、有无遗漏以及数据来源仍需核实。
+
+## 安装给智能体
+
+请保留源码目录以便运行命令行工具。在该目录运行 `node bin/falsify-skill.mjs --install`，会把技能、参考卡和模板分别安装到 Codex 和 Claude Code 的个人技能目录。遇到已有目标目录或指向其他位置的符号链接，程序会在写入前停止。
+
+只装一个平台时，把 [SKILL.md](SKILL.md) 放入该平台的技能目录即可。[证据记录模板](templates/thinking-ledger.md)和[参考卡](references/mental-models.md)可按需附带。安装 GitHub 默认分支可用 `npx skills add 263311487-ux/falsify`。[线上演示](https://263311487-ux.github.io/falsify/)和 `npx falsify-skill@latest` 可能与本分支版本不同。
 
 ## 用一次缓存排查理解协议
 
@@ -18,7 +45,9 @@
 
 这是教学示例。各项观察需要在实际系统中验证。
 
-## 直接体验
+<details>
+<summary>可选工具 · 用教练检查自由表述的判断</summary>
+
 
 本地教练无需模型密钥，也不需要安装依赖。在本分支源码目录使用 Node.js 16 或更新版本运行
 
@@ -56,9 +85,11 @@ Depth（深度） · 建议先核验证据。若缺少关键条件，请先一�
 
 程序按关键词识别情境，无法判断一个结论是否已经得到证实。接入脚本时先看 `stagesApplicable`。保留的 `fiveStages` 和 `missingCount` 是兼容旧脚本的空白清单，不能当作得分。否定句、历史事故和隐含风险仍可能误判。
 
+</details>
+
 ## 可选的 Lean 4 核验
 
-在本机装有 Lean 4.24.0 时试试这两个判断。
+单独使用 `--lean` 时，已证明和已反驳都返回 0。需要让错误的比例比较阻止自动检查通过时，请加 `--check`。本机装有 Lean 4.24.0 时可以试试这两个判断。
 
 ```sh
 node bin/falsify-skill.mjs --lean "8/800 低于 10/1000"
@@ -99,12 +130,6 @@ node bin/falsify-skill.mjs --lean "搜索渠道旧版转化率为1/4，新版为
 ### 每个渠道至少占多少，新版才能始终更好？
 
 打开[三渠道占比实验](docs/mix-lab.html)，试着把下限从 10% 调到 20%。下限为 10% 时，若广告占 80%，转化率会从 **54% 降到 51%**。下限提高到 20% 后，最差组合也能提高 **4 个百分点**。页面可离线修改数据，复制命令即可用 Lean [检验 2 至 6 个渠道的所有可行组合](docs/weights.md#中文示例)。
-
-## 安装给智能体
-
-在源码目录运行 `node bin/falsify-skill.mjs --install`，会把技能、参考卡和模板分别安装到 Codex 和 Claude Code 的个人技能目录。遇到已有目标目录或指向其他位置的符号链接，程序会在写入前停止。
-
-只装一个平台时，把 [SKILL.md](SKILL.md) 放入该平台的技能目录即可。[证据记录模板](templates/thinking-ledger.md)和[参考卡](references/mental-models.md)可按需附带。安装 GitHub 默认分支可用 `npx skills add 263311487-ux/falsify`。[线上演示](https://263311487-ux.github.io/falsify/)和 `npx falsify-skill@latest` 可能与本分支版本不同。
 
 ## 回答会怎样变化
 

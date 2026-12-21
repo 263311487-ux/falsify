@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>周报比例检查 · falsify</title>
+<style>
+  :root {
+    --bg:#080f17; --panel:#101c29; --ink:#eef5fc; --dim:#a7bbcf; --line:#304458;
+    --pass:#63e8c3; --fail:#ff9b8d; --incomplete:#ffca77; --accent:#72beff;
+    --mono:ui-monospace,Consolas,monospace;
+  }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif }
+  main { width:min(1140px,92%); margin:auto; padding:clamp(16px,3vw,40px) 0 40px }
+  h1,h2,h3,p,ul { margin:0 }
+  h1 { font-size:clamp(26px,4vw,44px); line-height:1.3; margin:20px 0 10px }
+  h2 { font-size:19px }
+  header,.row,.actions,.tally { display:flex; align-items:center; justify-content:space-between; gap:8px 14px; flex-wrap:wrap }
+  header b { color:var(--pass); font:700 19px var(--mono) }
+  button,textarea { background:var(--bg); color:inherit; border:1px solid #51687c; border-radius:7px; font:inherit }
+  button { min-height:44px; padding:6px 14px; font-size:14px; cursor:pointer }
+  button:hover { color:var(--pass); border-color:var(--pass) }
+  :focus-visible { outline:3px solid var(--pass); outline-offset:3px }
+  .help,.tally,#feedback { font-size:14px; color:var(--dim) }
+  code,textarea { font:15px/1.7 var(--mono); overflow-wrap:anywhere }
+  code { color:var(--accent); user-select:all }
+  .workspace { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:clamp(18px,3vw,42px); margin:24px 0; border-block:1px solid var(--line); padding:22px 0 }
+  #report { display:block; width:100%; height:318px; margin:12px 0 8px; padding:16px; resize:vertical; tab-size:2; font-size:16px; background:var(--panel) }
+  #bytes { font:13px var(--mono); color:var(--dim) }
+  .actions { justify-content:flex-start; margin-top:18px; gap:10px }
+  #copy { background:var(--accent); color:#061a2d; font-weight:600; border-color:var(--accent) }
+  #copy:hover { background:var(--pass) }
+  #fix { color:var(--pass); border-color:var(--pass) }
+  #feedback { margin-top:8px }
+  .summary { display:flex; gap:8px 18px; flex-wrap:wrap; align-items:center; justify-content:space-between; min-height:44px }
+  #status { font-size:21px; color:var(--state); line-height:1.4 }
+  [data-state="pass"] { --state:var(--pass) }
+  [data-state="fail"] { --state:var(--fail) }
+  [data-state="incomplete"] { --state:var(--incomplete) }
+  .tally b { font:600 17px var(--mono); color:var(--ink) }
+  #summaryNote { color:var(--incomplete); font-size:15px; margin-top:10px }
+  #results { list-style:none; padding:0; margin-top:10px; max-height:470px; overflow-y:auto; overflow-wrap:anywhere }
+  li { border-top:1px solid var(--line); padding:14px 4px }
+  li h3 { font-size:15px; font-weight:600; color:var(--state) }
+  li button { border:0; padding:0 4px; min-height:38px; color:var(--accent); text-decoration:underline; text-underline-offset:4px }
+  li code { display:block; color:var(--ink); margin:4px 0 7px; font-size:16px; white-space:pre-wrap }
+  li .evidence { font:14px/1.65 var(--mono); color:var(--dim) }
+  li strong { display:block; margin-top:6px; font-weight:500; color:var(--state) }
+  .guide { display:grid; grid-template-columns:1fr 1fr; gap:clamp(18px,3vw,42px) }
+  .guide article { min-width:0 }
+  .guide code { display:block; background:var(--panel); border-radius:7px; font-size:14px; margin:10px 0; padding:10px 12px }
+  .guide p + p { margin-top:10px }
+  [hidden] { display:none }
+  @media(max-width:820px) {
+    main { max-width:590px }
+    .workspace,.guide { grid-template-columns:minmax(0,1fr) }
+    .workspace { padding:16px 0; margin:18px 0 }
+    #report { height:264px; padding:12px }
+    #results { max-height:440px }
+  }
+  @media(max-width:420px) {
+    h2 { font-size:17px }
+    .actions { gap:8px }
+    .actions button { flex:auto; padding-inline:9px }
+    .guide code { font-size:13px }
+  }
+</style>
+<main>
+  <header><b>falsify</b><button id="lang" lang="en">English</button></header>
+  <h1 data-label="title">周报比例检查</h1>
+  <p data-label="intro"></p>
+  <noscript>请启用 JavaScript 进行本地验算。 Enable JavaScript to check ratios locally.</noscript>
+  <div class="workspace">
+    <section>
+      <div class="row">
+        <h2><label for="report" data-label="editor"></label></h2>
+        <span id="bytes"></span>
+      </div>
+      <textarea id="report" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="off" aria-describedby="scope"></textarea>
+      <p id="scope" class="help" data-label="scope"></p>
+      <div class="actions">
+        <button id="fix" data-label="fix"></button>
+        <button id="copy" data-label="copy"></button>
+        <button id="reset" data-label="reset"></button>
+      </div>
+      <p id="feedback" role="status"></p>
+    </section>
+    <section aria-labelledby="status">
+      <div aria-live="polite" aria-atomic="true">
+        <div class="summary">
+          <h2 id="status"></h2>
+          <div class="tally">
+            <span><b id="passed"></b> <span data-label="passed"></span></span>
+            <span><b id="failed"></b> <span data-label="failed"></span></span>
+            <span><b id="unchecked"></b> <span data-label="unchecked"></span></span>
+          </div>
+        </div>
+        <p id="summaryNote" hidden></p>
+      </div>
+      <ul id="results"></ul>
+    </section>
+  </div>
+  <div class="guide">
+    <article>
+      <h2 data-label="markTitle"></h2>
+      <code>&lt;!-- falsify: 8/800 &lt; 10/1000 --&gt;</code>
+      <p class="help" data-label="mark"></p>
+      <p class="help" data-label="limits"></p>
+    </article>
+    <article>
+      <h2 data-label="cli"></h2>
+      <code id="command">node bin/falsify-skill.mjs --check &lt; report.md</code>
+      <p class="help" data-label="exit"></p>
+      <code id="lean">node bin/falsify-skill.mjs --check --lean --json &lt; report.md</code>
+      <p class="help" data-label="proof"></p>
+    </article>
+  </div>
+</main>
+<script>
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const editor = $('report');
+  let english = false;
+  const words = {
+    title:['周报比例检查','Check ratios in a weekly report'],
+    intro:['粘贴一条比例比较，或粘贴带标记的 Markdown 周报。结果随输入更新，点击行号可以回到原文。','Paste one ratio comparison or a Markdown report with markers. Results update as you type. Select a line number to find it in the report.'],
+    editor:['比较式或 Markdown 周报','Comparison or Markdown report'],
+    scope:['多行报告只验算标记中的比例，不解读上下文。数据不会发送到服务器。本页没有运行 Lean。','In a report, only marked ratios are checked. Surrounding text is ignored. Data stays on this device. This page does not run Lean.'],
+    fix:['把第一条改为 =','Change the first claim to ='],
+    copy:['复制报告','Copy report'], reset:['恢复示例','Restore example'],
+    pass:['全部通过','All passed'], fail:['有错误断言','False claim found'], incomplete:['未完整检查','Incomplete check'],
+    passed:['通过','Passed'], failed:['错误','False'], unchecked:['未查','Unchecked'],
+    markTitle:['在周报中标记比例','Mark ratios in Markdown'],
+    mark:['每条标记独占一行，代码块中的标记也会检查。支持 <、≤、=、≥、> 以及 <=、>=，也可用“低于”“不低于”等中英文短语。','Put each marker on its own line. Markers in code blocks count too. Use <, ≤, =, ≥, >, <=, >= or phrases such as “is lower than” and “is at least”.'],
+    limits:['报告最多 65,536 个 UTF-8 字节、100 项。每条比较式最多 256 个 UTF-16 代码单元，每个计数最多 30 位。','Up to 65,536 UTF-8 bytes and 100 claims per report. Each claim may contain up to 256 UTF-16 code units, with at most 30 digits per count.'],
+    cli:['用命令行复验 · Bash','Recheck in Bash'],
+    exit:['在仓库根目录把报告保存为 report.md。退出码 0 表示全部通过，1 表示有错误断言，2 表示无法完整检查。','Save the report as report.md in the repository root. Exit code 0 means all passed, 1 means a false claim, and 2 means the check was incomplete.'],
+    proof:['安装 Lean 4 后，加 --lean 生成并核验算术证明，用 --json 查看证明源码。启用 Lean 时每次最多 10 项。证明不涵盖数据来源或因果关系。','With Lean 4 installed, add --lean to generate and check arithmetic proofs for up to 10 claims at a time. Use --json to see the proof source. This does not verify data sources or causality.'],
+    empty:['请粘贴一条比较式或带标记的报告。','Paste a comparison or a marked report.'],
+    unmarked:['没有找到标记。多行报告需要为每条比较单独添加标记。','No markers found. In a multiline report, add a separate marker for each comparison.'],
+    tooBig:['超过 65,536 个 UTF-8 字节，整份报告未查。请拆分报告。','The report exceeds 65,536 UTF-8 bytes. Nothing was checked. Split the report.'],
+    tooMany:['超过 100 项，整份报告未查。请分批检查。','More than 100 claims. Nothing was checked. Split the report.'],
+    malformed:['标记格式错误。请按下方示例把完整标记单独放在一行。','Malformed marker. Put the entire marker on its own line as shown below.'],
+    unsupported:['需要两组整数计数和比较符，例如 8/800 < 10/1000。','Use two integer ratios and a comparison, such as 8/800 < 10/1000.'],
+    overlength:['比较式超过 256 个 UTF-16 代码单元。','The comparison exceeds 256 UTF-16 code units.'],
+    digits:['每个计数最多 30 位。','Use at most 30 digits per count.'],
+    denominator:['分母必须大于零。','Both denominators must be positive.'],
+    events:['分子不能大于分母。','Event counts cannot exceed totals.'],
+    actual:['实际关系','Actual relation'], products:['交叉相乘','Cross products'],
+    copied:['报告已复制。','Report copied.'], manual:['已选中原文，请使用系统复制功能。','Report selected. Use your device’s Copy action.']
+  };
+  const t = key => words[key][english ? 1 : 0];
+  const examples = [
+    '# 每周转化报告\n\n## 搜索渠道\n<!-- falsify: 8/800 < 10/1000 -->\n\n## 推荐渠道\n<!-- falsify: 17/20 >= 4/5 -->',
+    '# Weekly conversion report\n\n## Search\n<!-- falsify: 8/800 < 10/1000 -->\n\n## Recommendations\n<!-- falsify: 17/20 >= 4/5 -->'
+  ];
+  const example = () => examples[english ? 1 : 0];
+  const original = '8/800 < 10/1000', fixed = '8/800 = 10/1000';
+  const operators = new Map([
+    ['<','<'], ['is lower than','<'], ['低于','<'], ['严格低于','<'],
+    ['<=','≤'], ['≤','≤'], ['is at most','≤'], ['不高于','≤'],
+    ['=','='], ['is equal to','='], ['等于','='],
+    ['>=','≥'], ['≥','≥'], ['is at least','≥'], ['不低于','≥'],
+    ['>','>'], ['is higher than','>'], ['高于','>'], ['严格高于','>']
+  ]);
+  function check(raw) {
+    const value = raw.trim();
+    if (value.length > 256) return {error:'overlength'};
+    const match = /^([0-9]+)\/([0-9]+) *([a-z]+(?: [a-z]+)*|[\u4e00-\u9fff]+|<=|>=|[<=>≤≥]) *([0-9]+)\/([0-9]+)$/u.exec(value.toLowerCase().replace(/[ \t]+/g,' '));
+    const op = operators.get(match?.[3]);
+    if (!op) return {error:'unsupported'};
+    const counts = [match[1],match[2],match[4],match[5]];
+    if (counts.some(n => n.length > 30)) return {error:'digits'};
+    const [a,b,c,d] = counts.map(BigInt);
+    if (!b || !d) return {error:'denominator'};
+    if (a > b || c > d) return {error:'events'};
+    const left = a*d, right = c*b;
+    const sign = left < right ? '<' : left > right ? '>' : '=';
+    const holds = sign === op || (op === '≤' && left <= right) || (op === '≥' && left >= right);
+    return {holds, relation:a+'/'+b+' '+sign+' '+c+'/'+d, products:left+' '+sign+' '+right};
+  }
+  function parse(source,bytes) {
+    if (bytes > 65536) return {issue:'tooBig',items:[]};
+    const lines = source.replace(/^\uFEFF/,'').split(/\r\n?|\n/);
+    const items = [];
+    const nonempty = [];
+    lines.forEach((line,i) => {
+      if (line.trim()) nonempty.push(i);
+      if (!/<!--[ \t]*falsify/i.test(line)) return;
+      const match = /^[ \t]*<!--[ \t]*falsify[ \t]*:(.*)-->[ \t]*$/i.exec(line);
+      items.push({line:i,raw:(match ? match[1] : line).trim(),malformed:!match});
+    });
+    if (items.length > 100) return {issue:'tooMany',items:[]};
+    if (!items.length) {
+      if (nonempty.length !== 1) return {issue:nonempty.length ? 'unmarked' : 'empty',items:[]};
+      const line = nonempty[0];
+      items.push({line,raw:lines[line].trim()});
+    }
+    for (const item of items) {
+      const result = item.malformed ? {error:'malformed'} : check(item.raw);
+      Object.assign(item,result,{state:result.error ? 'incomplete' : result.holds ? 'pass' : 'fail'});
+    }
+    return {items};
+  }
+  function goToLine(index) {
+    const lines = editor.value.split('\n');
+    const start = lines.slice(0,index).reduce((offset,line) => offset+line.length+1,0);
+    editor.focus();
+    editor.setSelectionRange(start,start+lines[index].length);
+  }
+  function renderItem(item) {
+    const li = document.createElement('li');
+    li.dataset.state = item.state;
+    li.dataset.line = item.line+1;
+    const head = document.createElement('div');
+    head.className = 'row';
+    const title = document.createElement('h3');
+    title.textContent = t({pass:'passed',fail:'failed',incomplete:'unchecked'}[item.state]);
+    const button = document.createElement('button');
+    button.textContent = english ? 'Line '+(item.line+1) : '第 '+(item.line+1)+' 行';
+    button.addEventListener('click',() => goToLine(item.line));
+    head.append(title,button);
+    const raw = document.createElement('code');
+    raw.textContent = item.raw;
+    li.append(head,raw);
+    if (!item.error) {
+      const product = document.createElement('p');
+      product.className = 'evidence';
+      product.textContent = t('products')+'  '+item.products;
+      li.append(product);
+    }
+    const message = document.createElement('strong');
+    message.textContent = item.error ? t(item.error) : t('actual')+'  '+item.relation;
+    li.append(message);
+    return li;
+  }
+  function update() {
+    const source = editor.value;
+    const bytes = new TextEncoder().encode(source).length;
+    const {issue,items} = parse(source,bytes);
+    const passed = items.filter(item => item.state === 'pass').length;
+    const failed = items.filter(item => item.state === 'fail').length;
+    const unchecked = items.length-passed-failed;
+    const state = issue || unchecked ? 'incomplete' : failed ? 'fail' : 'pass';
+    $('status').dataset.state = state;
+    $('status').dataset.exit = {pass:0,fail:1,incomplete:2}[state];
+    $('status').textContent = t(state);
+    $('passed').textContent = passed;
+    $('failed').textContent = failed;
+    $('unchecked').textContent = unchecked;
+    document.querySelector('.tally').hidden = Boolean(issue);
+    $('summaryNote').hidden = !issue;
+    $('summaryNote').textContent = issue ? t(issue) : '';
+    $('results').replaceChildren(...items.map(renderItem));
+    $('results').scrollTop = 0;
+    $('bytes').textContent = bytes.toLocaleString('en-US')+' / 65,536 B';
+    $('feedback').textContent = '';
+    $('fix').hidden = source !== example();
+    $('copy').disabled = !source;
+  }
+  function localize() {
+    document.documentElement.lang = english ? 'en' : 'zh-CN';
+    document.title = t('title')+' · falsify';
+    $('lang').lang = english ? 'zh-CN' : 'en';
+    $('lang').textContent = english ? '中文' : 'English';
+    for (const node of document.querySelectorAll('[data-label]')) node.textContent = t(node.dataset.label);
+    update();
+  }
+  $('lang').addEventListener('click',() => {
+    const pristine = editor.value === example(), corrected = editor.value === example().replace(original,fixed);
+    english = !english;
+    if (pristine || corrected) editor.value = corrected ? example().replace(original,fixed) : example();
+    localize();
+  });
+  $('fix').addEventListener('click',() => {
+    if (editor.value !== example()) return;
+    editor.value = editor.value.replace(original,fixed);
+    update();
+    $('copy').focus();
+  });
+  $('copy').addEventListener('click',async () => {
+    try {
+      await navigator.clipboard.writeText(editor.value);
+      $('feedback').textContent = t('copied');
+    } catch {
+      editor.focus();
+      editor.select();
+      $('feedback').textContent = t('manual');
+    }
+  });
+  $('reset').addEventListener('click',() => {
+    editor.value = example();
+    update();
+  });
+  editor.addEventListener('input',update);
+  editor.value = example();
+  localize();
+</script>
+</html>

@@ -1,8 +1,8 @@
 # First success / 首次运行
 
-Use `npx falsify-skill@latest "Check this claim"` for the published coach. For this branch run the following checks from a source checkout.
+Open [report-demo.html](report-demo.html) locally and choose English. Change the sample comparison from strict inequality to equality. For automation see [report checks](report.md). The published 0.9.2 coach offers prompts. The commands below use this branch.
 
-可用 `npx falsify-skill@latest` 直接运行，或按下文从源码 checkout 验证。无需密钥或模型调用。
+在浏览器打开[本地检查页](report-demo.html)，把示例第一条的“小于”改成“等于”。要检查自己的报告，请看[使用说明](report.md#中文)。已发布的 0.9.2 版提供教练提示。以下命令使用本分支源码。
 
 ## Offline checks
 
