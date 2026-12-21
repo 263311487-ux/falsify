@@ -1,0 +1,3 @@
+signup 7/20
+activated 60/150
+retained 26/28

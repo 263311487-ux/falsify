@@ -9,6 +9,8 @@
 
 ## 0.10.0 (unreleased)
 
+- Scan visible percentages and four-column tables with `--scan`, with optional independent counts and Lean checks for rounding. Read files directly with `--file` in both report modes. Add a [standalone editor](docs/scan.html), a [writing agent template](templates/report-review.md), and independent Decimal tests.
+
 - Match named report comparisons against independent left-hand counts with `--check --evidence FILE`. Recalculate with the recorded counts and optionally replay both formulas in Lean. Reject invalid UTF-8 input in report mode. Add a [bilingual offline example](docs/case-lab.html) and [20 source-linked GSM8K equations](docs/cases/README.md) with reproducible selection.
 
 - Check a single proportion comparison or marked Markdown report with `--check`. Get line numbers and distinct exit codes for false claims and incomplete checks. Include an offline bilingual editor. Add `--lean --json` for replayable evidence.

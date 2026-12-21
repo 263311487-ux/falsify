@@ -1,5 +1,9 @@
 # First success / 首次运行
 
+Open [scan.html](scan.html) locally. Choose English, fix the sample, then open your own Markdown file. See [report scanning](scan.md) for a command you can give to a writing agent.
+
+先打开[离线检查页](scan.html)，点“修正示例”，再试试自己的报告。可以把[检查步骤](../templates/report-review.md#中文)交给写报告的智能体。
+
 Open [case-lab.html](case-lab.html) locally to catch an omitted group in a real model response. Try the correction, then [check the counts from the CLI](cases/README.md).
 
 在本机打开[蓝色线轴实验](case-lab.html)，看看模型漏掉了哪一组。选“正确改写”后，试试[用命令行复核计数](cases/README.md#中文)。

@@ -52,7 +52,31 @@ export function formalize(input) {
 }
 
 export function verifyRate(input, run = spawnSync) {
-  const { candidate, reason, evidence, ...plan } = formalize(input);
+  return verifyPlan(input, formalize(input), run);
+}
+
+// The scan displays rounded percentages. Prove the integer interval for
+// half-up rounding independently of the scanner's division algorithm.
+export function verifyDisplay(input, run = spawnSync) {
+  const m = /^([0-9]{1,30})\/([0-9]{1,30}) → ([0-9]{1,3})(?:\.([0-9]{1,6}))?%$/.exec(input);
+  if (!m) return { checked: false, reason: 'unsupported-claim' };
+  const [, a, b, whole, decimal = ''] = m;
+  const n = BigInt(a), d = BigInt(b), shown = BigInt(whole + decimal);
+  const scale = 100n * 10n ** BigInt(decimal.length);
+  if (!d || n > d || shown > scale) return { checked: false, reason: 'unsupported-claim' };
+  const offset = 2n * scale * n + d;
+  const holds = 2n * d * shown <= offset && offset < 2n * d * (shown + 1n);
+  const value = '(2 * 100 * 10 ^ ' + decimal.length + ' * ' + n + ' + ' + d + ')';
+  const unit = '2 * ' + d + ' * ';
+  const interval = '(' + unit + shown + ' ≤ ' + value + ' ∧ ' + value + ' < ' + unit + '(' + shown + ' + 1))';
+  const bounds = '0 < ' + d + ' ∧ ' + n + ' ≤ ' + d + ' ∧ ' + shown + ' ≤ 100 * 10 ^ ' + decimal.length;
+  return verifyPlan(input, {
+    kind: 'percentage', formula: input, candidate: holds ? 'proved' : 'refuted',
+    source: source(bounds + ' ∧ ' + (holds ? '' : '¬ ') + interval, 'decide'),
+  }, run);
+}
+
+function verifyPlan(input, { candidate, reason, evidence, ...plan }, run) {
   const report = { input, scope, ...plan, verdict: 'deferred', checked: false };
   if (evidence || plan.kind === 'fixed-mix') report.scope =
     'Assumes disjoint, exhaustive channels and consistent conversion definitions. ' + scope;

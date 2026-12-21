@@ -32,7 +32,7 @@ try {
   assert.equal(JSON.parse(run(executable,[...pre,'--json','packed Unicode 🧪'])).claim,'packed Unicode 🧪');
   assert.deepEqual(readdirSync(home),[]);
   run(executable,[...pre,'--install']);
-  for(const agent of ['.codex','.claude']) for(const file of ['SKILL.md','references/mental-models.md','references/bias-catalog.md','templates/thinking-ledger.md']) assert.equal(readFileSync(join(home,agent,'skills/falsify',file),'utf8'),readFileSync(join(root,file),'utf8'));
+  for(const agent of ['.codex','.claude']) for(const file of ['SKILL.md','references/mental-models.md','references/bias-catalog.md','templates/thinking-ledger.md','templates/report-review.md']) assert.equal(readFileSync(join(home,agent,'skills/falsify',file),'utf8'),readFileSync(join(root,file),'utf8'));
   run(process.execPath,[join(installed,'tests/regression.mjs')]);
   run(process.execPath,[join(installed,'tests/adherence.mjs')]);
   run(process.execPath,[join(installed,'tests/paired.mjs')]);
@@ -45,12 +45,17 @@ try {
   run(process.execPath,[join(installed,'tests/report.mjs')]);
   run(process.execPath,[join(installed,'tests/evidence.mjs')]);
   run(process.execPath,[join(installed,'tests/replay-cases.mjs')]);
+  run(process.execPath,[join(installed,'tests/scan.mjs')]);
+  run(process.execPath,[join(installed,'tests/scan-page.mjs')]);
+  const scanned = JSON.parse(run(executable,[...pre,'--scan','--file',join(installed,'docs/weekly-revised.md'),
+    '--evidence',join(installed,'docs/weekly-counts.txt'),'--json']));
+  assert.equal(scanned.summary.passed, 3);
   const evidence = JSON.parse(run(executable,[...pre,'--check','--json','--evidence',
     join(installed,'docs/cases/blue.txt'),'<!-- falsify[blue]: 60/150 = 40/100 -->']));
   assert.equal(evidence.results[0].evidence.match, true);
   const report = JSON.parse(run(executable,[...pre,'--check','--json','8/800 = 10/1000']));
   assert.equal(report.status, 'pass');
-  for (const file of ['docs/case-lab.html', 'docs/cases/GSM8K-LICENSE.txt', 'docs/cases/README.md',
+  for (const file of ['docs/scan.md','docs/scan.html','tests/scan-oracle.py','docs/case-lab.html', 'docs/cases/GSM8K-LICENSE.txt', 'docs/cases/README.md',
     'docs/report-demo.html','docs/report.md','docs/example-report.md','bin/WeightBounds.lean','tests/weights-oracle.py','docs/mix-lab.html','docs/weights.md',
     'docs/ExampleFloor.lean',
     'bin/MixThreshold.lean','tests/threshold-oracle.py','docs/cohort-demo.html','docs/FixedMix.lean','tests/cohort-oracle.py',

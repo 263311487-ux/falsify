@@ -143,13 +143,19 @@ async function interactive() {
   }
 }
 
-const HELP = "Usage: falsify-skill [--json] [--no-color] [--] <claim>\n  Omit claim to read stdin (or interactive terminal).\n  --check    Check a proportion or marked report on stdin. Add --lean for proofs.\n             Example: falsify-skill --check \"8/800 < 10/1000\". See docs/report.md.\n  --evidence FILE  Match named --check rows to independent left-hand counts. See docs/cases/README.md.\n  --lean     Check rates or channel totals with local Lean 4. Supports --json.\n             See docs/cohorts.md for tables and docs/thresholds.md for common shares.\n             See docs/weights.md for minimum shares across 2-6 channels.\n  --against <statement>  Check a labeled translation against the original text before --lean.\n  --demo     Local examples, no API key\n  --install  Install skill + resources; refuses existing destinations\n  --help     Show this help";
+const HELP = "Usage: falsify-skill [--json] [--no-color] [--] <claim>\n  Omit claim to read stdin (or interactive terminal).\n  --check    Check a proportion or marked report on stdin. Add --lean for proofs.\n             Example: falsify-skill --check \"8/800 < 10/1000\". See docs/report.md.\n  --scan     Scan prose or a Markdown table for percentages, e.g. 26/28 (92.9%).\n             Try --scan --file docs/weekly.md. See docs/scan.md.\n  --file PATH  Read a local report for --scan or --check instead of stdin.\n  --evidence FILE  Match table IDs or named --check rows to separate counts.\n  --lean     Check rates or channel totals with local Lean 4. Supports --json.\n             See docs/cohorts.md for tables and docs/thresholds.md for common shares.\n             See docs/weights.md for minimum shares across 2-6 channels.\n  --against <statement>  Check a labeled translation against the original text before --lean.\n  --demo     Local examples, no API key\n  --install  Install skill + resources; refuses existing destinations\n  --help     Show this help";
 async function main() {
   const flags = new Set(), words = [];
-  let literal = false, statement, evidencePath;
+  let literal = false, statement, evidencePath, reportPath;
   const args = process.argv.slice(2);
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
+    if (!literal && arg === "--file") {
+      if (reportPath !== undefined || !args[i + 1]?.trim() || args[i + 1].startsWith("--"))
+        throw new Error("--file requires one file path");
+      reportPath = args[++i];
+      continue;
+    }
     if (!literal && arg === "--evidence") {
       if (evidencePath !== undefined || !args[i + 1]?.trim() || args[i + 1].startsWith("--"))
         throw new Error("--evidence requires one file path");
@@ -164,15 +170,20 @@ async function main() {
     }
     if (arg === "--" && !literal) { literal = true; continue; }
     if (!literal && arg.startsWith("--")) {
-      if (!["--help", "--json", "--install", "--demo", "--no-color", "--lean", "--check"].includes(arg)) throw new Error("Unknown option: " + arg);
+      if (!["--help", "--json", "--install", "--demo", "--no-color", "--lean", "--check", "--scan"].includes(arg)) throw new Error("Unknown option: " + arg);
       flags.add(arg);
     } else words.push(arg);
   }
-  if (evidencePath !== undefined && !flags.has("--check")) throw new Error("--evidence requires --check");
+  const scan = flags.has("--scan");
+  const checking = scan || flags.has("--check");
+  if (scan && flags.has("--check")) throw new Error("Choose only one of --scan or --check");
+  if (reportPath !== undefined && (!checking || words.length))
+    throw new Error("--file requires --scan or --check without a positional claim");
+  if (evidencePath !== undefined && !checking) throw new Error("--evidence requires --check or --scan");
   if (statement !== undefined && !flags.has("--lean")) throw new Error("--against requires --lean");
   const modes = ["--help", "--json", "--install", "--demo"].filter(f => flags.has(f));
-  if (flags.has("--check") && (statement !== undefined || modes.some(f => f !== "--json")))
-    throw new Error("--check accepts only --evidence, --lean, --json and --no-color");
+  if (checking && (statement !== undefined || modes.some(f => f !== "--json")))
+    throw new Error("--check and --scan accept only --file, --evidence, --lean, --json and --no-color");
   if (flags.has("--lean") && modes.some(f => f !== "--json")) throw new Error("--lean accepts only --json and --no-color");
   if (modes.length > 1) throw new Error("Choose only one of --help, --json, --install, --demo");
   if (modes.some(f => f !== "--json") && words.length) throw new Error("This option does not accept a claim");
@@ -182,10 +193,12 @@ async function main() {
     for (const claim of ["接口延迟升到 200ms，显然是缓存失效了。", "The new feature is definitely working", "API 肯定能扛住 10 万并发请求。"]) console.log(render(checkClaim(claim)));
     return;
   }
-  if (flags.has("--check")) {
-    const { byteLimit, checkReport, renderReport } = await import("./report.mjs");
+  if (checking) {
+    const { byteLimit, readEvidence, readLocalFile } = await import("./evidence.mjs");
+    const mode = scan ? await import("./scan.mjs") : await import("./report.mjs");
     let text = words.join(" ");
-    if (!words.length && !process.stdin.isTTY) {
+    if (reportPath !== undefined) text = readLocalFile(reportPath, 'document');
+    else if (!words.length && !process.stdin.isTTY) {
       const chunks = [];
       let size = 0;
       for await (const chunk of process.stdin) {
@@ -195,11 +208,13 @@ async function main() {
       }
       text = Buffer.concat(chunks);
     }
-    const verify = flags.has("--lean") ? (await import("./lean-rate.mjs")).verifyRate : undefined;
-    const evidence = evidencePath === undefined ? undefined :
-      (await import("./evidence.mjs")).readEvidence(evidencePath);
-    const report = checkReport(text, verify, evidence);
-    console.log(flags.has("--json") ? JSON.stringify(report, null, 2) : renderReport(report, text.length <= byteLimit && /[\u4e00-\u9fff]/.test(text)));
+    const lean = flags.has("--lean") ? await import("./lean-rate.mjs") : undefined;
+    const evidence = evidencePath === undefined ? undefined : readEvidence(evidencePath);
+    const report = scan ? mode.scanReport(text, lean?.verifyDisplay, evidence) :
+      mode.checkReport(text, lean?.verifyRate, evidence);
+    const render = scan ? mode.renderScan : mode.renderReport;
+    const zh = text.length <= byteLimit && /[\u4e00-\u9fff]/.test(text);
+    console.log(flags.has("--json") ? JSON.stringify(report, null, 2) : render(report, zh));
     process.exitCode = { pass: 0, fail: 1, incomplete: 2 }[report.status];
     return;
   }

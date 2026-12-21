@@ -2,6 +2,8 @@
 
 [中文](#中文) · [Sample report](example-report.md) · [Offline editor](report-demo.html) · [Lean setup](lean.md)
 
+For percentages already in the text or a table, use [the scanner](scan.md). No markers are needed.
+
 To check where the numerator and denominator came from, use [named markers and a separate counts file](cases/README.md). The CLI compares left-hand counts exactly, including sample size. This page covers ordinary unnamed markers.
 
 A weekly update says “Failures fell from ten to eight, so the failure rate went down.” There were also fewer requests. Compare this week's 8 failures in 800 requests with last week's 10 in 1,000.
@@ -65,6 +67,8 @@ node bin/falsify-skill.mjs --check --lean --json "8/800 < 10/1000"
 A checked refutation exits 1 in this mode. Each completed row contains `proof.checked`, `proof.verdict` and a standalone `proof.source` for Lean 4.24.0. A missing checker or failed proof leaves the row unchecked. The older `--lean` mode without `--check` exits 0 for both a checked proof and a checked refutation. Neither mode verifies where data came from or whether an intervention caused a change.
 
 ## 中文
+
+正文或表格中已经有百分比和计数时，可用[直接扫描](scan.md#中文)，无需添加标记。
 
 要核对分子、分母是否与原始计数一致，可以使用[带名称的标记和单独的计数文件](cases/README.md#中文)。下文介绍普通无名标记。
 

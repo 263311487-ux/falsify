@@ -4,6 +4,8 @@ Historical reports are author-run development measurements of adherence, not acc
 
 ## Current checks
 
+Run `python tests/scan-oracle.py` for 1,026 inline percentage checks and 21 table rows against Python Decimal. Run `node bin/falsify-skill.mjs --scan --file docs/cases/answers.md` to check the 20 displayed equations directly. Four arithmetic errors produce exit 1. [Scope and rounding](../docs/scan.md).
+
 Run `npm run eval:cases` to [replay 20 GSM8K equations](../docs/cases/README.md) with independently derived counts. The filter is retrospective. Flags track errors in arithmetic or count identity, including two records whose final answers match the reference. The replay uses saved excerpts and makes no model calls.
 
 Run `npm run eval:alignment` with Lean 4.24.0 to [compare labeled translations with arithmetic alone](../docs/claim-alignment.md). This is separate from the language model and adherence evaluations.

@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>报告百分比检查 · falsify</title>
+<style>
+  :root {
+    --bg:#080f17; --surface:#101c29; --ink:#eef5fc; --muted:#a9bdd0; --line:#304458;
+    --pass:#63e8c3; --fail:#ffac97; --skip:#ffcf80; --blue:#83c5ff;
+    --mono:ui-monospace,Consolas,"Liberation Mono",monospace;
+  }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; font-variant-numeric:tabular-nums }
+  main { width:min(1170px,92%); margin:auto; padding:clamp(16px,2.5vw,34px) 0 40px }
+  h1,h2,h3,p,ol { margin:0 }
+  h1 { font-size:clamp(28px,4vw,44px); line-height:1.35; text-wrap:balance }
+  h2 { font-size:18px }
+  header,.row,.intro,.tabs,.tools,.totals,.commands,.result-head { display:flex; gap:8px 14px; justify-content:space-between; align-items:center; flex-wrap:wrap }
+  .tools { justify-content:flex-start; gap:6px 12px }
+  header { color:var(--muted); font-size:14px; margin-bottom:18px }
+  header b { color:var(--pass); font:700 19px var(--mono) }
+  .intro { gap:14px; margin-bottom:20px }
+  .intro p { margin-top:4px; color:var(--muted) }
+  .help,summary,#feedback,.totals,.warning { font-size:14px; color:var(--muted) }
+  button,textarea { font:inherit; color:inherit; background:var(--bg); border:1px solid #51687c; border-radius:7px }
+  button,summary { min-height:44px; padding:7px 13px; font-size:14px; cursor:pointer }
+  button:hover { color:var(--pass); border-color:var(--pass) }
+  button:disabled { cursor:default; color:var(--muted); opacity:.55 }
+  button[aria-pressed=true] { background:#183550; color:var(--blue); border-color:var(--blue) }
+  .link { color:var(--blue); border:0; background:none; padding-inline:2px; text-underline-offset:4px }
+  .link:hover,.jump { text-decoration:underline }
+  :focus-visible { outline:3px solid var(--pass); outline-offset:3px }
+  .tabs { gap:8px }
+  .workspace,.notes { display:grid; grid-template-columns:minmax(0,1.04fr) minmax(0,1fr); gap:clamp(20px,4vw,54px) }
+  .workspace { margin:18px 0 22px; padding:18px 0 24px; border-block:1px solid var(--line) }
+  textarea,code { font:15px/1.6 var(--mono); overflow-wrap:anywhere; tab-size:2 }
+  textarea { display:block; width:100%; height:191px; min-height:110px; resize:vertical; padding:12px 14px; font-size:16px; background:var(--surface); margin:4px 0 10px; border:1px solid var(--line) }
+  textarea::placeholder { color:var(--muted); opacity:.88 }
+  #evidence { height:114px }
+  .editor + .editor { margin-top:14px }
+  .warning { color:var(--skip); margin-top:6px }
+  #feedback { margin-top:6px; color:var(--skip) }
+  .result-head { min-height:44px }
+  [data-state=pass] { --state:var(--pass) }
+  [data-state=fail] { --state:var(--fail) }
+  [data-state=skipped],[data-state=incomplete] { --state:var(--skip) }
+  #status { font-size:21px; line-height:1.35; color:var(--state) }
+  .totals { gap:8px 14px }
+  .totals b { color:var(--ink); font:600 17px var(--mono) }
+  #coverage { margin:5px 0 13px }
+  #issue { border-left:3px solid var(--skip); padding:8px 12px; background:var(--surface); margin-bottom:12px; overflow-wrap:anywhere }
+  #results { list-style:none; padding:0; overflow-y:auto; max-height:540px; overflow-wrap:anywhere; scrollbar-color:#486178 var(--bg) }
+  #results li { padding:12px 5px 15px; border-top:1px solid var(--line) }
+  li h3 { font-size:15px; font-weight:600; color:var(--state) }
+  li .id { color:var(--ink); font:600 16px var(--mono); margin-right:10px; unicode-bidi:isolate }
+  li code { display:block; color:var(--ink); font:600 16px/1.5 var(--mono); margin:0 0 6px; white-space:pre-wrap; unicode-bidi:plaintext }
+  li .row { flex-wrap:nowrap; margin-top:-4px }
+  li .jump { flex:none }
+  .detail { color:var(--state); font-size:15px; margin-top:3px }
+  .detail[data-state=pass] { color:var(--muted) }
+  .notes h2 { margin-bottom:8px }
+  .notes p + p { margin-top:9px }
+  .notes code { color:var(--blue); font-size:14px; user-select:all }
+  .commands { display:grid; grid-template-columns:minmax(0,1fr) auto; background:var(--surface); padding:6px 12px; border-radius:7px; margin-bottom:8px }
+  summary { color:var(--blue); padding-inline:0; width:fit-content }
+  [hidden] { display:none }
+  @media(max-width:900px) {
+    main { max-width:650px }
+    .workspace,.notes { grid-template-columns:minmax(0,1fr) }
+    textarea { height:170px }
+    #evidence { height:110px }
+    .workspace { padding:12px 0; margin:14px 0 20px }
+    .intro { margin-bottom:12px }
+  }
+  @media(max-width:440px) {
+    h2 { font-size:17px }
+    .tabs { width:100%; gap:5px }
+    .tabs button { flex:1; padding-inline:4px }
+    textarea { padding:10px; height:214px }
+    .row,.result-head { gap:4px 10px }
+    .commands { grid-template-columns:minmax(0,1fr); gap:0 }
+    .commands button { justify-self:start }
+    header { margin-bottom:10px }
+  }
+</style>
+<main>
+  <header>
+    <b>falsify</b>
+    <div class="tools"><span data-t="local"></span><button id="lang" lang="en">English</button></div>
+  </header>
+  <div class="intro">
+    <div><h1 data-t="title">报告百分比检查</h1><p data-t="lead"></p></div>
+    <div class="tabs" role="group" id="choices">
+      <button id="tableExample" data-t="table"></button>
+      <button id="textExample" data-t="prose"></button>
+      <button id="newReport" data-t="blank"></button>
+    </div>
+  </div>
+  <noscript>请启用 JavaScript 在本地检查报告。 Enable JavaScript to check your report locally.</noscript>
+  <div class="workspace">
+    <section>
+      <div class="editor">
+        <div class="row">
+          <h2><label for="report" data-t="editor"></label></h2>
+          <div class="tools">
+            <input type="file" id="pickReport" accept=".md,.txt,.markdown,text/plain,text/markdown" hidden>
+            <button class="link" id="openReport" data-t="open"></button>
+            <button class="link" id="fix" data-t="fix" hidden></button>
+            <button class="link" id="copy" data-copy="report"></button>
+          </div>
+        </div>
+        <textarea id="report" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-describedby="reportHelp"></textarea>
+        <p id="reportHelp" class="help" data-t="reportHelp"></p>
+      </div>
+      <div class="editor">
+        <div class="row">
+          <h2><label for="evidence" data-t="evidence"></label></h2>
+          <div class="tools">
+            <input type="file" id="pickCounts" accept=".txt,text/plain" hidden>
+            <button class="link" id="openCounts" data-t="open"></button>
+            <button class="link" id="clearCounts" data-t="clear"></button>
+            <button class="link" id="copyCounts" data-copy="evidence"></button>
+          </div>
+        </div>
+        <textarea id="evidence" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-describedby="evidenceHelp"></textarea>
+        <p id="evidenceHelp" class="help" data-t="countsHelp"></p>
+        <p id="sampleWarning" class="warning" hidden data-t="demoWarning"></p>
+      </div>
+      <div class="row">
+        <p id="feedback" role="status"></p>
+        <button class="link" id="reset" data-t="reset" hidden></button>
+      </div>
+    </section>
+    <section aria-labelledby="status">
+      <div aria-live="polite" aria-atomic="true">
+        <div class="result-head">
+          <h2 id="status"></h2>
+          <div class="totals" id="totals">
+            <span><b id="passed"></b> <span data-t="passed"></span></span>
+            <span><b id="failed"></b> <span data-t="failed"></span></span>
+            <span><b id="skipped"></b> <span data-t="skipped"></span></span>
+          </div>
+        </div>
+        <p id="coverage" class="help"></p>
+      </div>
+      <div id="issue" hidden></div>
+      <ol id="results"></ol>
+    </section>
+  </div>
+  <div class="notes">
+    <article>
+      <h2 data-t="scope"></h2>
+      <p class="help" data-t="scopeBody"></p>
+      <details>
+        <summary data-t="guide"></summary>
+        <p class="help" data-t="syntax"></p>
+        <p><code>15/150 (10%) · 7/20 = 30% · 92.9%（26/28）</code></p>
+        <p class="help" data-t="tableGuide"></p>
+      </details>
+    </article>
+    <article>
+      <h2 data-t="cli"></h2>
+      <div class="commands"><code id="command"></code><button class="link" id="copyCommand" data-copy="command"></button></div>
+      <p class="help" id="cliHelp"></p>
+    </article>
+  </div>
+</main>
+<script>
+// BEGIN SHARED SCAN
+const byteLimit = 65536;
+const record = /^([A-Za-z][A-Za-z0-9_-]{0,47})[ \t]+([0-9]{1,30})\/([0-9]{1,30})$/;
+
+function matchEvidence(text, rows) {
+  if (text === undefined) return rows.some(r => r.id) ? { reason: 'evidence-required' } : {};
+  if (typeof text !== 'string') return { reason: text?.reason || 'evidence-unreadable' };
+  if (new TextEncoder().encode(text).length > byteLimit) return { reason: 'evidence-too-large' };
+  const counts = new Map();
+  for (const [i,line] of text.split(/\r\n?|\n/).entries()) {
+    if (!line.trim()) continue;
+    const m = record.exec(line.trim());
+    if (!m || BigInt(m[3]) === 0n || BigInt(m[2]) > BigInt(m[3]))
+      return { reason: 'invalid-evidence', evidenceLine: i+1 };
+    const id = m[1];
+    if (counts.has(id)) return { reason: 'duplicate-evidence', evidenceLine: i+1, id };
+    counts.set(id, { expected: BigInt(m[2]) + '/' + BigInt(m[3]), evidenceLine: i+1 });
+    if (counts.size > 100) return { reason: 'too-many-assertions' };
+  }
+  if (!counts.size) return { reason: 'empty-evidence' };
+  const used = new Set();
+  for (const { id, line } of rows) {
+    if (!id) return { reason: 'missing-id', line };
+    if (used.has(id)) return { reason: 'duplicate-id', line, id };
+    if (!counts.has(id)) return { reason: 'unknown-id', line, id };
+    used.add(id);
+  }
+  for (const [id,entry] of counts) {
+    if (!used.has(id)) return { reason: 'unused-id', evidenceLine: entry.evidenceLine, id };
+  }
+  return { counts };
+}
+
+// The CLI and offline scanner share the same document limits and completion rules.
+function decodeReport(input) {
+  if (input?.reason) return { reason: input.reason };
+  if (input.length > byteLimit) return { reason: 'document-too-large' };
+  const bytes = typeof input === 'string' ? new TextEncoder().encode(input) : input;
+  if (bytes.length > byteLimit) return { reason: 'document-too-large' };
+  try {
+    return { text: new TextDecoder('utf-8', { fatal: true }).decode(bytes) };
+  } catch {
+    return { reason: 'invalid-utf8' };
+  }
+}
+
+function summarize(engine, results, problem) {
+  const summary = { total: results.length, passed: 0, failed: 0, skipped: 0 };
+  for (const r of results) {
+    if (r.status === 'pass') summary.passed++;
+    else if (r.status === 'fail') summary.failed++;
+    else summary.skipped++;
+  }
+  const status = problem.reason || summary.skipped ? 'incomplete' : summary.failed ? 'fail' : 'pass';
+  return { engine, status, summary, results, ...problem };
+}
+
+const errors = {
+  'evidence-required': ['Named markers require --evidence FILE.', '带名称的标记需要 --evidence 文件。'],
+  'evidence-unreadable': ['Cannot read evidence as a UTF-8 file.', '无法读取 UTF-8 证据文件。'],
+  'evidence-too-large': ['Evidence exceeds 65,536 bytes.', '证据文件超过 65,536 字节。'],
+  'empty-evidence': ['No counts in evidence file.', '证据文件中没有计数。'],
+  'invalid-evidence': ['Expected an ID and valid counts such as blue 60/150.', '请提供名称和有效计数，例如 blue 60/150。'],
+  'duplicate-evidence': ['Duplicate ID in evidence.', '证据名称重复。'],
+  'missing-id': ['Every comparison needs a named marker.', '每个比较式都需要带名称的标记。'],
+  'duplicate-id': ['Duplicate ID in report.', '报告中的名称重复。'],
+  'unknown-id': ['No corresponding evidence.', '没有找到对应的证据。'],
+  'unused-id': ['Evidence has no corresponding claim.', '报告没有引用这条证据。'],
+  'document-unreadable': ['Cannot read the report file.', '无法读取报告文件。'],
+  'invalid-utf8': ['Report must be valid UTF-8.', '报告必须是有效的 UTF-8 文本。'],
+  'document-too-large': ['Input exceeds 65,536 bytes.', '输入超过 65,536 字节。'],
+  'no-assertions': ['No marked comparisons found.', '未找到标注的比较式。'],
+  'too-many-assertions': ['Too many comparisons. Limit 100, or 10 with Lean.', '一次最多 100 条，启用 Lean 时最多 10 条。'],
+  'invalid-marker': ['Put each marker on its own line.', '请将每个标记单独放在一行。'],
+  'unsupported-claim': ['Expected a comparison of two event rates.', '需要两个事件比例的比较式。'],
+  'zero-denominator': ['Each denominator must be positive.', '分母必须大于零。'],
+  'events-exceed-total': ['Event count exceeds the total.', '事件数超过总数。'],
+  'count-too-long': ['Each count must fit in 30 digits.', '每个计数最多 30 位。'],
+  'proof-mismatch': ['Proof and comparison disagree.', '证明和比较式不一致。'],
+  'lean-timeout': ['Lean timed out.', 'Lean 核验超时。'],
+  'lean-unavailable': ['Set FALSIFY_LEAN to a trusted Lean executable.', '请用 FALSIFY_LEAN 指向可信的 Lean 程序。'],
+};
+
+// Conservative scan of displayed percentages. This module and counts.mjs also
+// run unchanged (minus module declarations) in the standalone HTML editor.
+
+const headers = [
+  ['metric', 'id', '指标', '项目'],
+  ['count', 'events', '数量', '次数', '分子'],
+  ['total', '总数', '分母'],
+  ['rate', 'percentage', '占比', '比例', '百分比'],
+];
+
+function cells(line) {
+  return line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(cell => cell.trim());
+}
+
+function header(line) {
+  if (!line.includes('|')) return false;
+  const columns = cells(line);
+  return columns.length === 4 && columns.every((c,i) => headers[i].includes(c.toLowerCase()));
+}
+
+const skipped = (row, reason) => ({ ...row, status: 'skipped', reason });
+
+function tableRow(line, text) {
+  const row = { line, input: text.trim() };
+  const fields = cells(text);
+  const [name, a, b, p] = fields;
+  if (fields.length !== 4 || !name || /[%％]/.test(name)) return skipped(row, 'bad-row');
+  if (/^[a-z][a-z0-9_-]{0,47}$/i.test(name)) row.id = name;
+  if (!/^\d+(?:\.\d+)?\s*[%％]$/.test(p))
+    return skipped(row, 'bad-row');
+  return { ...row, a, b, p: p.slice(0,-1).trim() };
+}
+
+// A candidate must consume a whole numeric token. In particular, never read
+// the tail of "-1/2", "1.5/10", "1,200/400" or a date as a valid fraction.
+const fraction = /(\d+(?:,\d{3})*)(?:\s*\/\s*|\s+(?:out\s+)?of\s+)(\d+(?:,\d{3})*)/;
+const percent = /(\d+(?:\.\d+)?)\s*[%％]/;
+const separator = /(?:[=≈＝]\s*|([(（])\s*(?:占\s*)?)/;
+const inline = new RegExp('(?<![0-9.])(?<![0-9],)(?:' +
+  fraction.source + '\\s*' + separator.source + percent.source + '|' +
+  percent.source + '\\s*([(（])\\s*' + fraction.source + ')', 'gi');
+const badPrefix = /(?:[\w./+\-−%％０-９]|[0-9][,，]|[0-9][ \t]+)$/;
+
+function* prose(line, text) {
+  let end = 0;
+  // Skip starting positions inside a comma-separated run before matching it.
+  for (const match of text.matchAll(inline)) {
+    const [, left, right, open, shown, reverse, otherOpen, first, second] = match;
+    const start = match.index;
+    const before = text.slice(end, start);
+    yield* unpaired(line, before, end);
+    const bracket = open || otherOpen;
+    end = start + match[0].length;
+    let invalid = badPrefix.test(before) || /[\/−+]\s*$/.test(before) || /\d\s*[-,]\s*$/.test(before);
+    if (bracket) {
+      while (end < text.length && /\s/.test(text[end])) end++;
+      if (text[end] !== (bracket === '(' ? ')' : '）')) invalid = true;
+      else end++;
+    }
+    // A second fraction attached to the same percentage is ambiguous.
+    if (/^\s*[(（]\s*\d+\s*\//.test(text.slice(end)) ||
+        /^[\d%％/]/.test(text.slice(end,end+1))) invalid = true;
+    const row = { line, column: start+1, input: text.slice(start,end) };
+    if (invalid) yield skipped(row, 'ambiguous');
+    else yield { ...row, a: left || first, b: right || second, p: shown || reverse };
+  }
+  yield* unpaired(line, text.slice(end), end);
+}
+
+function* unpaired(line, text, offset) {
+  for (const m of text.matchAll(/(?<![\d.０-９])[\d.０-９]+\s*[%％]|[%％]/g)) {
+    yield skipped({ line, column: offset + m.index + 1, input: m[0] }, 'unpaired');
+  }
+}
+
+function* candidates(text) {
+  const lines = text.split(/\r\n?|\n/);
+  for (let i=0; i<lines.length; i++) {
+    if (!header(lines[i])) {
+      yield* prose(i+1, lines[i]);
+      continue;
+    }
+    const divider = cells(lines[i+1] || '');
+    if (divider.length !== 4 || divider.some(cell => !/^:?-{3,}:?$/.test(cell))) {
+      yield skipped({ line: i+1, input: lines[i] }, 'bad-divider');
+      continue;
+    }
+    i++;
+    if (!lines[i+1]?.includes('|') || header(lines[i+1])) yield skipped({ line: i, input: lines[i-1] }, 'empty-table');
+    while (lines[i+1]?.includes('|') && !header(lines[i+1])) {
+      i++;
+      yield tableRow(i+1, lines[i]);
+    }
+  }
+}
+
+function calculate(a, b, p, places, verify) {
+  // Round half up only at the displayed precision. No binary floating point.
+  const scale = 10n ** BigInt(places);
+  const rounded = (2n * a * 100n * scale + b) / (2n * b);
+  const digits = rounded.toString().padStart(places+1, '0');
+  const expectedPercent = (places ? digits.slice(0,-places) + '.' + digits.slice(-places) : digits) + '%';
+  const status = rounded === BigInt(p.replace('.', '')) ? 'pass' : 'fail';
+  const formula = a + '/' + b + ' → ' + p + '%';
+  const proof = verify?.(formula);
+  if (verify && proof?.checked !== true) return { reason: proof?.reason || 'lean-check-failed' };
+  if (verify && (proof.formula !== formula || proof.verdict !== (status === 'pass' ? 'proved' : 'refuted')))
+    return { reason: 'proof-mismatch' };
+  return { formula, expectedPercent, status, ...(proof ? { proof } : {}) };
+}
+
+function evaluateScan({ a, b, p, ...row }, verify, entry) {
+  if (row.reason) return row;
+  const count = /^(?:\d+|\d{1,3}(?:,\d{3})+)$/;
+  if (!count.test(a) || !count.test(b)) return skipped(row, 'invalid-count');
+  a = a.replace(/,/g, '');
+  b = b.replace(/,/g, '');
+  if (a.length > 30 || b.length > 30) return skipped(row, 'count-too-long');
+  const n = BigInt(a), d = BigInt(b);
+  if (!d) return skipped(row, 'zero-denominator');
+  if (n > d) return skipped(row, 'events-exceed-total');
+  const [integer, fraction = ''] = p.split('.');
+  const places = fraction.length;
+  if (places > 6) return skipped(row, 'precision');
+  if (integer.length > 3 || BigInt(integer + fraction) > 100n * 10n ** BigInt(places))
+    return skipped(row, 'invalid-percent');
+  const original = calculate(n,d,p,places,verify);
+  if (original.reason) return skipped(row,original.reason);
+  const result = { ...row, ...original, percent: p+'%', arithmetic: original.status };
+  if (!entry) return result;
+  const observed = n + '/' + d;
+  const match = observed === entry.expected;
+  const [x,y] = entry.expected.split('/').map(BigInt);
+  const rebuilt = match ? original : calculate(x,y,p,places,verify);
+  if (rebuilt.reason) return skipped(row,rebuilt.reason);
+  return {
+    ...result, status: match ? original.status : 'fail',
+    evidence: { ...entry, observed, match, ...rebuilt },
+  };
+}
+
+function scanReport(input, verify, evidence) {
+  const engine = verify ? 'lean' : 'exact';
+  const limit = verify ? 10 : 100;
+  const { text, reason } = decodeReport(input);
+  const finish = (results,problem = {}) => ({ mode: 'scan', ...summarize(engine, results, problem) });
+  if (reason) return finish([], { reason });
+  const rows = [];
+  for (const row of candidates(text)) {
+    if (rows.length === limit) return finish([], { reason: 'too-many-assertions' });
+    rows.push(row);
+  }
+  if (!rows.length) return finish([], { reason: 'no-percentages' });
+  if (evidence === undefined) return finish(rows.map(row => evaluateScan(row,verify)));
+  const { counts, ...problem } = matchEvidence(evidence, rows);
+  if (problem.reason) return finish([], problem);
+  return finish(rows.map(row => evaluateScan(row, verify, counts.get(row.id))));
+}
+
+const scanErrors = {
+  'no-percentages': ['No supported percentages. Try 7/20 (35%).', '未找到可检查的百分比。试试 7/20（35%）。'],
+  'unpaired': ['Add the counts next to the percentage, e.g. 7/20 (35%).', '百分比缺少可识别的计数，请写成 7/20（35%）。'],
+  'ambiguous': ['Check number boundaries and parentheses.', '无法确定数字边界，请检查数字和括号。'],
+  'bad-row': ['Use four cells with a label, count, total and percentage.', '每行应有指标、数量、总数、占比四项。'],
+  'bad-divider': ['Add a Markdown divider with four cells, such as |---|---|---|---|.', '请在表头下方加四列分隔行，例如 |---|---|---|---|。'],
+  'empty-table': ['The table has no data rows.', '表格中没有数据行。'],
+  'invalid-count': ['Use whole counts with valid thousands separators.', '请用非负整数，千位分隔符须每三位一组。'],
+  'invalid-percent': ['Enter a percentage from 0 to 100.', '请输入 0 到 100 之间的百分数。'],
+  'precision': ['Use at most six decimal places.', '百分比最多支持六位小数。'],
+  'missing-id': ['With evidence, every item needs a table row with an ASCII ID.', '使用独立计数时，每条都须在表格内，首列用英文标识符。'],
+  'unused-id': ['No table row for this ID.', '表格中找不到此名称。'],
+  'duplicate-id': ['Duplicate table ID.', '表格中的名称重复。'],
+  'proof-mismatch': ['Proof and percentage disagree.', '证明和百分比判断不一致。'],
+};
+
+function scanReason(code, zh) {
+  return (scanErrors[code] || errors[code])?.[zh ? 1 : 0] || code;
+}
+// END SHARED SCAN
+</script>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  let lang = 0, active = 'tableExample';
+  const words = {
+    title:['报告百分比检查','Check report percentages'],
+    local:['本地计算 · 不上传','Local only · No uploads'],
+    lead:['粘贴或打开一份 AI 报告，查看哪些百分比算错了、哪些计数对不上。','Paste or open an AI report to spot calculation errors and mismatched counts.'],
+    choices:['选择示例或自己的报告','Choose a sample or your own report'],
+    table:['表格示例','Table sample'], prose:['正文示例','Text sample'], blank:['我的报告','My report'],
+    editor:['报告原文','Report'], evidence:['独立计数（可选）','Independent counts (optional)'],
+    open:['打开文件','Open file'],
+    fileError:['文件未载入。请使用不超过 65,536 字节的 UTF-8 文本。保留了原有内容。','File not loaded. Use UTF-8 text up to 65,536 bytes. The previous contents are unchanged.'],
+    emptyFile:['文件为空，保留了原有内容。','Empty file. Previous contents are unchanged.'],
+    fix:['修正示例','Fix sample'],reset:['恢复此示例','Restore sample'],clear:['清空','Clear'],
+    copy:['复制','Copy'],copied:['已复制。','Copied.'],manual:['已选中文本，请使用系统复制功能。','Text selected. Use your device’s Copy action.'],
+    reportHelp:['输入时自动检查。点击结果中的行号，回到对应的原文。','Checks update as you type. Select a result’s line number to find the original text.'],
+    countsHelp:['表格可按首列 ID 核对原始计数，每行写成 blue 60/150。留空时只检查算术。','For tables, match first-column IDs to source counts, one per line, e.g. blue 60/150. Leave blank for arithmetic only.'],
+    demoWarning:['仍在使用示例计数。检查自己的报告时请替换或清空。','Sample counts are still in use. Replace or clear them before checking your own report.'],
+    reportHint:['粘贴 Markdown 表格或含有 7/20 = 30% 的正文。','Paste a Markdown table or prose containing a claim like 7/20 = 30%.'],
+    pass:['识别项全部通过','Recognized items passed'],fail:['发现错误','Errors found'],incomplete:['检查未完成','Incomplete check'],
+    passed:['通过','Passed'],failed:['错误','Failed'],skipped:['未查','Unchecked'],
+    arithmeticOnly:['只核算识别到的表达式，未比对原始计数。','Only recognized expressions were checked. No independent counts were supplied.'],
+    withCounts:['只检查识别到的表达式，按 ID 比对独立计数。','Only recognized expressions are checked. Independent counts are matched by ID.'],
+    empty:['请粘贴报告，或选择一个示例。','Paste a report or choose a sample.'],
+    rowPass:['符合','Passed'],rowFail:['需要核对','Review'],rowSkipped:['未查','Unchecked'],
+    mathPass:['算术正确','Arithmetic correct'],mathFail:['算术错误','Arithmetic error'],
+    expected:['应为','expected'],match:['原始计数一致','Source counts match'],
+    mismatch:['计数不符','Count mismatch'],source:['独立计数','Source'],reported:['报告','Report'],
+    sourceRate:['按原始计数应为','Rate from source counts'],
+    scope:['检查范围','What this covers'],
+    scopeBody:['通过只表示识别到的表达式符合检查条件。页面不判断上下文、遗漏项或计数来源是否真实，也没有运行 Lean。','A pass covers recognized expressions only. This page cannot verify the narrative, missing claims or the origin of the counts. It does not run Lean.'],
+    guide:['支持哪些写法？','Supported formats'],
+    syntax:['百分比按原文显示的 0 至 6 位小数四舍五入。以下是可识别的正文写法。','Percentages are rounded to the 0–6 decimal places shown. Examples of supported inline formats follow.'],
+    tableGuide:['Markdown 表格使用“指标、数量、总数、占比”四列，表头下方加分隔行。要核对独立计数，首列使用与计数文件相同的 ASCII 标识符。','Use the Markdown columns Metric, Count, Total and Rate with a separator row. To check independent counts, use the same ASCII IDs in the first column and the counts file.'],
+    cli:['用命令行复验','Recheck in a terminal'],
+    solo:['在仓库根目录将报告保存为 report.md，运行上面的命令。','Save the report as report.md in the repository root, then run the command.'],
+    pair:['在仓库根目录将报告保存为 report.md，独立计数保存为 counts.txt，再运行命令。','In the repository root, save the report as report.md and the independent counts as counts.txt, then run the command.'],
+    unavailable:['检查引擎未载入，无法给出结果。','The checker is unavailable. No results were produced.']
+  };
+  const t = key => words[key][lang];
+  const report = $('report'), counts = $('evidence');
+  const examples = {
+    tableExample:[
+      '| 指标 | 数量 | 总数 | 占比 |\n| --- | --- | --- | --- |\n| blue | 15 | 150 | 10% |\n| signup | 7 | 20 | 30% |\n| check | 26 | 28 | 92.9% |',
+      '| Metric | Count | Total | Rate |\n| --- | --- | --- | --- |\n| blue | 15 | 150 | 10% |\n| signup | 7 | 20 | 30% |\n| check | 26 | 28 | 92.9% |'
+    ],
+    textExample:[
+      '蓝色样本占 15/150 (10%)。\n注册转化率为 7/20 = 30%。\n检查通过率为 92.9%（26/28）。',
+      'Blue items accounted for 15/150 (10%).\nThe signup rate was 7/20 = 30%.\nThe check pass rate was 92.9% (26/28).'
+    ],
+    newReport:['','']
+  };
+  const exampleCounts = 'blue 60/150\nsignup 7/20\ncheck 26/28';
+  const drafts = new Map();
+  const sample = () => examples[active][lang];
+  const reference = () => active === 'tableExample' ? exampleCounts : '';
+  const corrected = () => sample().replace('15 | 150 | 10%','60 | 150 | 40%').replace('30%','35%');
+  function loadDraft() {
+    const draft = drafts.get(active);
+    report.value = draft ? draft.report : sample();
+    counts.value = draft ? draft.counts : reference();
+    update();
+  }
+  function jump(target,line) {
+    const field = $(target);
+    const rows = field.value.split('\n');
+    if (line < 1 || line > rows.length) return;
+    const start = rows.slice(0,line-1).reduce((pos,row) => pos+row.length+1,0);
+    field.focus({preventScroll:true});
+    field.setSelectionRange(start,start+rows[line-1].length);
+    field.scrollIntoView({block:'center'});
+    // Measure wrapped lines using the editor’s own typography and content width.
+    const style = getComputedStyle(field);
+    const mirror = document.createElement('div');
+    Object.assign(mirror.style,{position:'absolute',visibility:'hidden',whiteSpace:'pre-wrap',overflowWrap:'anywhere',
+      width:field.clientWidth+'px',padding:style.padding,font:style.font,lineHeight:style.lineHeight,tabSize:style.tabSize});
+    mirror.textContent = field.value.slice(0,start);
+    const caret = document.createElement('span');
+    caret.textContent = '\u200b';
+    mirror.append(caret);
+    document.body.append(mirror);
+    field.scrollTop = caret.offsetTop-field.clientHeight/3;
+    mirror.remove();
+  }
+  function link(target,line) {
+    const node = document.createElement('button');
+    node.className = 'link jump';
+    node.dataset.target = target;
+    node.dataset.line = line;
+    node.textContent = (target === 'evidence' ? t('source')+' ' : '')+(lang ? 'Line '+line : '第 '+line+' 行');
+    node.addEventListener('click',() => jump(target,line));
+    return node;
+  }
+  function add(parent,tag,value,className) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (value !== undefined) node.textContent = value;
+    parent.append(node);
+    return node;
+  }
+  function detail(parent,state,message) {
+    add(parent,'p',message,'detail').dataset.state = state;
+  }
+  function resultRow(item) {
+    const li = document.createElement('li');
+    li.dataset.line = item.line;
+    li.dataset.state = item.status;
+    const row = add(li,'div',undefined,'row');
+    const title = add(row,'h3');
+    if (item.id) add(title,'span',item.id,'id');
+    add(title,'span',t({pass:'rowPass',fail:'rowFail',skipped:'rowSkipped'}[item.status]));
+    row.append(link('report',item.line));
+    add(li,'code',item.input || item.formula || '');
+    if (item.reason) detail(li,'skipped',scanReason(item.reason,!lang));
+    if (item.arithmetic) {
+      const pass = item.arithmetic === 'pass';
+      let note = t(pass ? 'mathPass' : 'mathFail');
+      if (!pass && item.expectedPercent) note += ' · '+t('expected')+' '+item.expectedPercent;
+      detail(li,item.arithmetic,note);
+    }
+    if (item.evidence) {
+      const e = item.evidence;
+      const same = e.match ?? e.status === 'pass';
+      let note = same ? t('match')+' · '+e.expected :
+        t('mismatch')+' · '+t('reported')+' '+e.observed+' → '+t('source')+' '+e.expected;
+      if (!same && e.expectedPercent) note += ' · '+t('sourceRate')+' '+e.expectedPercent;
+      detail(li,same ? 'pass' : 'fail',note);
+    }
+    return li;
+  }
+  function render(output) {
+    const {status,summary,results,reason,id,line,evidenceLine} = output;
+    $('status').dataset.state = status;
+    $('status').textContent = t(status);
+    $('totals').hidden = !summary.total;
+    for (const key of ['passed','failed','skipped']) $(key).textContent = summary[key];
+    $('results').replaceChildren(...results.map(resultRow));
+    $('results').scrollTop = 0;
+    const issue = $('issue');
+    issue.replaceChildren();
+    issue.hidden = !reason;
+    if (reason) {
+      const message = reason === 'unavailable' ? t('unavailable') :
+        !report.value.trim() && !counts.value.trim() ? t('empty') : scanReason(reason,!lang);
+      add(issue,'p',(id ? id+' · ' : '')+message);
+      if (line) issue.append(link('report',line));
+      if (evidenceLine) issue.append(link('evidence',evidenceLine));
+    }
+  }
+  function update() {
+    const text = report.value, evidence = counts.value;
+    const hasCounts = Boolean(evidence.trim());
+    const pristine = text === sample() && evidence === reference();
+    for (const id of Object.keys(examples)) $(id).setAttribute('aria-pressed',String(id === active));
+    $('feedback').textContent = '';
+    $('copy').disabled = !text;
+    $('clearCounts').hidden = $('copyCounts').hidden = !evidence;
+    $('reset').hidden = active === 'newReport' || pristine;
+    $('fix').hidden = active === 'newReport' || !pristine;
+    $('sampleWarning').hidden = evidence !== exampleCounts || text === sample() || text === corrected();
+    $('command').textContent = 'node bin/falsify-skill.mjs --scan --file report.md'+(hasCounts ? ' --evidence counts.txt' : '');
+    $('cliHelp').textContent = t(hasCounts ? 'pair' : 'solo');
+    $('coverage').textContent = t(hasCounts ? 'withCounts' : 'arithmeticOnly');
+    if (typeof scanReport !== 'function') {
+      render({status:'incomplete',reason:'unavailable',summary:{total:0,passed:0,failed:0,skipped:0},results:[]});
+      return;
+    }
+    render(scanReport(text, undefined, evidence.trim() ? evidence : undefined));
+  }
+  function localize() {
+    document.documentElement.lang = lang ? 'en' : 'zh-CN';
+    document.title = t('title')+' · falsify';
+    $('lang').lang = lang ? 'zh-CN' : 'en';
+    $('lang').textContent = lang ? '中文' : 'English';
+    $('choices').setAttribute('aria-label',t('choices'));
+    for (const node of document.querySelectorAll('[data-t]')) node.textContent = t(node.dataset.t);
+    for (const node of document.querySelectorAll('[data-copy]')) {
+      node.textContent = t('copy');
+      node.setAttribute('aria-label',t('copy')+' '+{report:'report.md',evidence:'counts.txt',command:'CLI'}[node.dataset.copy]);
+    }
+    $('openReport').setAttribute('aria-label',t('open')+' · '+t('editor'));
+    $('openCounts').setAttribute('aria-label',t('open')+' · '+t('evidence'));
+    report.placeholder = t('reportHint');
+    counts.placeholder = 'blue 60/150';
+  }
+  for (const id of Object.keys(examples)) $(id).addEventListener('click',() => {
+    if (id !== active) {
+      if (report.value === sample() && counts.value === reference()) drafts.delete(active);
+      else drafts.set(active,{report:report.value,counts:counts.value});
+      active = id;
+      loadDraft();
+    }
+    if (active === 'newReport') report.focus();
+  });
+  $('lang').addEventListener('click',() => {
+    const base = report.value === sample(), fixed = report.value === corrected();
+    lang = 1-lang;
+    if (base || fixed) report.value = base ? sample() : corrected();
+    localize();
+    update();
+  });
+  $('fix').addEventListener('click',() => {
+    if (report.value === sample() && counts.value === reference()) report.value = corrected();
+    update();
+    $('copy').focus();
+  });
+  $('reset').addEventListener('click',() => {
+    drafts.delete(active);
+    loadDraft();
+  });
+  $('clearCounts').addEventListener('click',() => {
+    counts.value = '';
+    update();
+    counts.focus();
+  });
+  for (const [name,field] of [['Report',report], ['Counts',counts]]) {
+    const picker = $('pick'+name);
+    $('open'+name).addEventListener('click',() => picker.click());
+    picker.addEventListener('change', async () => {
+      const file = picker.files[0];
+      if (!file) return;
+      picker.value = '';
+      const tab = active, previous = field.value;
+      let text;
+      try {
+        if (file.size > byteLimit) throw new Error('size');
+        text = new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+      } catch {
+        $('feedback').textContent = t('fileError');
+        return;
+      }
+      if (!text.trim()) { $('feedback').textContent = t('emptyFile'); return; }
+      if (active !== tab || field.value !== previous) return;
+      if (active !== 'newReport') $('newReport').click();
+      field.value = text;
+      update();
+    });
+  }
+  report.addEventListener('paste',event => {
+    // Never silently compare a pasted report to the sample counts.
+    if (active === 'newReport' || report.value !== sample() || counts.value !== reference()) return;
+    const pasted = event.clipboardData?.getData('text/plain');
+    if (!pasted) return;
+    event.preventDefault();
+    $('newReport').click();
+    report.value = pasted;
+    update();
+  });
+  for (const field of [report,counts]) field.addEventListener('input',update);
+  for (const button of document.querySelectorAll('[data-copy]')) button.addEventListener('click',async () => {
+    const source = $(button.dataset.copy);
+    try {
+      await navigator.clipboard.writeText(source.value ?? source.textContent);
+      $('feedback').textContent = t('copied');
+    } catch {
+      if (source instanceof HTMLTextAreaElement) {
+        source.focus();
+        source.select();
+      } else window.getSelection().selectAllChildren(source);
+      $('feedback').textContent = t('manual');
+    }
+  });
+  localize();
+  loadDraft();
+})();
+</script>
+</html>

@@ -4,25 +4,28 @@
 
 [简体中文](README.zh-CN.md) · [Install the skill](#install-the-skill) · [Report checks](docs/report.md) · [Research](docs/research.md) · [Evaluations](evals/README.md) · [Changelog](CHANGELOG.md)
 
-## The math checks out. Where did 45 blue spools go?
+## Check the percentages in an AI report
 
-A [real model answer](docs/cases/records.json) gives **15/150 = 10%**. There are 15 light blue spools **and 45 dark blue ones**. The right share is **60/150 = 40%**.
+“Signups reached 7 of 20 (30%).” The rate is **35%**. Try a line with two calculations and see which one needs a correction.
 
-[Download the interactive example](https://github.com/263311487-ux/falsify/raw/refs/heads/feature/evidence-replay/docs/case-lab.html) and open it locally. Choose English, switch answers or edit the numbers. No account, model or install required.
+[Save the offline editor](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/report-scan/docs/scan.html) as `scan.html` and open it locally. Choose **English → My report** to paste text or open a file. Nothing is uploaded.
 
-To try it in a terminal, [download the source](https://github.com/263311487-ux/falsify/archive/refs/heads/feature/evidence-replay.zip) and run this in the extracted folder with Node.js 16+.
+Or [download the source](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/report-scan), extract it and run this with Node.js 16+.
 
 ```sh
-node bin/falsify-skill.mjs --check --evidence docs/cases/blue.txt '<!-- falsify[blue]: 15/150 = 10/100 -->'
+node bin/falsify-skill.mjs --scan "Signups 7/20 (30%). Checks 26/28 (92.9%)."
 ```
 
 ```text
-Arithmetic · PASS · 15/150 = 10/100
-Counts · mismatch · 15/150 → 60/150
-With evidence · FAIL · 60/150 = 10/100  Actual · 60/150 > 10/100
+Line 1, col 9 · FAIL · 7/20 → 30%  Expected 35%
+Line 1, col 28 · PASS · 26/28 → 92.9%
 ```
 
-The reference file contains `blue 60/150`. Supply it independently and check the wording yourself. Run `npm run eval:cases` to [replay 20 equations from OpenAI's GSM8K examples](docs/cases/README.md), including two correct final answers with questionable work.
+Scan a draft with `--scan --file report.md`. Add `--evidence counts.txt` for a table with independently reviewed counts. [See supported formats and limits](docs/scan.md) or [give the workflow to your writing agent](templates/report-review.md).
+
+## What if the arithmetic is correct?
+
+A [real model answer](docs/cases/records.json) gives **15/150 = 10%**. There are 15 light blue spools and 45 dark blue ones. The correct share is **60/150 = 40%**. [Try both answers](docs/case-lab.html) or [replay 20 equations from OpenAI's GSM8K examples](docs/cases/README.md).
 
 ## “Failures fell from 10 to 8. The failure rate improved.”
 
@@ -40,16 +43,16 @@ Change `<` to `=` and it passes. No key, model or Lean installation required.
 
 | What you want | Start here |
 |---|---|
-| Try it in a browser | [Download the offline editor](https://github.com/263311487-ux/falsify/raw/refs/heads/feature/evidence-replay/docs/report-demo.html), open it locally and select English. |
-| Check a report before merging | [Download this branch](https://github.com/263311487-ux/falsify/archive/refs/heads/feature/evidence-replay.zip), extract it and run the command above with Node.js 16+. [Mark comparisons in Markdown](docs/report.md) for CI. |
+| Edit marked comparisons | [Download the offline editor](https://github.com/263311487-ux/falsify/raw/refs/heads/feature/report-scan/docs/report-demo.html), open it locally and select English. |
+| Check a report before merging | [Download this branch](https://github.com/263311487-ux/falsify/archive/refs/heads/feature/report-scan.zip), extract it and run the command above with Node.js 16+. [Mark comparisons in Markdown](docs/report.md) for CI. |
 | Challenge an explanation | Give your agent [SKILL.md](SKILL.md) and ask “What single observation would change this diagnosis?” |
 | Verify a proof | Add `--lean --json` to `--check` with [Lean 4.24.0](docs/lean.md). |
 
-This preview is separate from the published 0.9.2 coach. Report checks cover marked comparisons and optional reference counts. Reviewers still need to check the words, missing claims and data sources.
+This preview is separate from the published 0.9.2 coach. The scanner checks recognized percentages. The separate `--check` command handles marked comparisons. Reviewers still need to check the words, missing claims and data sources.
 
 ## Install the skill
 
-Run `node bin/falsify-skill.mjs --install` from this checkout. Keep the checkout for CLI use. The installer copies the skill, references and worksheet to both `~/.codex/skills/falsify/` and `~/.claude/skills/falsify/`. Existing destinations and symlinked parents cause preflight to stop. For a single agent, copy [SKILL.md](SKILL.md) into its skill directory manually. The [worksheet](templates/thinking-ledger.md) and [reference cards](references/mental-models.md) are optional.
+Run `node bin/falsify-skill.mjs --install` from this checkout. Keep the checkout for CLI use. The installer copies the skill, references and templates to both `~/.codex/skills/falsify/` and `~/.claude/skills/falsify/`. Existing destinations and symlinked parents cause preflight to stop. For a single agent, copy [SKILL.md](SKILL.md) into its skill directory manually. The [worksheet](templates/thinking-ledger.md) and [reference cards](references/mental-models.md) are optional.
 
 For the default GitHub branch use `npx skills add 263311487-ux/falsify`. Then try “Challenge my thinking. What result would change this recommendation?”
 
