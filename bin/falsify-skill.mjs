@@ -22,11 +22,26 @@ const C = NO_COLOR
   : { reset: "\x1b[0m", dim: "\x1b[2m", red: "\x1b[31m", green: "\x1b[32m", yellow: "\x1b[33m", cyan: "\x1b[36m", bold: "\x1b[1m" };
 
 const STAGES = {
-  axiomatize: { zh: "公理化", en: "Axiomatize", q_zh: "事实 / 假设 / 传闻分列三张清单", q_en: "Separate facts / assumptions / hearsay into three lists" },
-  hypothesize: { zh: "假设化", en: "Hypothesize", q_zh: "写成 If-H-then-O 预测，并列出 ≥3 个互斥备选（含一个你不信的）", q_en: "Write an If-H-then-O prediction, list ≥3 rival hypotheses (including one you doubt)" },
-  adversarialize: { zh: "对抗", en: "Adversarialize", q_zh: "先替最强的反对者辩护（钢人化）+ 3 个失效模式", q_en: "Steelman the strongest opponent + name 3 failure modes" },
-  verify: { zh: "验证", en: "Verify", q_zh: "证据分级 + 主动找反证 + 跑最便宜的测试", q_en: "Grade evidence, hunt disconfirming evidence, run the cheapest test" },
-  converge: { zh: "收束", en: "Converge", q_zh: "标出置信度与剩余未知，给可核查声明", q_en: "State calibrated confidence, remaining unknowns, a checkable claim" },
+  axiomatize: {
+    zh: "事实 · 哪些有原始记录？哪些仍是假设或转述？",
+    en: "Facts · Which claims have records? Which are assumptions or hearsay?",
+  },
+  hypothesize: {
+    zh: "预测 · 在什么条件下应观察到什么？先写下拒绝条件。",
+    en: "Prediction · What should happen under which conditions? Set a rejection rule first.",
+  },
+  adversarialize: {
+    zh: "反证 · 最强的其他解释是什么？哪项观测能区分两者？",
+    en: "Challenge · What is the strongest alternative? Which observation would distinguish it?",
+  },
+  verify: {
+    zh: "验证 · 记录测试或来源、实际观测和局限。没做的测试标为未运行。",
+    en: "Verification · Record the test or source, observation and limits. Mark skipped tests as not run.",
+  },
+  converge: {
+    zh: "结论 · 依据证据选择保留、修订或暂缓判断。还缺什么证据？",
+    en: "Decision · Keep, revise or defer the claim based on evidence. What remains unknown?",
+  },
 };
 
 function install() {
@@ -84,47 +99,30 @@ function render(r) {
   lines.push(`${C.dim}${L("没有可证伪的假设，就没有结论。", "No verdict without a falsifiable hypothesis.")}${C.reset}`);
   lines.push(C.dim + "─".repeat(48) + C.reset);
 
-  // 1. red flags
-  if (r.redFlags.length) {
-    lines.push(`\n${C.red}① ${L("红旗词检测", "Red-flag words")}${C.reset}`);
-    lines.push(`   ${L("检测到：", "Detected: ")}${C.red}${r.redFlags.join(" / ")}${C.reset}`);
-    lines.push(`   ${C.dim}${L("这正是协议最警惕的词——断言越「肯定」，越需要证伪。换成可观察的表述。", "These are exactly the words the protocol distrusts — the more absolute the claim, the more it needs falsification.")}${C.reset}`);
-  }
-
-  // 2. mode route
-  lines.push(`\n② ${L("模式路由 · MODE SELECTION", "Mode routing · MODE SELECTION")} → ${C.cyan}${r.route}${C.reset}`);
-  lines.push(`   ${C.dim}${zh ? r.routeNoteZh : r.routeNoteEn}${C.reset}`);
-
-  if (!r.route.startsWith("Depth")) {
-    lines.push(L("提示：关键词路由只是提示，请核对实际情境；不会生成事实答案。", "Note: keyword routing is only a hint; check the context. This coach does not answer factual questions."));
+  lines.push(`${C.cyan}${r.route}${C.reset} · ${zh ? r.routeNoteZh : r.routeNoteEn}`);
+  if (!r.stagesApplicable) {
+    lines.push(L("请核对实际情境。关键词提示无法替你作答。", "Check the context. Keyword hints cannot answer the question for you."));
     return lines.join("\n");
   }
 
-  // 3. iron law rewrite
-  const cut = claim.length > 70 ? claim.slice(0, 67) + "…" : claim;
-  lines.push(`\n③ ${L("铁律改写", "Iron Law rewrite")}`);
-  lines.push(`   ${L("把「", "Rewrite “")}${C.bold}${cut}${C.reset}${L("」改写为：", "” as:")}`);
-  lines.push(`   ${C.dim}  H + assumptions predict O; specify noise and a rejection rule.${C.reset}`);
-
-  // 4. five-stage checklist
-  lines.push(`\n④ ${L("五阶段待核查提示", "Five-stage prompts (not verified)")} ${C.yellow}${L(`缺 ${r.missingCount}/5`, `${r.missingCount}/5 missing`)}${C.reset}`);
-  for (const s of r.fiveStages) {
-    const st = STAGES[s.key];
-    const mark = s.done ? `${C.green}✓${C.reset}` : `${C.red}✗${C.reset}`;
-    lines.push(`   ${mark} ${C.dim}${zh ? st.zh : st.en}${C.reset} · ${zh ? st.q_zh : st.q_en}`);
+  const chars = Array.from(claim);
+  const cut = chars.length > 70 ? chars.slice(0, 67).join("") + "…" : claim;
+  lines.push(`\n${L("待核查", "Claim")} · ${C.bold}${cut}${C.reset}`);
+  if (r.redFlags.length) {
+    lines.push(`${C.yellow}${L("绝对化用词", "Certainty cues")} · ${r.redFlags.join(" / ")}${C.reset}`);
+  }
+  if (r.observableMentions.length) {
+    lines.push(`${L("观测线索", "Measurement cues")} · ${r.observableMentions.join(" / ")}`);
   }
 
-  // 5. upgrade template
-  lines.push(`\n⑤ ${L("改进版示范（模板）", "Upgrade template")}`);
-  lines.push(`   ${L("假设 H：", "Hypothesis H: ")}${cut}`);
-  lines.push(`   ${L("备选 A：还有别的解释（数据/环境/时序/行为）", "Rivals: data, environment, timing, behavior")}`);
-  lines.push(`   ${L("预测 O：如果 H 为真，[可测量信号] 应出现", "Prediction O: if H holds, [measurable signal] should appear")}`);
-  lines.push(`   ${L("判死：预设噪声与辅助假设下的拒绝规则", "Kill condition: pre-specify rejection under noise and auxiliary assumptions")}`);
-  lines.push(`   ${L("证据等级：事实[ ] 假设[ ] 传闻[ ]", "Evidence grade: fact[ ] assumption[ ] hearsay[ ]")}`);
-  lines.push(`   ${L("置信度：___%（基于证据，不是感觉）", "Confidence: ___% (evidence-based, not felt)")}`);
-
-  lines.push("\n" + C.dim + "─".repeat(48) + C.reset);
-  lines.push(`${C.dim}${L("提示：这是模板化启发式，不是 LLM 判断。完整协议见 SKILL.md。", "Note: heuristic template, not LLM judgment. Full protocol in SKILL.md.")}${C.reset}`);
+  lines.push(`\n${C.bold}${L("五项核验问题", "Five checks")}${C.reset}`);
+  for (const [index, stage] of r.fiveStages.entries()) {
+    lines.push(`${index + 1}. ${STAGES[stage.key][r.lang]}`);
+  }
+  lines.push("\n" + L(
+    "测试未运行。教练只提供核验提示，未查证事实或评分。",
+    "Tests not run. This coach provides prompts only. It has not checked facts or assigned a score.",
+  ));
   return lines.join("\n");
 }
 
@@ -161,7 +159,7 @@ async function main() {
   if (flags.has("--help")) { console.log(HELP); return; }
   if (flags.has("--install")) { install(); return; }
   if (flags.has("--demo")) {
-    for (const claim of ["这个慢查询显然是缓存的问题，把缓存修了就好。", "The new feature is definitely working", "API 肯定扛得住 10 万并发"]) console.log(render(checkClaim(claim)));
+    for (const claim of ["接口延迟升到 200ms，显然是缓存失效了。", "The new feature is definitely working", "API 肯定能扛住 10 万并发请求。"]) console.log(render(checkClaim(claim)));
     return;
   }
   let claim = words.join(" ").trim();

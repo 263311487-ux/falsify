@@ -73,21 +73,21 @@ Ask the whole open frontier in one round — numbered questions, each with a rec
 |---|---|---|
 | Outside View / Reference Class | What usually happens in situations like this, before this specific case? | 1 |
 | Decomposition vs Benchmark | Do my part-estimates reconcile with the base rate (investigate gaps relative to estimate uncertainty)? | 1 |
-| Pre-Commitment | Did I write the prediction (with probability) before seeing the evidence? | 2 |
+| Pre-Commitment | Did I write the prediction and rejection rule before seeing the evidence? | 2 |
 | Brier Scoring | Over time, are my 0.55s right as often as my 0.95s? (overconfidence check) | 4 |
-| Failure-Mode Summation | Do my quantified failure modes match the failure rate my confidence implies? | 3 |
+| Failure-Mode Summation | Have I allowed for dependence and overlap between failures? | 3 |
 | Parallel Attack Lenses | What do user / machine / developer / support see that I don't? | 3 |
 | Multi-Perspective Review | Would the executor, the stakeholder, and the skeptic all sign this verdict? | 5 |
 | Strong Opinions, Weakly Held | What condition would make me revise this conclusion? | 5 |
-| Uncertainty Two-Signal | Action-confidence vs request-uncertainty (0/0.5/1) reported separately | 5 |
+| Uncertainty Two-Signal | How uncertain is the decision, and what is missing from the question? | 5 |
 | Socratic Taxonomy (Paul & Elder) | Clarity / precision / accuracy / relevance / depth / breadth / logic / significance / fairness — which dimension is weakest? | 0/3 |
 | Circle of Competence | Am I (or my verified sources) actually qualified to answer this? | all |
 
 ## v0.5 additions (ACH / Heuer / Lakatos / Mayo)
 | Model | Question it answers | Stage |
 |---|---|---|
-| ACH Hypothesis Set | Are there 3–7 mutually exclusive candidates, including at least one I don't believe? | 2 |
-| Diagnostic Evidence | Does this evidence discriminate between candidates? (count the I's, not the C's) | 3 |
+| ACH Hypothesis Set | What credible rival would predict a different observation? | 2 |
+| Diagnostic Evidence | Does this evidence discriminate between candidates? | 3 |
 | Lakatos Protective Belt | Am I patching a failing core with auxiliary assumptions (degenerating programme)? | 3 |
 | Mayo Severity | Would this test have caught a wrong hypothesis (low P(E|¬H))? | 4 |
 | Duhem-Quine Underdetermination | Which auxiliary assumption could be the real culprit, not the core claim? | 1/4 |

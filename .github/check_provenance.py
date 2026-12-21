@@ -6,10 +6,10 @@ import sys
 from pathlib import Path
 
 def verify(root):
-    manifest = json.loads((root / "evals/provenance.json").read_text())
+    manifest = json.loads((root / "evals/provenance.json").read_text(encoding="utf-8"))
     for report in manifest["reports"]:
         path = root / report["path"]
-        body = path.read_text()
+        body = path.read_text(encoding="utf-8")
         rows = [line for line in body.split("## Notes")[0].splitlines()
                 if re.match(r"^\| \d+ \|", line)]
         checks = {

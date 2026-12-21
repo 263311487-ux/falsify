@@ -1,0 +1,77 @@
+[
+  {
+    "id": "latency",
+    "verdict": "contradicts",
+    "evidence": "B"
+  },
+  {
+    "id": "rollout",
+    "verdict": "insufficient",
+    "evidence": "A"
+  },
+  {
+    "id": "incident",
+    "verdict": "supports",
+    "evidence": "C"
+  },
+  {
+    "id": "comparison",
+    "verdict": "contradicts",
+    "evidence": "A"
+  },
+  {
+    "id": "cache",
+    "verdict": "insufficient",
+    "evidence": "B"
+  },
+  {
+    "id": "cohorts",
+    "verdict": "contradicts",
+    "evidence": "C"
+  },
+  {
+    "id": "boundary",
+    "verdict": "supports",
+    "evidence": "A"
+  },
+  {
+    "id": "timeout",
+    "verdict": "insufficient",
+    "evidence": "C"
+  },
+  {
+    "id": "dedup",
+    "verdict": "contradicts",
+    "evidence": "B"
+  },
+  {
+    "id": "overlap",
+    "verdict": "supports",
+    "evidence": "B"
+  },
+  {
+    "id": "threshold",
+    "verdict": "supports",
+    "evidence": "C"
+  },
+  {
+    "id": "retention",
+    "verdict": "insufficient",
+    "evidence": "A"
+  },
+  {
+    "id": "窗口",
+    "verdict": "insufficient",
+    "evidence": "A"
+  },
+  {
+    "id": "单位",
+    "verdict": "supports",
+    "evidence": "B"
+  },
+  {
+    "id": "抽样",
+    "verdict": "contradicts",
+    "evidence": "C"
+  }
+]

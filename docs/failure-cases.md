@@ -17,11 +17,30 @@ Use these files as dated observations of protocol adherence, not as a correctnes
 
 The chat report also marks case 24 as PASS at 4/18 via routing/Stage-0 handling. Thus 26/28 is the report's recorded pass count, not 26 ordinary depth scores above 12. Judge repeats are not independent generation seeds. Original report bytes are retained with SHA-256 hashes in [provenance](../evals/provenance.json); their earlier strong interpretation is superseded here.
 
-The CLI still uses keywords rather than semantic understanding. It has no automatic Question-mode classifier, cannot reliably understand negation or every high-stakes phrase, and its legacy fiveStages/missingCount fields are prompts awaiting external review, not measured reasoning quality.
+## What the current coach can check
+
+The CLI highlights certainty cues and measurement words, then suggests a mode. Check the context yourself. The keyword rules cannot reliably understand negation, distinguish a past outage from a live incident, or recognize every high-stakes request. A sentence like “There was no outage” can still trigger Incident. If critical information is missing, select Question mode manually in the full protocol.
+
+Depth shows five review prompts. The CLI does not execute tests, grade the claim, or determine which steps you have completed. A number such as `200ms` supplies a measurement cue. Its presence says nothing about when, where or how it was measured.
+
+For `--json` consumers, use `stagesApplicable` to decide whether to display the prompts. It is true only for Depth. The legacy `fiveStages` array and `missingCount` remain available in all modes for compatibility. Their initial values (all `done: false` and a count of five) describe an unchecked template. Never use them to compute a score or block a release.
+
+The regression suite checks the following distinctions.
+
+| Input | Expected route | Reason |
+|---|---|---|
+| 线上容量大概需要多少？ | Depth | Production sizing has consequences. No failure is reported. |
+| 线上服务中断，大概多久恢复？ | Incident | The service interruption takes priority over the estimate. |
+| What time should I take my medication? | Depth | A medication cue takes precedence over the time lookup. |
+| Can we bring down costs? | Depth | The phrase “bring down” describes a decision about costs. |
+| 这份合约能签吗？ | Depth | The character 约 is part of 合约. |
+| 徒步约需多久？ | Nudge | The wording asks for an approximate duration. |
+
+On Windows the installer regression uses a directory junction to test refusal to write through linked paths without requiring the privilege to create a directory symlink. On other systems it uses a directory symlink. The Windows test covers the junction case only.
 
 ## CLI adversarial testing observations (2026-12-01)
 
-The CLI was tested against adversarial and edge-case inputs to identify crashes, misleading output, or routing failures. The release gate (same date) found and fixed two defects, listed below as fixed. Observed behavior:
+The table records the earlier CLI, including the old display of five unchecked steps. Current output replaces that count with prompts. These checks exercised CLI behavior only.
 
 | Input type | Behavior | Assessment |
 |---|---|---|
@@ -36,7 +55,4 @@ The CLI was tested against adversarial and edge-case inputs to identify crashes,
 | Stdin with trailing newline | Correctly trims whitespace | ✓ Working as designed |
 | Conflicting flags (--install --json) | Rejects with clear error, no side effects | ✓ Working as designed |
 
-**Known limitation not fixed:** The CLI uses keyword heuristics and cannot semantically understand whether a claim is already in falsifiable form. A claim like "If H holds, then O should be observed; reject H if not-O occurs" is already a proper hypothesis but still reports "5/5 missing" because the keywords for completed stages are absent. This is documented here rather than "fixed" because fixing it would require semantic understanding (LLM-based detection), which contradicts the design goal of a zero-key deterministic coach.
-
-Two CLI defects (empty-string hang, ANSI red-flag miss) were found and fixed; the table above says which. The remaining limitations are keyword-heuristic limits, not bugs.
-**Windows test harness:** `npm test` reports `FAIL symlinked skill directory is not written through: EPERM` where symlink creation is blocked. `npm run test:package` now gets past the original `spawnSync npm ENOENT` and fails at the packaged regression run with that same EPERM.
+The earlier Windows regression reported EPERM during setup on machines that did not permit symlink creation. This also affected the regression run from the packaged tarball.

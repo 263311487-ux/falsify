@@ -7,6 +7,14 @@
 - **README / 元数据 / 落地页等用户可见面的实质更新算 bump（patch）**——用户看到的产物变了，就该有版本。
 - 保持时间倒序；`Distribution log` 是按轮次记录的透明档案。
 
+## 0.10.0 (unreleased)
+
+- Shorten the standalone protocol. Predeclare what would preserve or change a claim, distinguish observed, blocked and planned checks, and allow a justified deferral.
+- Show verification prompts instead of a fixed failure count. Add `stagesApplicable` to JSON and improve Chinese and English routing.
+- Add a 15-task evidence selection pilot, offline scoring, and separate counts for gains, losses, abstentions and failures. Both pilot arms scored 15/15.
+- Validate all 28 adherence cases, isolate expected answers from generation, preserve reviews and mark malformed or incomplete judgments unscored.
+- Check Windows and Linux in CI. Keep historical report bytes fixed across platforms. Update bilingual examples and the demo.
+
 ## 0.9.2 (2026-12-01)
 
 Version-stamp consistency release. No code, no behaviour, no dependency change.

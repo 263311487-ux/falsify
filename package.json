@@ -1,6 +1,6 @@
 {
   "name": "falsify-skill",
-  "version": "0.9.2",
+  "version": "0.10.0",
   "description": "The scientific thinking protocol for AI agents — falsify before you believe. A heuristic coach and five-stage skill (axioms → hypothesis → adversarial → verify → converge), with dated, source-linked historical eval reports; it is guidance, not a guarantee of correct reasoning.",
   "keywords": [
     "falsify",
@@ -32,11 +32,24 @@
     "CHANGELOG.md",
     "references",
     "templates",
-    "evals",
     "bin",
     "tests",
     "docs",
-    "assets"
+    "assets",
+    "evals/provenance.json",
+    "evals/paired",
+    "evals/results/deepseek-chat-2026-08-27-final.md",
+    "evals/results/deepseek-reasoner-2026-08-27.md",
+    "evals/README.md",
+    "evals/adherence.mjs",
+    "evals/cases.md",
+    "evals/dogfood-cli-20260907.md",
+    "evals/dogfood-external-20260827.md",
+    "evals/paired.mjs",
+    "evals/rubric.md",
+    "evals/run_evals.mjs",
+    "CONTRIBUTING.md",
+    "SECURITY.md"
   ],
   "engines": {
     "node": ">=16"
@@ -50,8 +63,10 @@
     "url": "https://github.com/263311487-ux/falsify/issues"
   },
   "scripts": {
-    "test": "node tests/regression.mjs",
+    "test": "node tests/regression.mjs && node tests/deterministic-eval.mjs && node tests/adherence.mjs && node tests/paired.mjs",
     "test:package": "node tests/package-smoke.mjs",
-    "eval:deterministic": "node tests/deterministic-eval.mjs"
+    "eval:deterministic": "node tests/deterministic-eval.mjs",
+    "eval:paired": "node evals/paired.mjs",
+    "eval:check": "node evals/run_evals.mjs --dry-run"
   }
 }

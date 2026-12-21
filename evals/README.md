@@ -2,6 +2,20 @@
 
 Historical reports are author-run development measurements of adherence, not accuracy or causal improvement. Reports predate the current protocol amendments; no new paid model evaluation was run.
 
+## Current checks
+
+| Command | Scope |
+|---|---|
+| `npm run eval:paired` | Replay the [15-task pilot](paired/README.md) against an explicit answer key. |
+| `npm run eval:check` | Parse all 28 prompts, modes, rubric and skill offline. No model scores. |
+| `npm test` | CLI behavior, heuristic tests, simulated reviews and paired scoring. |
+
+The revised [development suite](cases.md) contains 21 Depth, 3 Routing, 2 Question, 1 Simple and 1 Nudge case. The ongoing outage in case 24 now uses Routing. Cases 23 and 26 each have one mode. The generator receives the question without illustrative or expected answers. The [rubric](rubric.md) describes the current scoring rules. Compare older reports only with their historical rules below.
+
+For an optional paid DeepSeek run use Node 18+, set DEEPSEEK_API_KEY in the environment, and check the chosen model IDs with the provider. Preview call counts with `node evals/run_evals.mjs --dry-run --limit 1 --repeat 3`. Removing `--dry-run` sends the prompts to DeepSeek. Reports default to `falsify-runs/` under the current working directory. Use `--out` to choose a new path elsewhere. Reports contain final answers and judge text, so review them before sharing.
+
+The runner accepts odd judge counts from one through nine. It journals each case, never overwrites a report, and separately counts Stage 0 deferrals. Invalid or incomplete responses are unscored and give exit code 2. The numeric mean excludes deferrals. Judge repeats assess the same answer. They cannot replace independently generated samples.
+
 ## Mode-aware historical rules
 
 | Mode (number of cases per report) | Recorded pass rule |
@@ -17,7 +31,7 @@ Numeric dimensions use the median of three judge calls; boolean fields use major
 Reasoner: depth 20/22, question 2/2, simple 1/1, nudge 1/1, routing 2/2.
 Chat: depth 21/22, question 2/2, simple 1/1, nudge 0/1, routing 2/2.
 
-The current runner's rule is described above; original report bytes remain untouched and their stronger interpretations are superseded by this note. SHA-256 proves present byte integrity, not historical execution authenticity.
+Original report bytes remain untouched. This note supersedes stronger interpretations in the reports. SHA-256 proves present byte integrity, not historical execution authenticity.
 
 ## Community cases
 

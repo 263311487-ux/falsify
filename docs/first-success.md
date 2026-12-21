@@ -1,18 +1,20 @@
 # First success / 首次运行
 
-Published 2026-10-09: run `npx falsify-skill@latest "Check this claim"`. npm 0.8.8 does not inherit the new installer protections. The following steps exercise a local checkout and its tarball.
+Use `npx falsify-skill@latest "Check this claim"` for the published coach. For this branch run the following checks from a source checkout.
 
 可用 `npx falsify-skill@latest` 直接运行，或按下文从源码 checkout 验证。无需密钥或模型调用。
 
-## Zero-key reproducible evaluation
+## Offline checks
 
 Run the deterministic protocol logic test (no model, no network, fully reproducible):
 
 ```bash
 node tests/deterministic-eval.mjs
+npm run eval:check
+npm run eval:paired
 ```
 
-This exercises real protocol logic (red-flag detection, mode routing) in under a second. What it establishes: the coach detects target patterns. What it does NOT establish: that agents follow the protocol or that the protocol improves reasoning.
+The first command tests the coach. The second validates the 28-case rubric inputs. The third replays saved answers for the 15-task pilot. None of them makes a live model call.
 
 ## Local checkout verification
 

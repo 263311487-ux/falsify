@@ -126,7 +126,7 @@ h2{font-size:clamp(24px,3.4vw,32px);font-weight:800;letter-spacing:-.5px;margin-
   padding:2px 7px;border-radius:6px;color:var(--gold);word-break:break-all}
 .vc-list{list-style:none;margin-top:4px}
 .vc-list li{font-size:13px;color:var(--dim);padding:5px 0 5px 26px;position:relative}
-.vc-list li::before{content:"✗";position:absolute;left:2px;color:var(--red);font-weight:700}
+.vc-list li::before{content:"○";position:absolute;left:2px;color:var(--accent);font-weight:700}
 .vc-list li.done::before{content:"✓";color:var(--accent2)}
 .vc-list li.done{color:var(--ink)}
 .vc-list b{color:var(--ink)}
@@ -211,7 +211,7 @@ h2{font-size:clamp(24px,3.4vw,32px);font-weight:800;letter-spacing:-.5px;margin-
   </div>
   <span class="en">Falsify before you believe</span>
   <h1>先证伪，再相信。<br>先标不确定，再下结论。<br><span class="grad">没有可证伪的假设，就没有结论。</span></h1>
-  <p class="lead">falsify 是一个单 Markdown 技能，给任何 AI 智能体装上五段式科学思维协议：<b>公理 → 假设 → 对抗 → 验证 → 收束</b>。它提醒智能体检验自信结论，但不保证推理正确——包括 Codex、Claude Code、DeepSeek Harness、Cursor、Gemini CLI 在内的 20+ 智能体。</p>
+  <p class="lead">falsify 是一个单 Markdown 技能，给任何 AI 智能体装上五段式科学思维协议：<b>公理 → 假设 → 对抗 → 验证 → 收束</b>。它提醒智能体检验自信结论，适用于能读取技能文件的智能体。</p>
   <div class="iron"><b>NO VERDICT WITHOUT A FALSIFIABLE HYPOTHESIS.</b><br><span class="zh">没有可证伪的假设，就没有结论。</span></div>
   <div class="btns">
     <a class="btn btn-primary" href="https://github.com/263311487-ux/falsify">GitHub 仓库 ↗</a>
@@ -221,21 +221,21 @@ h2{font-size:clamp(24px,3.4vw,32px);font-weight:800;letter-spacing:-.5px;margin-
   <div class="pills">
     <span class="pill">⚡ 5 阶段协议</span>
     <span class="pill">🧪 28 个历史评测用例</span>
-    <span class="pill">🌍 蒸馏自 70+ 社区来源</span>
+    <span class="pill">🔎 逐条核对证据</span>
     <span class="pill">📦 npm · skills.sh 一键安装</span>
-    <span class="pill">🧩 适配 20+ 智能体</span>
+    <span class="pill">🧩 单文件协议</span>
   </div>
 </div>
 
 <section>
   <div class="wrap">
-    <div class="sec-label">Proof, not vibes</div>
+    <div class="sec-label">Worked example</div>
     <h2>同一个问题，两种回答</h2>
-    <p class="sec-sub">真实案例（GitHub bun#25648）：Bun 构建 Svelte 5.45.3 后栈溢出，esbuild 构建同一版本正常。左边是没有 falsify 时智能体的典型回答，右边是装了 falsify 之后的回答——<b>后者的判断与后来发生的现实完全一致</b>。</p>
+    <p class="sec-sub">根据 Bun #25648 整理的教学示例。两栏展示不同的回答方式，未进行配对实验。</p>
 
     <div class="ba-grid">
       <div class="ba ba-bad">
-        <div class="ba-head"><span class="dot"></span>没有 falsify · 典型的自信回答</div>
+        <div class="ba-head"><span class="dot"></span>直接归因</div>
         <div class="ba-body">
           <div class="q">$ bun build → RangeError: Maximum call stack size exceeded（仅 Svelte 5.45.3 + dev 模式）</div>
           <div class="msg bad">
@@ -245,17 +245,17 @@ h2{font-size:clamp(24px,3.4vw,32px);font-weight:800;letter-spacing:-.5px;margin-
           </div>
           <div class="verdict bad">结论：「Svelte 的锅」。没有假设、没有反驳、没有验证——<b>证据呢？</b></div>
         </div>
-        <div class="ba-foot"><span>H1 缺失 · 证据分级缺失 · 无撤回条件</span><span class="score">0 / 18</span></div>
+        <div class="ba-foot"><span>H1 缺失 · 证据分级缺失 · 无撤回条件</span><span class="score">示意</span></div>
       </div>
 
       <div class="ba ba-good">
-        <div class="ba-head"><span class="dot"></span>有 falsify · 五段式协议的判断</div>
+        <div class="ba-head"><span class="dot"></span>提出可核验的解释</div>
         <div class="ba-body">
           <div class="q">$ bun build → RangeError: Maximum call stack size exceeded（仅 Svelte 5.45.3 + dev 模式）</div>
           <div class="msg good">
             <span class="tag">H2 假设化</span>
-            <p><span class="st">H1 · Bun 命名冲突</span>：Bun 保留具名函数表达式名，函数体内 <code>get(query)</code> 指向自身 → 无限递归。预注册预测：改名后栈溢出消失。</p>
-            <p><span class="st">H2 · Svelte 产物有错</span>：<span class="ok">被直接证据反驳</span>——同一份 Svelte 输出 esbuild 能正常消费。</p>
+            <p><span class="st">H1 · Bun 命名冲突</span>：Bun 保留具名函数表达式名，函数体内 <code>get(query)</code> 指向自身 → 无限递归。待检验的预测：改名后栈溢出消失。</p>
+            <p><span class="st">H2 · Svelte 产物有错</span>：<span class="ok">需要解释构建器间的差异</span>——同一份 Svelte 输出 esbuild 能正常消费。</p>
           </div>
           <div class="msg good">
             <span class="tag">V 验证</span>
@@ -263,7 +263,7 @@ h2{font-size:clamp(24px,3.4vw,32px);font-weight:800;letter-spacing:-.5px;margin-
           </div>
           <div class="verdict good">结论：Bun 侧命名处理 bug（与 #7301 同族），Svelte 脆弱命名是触发器而非根因。可核查：升级 Bun 修复版后不再崩溃。<b>与后续记录相符（作者报告，非独立验证）</b></div>
         </div>
-        <div class="ba-foot"><span>Iron Law · 分级证据 · 可核查声明</span><span class="score">18 / 18</span></div>
+        <div class="ba-foot"><span>Iron Law · 分级证据 · 可核查声明</span><span class="score">示意</span></div>
       </div>
     </div>
     <p class="ba-caption">完整案例：evals/dogfood-external-20260827.md · 4 个作者选取并自评的社区案例；未做独立验证或配对基线</p>
@@ -274,48 +274,48 @@ h2{font-size:clamp(24px,3.4vw,32px);font-weight:800;letter-spacing:-.5px;margin-
   <div class="wrap">
     <div class="sec-label">Protocol</div>
     <h2>五段式协议，加上语境判断</h2>
-    <p class="sec-sub">不是「每句话都要写论文」。协议按语境触发：高风险、不可逆、会被执行的问题走完整深度模式；简单问题给简单答案。深度是工具，不是戏服。</p>
+    <p class="sec-sub">先判断风险和时效。简单问题直接答，关键条件缺失时一起问清，线上故障先考虑可回滚的处置。</p>
     <div class="stage-flow">
       <div class="stage"><div class="n">STAGE 0</div><h3>读题</h3><p>一句话复述真问题，命名利害：谁在执行这个答案，错了会怎样。</p><span class="en">Read the room</span></div>
-      <div class="stage"><div class="n">STAGE 1</div><h3>公理化</h3><p>事实 / 假设 / 传闻分列三张清单，未列入的不得进入推理。</p><span class="en">Axiomatize</span></div>
-      <div class="stage"><div class="n">STAGE 2</div><h3>假设化</h3><p>写成可证伪预测：若 H 则观察到 O；若 ¬O，H 死亡。</p><span class="en">Hypothesize</span></div>
+      <div class="stage"><div class="n">STAGE 1</div><h3>公理化</h3><p>分清观察记录、未经核实的前提和转述的信息。</p><span class="en">Axiomatize</span></div>
+      <div class="stage"><div class="n">STAGE 2</div><h3>假设化</h3><p>先列条件、预测和拒绝规则。预测失败时，同时复查假设与测量方法。</p><span class="en">Hypothesize</span></div>
       <div class="stage"><div class="n">STAGE 3</div><h3>对抗</h3><p>先替最强的对手反驳自己：钢人化 + 失效模式 + 拒绝接受什么证据。</p><span class="en">Adversarialize</span></div>
       <div class="stage"><div class="n">STAGE 4</div><h3>验证</h3><p>主动找反证、给证据分级、跑最便宜的实验；没有外部信号不升级置信度。</p><span class="en">Verify</span></div>
       <div class="stage"><div class="n">STAGE 5</div><h3>收束</h3><p>只下证据支持的结论，标注剩余未知，给出可核查声明。</p><span class="en">Converge</span></div>
-      <div class="stage mode"><div class="n">MODE</div><h3>语境触发</h3><p>简单问题 → 简单答案。Nudge 模式只追加 2–3 个追问。</p><span class="en">Contextual</span></div>
+      <div class="stage mode"><div class="n">MODE</div><h3>语境触发</h3><p>简单问题 → 简单答案。低风险估算附上主要假设，必要时追问一到三个问题。</p><span class="en">Contextual</span></div>
     </div>
   </div>
 </section>
 
 <section style="padding-top:0">
   <div class="wrap">
-    <div class="sec-label">Evidence</div><p>手动重试不能证明失败只是波动；配对基线、多种子、留出集尚未提供。<a href="https://github.com/263311487-ux/falsify/blob/main/evals/provenance.json">报告溯源</a> · <a href="https://github.com/263311487-ux/falsify/blob/main/docs/failure-cases.md">失败案例与限制</a></p>
-    <h2>可验证，不是玄学</h2>
+    <div class="sec-label">Evidence</div><p>历史记录缺少对照组。新版另有 15 道判断题，可在源码目录运行 <code>npm run eval:paired</code> 回放。<a href="https://github.com/263311487-ux/falsify/blob/main/evals/provenance.json">报告溯源</a> · <a href="https://github.com/263311487-ux/falsify/blob/main/docs/failure-cases.md">失败案例与限制</a></p>
+    <h2>历史评测记录</h2>
     <p class="sec-sub">历史开发评测关联 v0.8.3：报告头为 2026-08-26、文件名为 2026-08-27，日期差异未解决。以下为作者报告，不是正确性保证。</p>
     <div class="stats">
       <div class="stat"><div class="v">28</div><div class="k">公开开发用例</div><div class="d">evals/cases.md</div></div>
       <div class="stat"><div class="v">4</div><div class="k">作者选取社区案例</div><div class="d">GitHub issue + Stack Overflow</div></div>
       <div class="stat"><div class="v">3</div><div class="k">作者报告的可对照案例</div><div class="d">ground truth 对照</div></div>
-      <div class="stat"><div class="v">17.0</div><div class="k">历史作者均分 / 18</div><div class="d">评分标准 evals/rubric.md</div></div>
+      <div class="stat"><div class="v">17.0</div><div class="k">历史作者均分 / 18</div><div class="d">历史评分标准</div></div>
       <div class="stat"><div class="v">26/28</div><div class="k">deepseek-chat 跨模型评测</div><div class="d">历史单轮 · LLM 判分</div></div>
       <div class="stat"><div class="v">26/28</div><div class="k">deepseek-reasoner 跨模型评测</div><div class="d">历史单轮 · 非稳定性证明</div></div>
     </div>
   </div>
 </section>
 
-<section style="padding-top:0">
+<section id="try" style="padding-top:0">
   <div class="wrap">
     <div class="sec-label">Try it · 30 秒</div>
     <h2>把你的结论丢进来，看协议怎么拆它</h2>
-    <p class="sec-sub">输入一个你正准备下的结论（技术判断、产品决策、投资判断都行）。检查器按 falsify 协议跑一遍清单——不判对错，只查「你还差什么才配下这个结论」。</p>
+    <p class="sec-sub">输入一句判断，看看哪些词暗示了确定性，哪项观察能区分不同解释。</p>
     <div class="checker">
-      <textarea id="vc-input" placeholder="例：这个慢查询显然是缓存的问题，把缓存修了就好。"></textarea>
+      <textarea aria-label="待核验的判断" id="vc-input" placeholder="例：这个慢查询显然是缓存的问题，把缓存修了就好。"></textarea>
       <div class="vc-samples" id="vc-samples"></div>
       <div class="row">
-        <button id="vc-run" class="btn btn-primary">用 falsify 检查</button>
-        <span class="hint">纯前端检查器 · 不发送任何数据 · 不判对错，只查缺失</span>
+        <button id="vc-run" class="btn btn-primary">生成核验问题</button>
+        <span class="hint">本地生成提示 · 不发送输入 · 不给结论评分</span>
       </div>
-      <div id="vc-out" class="vc"></div>
+      <div id="vc-out" aria-live="polite" class="vc"></div>
     </div>
   </div>
 </section>
@@ -354,7 +354,7 @@ h2{font-size:clamp(24px,3.4vw,32px);font-weight:800;letter-spacing:-.5px;margin-
   <div class="wrap">
     <div class="sec-label">Grounded</div>
     <h2>从哪来</h2>
-    <p class="sec-sub">falsify 蒸馏自 70+ 社区来源与认知科学 / 因果推断文献，而不是拍脑袋的提示词。</p>
+    <p class="sec-sub"><a href="https://github.com/263311487-ux/falsify/blob/main/docs/research.md">研究笔记</a>整理了相关论文、开源实现及其适用范围。以下为要点摘录。</p>
     <div class="quotes">
       <div class="quote">「如果写不出什么能证明你错了，你就不被允许下结论。一个自信却没有证伪路径的回答不是答案——是穿着白大褂的猜测。」<span class="src">Iron Law · SKILL.md</span></div>
       <div class="quote">「结构 ≠ 真相：一张完美的论证图证明不了什么，如果它的前提是假的——要验证承重前提本身，而不是只验证逻辑。」<span class="src">Argument Mapping · references/</span></div>
@@ -385,14 +385,14 @@ function checkVerdict(text){
   // 0. red flags
   if(flags.length){
     cards.push({t:"红旗词检测", tag:"red", tagcls:"red",
-      body:`你的结论里出现了 <code>${esc(flags.join("</code>、<code>"))}</code>。这正是协议最警惕的词——「显然/肯定」恰恰是断言最需要证伪的地方。把它们换成可观察的表述。`});
+      body:`你的结论里出现了 <code>${flags.map(esc).join("</code>、<code>")}</code>。这正是协议最警惕的词——「显然/肯定」恰恰是断言最需要证伪的地方。把它们换成可观察的表述。`});
   }
 
   // 1. mode route
   cards.push({t:"模式路由 · MODE SELECTION", tag:"→ "+route.m, tagcls:route.tag,
     body:`这个问题路由到 <b>${route.m}</b>。${route.note}`});
 
-  if(!route.m.startsWith("Depth")) return cards;
+  if(!result.stagesApplicable) return cards;
 
   // 2. iron law
   const claim=text.length>60?text.slice(0,57)+"…":text;
@@ -404,13 +404,13 @@ function checkVerdict(text){
   // 3. five-stage checklist
   const checks=[
     {k:"公理化", q:"事实 / 假设 / 传闻分列三张清单", ok:false},
-    {k:"假设化", q:"写成 If-H-then-O 预测，并列出 ≥3 个互斥备选（含一个你不信的）", ok:false},
-    {k:"对抗", q:"先替最强的反对者辩护（钢人化）+ 3 个失效模式", ok:false},
-    {k:"验证", q:"证据分级 + 主动找反证 + 跑最便宜的测试", ok:false},
-    {k:"收束", q:"标出置信度与剩余未知，给可核查声明", ok:false},
+    {k:"假设化", q:"列出一个可信的其他解释，并写出两者不同的预测", ok:false},
+    {k:"对抗", q:"什么反例能推翻当前解释？", ok:false},
+    {k:"验证", q:"记录核验方法、数据来源、实测结果和限制", ok:false},
+    {k:"收束", q:"依据结果选择保留、修订或暂缓", ok:false},
   ];
 
-  cards.push({t:"五阶段待核查提示", tag:"缺 "+checks.filter(c=>!c.ok).length+"/5", tagcls:checks.every(c=>c.ok)?"ok":"warn",
+  cards.push({t:"五阶段待核查提示", tag:"待检查", tagcls:"warn",
     list:checks.map(c=>({label:`<b>${c.k}</b> · ${c.q}`, done:c.ok}))});
 
   // 4. rewrite model
@@ -421,7 +421,7 @@ function checkVerdict(text){
 预测 O：如果 H 为真，[此处写下可测量信号] 应该出现
 拒绝规则：考虑噪声与辅助假设，预先定义足以拒绝的观察
 证据等级：已看到 [事实/数字] / 未验证 [假设] / 听说的 [传闻]
-置信度：___%（基于上述证据，不是感觉）</div>`});
+核验状态：未运行。记录实际观测后再决定保留、修订或暂缓。</div>`});
 
   return cards;
 }
@@ -433,7 +433,7 @@ $("vc-run").addEventListener("click",()=>{
   const cards=checkVerdict(text);
   out.innerHTML=cards.map(c=>{
     const list=c.list?`<ul class="vc-list">${c.list.map(l=>`<li class="${l.done?"done":""}">${l.label}</li>`).join("")}</ul>`:"";
-    return `<div class="vc-card"><h4><span class="tag ${c.tagcls||""}">${esc(c.t)}</span>${esc(c.t2||"")}</h4>${c.body?`<p>${c.body}</p>`:""}${list}</div>`;
+    return `<div class="vc-card"><h4><span class="tag ${c.tagcls||""}">${esc(c.tag)}</span>${esc(c.t)}</h4>${c.body?`<p>${c.body}</p>`:""}${list}</div>`;
   }).join("")+`<p class="vc-note">检查器是模板化启发式，不是 LLM 判断——它只提醒协议要求什么。真正的执行看 SKILL.md。</p>`;
   out.className="vc show";
 });

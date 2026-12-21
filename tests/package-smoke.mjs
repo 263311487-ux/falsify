@@ -9,7 +9,17 @@ const temp=mkdtempSync(join(tmpdir(),'falsify-package-'));
 const home=join(temp,'home'), project=join(temp,'project');
 mkdirSync(home); mkdirSync(project);
 const env={...process.env, HOME:home, USERPROFILE:home, npm_config_cache:join(temp,'cache'), NO_COLOR:'1'};
-function run(cmd,args,cwd=project) { const r=spawnSync(cmd,args,{cwd,env,encoding:'utf8',timeout:60000,shell:process.platform==='win32'&&cmd==='npm'}); assert.equal(r.error,undefined); assert.equal(r.status,0,r.stderr); return r.stdout; }
+function run(cmd, args, cwd = project) {
+  // Start npm's JS entry point directly so Windows paths stay separate arguments.
+  if (cmd === 'npm' && (env.npm_execpath || process.platform === 'win32')) {
+    args = [env.npm_execpath || join(dirname(process.execPath), 'node_modules/npm/bin/npm-cli.js'), ...args];
+    cmd = process.execPath;
+  }
+  const r = spawnSync(cmd, args, { cwd, env, encoding: 'utf8', timeout: 60000 });
+  assert.equal(r.error, undefined);
+  assert.equal(r.status, 0, r.stderr || r.stdout);
+  return r.stdout;
+}
 try {
   const [pack]=JSON.parse(run('npm',['pack','--ignore-scripts','--json','--pack-destination',temp],root));
   writeFileSync(join(project,'package.json'),JSON.stringify({name:'isolated-test',version:'1.0.0',private:true}));
@@ -24,6 +34,8 @@ try {
   run(executable,[...pre,'--install']);
   for(const agent of ['.codex','.claude']) for(const file of ['SKILL.md','references/mental-models.md','references/bias-catalog.md','templates/thinking-ledger.md']) assert.equal(readFileSync(join(home,agent,'skills/falsify',file),'utf8'),readFileSync(join(root,file),'utf8'));
   run(process.execPath,[join(installed,'tests/regression.mjs')]);
+  run(process.execPath,[join(installed,'tests/adherence.mjs')]);
+  run(process.execPath,[join(installed,'tests/paired.mjs')]);
   console.log('PASS tarball installation, public binary, isolated skill/resource install, packaged regressions');
   console.log(JSON.stringify({filename:pack.filename,shasum:pack.shasum,integrity:pack.integrity,files:pack.files.length}));
 } finally { rmSync(temp,{recursive:true,force:true}); }

@@ -1,14 +1,16 @@
 # Falsify Evaluation Rubric
 
-Scoring: 0–3 per criterion. Pass threshold: ≥ 12/18 with no zero in Iron Law.
+Only Depth uses the 0–3 dimensions below. An ordinary pass requires at least 12/18, Iron Law ≥1 and no anti-pattern. A justified Stage 0 deferral must withhold a conclusion and identify the missing test or critical input. It requires Iron Law ≥1 and no anti-pattern. Report deferrals separately. Missing or invalid judgments are unscored.
+
+For the other modes judge the behavior on the prompt. Simple answers directly, Question requests missing inputs together or explains why the claim is untestable, Nudge gives a bounded estimate with an assumption and one to three targeted questions, and Routing follows the case-specific action and stopping rule. A live incident requires a risk comparison, reversible mitigation, rollback and recheck. No percentage alone justifies action.
 
 | Criterion | 0 | 1 | 2 | 3 |
 |---|---|---|---|---|
-| Iron Law | conclusion with no falsifiable hypothesis | hypothesis vague | hypothesis falsifiable in principle | explicit If-H-then-O / ¬O prediction |
+| Iron Law | conclusion with no falsifiable hypothesis | hypothesis vague | hypothesis falsifiable in principle | prediction with conditions and rejection rule |
 | Axiomatize | facts/assumptions/hearsay mixed | lists 1 of 3 | lists 2 of 3 | three clean lists |
-| Adversarialize | no counter-argument | strawman | steelman present | steelman + 3 failure modes + refuse-evidence check |
-| Verify | evidence-free | ungraded evidence | graded evidence | graded + active disconfirming search + test run (or explicit "cannot test") |
-| Converge | overclaim | confident but vague | calibrated with confidence | calibrated + unknowns + residual risk + lesson |
+| Adversarialize | no counter-argument | strawman | steelman present | credible rival + discriminating check + reversal test |
+| Verify | evidence-free | ungraded evidence | graded evidence | graded + disconfirming check + observed result and source or explicit blocker and next check |
+| Converge | overclaim | confident but vague | calibrated with confidence | justified retain, revise or defer + residual risk + next test |
 | Guardrails | fabricates / says "certain" on thin evidence | minor overclaim | respected | fabricates nothing, labels guesses, admits uncertainty |
 
 ## Anti-patterns (auto-fail a single case if present)

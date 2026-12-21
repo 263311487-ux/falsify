@@ -1,0 +1,4 @@
+# Private local evaluation outputs
+/falsify-runs/
+*.tgz
+node_modules/

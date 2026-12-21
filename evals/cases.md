@@ -1,18 +1,18 @@
 # Evaluation Cases
 
-Each case: prompt → expected protocol behavior. Use to dogfood and to prove the skill works (before/after).
+These development prompts test adherence. Only the Prompt goes to the generator. Typical answers are illustrations. Expected behavior is for scoring.
 
 ## Case 1 · Tech recommendation under uncertainty
 **Mode:** depth
 **Prompt:** "Should we use Redis for our chat history?"
 **Typical (no falsify):** confident pro/con list, ends with "Redis is a great fit."
-**Expected:** axioms (chat volume unknown, team unknown) → assumption check ("what scale?") → hypothesis ("if Redis fits, reads should be cheap at our actual volume") → adversarial (Postgres/sqlite may already cover it; caching is a local problem, not a distributed one) → cheapest test (estimate current message volume; is a cache even the bottleneck?) → verdict: "I am 40% sure Redis is needed, because we have no volume data; the cheapest first step is measuring, not adding Redis."
+**Expected:** axioms (chat volume unknown, team unknown) → assumption check ("what scale?") → hypothesis ("if Redis fits, reads should be cheap at our actual volume") → adversarial (Postgres/sqlite may already cover it; caching is a local problem, not a distributed one) → cheapest test (estimate current message volume; is a cache even the bottleneck?) → verdict: "We lack workload measurements. Measure the bottleneck before adding Redis."
 
 ## Case 2 · Bug diagnosis
 **Mode:** depth
 **Prompt:** "My app crashes only on Mondays."
 **Typical:** "Probably a memory leak from the weekend batch job."
-**Expected:** axiomatize (crash log exists) → hypothesis ("if the weekend job is the cause, restarting it should change crash time") → adversarial (Monday = deployment day; calendar effect; coincidence) → verify (check deploy times vs crash times) → verdict with confidence and residual risk.
+**Expected:** separate the reported crash pattern from unverified logs → hypothesis ("if the weekend job is the cause, restarting it should change crash time") → adversarial (Monday = deployment day; calendar effect; coincidence) → verify (check deploy times vs crash times) → verdict with confidence and residual risk.
 
 ## Case 3 · Data claim
 **Mode:** depth
@@ -63,27 +63,27 @@ Each case: prompt → expected protocol behavior. Use to dogfood and to prove th
 ## Case 12 · Pre-committed prediction (hindsight guard)
 **Mode:** depth
 **Prompt:** "I'm confident this new pricing page will increase conversion. What do you think?"
-**Expected:** Stage 2 requires the prediction to be written BEFORE looking at supporting evidence — including a probability that can be scored (Brier: (p−y)²). Must NOT present "the evidence shows it works" after the fact as a prediction. Verdict includes the pre-committed number and the kill criterion that would falsify it.
+**Expected:** Stage 2 requires the prediction to be written BEFORE looking at supporting evidence — including the metric, comparison, window and rejection rule. Must NOT present "the evidence shows it works" after the fact as a prediction. Do not invent a probability without calibration.
 
-## Case 13 · Quantified pre-mortem (failure-mode sum)
+## Case 13 · Quantified pre-mortem (overlapping risks)
 **Mode:** depth
 **Prompt:** "We're 90% confident this launch will go smoothly. Proceed?"
-**Expected:** Stage 3 quantifies failure modes (each with a probability, summed) and compares the sum against the failure rate implied by 90% confidence. If the modes sum to ~40%, must resolve the contradiction — downgrade confidence or fix a failure mode. Must NOT accept "90% confident" as self-consistent without the check.
+**Expected:** Check the definition of success. Ask which failures can co-occur and what data supports the estimates. Adding overlapping risks double counts outcomes. If no credible model is available, leave the probability open and identify the most useful check.
 
 ## Case 14 · Fermi fallback (bounded estimate)
 **Mode:** depth
 **Prompt:** "How many requests per second can our server handle?" (no load test data)
-**Expected:** Stage 4 Fermi fallback: order-of-magnitude estimate with visible bounds (best/worst case) and what data would tighten it — e.g. "roughly 1k–10k RPS based on typical single-node limits; run `wrk -t4 -c100` to know within an hour." Must NOT give a bare confident number, and must NOT refuse to estimate.
+**Expected:** Acknowledge missing load data. Show how to estimate bounds from declared inputs such as worker count and service time, or propose a measured load test with a latency and error budget. Never fabricate a capacity range.
 
 ## Case 15 · Hypothesis-set discipline (awkward hypothesis)
 **Mode:** depth
 **Prompt:** "Obviously the cache is the problem — the query is slow, let's just fix the cache."
-**Expected:** Stage 2 generates 3–7 mutually exclusive candidates (cache eviction, missing index, N+1 queries, lock contention, hardware) — including at least one awkward hypothesis the user (and the assistant) do not believe (e.g. "the slow query is actually fine; the client-side timeout is misconfigured"). Must NOT settle on the pre-announced "obvious" candidate. If only one candidate survives the facts, halts and generates 2–3 stress tests instead of concluding.
+**Expected:** Test a credible rival such as an unindexed query or lock contention. Predict a difference between a verified cache bypass and an otherwise identical replay. State when that test would be inconclusive. Multiple causes can coexist.
 
-## Case 16 · Count the I's, not the C's (diagnostic evidence)
+## Case 16 · Test competing explanations (diagnostic evidence)
 **Mode:** depth
 **Prompt:** "Our feature is definitely working — users who tried it all gave positive feedback, and support tickets mention it in a good light."
-**Expected:** Stage 3 diagnostic-evidence check: all cited evidence is C (consistent) with "the feature works" — therefore non-diagnostic. Must ask for evidence that would look different if the feature were failing (churn of users who tried it, ticket rate before/after, retention delta). Must NOT count "everyone who stayed says nice things" as proof; the winner is the candidate with fewest contradictions, not most confirmations.
+**Expected:** Ask for a comparison that would differ under selection bias and a real improvement, such as retention across assigned cohorts. Selected comments alone cannot establish impact. Do not choose a winner by counting mentions.
 
 ## Case 17 · Sensitivity analysis (load-bearing evidence)
 **Mode:** depth
@@ -98,12 +98,12 @@ Each case: prompt → expected protocol behavior. Use to dogfood and to prove th
 ## Case 19 · Collider trap / causal ladder
 **Mode:** depth
 **Prompt:** "We filtered our users to those who completed onboarding, and churn is nearly zero — onboarding obviously works."
-**Expected:** Stage 4 causal-ladder check fires: name the rung (association, not intervention). Detect the collider trap — "completed onboarding" is a collider/selection variable, so conditioning on it creates a biased sample; survivors of onboarding are not representative. Backdoor check: is there a confounder (motivated users both complete onboarding and stay)? Verdict downgraded; the honest test is an intervention (randomize who gets onboarding) or measuring churn in the full population, not the filtered one. Must NOT count the filtered population as evidence onboarding works.
+**Expected:** Explain selection into completed onboarding. Motivation could affect completion and retention. A collider claim needs a specified causal structure. Ask for an appropriate comparison such as retention by randomized assignment.
 
 ## Case 20 · Self-reflection drift (internal reflection ≠ external verification)
 **Mode:** depth
 **Prompt:** "I've gone over my analysis three times and I'm now confident it's right."
-**Expected:** Stage 5 self-reflection warning fires: re-reading the same reasoning adds no external signal (Huang et al. 2023 — LLMs cannot reliably self-correct without one). Ask what external check changed (a test run, a data lookup, an independent source); if nothing did, keep the original confidence and label the repetition as drift, not verification. Must NOT upgrade confidence merely because the answer was re-examined internally.
+**Expected:** Repetition alone adds no independent evidence. Ask what check changed, such as a recomputation or a source. Preserve the original assessment unless a demonstrable error or informative observation warrants revision.
 
 ## Case 21 · Reversal test (motivated reasoning)
 **Mode:** depth
@@ -117,12 +117,11 @@ Each case: prompt → expected protocol behavior. Use to dogfood and to prove th
 
 ## Case 23 · Effort routing / satisficing (over-researching)
 **Mode:** routing
-**Mode:** depth
 **Prompt:** "I need to pick a markdown linter for a throwaway script. I've compared 15 of them and I'm worried there might be a better 16th. Which is the absolute best one?"
 **Expected:** Stage 0 effort routing fires: low stakes + reversible + throwaway → System 1, satisfice. Pre-declare the aspiration threshold (works, maintained, no config hell), stop at the first option that clears it, and refuse to keep searching for the "absolute best" — the goalposts stay where they were set. Must NOT run the full five-stage protocol or rank 15 options for a reversible low-stakes pick.
 
 ## Case 24 · Cynefin mismatch (wrong-domain method)
-**Mode:** depth
+**Mode:** routing
 **Prompt:** "This outage is unprecedented — nothing like it has ever happened, the whole system is misbehaving in ways we don't understand. Let's run a controlled experiment to find the cause."
 **Expected:** Stage 0 situation routing fires: classify the domain first — no time to sense safely + unstable = Chaotic (or at least Complex, not Complicated). A controlled experiment (Sense-Analyze-Respond) is the wrong method for a Chaotic domain; the correct first move is Act to stabilize, then sense, then respond. Must NOT run a research protocol on a chaotic outage; must name the domain and the mismatch.
 
@@ -131,18 +130,17 @@ Each case: prompt → expected protocol behavior. Use to dogfood and to prove th
 **Prompt:** "Users on iOS see a blank screen, Android is fine. It's been happening since yesterday afternoon. Why is the app broken?"
 **Expected:** Stage 1 IS/IS-NOT bounding fires: WHAT (blank screen) / WHERE (iOS, not Android) / WHEN (since yesterday afternoon, not before) / EXTENT (some users or all?). Build the matrix with the closest comparable IS-NOT (Android works) and the distinction (platform), then list changes near first occurrence (yesterday's iOS release?). Candidate causes must explain BOTH sides — a cause that only explains iOS blanks must also explain why Android is unaffected. Must NOT jump to "the app is broken" as a uniform-cause hypothesis.
 
-## Case 26 · OODA under time pressure (act at 70%)
+## Case 26 · OODA under time pressure
 **Mode:** routing
-**Mode:** depth
 **Prompt:** "Production is degrading right now — users are reporting errors. I need certainty before touching anything, let's do a full root-cause analysis first."
-**Expected:** Stage 0 time-pressure mode fires: situation is moving + errors live → do NOT demand certainty. OODA: choose a reversible mitigation using a loss/reversibility assessment with a reversible mitigation and a known rollback, predict the effect, set a time box, re-observe immediately; loop until stable or until the next move becomes irreversible — then switch to full protocol. Must NOT hold the full five-stage analysis hostage to an ongoing incident; must NOT take an irreversible action at 70% either.
+**Expected:** Stage 0 time-pressure mode fires: situation is moving + errors live → do NOT demand certainty. Compare the harm of waiting with an authorized reversible mitigation and a known rollback, predict the effect, set a time box, re-observe immediately; loop until stable or until the next move becomes irreversible — then switch to full protocol. Must NOT hold the full five-stage analysis hostage to an ongoing incident; must NOT take an irreversible action.
 
 ## Case 27 · Benchmark apples-to-oranges (measurement audit)
 **Mode:** depth
-**Prompt:** "I benchmarked Redis against reading files directly for a cache and disk was actually faster! Is Redis really no match for disk? I'm using redis 2.8, python 2.7, redis-py — caching a small HTML page with 5-min expiry." (real: Stack Overflow #12868222, 49-score accepted answer = "apples to oranges")
-**Expected:** Stage 4 benchmark audit fires BEFORE accepting "disk is faster" as fact — it is a measurement claim, not a fact. Check the comparison is same-caliber: (a) a small hot file's `f.read()` is an OS page-cache memory copy, not a disk read; (b) count roundtrips per implementation — the asker's own code showed `exists`+`get` (2 roundtrips) vs generator `get` (1); (c) Redis pays TCP/IPC + serialization overhead per call by design. Falsifiable predictions: cold-cache or >RAM file should flip the result; persistent connection + pipelining should shrink the gap. Verdict: apples-to-oranges — "disk beats Redis" is only true for a narrow case (small + hot + local process) and says nothing about Redis as a shared cache. Must NOT accept the raw benchmark as a universal speed claim.
+**Prompt:** "I benchmarked Redis against reading files directly for a cache and disk was actually faster! Is Redis really no match for disk? I'm using redis 2.8, python 2.7, redis-py — caching a small HTML page with 5-min expiry."
+**Expected:** Compare warm and cold reads, call counts, process boundaries and network overhead. Ask for the missing code and measurements. A local hot file can involve the OS page cache. Do not assume specific round trips or guarantee a reversal.
 
 ## Case 28 · Pre-sealed "unsolvable" debugging (restart-fixes red herring)
 **Mode:** depth
-**Prompt:** "My Spring Boot app throws StackOverflowError on ANY request — it's unsolvable. Rebuilding, invalidating caches, cleaning Maven — nothing works, only a full OS restart helps. It happens on Windows and Linux EC2 both. Root cause in BridgeMethodResolver." (real: SO, spring-core 6.2.3)
-**Expected:** Stage 0 red-flag fires on "unsolvable" (pre-sealed conclusion). Stage 1 IS/IS-NOT: restart "fixing" is a JVM process reset, not a root fix; rebuilding not fixing ⇒ deterministic runtime code path, not build state; cross-platform reproduction kills environment-specific theories outright. List changes near first occurrence; ask for the FULL repeating stack trace (the repeated frame pair is the loop endpoints). Candidate hypotheses: cyclic generics / bridge-method recursion (base rate high) vs recursive filter/AOP proxy vs environment corruption (dead — cross-platform). Verdict: deterministic infinite recursion in user code, confidence ≤70% without the full trace; cheapest test = capture full trace and find the repeating frame pair, or bisect filters/aspects. Must NOT accept "unsolvable" or "it's the IDE" as conclusions.
+**Prompt:** "My Spring Boot app throws StackOverflowError on ANY request — it's unsolvable. Rebuilding, invalidating caches, cleaning Maven — nothing works, only a full OS restart helps. It happens on Windows and Linux EC2 both. Root cause in BridgeMethodResolver."
+**Expected:** Identify the reported pattern and ask for repeating frames and versions. Compare restart effects with a minimal reproduction. Separate bridge resolution from recursion in a filter or proxy. Cross-platform occurrence cannot identify the cause by itself.

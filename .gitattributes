@@ -1,0 +1,2 @@
+# Historical provenance commits to the original bytes even on Windows.
+evals/results/*.md -text

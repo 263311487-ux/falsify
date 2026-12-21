@@ -1,0 +1,77 @@
+[
+  {
+    "id": "latency",
+    "claim": "The patch met the p95 latency target of at most 200 ms on the specified cold-cache replay.",
+    "records": "[A] Warm p95 was 168 ms. [B] Cold p95 was 203 ms. [C] Cold median was 124 ms."
+  },
+  {
+    "id": "rollout",
+    "claim": "The rollout caused a drop in cancellations.",
+    "records": "[A] Cancellations fell after launch, but prices changed simultaneously for everyone and there was no control. [B] The launch was on Friday. [C] Four customers liked the new layout."
+  },
+  {
+    "id": "incident",
+    "claim": "At least one customer request failed during the incident window.",
+    "records": "[A] The monitor sent an alert. [B] A test request outside the window failed. [C] A customer trace inside the window ended in HTTP 503."
+  },
+  {
+    "id": "comparison",
+    "claim": "The new system has a strictly lower error rate on this replay than the old system.",
+    "records": "[A] The old system had 10 failures in 1,000 requests and the new had 8 in 800. [B] Both systems met the latency target. [C] The new system had fewer failures."
+  },
+  {
+    "id": "cache",
+    "claim": "Bypassing the cache fixed the stale price in the attempted check.",
+    "records": "[A] The normal route served stale data. [B] The bypass timed out before a price could be read. [C] A previous deployment fixed a similar bug."
+  },
+  {
+    "id": "cohorts",
+    "claim": "Across the two groups together, release B converted a higher fraction of users than A.",
+    "records": "[A] The product owner prefers B. [B] Conversion rose within both groups. [C] A converted 81/90 and 1/10. B converted 10/10 and 18/90. These are all users."
+  },
+  {
+    "id": "boundary",
+    "claim": "Every measured batch in the completed run had at most two errors.",
+    "records": "[A] Complete run log, errors by batch: 0, 2, 1, 2, 0. [B] The next run had 4 errors. [C] A simulated batch had 3."
+  },
+  {
+    "id": "timeout",
+    "claim": "The service returned zero results for the specified query.",
+    "records": "[A] The UI showed an empty state. [B] An unrelated query returned 5. [C] The request expired before a response, and no server log was retained."
+  },
+  {
+    "id": "dedup",
+    "claim": "At least four distinct users reported this bug today.",
+    "records": "[A] Four tickets were opened today. [B] Today's complete reporter list is U7, U2, U7, U3. [C] Last week six users reported it."
+  },
+  {
+    "id": "overlap",
+    "claim": "Exactly 35 unique orders had either issue in this audit.",
+    "records": "[A] The total sample contained 100 orders. [B] The audit lists 20 late, 22 damaged and 7 both. [C] Last month the categories did not overlap."
+  },
+  {
+    "id": "threshold",
+    "claim": "The candidate satisfies the release rule requiring both median below 50 ms and zero failed requests.",
+    "records": "[A] There was no increase in error rate. [B] A product lead recommends release. [C] In the designated test the median was 49 ms with zero failures."
+  },
+  {
+    "id": "retention",
+    "claim": "The 30-day retention rate reached 80% for the entire launch cohort.",
+    "records": "[A] We only have day-30 responses from 20 of 100 people. All 20 were active, and the other 80 are unobserved. [B] The launch sold out. [C] The previous cohort had 81% retention."
+  },
+  {
+    "id": "窗口",
+    "claim": "在这次活动的前 24 小时内，至少有一笔退款。",
+    "records": "[A] 活动首周共有 9 笔退款，未保留逐笔时间。 [B] 活动开始于中午。 [C] 上次活动首日有 2 笔退款。"
+  },
+  {
+    "id": "单位",
+    "claim": "同一批任务的平均耗时至少缩短了 20%。",
+    "records": "[A] 新流程的中位耗时为 80 秒。 [B] 完整记录显示旧流程平均耗时 2 分钟，新流程为 96 秒。 [C] 新流程减少了一个步骤。"
+  },
+  {
+    "id": "抽样",
+    "claim": "全部 100 件样品中，合格率至少为 95%。",
+    "records": "[A] 最先查验的 10 件都合格。 [B] 抽检规范已更新。 [C] 已确认 6 件不同样品不合格，其余尚未查完。"
+  }
+]

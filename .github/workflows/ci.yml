@@ -7,20 +7,32 @@ on:
 
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Consistency gate (copies, versions, package files)
         run: |
-          python3 .github/check_consistency.py
+          python .github/check_consistency.py
       - name: Check README mentions install
         run: grep -q "npx skills add" README.md && echo "README install OK"
       - name: Deterministic core and CLI regression tests
-        run: node tests/regression.mjs
+        run: npm test
       - name: Validate historical report provenance
         run: |
-          python3 .github/check_provenance.py
-          python3 -O .github/check_provenance.py
-          python3 tests/provenance-regression.py
+          python .github/check_provenance.py
+          python -O .github/check_provenance.py
+          python tests/provenance-regression.py
       - name: Isolated package smoke test
         run: npm run test:package

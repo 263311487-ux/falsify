@@ -1,16 +1,15 @@
-// Generate assets/falsify-demo.svg from REAL CLI output (run via falsify-core).
+// Generate assets/falsify-demo.svg from the installed CLI entry point.
 // Usage: node scripts/generate-demo-svg.mjs > /dev/null (writes assets/falsify-demo.svg)
 import { writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { checkClaim } from "../bin/falsify-core.mjs";
+import { execFileSync } from "node:child_process";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const out = join(__dirname, "..", "assets", "falsify-demo.svg");
 
-const zh = true;
-const claim = "这个慢查询显然是缓存的问题，把缓存修了就好。";
-const r = checkClaim(claim);
+const claim = "接口延迟升到 200ms，显然是缓存失效了。";
+const cli = join(__dirname, "..", "bin", "falsify-skill.mjs");
 
 // terminal palette
 const P = {
@@ -23,36 +22,14 @@ const P = {
 
 const lines = [];
 
-// mock terminal output
-lines.push({ t: "$ npx falsify-skill " + JSON.stringify(claim), c: "cmdline" });
+lines.push({ t: "$ node bin/falsify-skill.mjs " + JSON.stringify(claim), c: "cmdline" });
 lines.push({});
-lines.push({ t: "falsify — 证伪教练", c: "bold" });
-lines.push({ t: "没有可证伪的假设，就没有结论。", c: "dim" });
-lines.push({ t: "─".repeat(44), c: "line" });
-lines.push({});
-lines.push({ t: "① 红旗词检测", c: "redbold" });
-lines.push({ t: "   检测到：显然 —— 断言越「肯定」，越需要证伪。", c: "gray" });
-lines.push({});
-lines.push({ t: "② 模式路由 · MODE SELECTION → Depth（深度）", c: "plain" });
-lines.push({ t: "   高利害/会执行的问题 → 走完整五段式。", c: "gray" });
-lines.push({});
-lines.push({ t: "③ 铁律改写", c: "plain" });
-lines.push({ t: "   把「" + claim + "」改写为：", c: "gray" });
-lines.push({ t: "   if [H] then I should observe [O]; if ¬O, H is dead.", c: "cyan" });
-lines.push({});
-lines.push({ t: "④ 五阶段缺失清单   缺 5/5", c: "plain" });
-for (const s of [["公理化","事实/假设/传闻分列"],["假设化","If-H-then-O + ≥3 备选"],["对抗","钢人化 + 3 失效模式"],["验证","证据分级 + 主动找反证"],["收束","置信度 + 剩余未知"]]) {
-  lines.push({ t: "   ✗ " + s[0] + " · " + s[1], c: "gray" });
+const output = execFileSync(process.execPath, [cli, "--no-color", claim], { encoding: "utf8" });
+for (const t of output.trimEnd().split(/\r?\n/)) {
+  const c = t.startsWith("Depth") ? "cyan" : t.startsWith("绝对化") ? "redbold" :
+    t.startsWith("测试未运行") ? "gray" : t === "五项核验问题" ? "bold" : "plain";
+  lines.push({ t, c });
 }
-lines.push({});
-lines.push({ t: "⑤ 改进版示范（模板）", c: "plain" });
-lines.push({ t: "   假设 H：" + claim, c: "white" });
-lines.push({ t: "   备选 A：还有别的解释（数据/环境/时序/行为）", c: "gray" });
-lines.push({ t: "   预测 O：如果 H 为真，[可测量信号] 应出现", c: "gray" });
-lines.push({ t: "   判死：观察到 ¬O 时 H 死亡", c: "gray" });
-lines.push({ t: "   置信度：___%（基于证据，不是感觉）", c: "gray" });
-lines.push({});
-lines.push({ t: "提示：模板化启发式，不是 LLM 判断。完整协议见 SKILL.md。", c: "dim" });
 
 // measure width: CJK = 2 units, ASCII = 1 unit
 const unit = (ch) => (ch.charCodeAt(0) > 0x2e7f ? 2 : 1);
@@ -65,7 +42,7 @@ const padX = 22;
 const winTop = 34;
 const topPad = 26;
 const width = Math.round(padX * 2 + maxW * CHAR_W + 20);
-const height = Math.round(winTop + topPad + lines.length * lineH + 26);
+const height = Math.round(winTop + topPad + lines.reduce((h, l) => h + (l.t ? lineH : 6), 0) + 26);
 
 const color = (c) =>
   c === "cmdline" ? P.cmd :
