@@ -1,0 +1,110 @@
+// Optional, closed grammar. Only decimal digits and fixed tokens reach Lean.
+import { spawnSync } from 'node:child_process';
+
+const comparisons = new Map([
+  ['<', '<'], ['is lower than', '<'], ['低于', '<'], ['严格低于', '<'],
+  ['<=', '≤'], ['≤', '≤'], ['is at most', '≤'], ['不高于', '≤'],
+  ['=', '='], ['is equal to', '='], ['等于', '='],
+  ['>=', '≥'], ['≥', '≥'], ['is at least', '≥'], ['不低于', '≥'],
+  ['>', '>'], ['is higher than', '>'], ['高于', '>'], ['严格高于', '>'],
+]);
+const general = ['fewer events imply a lower rate', '次数更少就意味着发生率更低'];
+const theorem = 'falsify_checked';
+const scope = 'Only the stated arithmetic. Data provenance, causation and generalization require separate checks.';
+const source = (statement, proof) =>
+  'import Init\n\n' + 'theorem ' + theorem + ' :\n    ' + statement + ' := by\n  ' +
+  proof + '\n\n#print axioms ' + theorem + '\n';
+
+function counterexample() {
+  // Seek a strict reversal, so a mere tie cannot explain the failure.
+  for (let b = 1; b <= 6; b++) for (let d = 1; d <= 6; d++) {
+    for (let a = 1; a <= b; a++) for (let c = a + 1; c <= d; c++) {
+      if (a * d <= c * b) continue;
+      const statement = '¬ (∀ a b c d : Nat, 0 < b → 0 < d → a ≤ b → c ≤ d → a < c → a * d < c * b)';
+      const proof = [
+        'intro rule',
+        'have predicted := rule ' + [a,b,c,d].join(' ') + ' (by decide) (by decide) (by decide) (by decide) (by decide)',
+        'have contrary : ¬ (' + a + ' * ' + d + ' < ' + c + ' * ' + b + ') := by decide',
+        'exact contrary predicted',
+      ].join('\n  ');
+      return {
+        kind: 'universal', candidate: 'refuted', formula: general[0],
+        witness: a + '/' + b + ' > ' + c + '/' + d + ' despite ' + a + ' < ' + c,
+        source: source(statement, proof),
+      };
+    }
+  }
+  return { reason: 'no-witness-found' };
+}
+
+export function formalize(input) {
+  if (typeof input !== 'string' || input.length > 256) return { reason: 'unsupported-claim' };
+  const text = input.trim().toLowerCase().replace(/[ \t]+/g, ' ');
+  if (general.includes(text)) return counterexample();
+  const match = /^([0-9]+)\/([0-9]+) *([a-z]+(?: [a-z]+)*|[\u4e00-\u9fff]+|<=|>=|[<=>≤≥]) *([0-9]+)\/([0-9]+)$/u.exec(text);
+  const op = comparisons.get(match?.[3]);
+  if (!op) return { reason: 'unsupported-claim' };
+  const counts = [match[1], match[2], match[4], match[5]];
+  if (counts.some(n => n.length > 30)) return { reason: 'count-too-long' };
+  const [a,b,c,d] = counts.map(BigInt);
+  if (!b || !d) return { reason: 'zero-denominator' };
+  if (a > b || c > d) return { reason: 'events-exceed-total' };
+  const left = a * d, right = c * b;
+  const holds = { '<': left < right, '≤': left <= right, '=': left === right,
+    '≥': left >= right, '>': left > right }[op];
+  const comparison = a + ' * ' + d + ' ' + op + ' ' + c + ' * ' + b;
+  const goal = (holds ? '' : '¬ ') + '(' + comparison + ')';
+  const bounds = '0 < ' + b + ' ∧ ' + a + ' ≤ ' + b + ' ∧ 0 < ' + d + ' ∧ ' + c + ' ≤ ' + d;
+  return {
+    kind: 'observed', candidate: holds ? 'proved' : 'refuted',
+    formula: a + '/' + b + ' ' + op + ' ' + c + '/' + d,
+    crossProducts: { left: String(left), right: String(right) },
+    source: source(bounds + ' ∧ ' + goal, 'decide'),
+  };
+}
+
+export function verifyRate(input, run = spawnSync) {
+  const { candidate, reason, ...plan } = formalize(input);
+  const report = { input, scope, ...plan, verdict: 'deferred', checked: false };
+  if (reason) return { ...report, reason };
+  // The executable is chosen by the local operator, never by a claim.
+  const lean = process.env.FALSIFY_LEAN || 'lean';
+  const proc = run(lean, ['--stdin'], {
+    input: plan.source, encoding: 'utf8', timeout: 15000,
+    maxBuffer: 64 * 1024, windowsHide: true, shell: false,
+  });
+  if (proc.error) {
+    const failures = { ENOENT: 'lean-unavailable', ETIMEDOUT: 'lean-timeout' };
+    return { ...report, reason: failures[proc.error.code] || 'lean-execution-failed' };
+  }
+  if (proc.status !== 0 || proc.signal) return { ...report, reason: 'lean-check-failed' };
+  const expected = "'" + theorem + "' does not depend on any axioms";
+  if (proc.stderr.trim() || proc.stdout.trim() !== expected)
+    return { ...report, reason: 'unexpected-lean-output' };
+  return { ...report, verdict: candidate, checked: true, audit: expected };
+}
+
+export function renderRate(result) {
+  const zh = /[\u4e00-\u9fff]/.test(result.input);
+  const label = zh ? { proved: '已证明', refuted: '已反驳', deferred: '暂缓判断' }[result.verdict]
+    : result.verdict.toUpperCase();
+  const lines = ['Lean 4 · ' + label];
+  if (result.formula) lines.push(zh && result.kind === 'universal' ? general[1] : result.formula);
+  if (result.checked) {
+    if (result.witness) lines.push((zh ? '反例 · ' : 'Counterexample · ') + result.witness.replace('despite', zh ? '尽管' : 'despite'));
+    if (result.crossProducts) {
+      const { left, right } = result.crossProducts;
+      lines.push((zh ? '交叉乘积 · ' : 'Cross products · ') + left +
+        (BigInt(left) < BigInt(right) ? ' < ' : left === right ? ' = ' : ' > ') + right);
+    }
+    lines.push(zh ? '证明不依赖额外公理。' : result.audit);
+  } else {
+    lines.push(result.reason);
+    if (result.reason === 'unsupported-claim')
+      lines.push(zh ? '仅接受明确的发生率比较，例如 8/800 低于 10/1000。' : 'Try an explicit comparison such as 8/800 < 10/1000.');
+    if (result.reason === 'lean-unavailable')
+      lines.push(zh ? '请指定本机 Lean 4 路径 FALSIFY_LEAN。' : 'Set FALSIFY_LEAN to a local Lean 4 executable.');
+  }
+  lines.push(zh ? '仅核验给定数字的算术关系。数据来源、因果关系和外推需另行核实。' : result.scope);
+  return lines.join('\n');
+}

@@ -36,3 +36,23 @@ jobs:
           python tests/provenance-regression.py
       - name: Isolated package smoke test
         run: npm run test:package
+
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check official Lean archive and unpack the verification tools
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 2 -o "$RUNNER_TEMP/lean.tar.zst" https://github.com/leanprover/lean4/releases/download/v4.24.0/lean-4.24.0-linux.tar.zst
+          echo "b14f5e5159219dd1a1956c3b806813319f5e94ccd5bdfd56f54520609a5bb5ec  $RUNNER_TEMP/lean.tar.zst" | sha256sum --check
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
+          echo "FALSIFY_LEAN=$RUNNER_TEMP/lean-4.24.0-linux/bin/lean" >> "$GITHUB_ENV"
+      - name: Check certificates with the real Lean kernel
+        run: npm run test:lean
