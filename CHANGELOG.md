@@ -9,6 +9,8 @@
 
 ## 0.10.0 (unreleased)
 
+- Add optional Lean 4 checking for exact event proportions and a counterexample to a universal claim. Run the real proof tests on Linux and Windows. No change to the standalone skill or its saved pilot inputs.
+
 - Shorten the standalone protocol. Predeclare what would preserve or change a claim, distinguish observed, blocked and planned checks, and allow a justified deferral.
 - Show verification prompts instead of a fixed failure count. Add `stagesApplicable` to JSON and improve Chinese and English routing.
 - Add a 15-task evidence selection pilot, offline scoring, and separate counts for gains, losses, abstentions and failures. Both pilot arms scored 15/15.

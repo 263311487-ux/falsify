@@ -58,6 +58,17 @@ The coach recognizes words and suggests checks. It has no model and does not exe
 
 In JSON, check `stagesApplicable` before showing the checklist. The legacy fields `fiveStages` and `missingCount` are unfilled placeholders, never a quality score. Keyword matching can miss context, negation and urgency. The agent decides when clarification is necessary.
 
+## Optional Lean 4 check
+
+Did fewer failures imply a lower failure rate? With Lean 4.24.0 available, run
+
+```sh
+node bin/falsify-skill.mjs --lean "8/800 is lower than 10/1000"
+node bin/falsify-skill.mjs --lean "fewer events imply a lower rate"
+```
+
+Both rates in the first example are 1%. The second command searches for a counterexample and checks it with Lean. Add `--json` to inspect the generated proof. Missing tools, invalid totals and unsupported claims defer the verdict. [Supported inputs and limits](docs/lean.md) · [Check the proofs](docs/ObservedRates.lean)
+
 ## Install the skill
 
 For this checkout run `node bin/falsify-skill.mjs --install`. It copies the skill, references and worksheet to both `~/.codex/skills/falsify/` and `~/.claude/skills/falsify/`. Existing destinations and symlinked parents cause preflight to stop. For a single agent, copy [SKILL.md](SKILL.md) into its skill directory manually. The [worksheet](templates/thinking-ledger.md) and [reference cards](references/mental-models.md) are optional.

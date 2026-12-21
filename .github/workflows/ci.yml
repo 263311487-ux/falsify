@@ -38,7 +38,16 @@ jobs:
         run: npm run test:package
 
   lean:
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: linux
+            digest: b14f5e5159219dd1a1956c3b806813319f5e94ccd5bdfd56f54520609a5bb5ec
+          - os: windows-latest
+            platform: windows
+            digest: 79538bdf102cb03d64b1930a96bfb5b3f52f01b21d8bac8b5d693d2e06a2d5a7
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     permissions:
       contents: read
@@ -47,12 +56,28 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check official Lean archive and unpack the verification tools
+      - name: Check the official Lean archive and unpack the verification tools
+        shell: bash
+        env:
+          PLATFORM: ${{ matrix.platform }}
+          DIGEST: ${{ matrix.digest }}
         run: |
           set -euo pipefail
-          curl --fail --location --retry 2 -o "$RUNNER_TEMP/lean.tar.zst" https://github.com/leanprover/lean4/releases/download/v4.24.0/lean-4.24.0-linux.tar.zst
-          echo "b14f5e5159219dd1a1956c3b806813319f5e94ccd5bdfd56f54520609a5bb5ec  $RUNNER_TEMP/lean.tar.zst" | sha256sum --check
-          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
-          echo "FALSIFY_LEAN=$RUNNER_TEMP/lean-4.24.0-linux/bin/lean" >> "$GITHUB_ENV"
+          cd "$RUNNER_TEMP"
+          stem="lean-4.24.0-$PLATFORM"
+          curl --fail --location --retry 2 -o lean.tar.zst "https://github.com/leanprover/lean4/releases/download/v4.24.0/$stem.tar.zst"
+          echo "$DIGEST  lean.tar.zst" | sha256sum --check
+          if [[ "$PLATFORM" == windows ]]; then
+            7z x lean.tar.zst -y
+            7z x lean.tar -y > /dev/null
+            echo "FALSIFY_LEAN=$RUNNER_TEMP/$stem/bin/lean.exe" >> "$GITHUB_ENV"
+          else
+            tar --zstd -xf lean.tar.zst
+            echo "FALSIFY_LEAN=$RUNNER_TEMP/$stem/bin/lean" >> "$GITHUB_ENV"
+          fi
       - name: Check certificates with the real Lean kernel
-        run: npm run test:lean
+        shell: bash
+        run: |
+          "$FALSIFY_LEAN" docs/ObservedRates.lean
+          npm run test:lean
+          npm run eval:rates

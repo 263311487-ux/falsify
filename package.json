@@ -49,7 +49,9 @@
     "evals/rubric.md",
     "evals/run_evals.mjs",
     "CONTRIBUTING.md",
-    "SECURITY.md"
+    "SECURITY.md",
+    "evals/rate-cases.json",
+    "evals/rates.mjs"
   ],
   "engines": {
     "node": ">=16"
@@ -68,6 +70,7 @@
     "eval:deterministic": "node tests/deterministic-eval.mjs",
     "eval:paired": "node evals/paired.mjs",
     "eval:check": "node evals/run_evals.mjs --dry-run",
-    "test:lean": "node tests/lean-rate.mjs --real"
+    "test:lean": "node tests/lean-rate.mjs --real",
+    "eval:rates": "node evals/rates.mjs"
   }
 }

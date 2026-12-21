@@ -56,6 +56,17 @@ Depth（深度） · 建议先核验证据。若缺少关键条件，请先一�
 
 程序按关键词识别情境，无法判断一个结论是否已经得到证实。接入脚本时先看 `stagesApplicable`。保留的 `fiveStages` 和 `missingCount` 是兼容旧脚本的空白清单，不能当作得分。否定句、历史事故和隐含风险仍可能误判。
 
+## 可选的 Lean 4 核验
+
+在本机装有 Lean 4.24.0 时试试这两个判断。
+
+```sh
+node bin/falsify-skill.mjs --lean "8/800 低于 10/1000"
+node bin/falsify-skill.mjs --lean "次数更少就意味着发生率更低"
+```
+
+第一句中两边都是 1%。第二句会触发反例搜索，Lean 核查找到的反例。加上 `--json` 可查看证明源码。数据无效、缺少 Lean 或语义超出支持范围时，程序暂缓判断。[输入格式与验证边界](docs/lean.md#中文说明) · [独立证明文件](docs/ObservedRates.lean)
+
 ## 安装给智能体
 
 在源码目录运行 `node bin/falsify-skill.mjs --install`，会把技能、参考卡和模板分别安装到 Codex 和 Claude Code 的个人技能目录。遇到已有目标目录或指向其他位置的符号链接，程序会在写入前停止。

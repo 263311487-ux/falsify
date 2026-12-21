@@ -39,6 +39,10 @@ if (real) {
   const v = spawnSync(process.env.FALSIFY_LEAN || 'lean', ['--version'], { encoding: 'utf8', timeout: 15000 });
   assert.equal(v.status, 0, 'Lean 4 required for --real');
   console.log(v.stdout.trim());
+  const demo = fileURLToPath(new URL('../docs/ObservedRates.lean', import.meta.url));
+  const check = spawnSync(process.env.FALSIFY_LEAN || 'lean', [demo], { encoding: 'utf8', timeout: 30000 });
+  assert.equal(check.status, 0, check.stderr || check.stdout);
+  assert.equal(check.stdout.match(/does not depend on any axioms/g)?.length, 2);
 }
 
 const clean = { status: 0, stdout: "'falsify_checked' does not depend on any axioms\n", stderr: '' };

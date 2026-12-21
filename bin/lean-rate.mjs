@@ -24,8 +24,8 @@ function counterexample() {
       const proof = [
         'intro rule',
         'have predicted := rule ' + [a,b,c,d].join(' ') + ' (by decide) (by decide) (by decide) (by decide) (by decide)',
-        'have contrary : ¬ (' + a + ' * ' + d + ' < ' + c + ' * ' + b + ') := by decide',
-        'exact contrary predicted',
+        'have opposite : ' + a + ' * ' + d + ' > ' + c + ' * ' + b + ' := by decide',
+        'exact Nat.lt_asymm predicted opposite',
       ].join('\n  ');
       return {
         kind: 'universal', candidate: 'refuted', formula: general[0],
