@@ -27,9 +27,15 @@ Try `Refund rate: 4/10 (40%)`. The arithmetic checks out. The report still fails
 
 ### What if the report and export both omit refunds?
 
-Three out of three rates pass in [this draft](docs/gaps/draft.md). Add the previous report with `--baseline previous.md` and the missing fourth metric appears. Use `--require-evidence` to require a separate source even when the draft includes counts.
+Choose **English → Missing metric → Check current files only** in the offline editor. All three rates in the [draft](docs/gaps/draft.md) match the [export](docs/gaps/extract.csv). Choose **Compare with last week**. [Line 5 of the previous report](docs/gaps/previous.md) reveals that both files dropped refunds. Choose **Complete with sample data** to see this week's rate of **1/20 (5%)**. Last week's rate was 9%.
 
-Choose **Missing evidence** in the editor for a checklist and a blank CSV. [Reproduce the shared omission and check 4,096 report/export pairs](docs/gaps/README.md).
+Run this from the repository root to see the omission and exit code 2. The `--require-evidence` flag requires a separate source even when the report includes counts.
+
+```sh
+node bin/falsify-skill.mjs --scan --require-evidence --file docs/gaps/draft.md --evidence docs/gaps/extract.csv --baseline docs/gaps/previous.md
+```
+
+[Try the revision, explore missing counts and check 4,096 report/export pairs](docs/gaps/README.md).
 
 ### Two reports you can reproduce
 

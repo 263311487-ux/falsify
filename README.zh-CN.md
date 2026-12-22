@@ -27,9 +27,15 @@ Line 1 · Refund rate · FAIL · 50% · 2/5 → 40%
 
 ### 如果报告和表格都漏了退款率呢？
 
-[这份草稿](docs/gaps/draft.md)的三项比例全部通过。加上 `--baseline previous.md` 对照上期报告，才发现应有的第四项漏了。加 `--require-evidence` 后，即使报告里有分数，也须提供独立计数。
+在离线页点 **上期查漏**，再点“仅核对本期”。[草稿](docs/gaps/draft.md)和[导出表](docs/gaps/extract.csv)中的三项比例都通过。点“再对照上期”，[上期报告的第 5 行](docs/gaps/previous.md)就能帮你发现，两边都漏了退款率。点“用模拟数据补齐示例”，本期退款率为 **1/20（5%）**，上期为 9%。
 
-在离线页点“补齐证据”，可以定位缺项并复制空白 CSV。[复现漏报，并核对 4,096 对报告和表格](docs/gaps/README.md#中文)。
+在项目根目录运行下面的命令。它会指出漏项并返回退出码 2。加上 `--require-evidence` 后，即使报告中已有分数，也必须提供独立计数。
+
+```sh
+node bin/falsify-skill.mjs --scan --require-evidence --file docs/gaps/draft.md --evidence docs/gaps/extract.csv --baseline docs/gaps/previous.md
+```
+
+[查看修订稿、缺数示例和 4,096 对材料的测试结果](docs/gaps/README.md#中文)。
 
 ### 用公开数据试两次
 

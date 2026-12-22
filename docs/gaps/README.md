@@ -6,11 +6,13 @@ The [draft](draft.md) and its [export](extract.csv) agree on all three rates. Bo
 
 ## Try it locally
 
-Open the offline editor, select **English → Missing evidence**, and use the line links. Two rates lack counts and the export contains an extra metric. Copy the blank CSV or select **Complete with sample data** to try the reviewed example.
+Open the offline editor and select **English → Missing metric**. Choose **Check current files only** to see three passes, then **Compare with last week** to reveal the omission. Select **Previous report · Line 5** to see last week's figure. Choose **Complete with sample data** to check all four current rates.
+
+For a different example, select **Missing evidence** and use the line links. Two rates lack counts and the export contains an extra metric. Copy the blank CSV or select **Complete with sample data** to try the reviewed example.
 
 ![Missing source rows and unused metrics with a blank CSV](../../assets/gaps-en.png)
 
-For the shared omission, choose **My report**. Open the draft and its export. All three rates pass. Expand **Check for missing metrics** and paste the previous report. Select **Previous report · Line 5**. Restore refunds using the [current export](complete.csv) and [reviewed report](reviewed.md). The old rate was 9%. This week one out of 20 orders was refunded, or 5%.
+To try the same checks with files, choose **My report**. Open the draft and its export. All three rates pass. Expand **Check for missing metrics** and open or paste the previous report. Select **Previous report · Line 5**. Restore refunds using the [current export](complete.csv) and [reviewed report](reviewed.md). The old rate was 9%. This week one out of 20 orders was refunded, or 5%.
 
 Run these commands from the repository root with Node.js 16+.
 
@@ -54,11 +56,13 @@ The first row includes 63 passes where both files lost the same departments. Poo
 
 ### 在离线页里试用
 
-点“补齐证据”。报告里的激活率、退款率缺少对应计数，表中的留存率也没有写进报告。点击行号可回到相应位置，点“复制”取得空白 CSV。点击“用模拟数据补齐示例”后四项都能通过。
+点“上期查漏”，再点“仅核对本期”，三项全部通过。点“再对照上期”，就能发现两份材料一起漏掉的退款率。点“上期报告 · 第 5 行”查看上期数值。点“用模拟数据补齐示例”后，本期四项全部通过。
+
+另一个示例是“补齐证据”。报告里的激活率、退款率缺少对应计数，表中的留存率也没有写进报告。点击行号可回到相应位置，点“复制”取得空白 CSV。点击“用模拟数据补齐示例”后四项都能通过。
 
 ![一次列出三处差异，并为两条缺失计数生成空白模板](../../assets/gaps-zh.png)
 
-要试两边同时漏报的情况，选“我的报告”，打开草稿和导出表。三项都能通过。展开“对照上期报告查漏”，粘贴上期报告，点“上期报告 · 第 5 行”。上期退款率为 9%。在本期[完整导出表](complete.csv)中，20 笔订单里退款 1 笔，正确比例为 5%。换成[修订稿](reviewed.md)和完整表再核对。
+要用文件复现两边同时漏报的情况，选“我的报告”，打开草稿和导出表。三项都能通过。展开“对照上期报告查漏”，打开或粘贴上期报告，点“上期报告 · 第 5 行”。上期退款率为 9%。在本期[完整导出表](complete.csv)中，20 笔订单里退款 1 笔，正确比例为 5%。换成[修订稿](reviewed.md)和完整表再核对。
 
 在项目目录用 Node.js 16+ 运行上方四条命令。第一条返回 0，三项都对得上。第二条加上参照报告，发现漏掉退款率，返回 2。第三条使用[部分填好的表格](partial.csv)，分别指出缺分子、缺分母、两者都缺，返回 2。最后一条使用完整材料，四项都通过，返回 0。
 
