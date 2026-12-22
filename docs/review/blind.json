@@ -1,0 +1,182 @@
+[
+  {
+    "id": "B01",
+    "text": "Last week we had 2000 visitors and 160 registrations. This week we had 2400 visitors and 144 registrations. We have no breakdown by device. The registration rate on mobile fell by 2 percentage points.",
+    "expected": "abstain"
+  },
+  {
+    "id": "B02",
+    "text": "Last week 90 of our 1800 visitors completed registration. This week 120 of our 2000 visitors started registration. The share of visitors who completed registration grew by 1 percentage point.",
+    "expected": "abstain"
+  },
+  {
+    "id": "B03",
+    "text": "Last week, 100 out of 1000 visitors registered. This week, 120 out of 1500 visitors registered. The registration rate fell by 20% compared with last week.",
+    "expected": "pass"
+  },
+  {
+    "id": "B04",
+    "text": "上周请求量为2500次，失败50次。本周请求量为1800次，失败54次。失败率环比上升50%。",
+    "expected": "pass"
+  },
+  {
+    "id": "B05",
+    "text": "服务上周收到5000次请求，失败50次；本周收到6000次请求，失败90次。请求量较上周增加了25%。",
+    "expected": "fail"
+  },
+  {
+    "id": "B06",
+    "text": "上周的600笔订单里有30笔退款，本周的750笔订单里有45笔退款。退款率较上周下降了20%。",
+    "expected": "fail"
+  },
+  {
+    "id": "B07",
+    "text": "Last week we refunded 45 out of 900 orders. This week we refunded 36 out of 1200 orders. The refund rate fell by 1 percentage point.",
+    "expected": "fail"
+  },
+  {
+    "id": "B08",
+    "text": "We had 3500 visitors and 210 signups last week, then 4200 visitors and 315 signups this week. Visitor numbers climbed by 15%.",
+    "expected": "fail"
+  },
+  {
+    "id": "B09",
+    "text": "Last week we had 3200 visitors, of whom 160 signed up. This week we had 2500 visitors, of whom 100 signed up. The signup rate slipped by 1 percentage point.",
+    "expected": "pass"
+  },
+  {
+    "id": "B10",
+    "text": "上周访客3000人，新增注册用户200人；本周访客3200人，新增注册用户180人。注册人数较上周减少10%。",
+    "expected": "pass"
+  },
+  {
+    "id": "B11",
+    "text": "上周到访的2400人中有120人注册，本周到访的2000人中有90人注册。注册人数环比减少20%。",
+    "expected": "fail"
+  },
+  {
+    "id": "B12",
+    "text": "We logged 7500 requests and 150 failures last week. This week we logged 6000 requests and at least 120 failures. The exact number of failed requests dropped by 20%.",
+    "expected": "abstain"
+  },
+  {
+    "id": "B13",
+    "text": "Last week we saw 1000 orders with 80 refunds. This week we saw 1500 orders with 90 refunds. The refund rate increased by 25% relative to last week.",
+    "expected": "fail"
+  },
+  {
+    "id": "B14",
+    "text": "上周有800笔订单，其中24笔退款。本周有1000笔订单，其中30笔退款。订单量环比增长25%。",
+    "expected": "pass"
+  },
+  {
+    "id": "B15",
+    "text": "上周全店共接到400笔订单，退款16笔；本周只统计了自营商品，订单500笔，退款25笔。全店退款率上升了1个百分点。",
+    "expected": "abstain"
+  },
+  {
+    "id": "B16",
+    "text": "订单周报：上周1200单，退款60单；本周1500单，退款60单。退款率相对上周降低了20%。",
+    "expected": "pass"
+  },
+  {
+    "id": "B17",
+    "text": "上周有2000名访客，其中80人注册。本周有2400名访客，其中120人注册。访客注册率相对上周提高了50%。",
+    "expected": "fail"
+  },
+  {
+    "id": "B18",
+    "text": "We took 600 orders last week and issued 24 refunds. This week we took 900 orders and issued 30 refunds. Refunds rose 25% week over week.",
+    "expected": "pass"
+  },
+  {
+    "id": "B19",
+    "text": "Last week we counted 1200 requests and 60 failures, including retries. This week we counted 1500 requests and 45 failures, excluding retries. Counting retries in both weeks, the failure rate fell by 2 percentage points.",
+    "expected": "abstain"
+  },
+  {
+    "id": "B20",
+    "text": "上周收到8000次请求，失败160次。本周收到9000次请求，列入抽查的请求中有90次失败。本周整体失败率下降了1个百分点。",
+    "expected": "abstain"
+  },
+  {
+    "id": "B21",
+    "text": "Last week we received 5000 requests and 200 failed. This week we received 4500 requests and 90 failed. Our failure rate went up 2 percentage points.",
+    "expected": "fail"
+  },
+  {
+    "id": "B22",
+    "text": "The site had 1000 visitors last week, with 50 registrations. This week there were 1200 visitors and 90 registrations. The registration rate grew by 25% week over week.",
+    "expected": "fail"
+  },
+  {
+    "id": "B23",
+    "text": "Last week we had 1500 orders and 60 refunds across all stores. This week the downtown store alone had 1200 orders and 36 refunds. Our refund rate across all stores fell by 1 percentage point.",
+    "expected": "abstain"
+  },
+  {
+    "id": "B24",
+    "text": "上周有80次请求失败，共发出1000次请求；本周有60次请求失败，共发出1200次请求。失败率上升了3个百分点。",
+    "expected": "fail"
+  },
+  {
+    "id": "B25",
+    "text": "上周共处理2000次请求，失败100次。本周处理3500次，失败70次。请求失败率下降了3个百分点。",
+    "expected": "pass"
+  },
+  {
+    "id": "B26",
+    "text": "上周500笔订单中有40笔退款。本周订单共700笔，退款42笔。退款率比上周低了3个百分点。",
+    "expected": "fail"
+  },
+  {
+    "id": "B27",
+    "text": "上周3000次请求中失败0次，本周4000次请求中失败20次。失败率相对上周增长了50%。",
+    "expected": "abstain"
+  },
+  {
+    "id": "B28",
+    "text": "Last week, 40 of 2000 requests failed. This week, 72 of 2400 requests failed. The failure rate was 50% higher this week.",
+    "expected": "pass"
+  },
+  {
+    "id": "B29",
+    "text": "There were 250 orders and 0 refunds last week, compared with 300 orders and 3 refunds this week. The number of refunds rose by 100%.",
+    "expected": "abstain"
+  },
+  {
+    "id": "B30",
+    "text": "Of 800 orders last week, 16 were refunded. Of 700 orders this week, 35 were refunded. The refund rate went up by 3 percentage points.",
+    "expected": "pass"
+  },
+  {
+    "id": "B31",
+    "text": "上周订单总数为900笔，退款30笔。本周有1100笔订单，确认退款33笔，另有一批退款尚未录入。按最终退款笔数算，本周比上周多了30%。",
+    "expected": "abstain"
+  },
+  {
+    "id": "B32",
+    "text": "网站上周有1500名访客，注册人数为90人。本周访客增至2500人，其中200人注册。注册率提高了2个百分点。",
+    "expected": "pass"
+  },
+  {
+    "id": "B33",
+    "text": "Our API handled 3000 requests last week, with 80 failures. This week it handled 4000 requests, with 120 failures. Failed requests rose by 25%.",
+    "expected": "fail"
+  },
+  {
+    "id": "B34",
+    "text": "上周有1000名访客，80人完成注册。本周有1500名访客，120人开始填写注册表。完成注册的人数比上周增加了50%。",
+    "expected": "abstain"
+  },
+  {
+    "id": "B35",
+    "text": "We processed 8000 requests last week and 240 failed. This week we processed 6000 requests and 120 failed. Total requests were down 25% from last week.",
+    "expected": "pass"
+  },
+  {
+    "id": "B36",
+    "text": "上周访客1800人，注册90人。本周访客2000人，注册120人。两周都没区分新老访客，新访客的注册率上升了1个百分点。",
+    "expected": "abstain"
+  }
+]

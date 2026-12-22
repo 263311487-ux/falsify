@@ -4,7 +4,25 @@
 
 [简体中文](README.zh-CN.md) · [Install the skill](#install-the-skill) · [Report checks](docs/report.md) · [Research](docs/research.md) · [Evaluations](evals/README.md) · [Changelog](CHANGELOG.md)
 
-**Report checks are in the 0.10.0 preview.** The default GitHub branch and npm 0.9.2 offer the coach. For `--scan`, `--check`, `--change` and MCP, [download this branch](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps) or try the offline editor below.
+**Report checks are in the 0.10.0 preview.** The default GitHub branch and npm 0.9.2 offer the coach. For `--review`, `--scan`, `--check`, `--change` and MCP, [download this branch](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps) or try the offline editor below.
+
+## Did the refund rate really fall by 20%?
+
+> Last week, we processed 1,000 orders and issued 10 refunds. This week, we processed 800 orders and issued 8 refunds. The refund rate fell by 20%. This proves product quality improved.
+
+**Refunds fell by 20%. The rate stayed at 1%.** The two counts alone cannot establish why customers asked for refunds.
+
+[Save the offline reviewer](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/evidence-gaps/docs/review.html) as `review.html`, open it and select **English**. Select any line number to highlight the words used in the calculation. Choose **My report** to paste your own text. No installation, upload or API key.
+
+![The reviewer traces the two refund rates to the text and separates the arithmetic error from the unsupported conclusion.](assets/review-en.png)
+
+Try the same example with Node.js 16+ from this checkout. It exits 2 because the inference is unchecked. The arithmetic error remains visible.
+
+```sh
+node bin/falsify-skill.mjs --review --file docs/review/refunds-en.txt
+```
+
+This preview recognizes selected Chinese and English wording for refunds, failed requests and signups. In a [blind run on synthetic reports](docs/review/README.md#coverage), it checked 9 of 24 answerable claims and deferred all 12 ambiguous ones. Inspect what it extracted.
 
 ## Were half the orders refunded?
 

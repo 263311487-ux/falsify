@@ -4,7 +4,25 @@
 
 [English](README.md) · [安装给智能体](#安装给智能体) · [周报检查](docs/report.md#中文) · [调研依据](docs/research.md) · [评测说明](evals/README.md) · [更新记录](CHANGELOG.md)
 
-**报告检查在 0.10.0 预览版中。** GitHub 默认分支和 npm 正式版 0.9.2 提供教练提示。要用 `--scan`、`--check`、`--change` 或 MCP，请[下载本分支](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)。也可以直接试用下面的离线页。
+**报告检查在 0.10.0 预览版中。** GitHub 默认分支和 npm 正式版 0.9.2 提供教练提示。要用 `--review`、`--scan`、`--check`、`--change` 或 MCP，请[下载本分支](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)。也可以直接试用下面的离线页。
+
+## 退款率真的下降了 20% 吗？
+
+> 上周处理了 1000 笔订单，退款 10 笔。本周处理了 800 笔订单，退款 8 笔。退款率下降了 20%，说明产品质量显著改善。
+
+**退款笔数少了 20%，退款率仍然是 1%。** 要判断产品质量，还需要核对退款原因、订单构成和同期对照。
+
+把[离线核对页](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/evidence-gaps/docs/review.html)保存为 `review.html` 并打开。点击行号选中原文，或选“我的报告”粘贴自己的文字。无需安装、上传数据或提供密钥。
+
+![核对页将两期退款率定位到原文，分别指出算术错误和缺少证据的推断](assets/review-zh.png)
+
+在预览版源码目录用 Node.js 16+ 运行同一个例子。因为推断缺少证据，整份报告返回 2，算错的项目仍会单独列出。
+
+```sh
+node bin/falsify-skill.mjs --review --file docs/review/refunds.txt
+```
+
+目前支持中英文的订单退款、请求失败和访客注册等特定写法。[模拟周报盲测](docs/review/README.md#中文)中，24 份有明确答案的报告核出 9 份，另 12 份证据不足的均保留了意见。请先核对提取的原文。
 
 ## 一半的订单都退款了？
 

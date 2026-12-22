@@ -1,0 +1,774 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>周报核对 · falsify</title>
+<style>
+:root{--ink:#15294b;--muted:#495e7c;--rule:#cbd8e6;--page:#edf3fa;--blue:#2048bb;--red:#b33831;--ok:#106847;--amber:#83500c;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1190px;width:92%;margin:0 auto;padding:24px 0}
+header,.bar,.actions,.claimHead,.period,.metrics,.tabs,.logo{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.bar,.actions,.claimHead,.period{justify-content:space-between}
+header{padding-bottom:17px;border-bottom:1px solid var(--rule)}
+.logo{font:bold 24px var(--mono);letter-spacing:-1.4px;gap:8px}
+.logo svg{width:29px;height:29px}
+button,textarea{color:inherit;font:inherit}
+button{cursor:pointer;border:1px solid var(--rule);font-size:14px;font-weight:600;background:white;min-height:39px;padding:7px 13px;border-radius:7px}
+button:hover:not(:disabled){color:var(--blue);background:#e3ebff;border-color:#9fb4ef}
+:focus-visible{outline:3px solid #3867db;outline-offset:3px}
+button:disabled{cursor:default;opacity:.55}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(28px,3.25vw,42px);line-height:1.2;letter-spacing:-.035em;margin:28px 0 10px}
+h2{font-size:18px;line-height:1.5}
+h3{font-size:15px;margin-bottom:7px}
+.sub,.privacy,footer,.description,.source,.tip{color:var(--muted)}
+.privacy,footer,.source,.description,.tip,#feedback{font-size:14px}
+.privacy{margin-left:auto}
+.privacy::before{content:"";display:inline-block;width:8px;height:8px;background:#177454;border-radius:50%;margin-right:7px}
+.tabs{margin:23px 0 12px;gap:5px}
+.tabs button{border-color:transparent;background:none;color:var(--muted);padding:6px 11px}
+.tabs button[aria-pressed=true]{background:#d9e5ff;color:#143a9f}
+.workspace{display:grid;grid-template-columns:minmax(0,0.92fr) minmax(0,1.08fr);align-items:start;gap:22px}
+article{background:white;border-radius:13px;border:1px solid var(--rule);min-width:0;box-shadow:0 5px 15px #1e417007}
+.editor{padding:22px}
+.suggestion{background:#f0f7ff;padding:18px 23px;border-bottom:1px solid var(--rule);overflow-wrap:anywhere}
+.suggestion h3{color:#2048bb;margin-bottom:5px}
+.suggestion p{font-size:16px;line-height:1.7}
+@media(max-width:810px){
+  .editor{display:contents}
+  .writing,.evidence{background:white;border:1px solid var(--rule);border-radius:12px;padding:14px 16px}
+  .workspace .evidence{margin:0}
+  #evidence{order:3}
+  .suggestion{padding:14px 16px}
+}
+#report{display:block;margin:16px 0 10px;width:100%;min-height:166px;resize:vertical;line-height:1.85;border:1px solid #b4c5db;border-radius:7px;background:#fcfdff;padding:14px;font-size:18px;overflow-wrap:anywhere}
+#report::selection{background:#ffe0a9;color:#212c47}
+.description{line-height:1.65}
+#clear{background:none;border:0;color:var(--blue);padding:4px}
+#copy{background:var(--blue);color:white;border-color:var(--blue);min-height:42px}
+#copy:hover:not(:disabled){background:#163790}
+#feedback{color:var(--ok)}
+#plain{background:white;border:1px solid var(--rule);border-radius:7px;width:100%;min-height:225px;padding:10px;resize:vertical}
+.summary{padding:21px 23px 16px;border-bottom:1px solid var(--rule)}
+.summary h2{font-size:21px;letter-spacing:-.02em}
+#results[data-state=fail] .summary h2,#results[data-state=incomplete] .summary .alert{color:var(--red)}
+#results[data-state=pass] .summary h2{color:var(--ok)}
+.summary p{margin-top:6px}
+.claim{position:relative;padding:17px 23px;border-bottom:1px solid var(--rule);overflow-wrap:anywhere}
+.claim h3{margin:0;font-size:16px}
+.claim.fail h3{color:var(--red)}
+.claim.skipped h3{color:var(--amber)}
+.claim.pass h3{color:var(--ok)}
+.claim h3::before{content:attr(data-symbol);display:inline-grid;place-content:center;width:20px;height:20px;margin-right:8px;border-radius:100%;box-shadow:inset 0 0 0 1.7px;font:700 15px system-ui}
+.quote{margin:7px 0;font-size:17px;font-weight:630;line-height:1.65}
+.quote span{padding-bottom:1px;border-bottom:2px solid #e0ac5c}
+.fail .quote span{border-color:#e4675c}
+.pass .quote span{border-color:#43aa82}
+.jump{font:500 13px system-ui;color:var(--blue);padding:3px 6px;min-height:32px;border:0;background:#f1f5ff;border-radius:4px}
+.evidence{border-top:1px solid var(--rule);margin-top:21px;padding-top:16px}
+.evidence h3{margin-bottom:10px}
+.period{display:grid;grid-template-columns:auto 1fr auto;gap:10px;padding:7px 0;align-items:baseline}
+.period code,.period strong{font:600 17px var(--mono);overflow-wrap:anywhere;text-align:right;min-width:0}
+.period code{font-size:15px;font-weight:500}
+.period strong{min-width:3.6em;color:#1d409e}
+.metrics{display:grid;grid-template-columns:1fr 1fr;align-items:start;border-radius:8px;color:#f5faff;background:#173363;padding:16px 0;gap:0;margin-top:14px}
+.metrics>div{padding:0 17px;min-width:0}
+.metrics>div+div{border-left:1px solid #627aa2}
+.metrics small{display:block;color:#ccdfff;font-size:14px}
+.metrics strong{font:600 clamp(24px,2.5vw,31px)/1.3 var(--mono);display:block;overflow-wrap:anywhere}
+.metrics>div:last-child strong{color:#95efd9}
+.tip{padding-top:12px;line-height:1.7}
+.actions{padding:15px 23px;gap:7px}
+details{margin-top:15px;color:var(--muted);font-size:14px;line-height:1.75}
+summary{cursor:pointer;color:var(--blue);font-weight:600;min-height:33px}
+footer{margin:21px 0 0;border-top:1px solid var(--rule);padding:15px 0}
+[hidden]{display:none!important}
+@media(max-width:810px){
+  .workspace{grid-template-columns:minmax(0,1fr);gap:14px}
+  main{max-width:610px;padding:14px 0}
+  #report{min-height:160px;font-size:16px;margin:10px 0}
+  header{gap:8px;padding-bottom:12px}
+  h1{margin-top:20px}
+  .tabs{margin-top:15px}
+  .editor,.summary,.claim,.actions{padding:14px 16px}
+  .privacy{font-size:12px}
+  .metrics>div{padding:0 12px}
+  .metrics small{font-size:13px}
+  .period{gap:7px}
+  .logo{font-size:21px}
+}
+@media(max-width:490px){
+  .privacy{order:3;flex-basis:100%;margin:0}
+  .tabs{gap:2px}
+  .tabs button{padding:6px 8px;font-size:13px}
+  .summary h2{font-size:19px}
+  .sub{font-size:15px}
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="logo">
+      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M3 3h24v26H3z" fill="#2048bb"/><path d="M9 10h12m-12 6h7m-7 6h5" stroke="white" stroke-width="2.5"/><path d="m16 20 4 4L31 9" stroke="#48d3aa" stroke-width="4"/></svg>
+      falsify
+    </div>
+    <span data-t="local" class="privacy"></span><button id="lang" lang="en">English</button>
+  </header>
+  <h1 data-t="title">周报里的数字对吗？</h1>
+  <p class="sub" data-t="intro"></p>
+  <div class="tabs" role="group" aria-labelledby="examples">
+    <span class="source" id="examples" data-t="examples"></span>
+    <button data-t="refunds"></button><button data-t="failures"></button><button data-t="signups"></button>
+    <button data-t="custom"></button>
+  </div>
+  <div class="workspace">
+    <article class="editor">
+      <div class="writing">
+      <div class="bar"><h2><label for="report" id="draft"></label></h2><button id="clear" data-t="clear"></button></div>
+      <textarea id="report" rows="4" autocomplete="off" spellcheck="false" aria-describedby="help"></textarea>
+      <p id="help" class="description" data-t="help"></p>
+      </div>
+      <div id="evidence"></div>
+    </article>
+    <article>
+      <div id="results" role="status" aria-atomic="true"></div>
+      <div class="actions">
+        <button id="copy" data-t="copy" disabled></button>
+        <span id="feedback" role="status"></span>
+        <textarea id="plain" rows="6" readonly hidden></textarea>
+      </div>
+    </article>
+  </div>
+  <noscript>请启用 JavaScript 进行离线核对。 Enable JavaScript to run the local check.</noscript>
+  <details><summary data-t="how"></summary><p data-t="method"></p></details>
+  <footer data-t="scope"></footer>
+</main>
+<script type="application/json" id="samples">[["上周处理了 1000 笔订单，退款 10 笔。本周处理了 800 笔订单，退款 8 笔。退款率下降了 20%，说明产品质量显著改善。","Last week, we processed 1,000 orders and issued 10 refunds. This week, we processed 800 orders and issued 8 refunds. The refund rate fell by 20%. This proves product quality improved."],["上周共收到 2,000 次请求，其中 40 次失败。本周共收到 1,000 次请求，其中 30 次失败。失败次数下降了 25%，失败率上升了 1 个百分点。","Last week, 40 of 2,000 requests failed. This week, 30 of 1,000 requests failed. Failures dropped by 25%. The failure rate rose by 1 percentage point."],["上周有 500 名访客，其中 20 人注册。本周有 600 名访客，其中 36 人注册。注册率上升了 2%，注册人数增加了 80%。","Last week 20 of 500 visitors registered. This week 36 of 600 visitors registered. The registration rate rose by 2%. Registrations increased by 80%."]]</script>
+<script>
+'use strict';
+// BEGIN REVIEW
+const byteLimit = 65536;
+
+function decodeReport(input) {
+  if (input?.reason) return { reason: input.reason };
+  if (input.length > byteLimit) return { reason: 'document-too-large' };
+  const bytes = typeof input === 'string' ? new TextEncoder().encode(input) : input;
+  if (bytes.length > byteLimit) return { reason: 'document-too-large' };
+  try {
+    return { text: new TextDecoder('utf-8', { fatal: true }).decode(bytes) };
+  } catch {
+    return { reason: 'invalid-utf8' };
+  }
+}
+
+// Round the signed ratio to a percentage exactly once, ties away from zero.
+// The caller validates that the denominator is positive.
+function percentUnits(numerator, denominator, places) {
+  const magnitude = (numerator < 0n ? -numerator : numerator) * 100n * 10n ** BigInt(places);
+  const rounded = (2n * magnitude + denominator) / (2n * denominator);
+  return numerator < 0n ? -rounded : rounded;
+}
+
+function decimal(value, places) {
+  const digits = (value < 0n ? -value : value).toString().padStart(places + 1, '0');
+  return (value < 0n ? '-' : '') +
+    (places ? digits.slice(0, -places) + '.' + digits.slice(-places) : digits);
+}
+
+// Small, closed grammar for two comparable periods. Every nonempty clause
+// is accounted for. Never guess at numbers in the middle of an unknown clause.
+const periods = new Map([
+  ['上周', 'week-0'], ['上星期', 'week-0'], ['本周', 'week-1'], ['这周', 'week-1'], ['这星期', 'week-1'],
+  ['上月', 'month-0'], ['上个月', 'month-0'], ['本月', 'month-1'], ['这个月', 'month-1'],
+  ['昨天', 'day-0'], ['昨日', 'day-0'], ['今天', 'day-1'], ['今日', 'day-1'],
+  ['last week', 'week-0'], ['this week', 'week-1'], ['last month', 'month-0'], ['this month', 'month-1'],
+  ['yesterday', 'day-0'], ['today', 'day-1'],
+]);
+const enPeriods = [...periods.keys()].filter(s => /^[a-z]/.test(s)).join('|');
+const trailingPeriod = new RegExp(' (' + enPeriods + ')$');
+const embeddedPeriod = new RegExp(' (' + enPeriods + ')(?=,)');
+const periodPattern = [...periods.keys()].join('|');
+const startPeriod = new RegExp('^(' + periodPattern + ')(?=$|[^a-z])', 'i');
+const integerToken = '(\\d{1,30}|\\d{1,3}(?:,\\d{3}){1,9})';
+const amountToken = '(\\d{1,62}(?:\\.\\d{1,6})?)';
+const zhMetrics = [
+  ['refunds','(?:笔|个|单)?订单','订单(?:量|数|总数|总量|数量)?','退款(?:订单)?','笔|单|个','退款率|订单退款率','退款(?:订单)?(?:数量|总数|单量|量|数|笔数|单数|次数)'],
+  ['failures','(?:次|个|条)?(?:接口|API)?请求','(?:接口|API)?请求(?:量|数|总数|总量|数量)?','失败(?:的?请求)?','次|个|条','(?:请求|接口)?失败率','(?:请求)?失败(?:请求)?(?:数量|总数|次数|数|量)'],
+  ['signups','(?:(?:位|名|个)?访客|人访问)','访客(?:人数|数|量)?','(?:完成|成功)?注册','人|个|名|位','(?:访客)?注册(?:转化)?率','注册(?:人数|用户数|数量|量|数)'],
+];
+const enMetrics = [
+  ['refunds','orders?','refunds?','(?:were |was )?refunded','refund rate','refunds|refund count|number of refunds'],
+  ['failures','(?:api )?requests?','failures?','failed','(?:request )?failure rate','failures|failed requests|failure count|number of (?:failed requests|failures)'],
+  ['signups','visitors?','(?:sign[ -]?ups?|registrations?)','(?:signed up|registered)','(?:sign[ -]?up|registration) rate','(?:sign[ -]?ups|registrations|number of registrations)'],
+];
+const facts = [], subjects = [];
+function addFact(metric, pattern, reverse = false) {
+  facts.push({ metric, pattern: new RegExp('^' + pattern + '$','i'), reverse });
+}
+function addSubjects(metric, rate, count, prefix = '') {
+  for (const [kind, pattern] of [['rate',rate],['count',count]]) {
+    subjects.push({ metric, kind, pattern: new RegExp('^' + prefix + '(?:' + pattern + ')','i') });
+  }
+}
+
+const N = integerToken;
+for (const [metric, total, label, event, unit, rate, count] of zhMetrics) {
+  const action = { refunds:'处理|收到|完成|产生', failures:'处理|收到|接收|发起', signups:'接待|吸引' }[metric];
+  const prefix = '(?:我们)?(?:总计|共计|一共|共|总共)?(?:(?:' + action + ')(?:了)?(?:共计|共)?|有)?';
+  const denom = '(?:' + N + total + '|' + label + '(?:共计|共|有|为|是|达|合计)?' + N +
+    (metric === 'signups' ? '(?:人|名|位|个)?' : '(?:' + unit + ')?') + ')';
+  const times = '(?:' + unit + ')';
+  const extra = { refunds:'(?:订单)?(?:发生)?', failures:'(?:请求)?', signups:'' }[metric];
+  const suffix = { refunds:'数|量|笔数|单数|订单数', failures:'数|量|次数', signups:'数|量|人数' }[metric];
+  const num = '(?:' + event + '(?:' + suffix + ')?(?:有|为|了|是|共计|共)?' + N + times +
+    '?|' + N + times + extra + event + ')';
+  addFact(metric, prefix + denom + '(?:中|里)?[,，、]?\\s*(?:其中)?(?:有)?' + num);
+  addSubjects(metric,rate,count);
+}
+for (const [metric,total,event,verb,rate,count] of enMetrics) {
+  const action = { refunds:'issued|processed|had', failures:'recorded|had', signups:'recorded|had' }[metric];
+  const lead = '(?:(?:we |the site )?(?:processed|received|saw|had|logged|handled|recorded) |there were )?';
+  const join = '(?:, ?(?:and |with |including |of which |and we )?| (?:and |with |including ))';
+  addFact(metric,lead + N + ' ' + total + join + '(?:(?:' + action + ') )?' + N + ' ' + event);
+  addFact(metric,lead + N + ' ' + total + join + N + ' ' + verb);
+  addFact(metric,lead + N + ' ' + event + ' (?:out )?of ' + N + ' ' + total,true);
+  addFact(metric,'(?:of |out of )' + N + ' ' + total + ', ?' + N + ' ' + verb);
+  addFact(metric,N + ' (?:out )?of (?:our |the )?' + N + ' ' + total + ' ' + verb,true);
+  addFact(metric,lead + N + ' ' + event + ' (?:out of|from|among|in|across) ' + N + ' ' + total,true);
+  if (metric === 'refunds') {
+    addFact(metric,'we refunded ' + N + ' (?:out )?of ' + N + ' orders?',true);
+    addFact(metric,lead + N + ' orders?' + join + 'refunded ' + N);
+  }
+  addSubjects(metric,rate,count,'(?:the |our )?');
+}
+
+// Split only at punctuation outside decimal and comma-grouped numbers.
+// Offsets address the decoded input, with one-based line numbers.
+function clauses(text) {
+  const result = [];
+  let start = 0, line = 1;
+  for (const token of text.matchAll(/\r\n?|\n|[，。；;]|,(?!\d)|\.(?!\d)|$/g)) {
+    const chunk = text.slice(start, token.index);
+    const quote = chunk.trim();
+    if (quote) result.push({ quote, start: start + chunk.length - chunk.trimStart().length,
+      end: start + chunk.trimEnd().length, line, join: /^[，,]$/.test(token[0]) });
+    start = token.index + token[0].length;
+    if (/[\r\n]/.test(token[0])) line++;
+    if (result.length > 100) break;
+  }
+  return result;
+}
+function compact(value) {
+  return /[\u3400-\u9fff]/.test(value) ?
+    value.replace(/\s+/g, ' ').replace(/(?<!\d) | (?!\d)/g, '') : value.toLowerCase().replace(/\s+/g,' ');
+}
+
+function readFacts(quote) {
+  const s = compact(quote);
+  const first = startPeriod.exec(s)?.[1];
+  const later = !first && (trailingPeriod.exec(s) || embeddedPeriod.exec(s));
+  const period = first || later?.[1];
+  if (!period) return;
+  const body = first ? s.slice(first.length).replace(/^\s*[,，:：]?\s*(?:的)?/, '') :
+    (s.slice(0,later.index) + s.slice(later.index+later[0].length)).replace(/^compared (?:with|to) /,'');
+  // A single "订单1000笔退款" cannot supply two independent numbers.
+  if (/\d\s+\d/.test(body) || body.match(/\d[\d,]*/g)?.length !== 2) return;
+  for (const {metric,pattern,reverse} of facts) {
+    const match = pattern.exec(body);
+    if (!match) continue;
+    const numbers = match.slice(1).filter(Boolean).map(v => v.replace(/,/g,''));
+    if (reverse) numbers.reverse();
+    const [total,events] = numbers.map(BigInt);
+    if (!total || events > total) return { reason:'invalid-counts' };
+    const basis = /收到|接收|received/.test(body) ? 'received' :
+      /完成[了]?\d+.*订单/.test(body) ? 'completed' : undefined;
+    return { metric, period, total:String(total), events:String(events), ...(basis ? { basis } : {}) };
+  }
+}
+
+// Only a full pair of event and population names can establish the
+// subject. A date at the end of an English clause still belongs to it.
+const moreOrLess = new RegExp('^(?:we had |there were |that is )?' + integerToken +
+  ' (more|fewer) (refunded orders?|refunds?|failed requests?|failures?|registrations?|signups?)' +
+  '(?: (' + enPeriods + '))?(?: than (' + enPeriods + '))?$');
+
+const zhChange = new RegExp('^(?:环比)?(下降|降低|减少|下滑|下跌|增长|上升|增加|提高|上涨|提升|跌|降|涨|高|低|多|少)(?:了)?' +
+  amountToken + '(％|%|个百分点|笔|单|人|次|个)$');
+const enChange = new RegExp('^(fell|dropped|declined|decreased|went down|was down|down|rose|grew|increased|went up|was up|up)' +
+  ' (?:by )?' + amountToken + ' *(%|percent|percentage points?)$');
+const direction = /^(?:下降|降低|减少|下滑|下跌|跌|降|少|低|fell|dropped|declined|decreased|went down|was down|down)$/;
+const comparisons = /^(?:(?:比|较|与|和)(上周|上月|上个月|昨天|昨日)(?:相比)?|compared (?:with|to) (last week|last month|yesterday))[,，]?\s*/;
+const baselineSuffix = / (?:from|relative to|compared (?:to|with)|vs\.?) (last week|last month|yesterday)$/;
+const cadence = { 'week over week':'last week', 'month over month':'last month', 'day over day':'yesterday' };
+const cadenceSuffix = / (week over week|month over month|day over day)$/;
+const countUnits = { refunds:['笔','单','个'], failures:['次','个'], signups:['人'] };
+const connector = /^(?:(?:so|therefore|and|but) |因此|所以|但|而)/;
+
+function readClaim(quote) {
+  let body = compact(quote).replace(connector,'');
+  let period = startPeriod.exec(body)?.[1];
+  if (period) body = body.slice(period.length).trim().replace(/^[,，:：]\s*/, '');
+  const prefix = comparisons.exec(body);
+  if (prefix) {
+    body = body.slice(prefix[0].length);
+    if (!period) {
+      period = startPeriod.exec(body)?.[1];
+      if (period) body = body.slice(period.length).trim();
+    }
+  }
+  if (period) body = body.replace(/^的/,'');
+  const difference = moreOrLess.exec(body);
+  if (difference) {
+    const [,digits,direction,subject,when,baseline] = difference;
+    if (period && when) return;
+    const metric = subject.startsWith('refund') ? 'refunds' : subject.startsWith('fail') ? 'failures' : 'signups';
+    return { kind:'absolute', metric, number:digits.replace(/,/g,''), sign:direction === 'more' ? 1 : -1,
+      period:period || when, baseline:baseline || prefix?.[1] || prefix?.[2] };
+  }
+  const suffix = baselineSuffix.exec(body) || cadenceSuffix.exec(body);
+  if (suffix) body = body.slice(0,suffix.index);
+  for (const {metric,kind,pattern} of subjects) {
+    const label = pattern.exec(body)?.[0];
+    if (!label) continue;
+    let tail = body.slice(label.length).trim();
+    const compared = comparisons.exec(tail);
+    if ([compared,prefix,suffix].filter(Boolean).length > 1) continue;
+    if (compared) tail = tail.slice(compared[0].length);
+    const baseline = compared?.[1] || compared?.[2] || prefix?.[1] || prefix?.[2] ||
+      cadence[suffix?.[1]] || suffix?.[1];
+    const info = { metric, kind, period, baseline };
+    if (/^(?:(?:环比)?(?:持平|不变|未变|保持不变|没有变化)|remained unchanged|remained the same|stayed the same|was flat|is unchanged|was unchanged|were unchanged|did not change)$/.test(tail))
+      return { ...info, unchanged:true };
+    const match = zhChange.exec(tail) || enChange.exec(tail);
+    if (!match) continue;
+    const [,word,number,unit] = match;
+    if (countUnits[metric].includes(unit)) {
+      if (kind !== 'count' || number.includes('.')) return;
+      info.kind = 'absolute';
+    } else if (/point|百分点/.test(unit)) {
+      if (kind !== 'rate') return;
+      info.kind = 'points';
+    } else if (!['percent','%','％'].includes(unit)) return;
+    return { ...info, number, sign:direction.test(word) ? -1 : 1 };
+  }
+}
+
+// Do not hunt for subexpressions inside an unrecognized passage.
+function extractReview(text) {
+  const sources = [], candidates = [];
+  const parts = clauses(text);
+  if (parts.length > 100) return { reason:'too-many-clauses' };
+  for (let i=0; i<parts.length; i++) {
+    const { start, line } = parts[i];
+    let found;
+    for (let last=i; last < Math.min(i+3,parts.length); last++) {
+      if (last > i && !parts[last-1].join) break;
+      const end = parts[last].end;
+      const quote = text.slice(start,end);
+      if (quote.length > 512) break;
+      const source = readFacts(quote);
+      if (source) {
+        sources.push({ start,end,line,quote,...source });
+        i = last;
+        found = true;
+        break;
+      }
+    }
+    if (found) continue;
+    const { join, ...span } = parts[i];
+    let claim = span.quote.length <= 512 && readClaim(span.quote);
+    if (!claim && join && parts[i+1] && parts[i+1].end - span.start <= 512) {
+      const quote = text.slice(span.start,parts[i+1].end);
+      claim = readClaim(quote);
+      if (claim) {
+        span.quote = quote;
+        span.end = parts[++i].end;
+      }
+    }
+    if (claim) {
+      candidates.push({ ...span,...claim });
+      continue;
+    }
+    const inference = !/[%％\d]|百分点/.test(span.quote) &&
+      /^(?:这?(?:说明|表明|证明|意味着|可能是|可能和)|因此|所以|可见|由此|we think\b|this (?:proves|shows|means|suggests)|therefore\b|so\b)|\bmay explain\b/i.test(span.quote);
+    candidates.push({ ...span, kind:inference ? 'inference' : 'unknown', reason:inference ? 'inference' : 'unsupported' });
+  }
+  return { sources, candidates };
+}
+
+function samePeriods(sources) {
+  if (sources.length !== 2) return false;
+  const [a,b] = sources.map(s => periods.get(s.period));
+  return a && b && a.slice(0,-1) === b.slice(0,-1) && a !== b;
+}
+function currentPeriod(period) {
+  return periods.get(period)?.endsWith('1');
+}
+function matchesPeriod(period, source) {
+  return !period || periods.get(period) === periods.get(source.period);
+}
+
+function asRate(row) {
+  const n = BigInt(row.events), d = BigInt(row.total);
+  const rounded = percentUnits(n,d,6);
+  const digits = decimal(rounded,6).replace(/0+$/, '').replace(/\.$/, '');
+  return (rounded * d === n * 100000000n ? '' : '≈') + digits + '%';
+}
+
+function evaluateClaim(claim, sources, problem) {
+  const { kind, quote, line, start, end, reason } = claim;
+  const row = { kind, quote, line, start, end };
+  const skip = why => ({ ...row, status:'skipped', reason:why });
+  if (reason || problem) return skip(reason || problem);
+  const [old, now] = sources;
+  if (claim.metric !== old.metric) return skip('metric');
+  if (!matchesPeriod(claim.period,now) || !matchesPeriod(claim.baseline,old)) return skip('periods');
+
+  const a = BigInt(old.events), b = BigInt(old.total);
+  const c = BigInt(now.events), d = BigInt(now.total);
+  if (kind === 'absolute') {
+    const delta = c-a, claimed = BigInt(claim.sign) * BigInt(claim.number);
+    return { ...row, status:delta === claimed && delta !== 0n ? 'pass' : 'fail',
+      expected:String(delta), claimed:String(claimed), direction:delta < 0n ? -1 : delta > 0n ? 1 : 0 };
+  }
+  // Relative rate change = (cb - ad) / ad. A point difference divides
+  // the same numerator by bd. Never compare already rounded percentages.
+  const delta = kind === 'count' ? c-a : c*b-a*d;
+  const divisor = kind === 'count' ? a : kind === 'points' ? b*d : a*d;
+  const points = kind === 'points';
+  const places = claim.unchanged ? 6 : claim.number.split('.')[1]?.length || 0;
+  const format = value => decimal(value,places) + (points ? '' : '%');
+  if (!divisor && !claim.unchanged) return skip('zero-base');
+  if (claim.unchanged) {
+    const status = delta === 0n ? 'pass' : 'fail';
+    return { ...row, status, unchanged:true, direction:delta < 0n ? -1 : delta > 0n ? 1 : 0 };
+  }
+  const claimed = BigInt(claim.sign) * BigInt(claim.number.replace('.',''));
+  const actual = percentUnits(delta,divisor,places);
+  // A rounded zero must not erase a wrong direction.
+  const status = actual === claimed && delta * BigInt(claim.sign) > 0n ? 'pass' : 'fail';
+  const matchesCount = status === 'fail' && kind === 'rate' &&
+    (c-a) * BigInt(claim.sign) > 0n && percentUnits(c-a,a,places) === claimed;
+  return { ...row, status, expected:format(actual), claimed:format(claimed),
+    direction:delta < 0n ? -1 : delta > 0n ? 1 : 0,
+    ...(matchesCount ? { matchesCount:true } : {}) };
+}
+
+function comparison([old,now]) {
+  const a = BigInt(old.events), b = BigInt(old.total);
+  const c = BigInt(now.events), d = BigInt(now.total);
+  function difference(delta,base,unit) {
+    if (!base) return null;
+    const rounded = percentUnits(delta,base,2);
+    const short = decimal(rounded,2).replace(/\.?0+$/, '');
+    const approx = rounded * base !== delta * 10000n;
+    return (approx ? '≈' : '') + (rounded > 0n ? '+' : '') + short + unit;
+  }
+  return {
+    count:difference(c-a,a,'%'),
+    rate:difference(c*b-a*d,a*d,'%'),
+    points:difference(c*b-a*d,b*d,''),
+  };
+}
+
+function reviewReport(input) {
+  const data = decodeReport(input);
+  const finish = (sources, checks, reason) => {
+    const summary = { passed:0, failed:0, skipped:0 };
+    for (const row of checks) {
+      if (row.status === 'pass') summary.passed++;
+      else if (row.status === 'fail') summary.failed++;
+      else summary.skipped++;
+    }
+    const status = reason || summary.skipped ? 'incomplete' : summary.failed ? 'fail' : 'pass';
+    return { mode:'review', status, sources, checks, summary,
+      ...(!reason || reason === 'no-claim' ? { comparison:comparison(sources) } : {}),
+      ...(reason ? { reason } : {}) };
+  };
+  if (data.reason) return finish([],[],data.reason);
+  const parsed = extractReview(data.text);
+  if (parsed.reason) return finish([],[],parsed.reason);
+  const { sources, candidates } = parsed;
+  if (!sources.length && !candidates.length) return finish([],[],'empty');
+  const invalid = sources.find(r => r.reason);
+  // A second population, qualification or unknown time period could change
+  // the meaning of otherwise valid claims. Do not select a convenient pair.
+  const problem = invalid?.reason || (sources.length < 2 ? 'missing' :
+    !samePeriods(sources) ? 'periods' : sources[0].metric !== sources[1].metric ? 'metric' :
+    sources[0].basis && sources[1].basis && sources[0].basis !== sources[1].basis ? 'metric' :
+    candidates.some(c => c.kind === 'unknown') ? 'context' : undefined);
+  if (!invalid) {
+    for (const s of sources) s.rate = asRate(s);
+    if (samePeriods(sources) && currentPeriod(sources[0].period)) sources.reverse();
+  }
+  const checks = candidates.map(c => evaluateClaim(c,sources,problem));
+  return finish(sources,checks,problem || (!checks.length ? 'no-claim' : undefined));
+}
+
+const notices = {
+  'empty':['Paste a report with counts for two periods and a claim.','请粘贴包含两期计数和变化结论的报告。'],
+  'invalid-utf8':['Use UTF-8 text.','请使用 UTF-8 文本。'],
+  'document-too-large':['Use at most 65,536 bytes.','文本不能超过 65,536 字节。'],
+  'document-unreadable':['The report file could not be read.','无法读取报告文件。'],
+  'too-many-clauses':['Use at most 100 clauses.','请把报告缩短至 100 个分句以内。'],
+  'missing':['Give a total and event count for each period.','请分别写出两期的总数和事件数。'],
+  'periods':['Use two distinct periods of the same length and compare the later one to the earlier one.','请只保留同一时间单位的两期数据，按前期到本期比较。'],
+  'invalid-counts':['A total must be positive and at least as large as its event count.','总数应大于零，且不能小于事件数。'],
+  'metric':['Use the same metric in both periods and the claim.','两期数据和结论需要使用相同指标。'],
+  'no-claim':['Add a claim about the change in count, rate or percentage points.','请补一条有关数量、比率或百分点变化的结论。'],
+  'unsupported':['This wording is outside the supported forms. Check it separately.','暂时无法识别这段写法，请单独核对。'],
+  'context':['Unrecognized text could change the comparison. Isolate one metric and its claims.','其他文字可能影响比较口径，请单独摘出同一指标的两期数据和结论。'],
+  'zero-base':['The initial value is zero. Compare rates in percentage points instead.','基期值为零，无法计算相对变化。可改用百分点比较两期比率。'],
+  'inference':['These counts alone cannot establish the conclusion.','仅凭这两期计数无法证实这项推断。'],
+};
+
+function reviewNote(reason, zh, metric) {
+  const note = notices[reason]?.[zh ? 1 : 0] || reason;
+  if (reason !== 'inference') return note;
+  const advice = {
+    refunds:['Check refund reasons, order mix and a comparison group.','请补充退款原因、订单构成和同期对照。'],
+    failures:['Check incident logs, traffic mix and a comparison group.','请补充故障记录、请求构成和同期对照。'],
+    signups:['Check traffic sources, registration criteria and a comparison group.','请补充访客渠道、注册口径和同期对照。'],
+  };
+  return note + (advice[metric] ? (zh ? '' : ' ') + advice[metric][zh ? 1 : 0] : '');
+}
+
+function reviewExplanation(row, zh, metric) {
+  if (row.reason) return reviewNote(row.reason,zh,metric);
+  if (row.unchanged) return zh ? ['实际下降','确实持平','实际上升'][row.direction+1] :
+    ['Decreased','Unchanged','Increased'][row.direction+1];
+  if (row.kind === 'absolute') return (zh ? '数量变化 ' : 'Change in count ') + row.expected;
+  const unit = row.kind === 'points' ? (zh ? ' 个百分点' : ' percentage points') : '';
+  const base = (zh ? '复算为 ' : 'Calculated ') + row.expected + unit;
+  if (row.direction === 0) return base + (zh ? '，两期持平。' : '. The values are equal.') +
+    (row.matchesCount ? (zh ? '原文数字与数量变化吻合。' : ' The claim matches the change in count.') : '');
+  if (/^0(?:\.0+)?%?$/.test(row.expected))
+    return base + (zh ? (row.direction < 0 ? '，舍入前略有下降。' : '，舍入前略有上升。') :
+      (row.direction < 0 ? '. A small decrease before rounding.' : '. A small increase before rounding.'));
+  if (!row.matchesCount) return base;
+  return base + (zh ? '。原文数字与数量变化吻合。' : '. The claim matches the change in count.');
+}
+
+// A suggested description of the observed counts, never an edit to the report.
+// Keep the original metric and periods. Avoid any inference about the cause.
+function describeReview(data, zh) {
+  if (!data.comparison || !data.checks.some(row => row.status !== 'skipped')) return '';
+  const [old,now] = data.sources;
+  const labels = {
+    refunds:['refunds','退款笔数','refund rate','退款率'],
+    failures:['failures','失败次数','failure rate','失败率'],
+    signups:['signups','注册人数','registration rate','注册率'],
+  };
+  const [events, count, rate, share] = labels[old.metric];
+  const equal = BigInt(old.events)*BigInt(now.total) === BigInt(now.events)*BigInt(old.total);
+  const change = data.comparison.count;
+  const note = !change || !/^[+-]/.test(change) ? '' : zh ?
+    '（' + (change.startsWith('-') ? '减少' : '增加') + change.slice(1) + '）' :
+    ' (' + (change.startsWith('-') ? 'down ' : 'up ') + change.slice(1) + ')';
+  if (zh) {
+    const detail = equal ? '两期' + share + '均为 ' + old.rate : share + '从 ' + old.rate + ' 变为 ' + now.rate;
+    return count + '从' + old.period + '的 ' + old.events + ' 变为' + now.period + '的 ' + now.events + note + '。' + detail + '。';
+  }
+  const detail = equal ? 'The ' + rate + ' was ' + old.rate + ' in both periods.' :
+    'The ' + rate + ' changed from ' + old.rate + ' to ' + now.rate + '.';
+  const name = s => s.events === '1' ? events.slice(0,-1) : events;
+  return 'We recorded ' + old.events + ' ' + name(old) + ' ' + old.period + ' and ' +
+    now.events + ' ' + name(now) + ' ' + now.period + note + '. ' + detail;
+}
+
+function renderReview(report, zh) {
+  const { sources, checks, summary } = report;
+  const state = s => zh ? { pass:'吻合', fail:'不符', skipped:'未核验', incomplete:'未完成' }[s] : s.toUpperCase();
+  const line = item => (zh ? '第 ' + item.line + ' 行' : 'Line ' + item.line);
+  const lines = ['falsify · ' + (zh ? '报告核对' : 'Report review') + ' · ' + state(report.status)];
+  if (report.reason) lines.push(reviewNote(report.reason,zh));
+  for (const s of sources) if (s.rate)
+    lines.push([line(s),s.period,s.events + '/' + s.total,s.rate].join(' · '));
+  if (report.comparison) {
+    const { count, rate, points } = report.comparison;
+    const na = zh ? '基期为零' : 'zero base';
+    lines.push(zh ? '数量变化 ' + (count || na) + ' · 比率相对变化 ' + (rate || na) + ' · 相差 ' + points + ' 个百分点' :
+      'Count change ' + (count || na) + ' · Relative rate change ' + (rate || na) + ' · Difference ' + points + ' pp');
+  }
+  for (const row of checks) {
+    const tag = row.kind === 'inference' ? (zh ? '证据不足' : 'Insufficient evidence') : state(row.status);
+    const quote = row.quote.replace(/[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]/g,' ');
+    lines.push([line(row),tag,quote,reviewExplanation(row,zh,sources[0]?.metric)].join(' · '));
+  }
+  lines.push(zh ? '吻合 ' + summary.passed + ' · 不符 ' + summary.failed + ' · 未核验 ' + summary.skipped :
+    summary.passed + ' matched · ' + summary.failed + ' mismatched · ' + summary.skipped + ' unchecked');
+  const wording = describeReview(report,zh);
+  if (wording) lines.push((zh ? '可改写为 · ' : 'Suggested wording · ') + wording);
+  lines.push(zh ? '只核对原文内部算术，未查证原始数据。' : 'Arithmetic within the report only. Source data have not been verified.');
+  return lines.join('\n');
+}
+// END REVIEW
+
+const byId = id => document.getElementById(id);
+const copy = byId('copy'), report = byId('report'), results = byId('results'), evidence = byId('evidence');
+const labels = {
+  local:['本机核算 · 内容不上传','Offline · Text stays on this device'],
+  title:['周报里的数字对吗？','Do the numbers in your report add up?'],
+  intro:['粘贴两期数据和一段结论，看看数量和比率是否被混淆。','Paste two periods of counts and a claim to see if a drop in count was mistaken for a drop in rate.'],
+  examples:['试一份','Try'],
+  refunds:['订单退款','Refunds'], failures:['请求失败','Failures'], signups:['访客注册','Signups'],
+  custom:['我的报告','My report'], example:['示例原文','Example report'], clear:['清空','Clear'],
+  help:['支持订单与退款、请求与失败、访客与注册。每次核对一个指标，写明两期的总数和事件数。','Use one metric at a time. Give totals and events for refunds per order, failures per request or signups per visitor.'],
+  suggested:['建议改写','Suggested wording'],
+  copy:['复制核验摘要','Copy review'], copied:['已复制','Copied'], manual:['请选择下方文字复制','Select and copy the text below'],
+  how:['怎么算？哪些写法还不能核验？','How does this work? What can it miss?'],
+  method:['每期比率等于事件数除以总数。相对变化等于两期之差除以前期值。百分点是两个百分率直接相减。用原始计数计算，按声明精度舍入。可写“上周”和“本周”、“上月”和“本月”或“昨天”和“今天”。每期都要写明指标，暂不支持跨句省略、多个分组、预测或范围。点击行号可选中原文。','Each rate is events divided by total. Relative change divides the difference by the earlier value. The difference in percentage points subtracts one unrounded percentage from the other. Only the final result is rounded to the precision claimed. Use last week and this week, last month and this month, or yesterday and today. Repeat the metric in both periods. Multiple groups, omitted subjects, forecasts and ranges can be missed. Select a line number to locate the source.'],
+  scope:['只核对原文内部算术。请另查数据来源、统计口径和因果证据。示例均为模拟周报。','Only the arithmetic within the report is checked. Verify the sources, population definitions and causal evidence separately. Examples are illustrative.'],
+  extracted:['从原文提取的两期计数','Counts from your text'],
+  count:['数量变化','Count change'],rate:['比率相对变化','Relative rate change'],points:['百分点变化','Percentage points'],absolute:['数量差额','Change in count'],
+  same:['数量减少了，比率没有下降。','The count fell. The rate stayed the same.'],
+  missing:['需要补充信息','More detail needed'], complete:['所列算式吻合','The calculations match'],
+  skipped:['未核验','Unchecked'], pass:['吻合','Matches'], fail:['不符','Mismatch'],
+  inference:['证据不足','Insufficient evidence'], unknown:['暂未识别','Unrecognized text'],
+  start:['粘贴报告后，这里会显示核验结果。','Your review will appear here as you type.'],
+  zero:['基期为零','Zero base'], pointNote:['两期比率相差 ','Difference in rates '],
+  limit:['支持中文和英文短报告。可先选择上方示例。','Try one of the examples above or paste a short report in English or Chinese.'],
+};
+const samples = JSON.parse(byId('samples').textContent);
+const tabs = [...document.querySelectorAll('.tabs button')];
+let lang = 0, active = 0, revision = 0, output = '';
+const own = 3;
+const drafts = [null,null,null,''];
+const t = key => labels[key][lang];
+function el(parent, name, value, style) {
+  const node = document.createElement(name);
+  if (style) node.className = style;
+  if (value != null) node.textContent = value;
+  parent.appendChild(node);
+  return node;
+}
+function jump(parent, source) {
+  const button = el(parent,'button',(lang ? 'Line ' + source.line : '第 ' + source.line + ' 行') + ' ↖','jump');
+  button.dataset.jump = source.start;
+  button.title = source.quote;
+  button.setAttribute('aria-label',(lang ? 'Select source text ' : '选中原文 ') + source.quote.slice(0,72));
+  button.addEventListener('click', () => {
+    report.focus();
+    report.setSelectionRange(source.start,source.end);
+    report.scrollIntoView({block:'nearest'});
+  });
+}
+function showEvidence(data) {
+  evidence.replaceChildren();
+  evidence.hidden = !data.comparison;
+  if (!data.comparison) return;
+  const body = el(evidence,'div',null,'evidence');
+  el(body,'h3',t('extracted'));
+  for (const item of data.sources) {
+    const line = el(body,'div',null,'period');
+    jump(line,item);
+    el(line,'code',item.period+'  '+item.events+'/'+item.total);
+    el(line,'strong',item.rate);
+  }
+  const metrics = el(body,'div',null,'metrics');
+  for (const key of ['count','rate']) {
+    const box = el(metrics,'div');
+    el(box,'small',t(key));
+    el(box,'strong',data.comparison[key] || t('zero'));
+  }
+  el(body,'p',t('pointNote')+data.comparison.points+(lang ? ' pp' : ' 个百分点'),'tip');
+}
+function render() {
+  revision++;
+  const zh = lang === 0;
+  const data = reviewReport(report.value);
+  const { summary, checks, reason } = data;
+  const empty = reason === 'empty';
+  byId('draft').textContent = active === own ? t('custom') : drafts[active] == null ? t('example') : (zh ? '编辑中的原文' : 'Edited text');
+  tabs.forEach((tab,i) => tab.setAttribute('aria-pressed',String(active === i)));
+  byId('feedback').textContent = '';
+  byId('plain').hidden = true;
+  byId('plain').value = '';
+  copy.disabled = empty || (!!reason && !checks.length);
+  output = copy.disabled ? '' : renderReview(data,zh);
+  if (active !== own && output) output = byId('draft').textContent + '\n' + output;
+  results.dataset.state = data.status;
+  results.replaceChildren();
+  showEvidence(data);
+  const header = el(results,'div',null,'summary');
+  const {passed,failed,skipped} = summary;
+  const counts = zh ? [failed+' 项不符',passed+' 项吻合',skipped+' 项未核验'] :
+    [failed+' mismatched',passed+' matched',skipped+' unchecked'];
+  const title = counts.filter((_,i) => [failed,passed,skipped][i]).join(' · ');
+  el(header,'h2',empty ? t('start') : title || t('missing'),failed ? 'alert' : '');
+  if (empty) el(header,'p',t('limit'),'description');
+  else if (reason) el(header,'p',reviewNote(reason,zh),'description');
+  else if (data.comparison.rate === '0%' && data.comparison.count?.startsWith('-'))
+    el(header,'p',t('same'));
+  else if (data.status === 'pass') el(header,'p',t('complete'),'description');
+  for (const row of checks) {
+    const section = el(results,'section',null,'claim '+row.status);
+    const heading = el(section,'div',null,'claimHead');
+    const label = ['inference','unknown'].includes(row.kind) ? t(row.kind) : t(row.kind)+' · '+t(row.status);
+    const h = el(heading,'h3',label);
+    h.dataset.symbol = { pass:'✓',fail:'×',skipped:'?' }[row.status];
+    jump(heading,row);
+    const quote = el(section,'p',null,'quote');
+    el(quote,'span',row.quote);
+    if (row.reason !== reason || !reason)
+      el(section,'p',reviewExplanation(row,zh,data.sources[0]?.metric),'description');
+  }
+  if (describeReview(data,zh)) {
+    const box = el(results,'section',null,'suggestion');
+    el(box,'h3',t('suggested'));
+    el(box,'p',describeReview(data,zh));
+  }
+}
+function selectTab(index) {
+  active = index;
+  report.value = drafts[index] ?? samples[index][lang];
+  render();
+}
+function translate() {
+  document.documentElement.lang = lang ? 'en' : 'zh-CN';
+  byId('lang').lang = lang ? 'zh-CN' : 'en';
+  byId('lang').textContent = lang ? '中文' : 'English';
+  document.title = t('title')+' · falsify';
+  document.querySelectorAll('[data-t]').forEach(node => { node.textContent = t(node.dataset.t); });
+  report.placeholder = t('limit');
+  byId('plain').setAttribute('aria-label',t('copy'));
+  selectTab(active);
+}
+report.addEventListener('input',() => {
+  drafts[active] = report.value;
+  render();
+});
+tabs.forEach((button,i) => button.addEventListener('click',() => {
+  if (i !== own && drafts[i] === '') drafts[i] = null;
+  selectTab(i);
+  if (i === own) report.focus();
+}));
+byId('lang').addEventListener('click',() => { lang = 1-lang; translate(); });
+byId('clear').addEventListener('click',() => {
+  if (active !== own && drafts[active] == null && !drafts[own]) active = own;
+  drafts[active] = '';
+  selectTab(active);
+  report.focus();
+});
+copy.addEventListener('click',async () => {
+  const seq = revision;
+  try {
+    await navigator.clipboard.writeText(output);
+    if (seq === revision) byId('feedback').textContent = t('copied');
+  } catch {
+    if (seq !== revision) return;
+    const text = byId('plain');
+    text.value = output;
+    text.hidden = false;
+    text.select();
+    byId('feedback').textContent = t('manual');
+  }
+});
+translate();
+</script>
+</body>
+</html>

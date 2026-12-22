@@ -4,6 +4,8 @@ Historical reports are author-run development measurements of adherence, not acc
 
 ## Current checks
 
+Run `npm run eval:review` for [two synthetic collections of 36 two-period reports](../docs/review/README.md#coverage). The revised rules checked 19 of 24 answerable claims in the development set. On the fresh set they checked 9 of 24, identifying six errors, agreeing with three claims and deferring 15. All 12 ambiguous cases in the fresh set were deferred. `python tests/review-oracle.py` checks calculation separately on 105 claims in supported prose.
+
 Run `npm run eval:finance` for [84 TAT-QA relative changes](../docs/finance/README.md). The annotations supply the operands and their direction. With unique same-row pairs and percentage predictions, 48 agree and 27 disagree. Another nine are unchecked. Of the 27 disagreements, 21 match the reverse calculation.
 
 Run `npm run eval:raw -- example_model_solutions.jsonl` with [the pinned file](../docs/cases/raw-coverage.md). Among 351 saved responses containing a percent sign, only five have a complete arithmetic review. The 44-answer and 20-equation replays below prepare their inputs and share 13 responses.

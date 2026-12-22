@@ -87,6 +87,13 @@ equal(v('因此退款率下降了20%。').status,'fail');
 equal(v('退款率上升0%。').status,'fail');
 equal(v('退款率提高了20%至30%。').status,'incomplete');
 
+equal(reviewReport('上周收到1000笔订单，退款10笔。本周完成800笔订单，退款8笔。退款率持平。').status,'incomplete');
+equal(reviewReport('本周50名访客，10人注册。上周100名访客，5人注册。注册人数多了5人。').status,'pass');
+equal(reviewReport('本周50名访客，10人注册。上周100名访客，5人注册。注册人数多了5笔。').status,'incomplete');
+equal(reviewReport(en+'We had 3 fewer failures this week.').status,'fail');
+equal(reviewReport(en+'We had 2 fewer failures this week than last week.').status,'pass');
+equal(reviewReport(en+'We had 2 fewer failures last week.').status,'incomplete');
+equal(reviewReport(en+'The failure rate went up by 100% month over month.').status,'incomplete');
 const unicode = '\uFEFF上周处理了1000笔订单，退款10笔。\r\n本周处理了800笔订单，退款8笔。\r\n退款率下降20%。';
 const located = reviewReport(unicode);
 equal(located.status,'fail');

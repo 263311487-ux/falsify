@@ -20,6 +20,11 @@ function evaluateClaim(claim, sources, problem) {
 
   const a = BigInt(old.events), b = BigInt(old.total);
   const c = BigInt(now.events), d = BigInt(now.total);
+  if (kind === 'absolute') {
+    const delta = c-a, claimed = BigInt(claim.sign) * BigInt(claim.number);
+    return { ...row, status:delta === claimed && delta !== 0n ? 'pass' : 'fail',
+      expected:String(delta), claimed:String(claimed), direction:delta < 0n ? -1 : delta > 0n ? 1 : 0 };
+  }
   // Relative rate change = (cb - ad) / ad. A point difference divides
   // the same numerator by bd. Never compare already rounded percentages.
   const delta = kind === 'count' ? c-a : c*b-a*d;
@@ -84,6 +89,7 @@ export function reviewReport(input) {
   // the meaning of otherwise valid claims. Do not select a convenient pair.
   const problem = invalid?.reason || (sources.length < 2 ? 'missing' :
     !samePeriods(sources) ? 'periods' : sources[0].metric !== sources[1].metric ? 'metric' :
+    sources[0].basis && sources[1].basis && sources[0].basis !== sources[1].basis ? 'metric' :
     candidates.some(c => c.kind === 'unknown') ? 'context' : undefined);
   if (!invalid) {
     for (const s of sources) s.rate = asRate(s);
@@ -125,6 +131,7 @@ export function reviewExplanation(row, zh, metric) {
   if (row.reason) return reviewNote(row.reason,zh,metric);
   if (row.unchanged) return zh ? ['实际下降','确实持平','实际上升'][row.direction+1] :
     ['Decreased','Unchanged','Increased'][row.direction+1];
+  if (row.kind === 'absolute') return (zh ? '数量变化 ' : 'Change in count ') + row.expected;
   const unit = row.kind === 'points' ? (zh ? ' 个百分点' : ' percentage points') : '';
   const base = (zh ? '复算为 ' : 'Calculated ') + row.expected + unit;
   if (row.direction === 0) return base + (zh ? '，两期持平。' : '. The values are equal.') +
@@ -134,6 +141,33 @@ export function reviewExplanation(row, zh, metric) {
       (row.direction < 0 ? '. A small decrease before rounding.' : '. A small increase before rounding.'));
   if (!row.matchesCount) return base;
   return base + (zh ? '。原文数字与数量变化吻合。' : '. The claim matches the change in count.');
+}
+
+// A suggested description of the observed counts, never an edit to the report.
+// Keep the original metric and periods. Avoid any inference about the cause.
+export function describeReview(data, zh) {
+  if (!data.comparison || !data.checks.some(row => row.status !== 'skipped')) return '';
+  const [old,now] = data.sources;
+  const labels = {
+    refunds:['refunds','退款笔数','refund rate','退款率'],
+    failures:['failures','失败次数','failure rate','失败率'],
+    signups:['signups','注册人数','registration rate','注册率'],
+  };
+  const [events, count, rate, share] = labels[old.metric];
+  const equal = BigInt(old.events)*BigInt(now.total) === BigInt(now.events)*BigInt(old.total);
+  const change = data.comparison.count;
+  const note = !change || !/^[+-]/.test(change) ? '' : zh ?
+    '（' + (change.startsWith('-') ? '减少' : '增加') + change.slice(1) + '）' :
+    ' (' + (change.startsWith('-') ? 'down ' : 'up ') + change.slice(1) + ')';
+  if (zh) {
+    const detail = equal ? '两期' + share + '均为 ' + old.rate : share + '从 ' + old.rate + ' 变为 ' + now.rate;
+    return count + '从' + old.period + '的 ' + old.events + ' 变为' + now.period + '的 ' + now.events + note + '。' + detail + '。';
+  }
+  const detail = equal ? 'The ' + rate + ' was ' + old.rate + ' in both periods.' :
+    'The ' + rate + ' changed from ' + old.rate + ' to ' + now.rate + '.';
+  const name = s => s.events === '1' ? events.slice(0,-1) : events;
+  return 'We recorded ' + old.events + ' ' + name(old) + ' ' + old.period + ' and ' +
+    now.events + ' ' + name(now) + ' ' + now.period + note + '. ' + detail;
 }
 
 export function renderReview(report, zh) {
@@ -157,6 +191,8 @@ export function renderReview(report, zh) {
   }
   lines.push(zh ? '吻合 ' + summary.passed + ' · 不符 ' + summary.failed + ' · 未核验 ' + summary.skipped :
     summary.passed + ' matched · ' + summary.failed + ' mismatched · ' + summary.skipped + ' unchecked');
+  const wording = describeReview(report,zh);
+  if (wording) lines.push((zh ? '可改写为 · ' : 'Suggested wording · ') + wording);
   lines.push(zh ? '只核对原文内部算术，未查证原始数据。' : 'Arithmetic within the report only. Source data have not been verified.');
   return lines.join('\n');
 }
