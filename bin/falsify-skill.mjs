@@ -143,7 +143,40 @@ async function interactive() {
   }
 }
 
-const HELP = "Usage: falsify-skill [--json] [--no-color] [--] <claim>\n  Omit claim to read stdin (or interactive terminal).\n  --check    Check a proportion or marked report on stdin. Add --lean for proofs.\n             Example: falsify-skill --check \"8/800 < 10/1000\". See docs/report.md.\n  --scan     Scan prose or a Markdown table for percentages, e.g. 26/28 (92.9%).\n             For signup: 35% supply counts, e.g. --scan --file report.md --evidence counts.csv.\n             See docs/scan.md for supported formats.\n  --file PATH  Read a local report for --scan or --check instead of stdin.\n  --evidence FILE  Match named metrics to CSV, TSV or plain text counts.\n  --baseline FILE  Require every named metric from a previous report in --scan. Previous values are ignored.\n  --require-evidence  Require independent evidence for every --scan claim, even with counts in the report.\n  --records --id COLUMN --outcome COLUMN  Count individual CSV/TSV rows with --scan --evidence FILE.\n             Optional --group COLUMN, --yes VALUE --no VALUE (default 1 and 0). See docs/records/README.md.\n  --pool NAME  Recompute one named total from all other groups in --scan --evidence FILE.\n  --lean     Check rates or channel totals with local Lean 4. Supports --json.\n             See docs/cohorts.md for tables and docs/thresholds.md for common shares.\n             See docs/weights.md for minimum shares across 2-6 channels.\n  --against <statement>  Check a labeled translation against the original text before --lean.\n  --demo     Local examples, no API key\n  --install  Install skill + resources; refuses existing destinations\n  --help     Show this help";
+const HELP = `Usage: falsify-skill [--json] [--no-color] [--] <claim>
+       falsify-skill --scan [--json] [--lean] [--file PATH | <report>]
+       falsify-skill --check [--json] [--lean] [--file PATH | <comparison>]
+
+  Omit the text to read stdin. Use -- before text that looks like an option.
+  With no mode, the coach suggests checks. It does not verify a claim.
+
+  --scan     Check displayed percentages in prose and Markdown tables.
+             falsify-skill --scan "7/20 (35%)"
+             For a percentage without counts, supply a separate source.
+             falsify-skill --scan --file report.md --evidence counts.csv
+             See docs/scan.md for supported formats.
+  --check    Compare rates or check marked comparisons in a report.
+             falsify-skill --check "8/800 = 10/1000"
+             See docs/report.md for supported formats.
+  --file PATH  Read a local report for --scan or --check instead of stdin.
+  --evidence FILE  Match named metrics to CSV, TSV or plain text counts.
+  --baseline FILE  Require every named metric from a previous report in --scan. Previous values are ignored.
+  --require-evidence  Require independent evidence for every --scan claim, even with counts in the report.
+  --records --id COLUMN --outcome COLUMN  Count individual CSV/TSV rows with --scan --evidence FILE.
+             Optional --group COLUMN, --yes VALUE --no VALUE (default 1 and 0). See docs/records/README.md.
+  --pool NAME  Recompute one named total from all other groups in --scan --evidence FILE.
+  --lean     Check rates or channel totals with local Lean 4. Supports --json.
+             See docs/cohorts.md for tables and docs/thresholds.md for common shares.
+             See docs/weights.md for minimum shares across 2-6 channels.
+  --against <statement>  Check a labeled translation against the original text before --lean.
+  --demo     Local examples, no API key
+  --install  Install the skill and resources without replacing existing destinations
+  -v, --version  Print the installed package version
+  -h, --help     Show this help
+
+  For --scan and --check, exit codes are 0 passed, 1 failed, 2 incomplete.
+  Invalid arguments exit 1 and write to stderr. Standalone --lean exits 0
+  for both proved and refuted claims. Use --check to flag false comparisons.`;
 async function main() {
   const flags = new Set(), words = [];
   let literal = false, statement, evidencePath, reportPath, poolName, baselinePath;
@@ -199,14 +232,32 @@ async function main() {
       continue;
     }
     if (arg === "--" && !literal) { literal = true; continue; }
+    if (!literal && (arg === "-h" || arg === "-v")) {
+      flags.add(arg === "-h" ? "--help" : "--version");
+      continue;
+    }
+    // A mistyped flag must not become prose and silently drop a requested check.
+    // Keep negative numbers and Markdown bullets as text. -- escapes literal flags.
+    if (!literal && /^(?:-|[–—−－]{1,2})[A-Za-z]/.test(arg))
+      throw new Error("Unknown option: " + arg + ". Use two hyphens for long options or -- before literal text.");
     if (!literal && arg.startsWith("--")) {
-      if (!["--help", "--json", "--install", "--demo", "--no-color", "--lean", "--check", "--scan"].includes(arg)) throw new Error("Unknown option: " + arg);
+      if (!["--help", "--version", "--json", "--install", "--demo", "--no-color", "--lean", "--check", "--scan"].includes(arg)) throw new Error("Unknown option: " + arg);
       flags.add(arg);
     } else words.push(arg);
   }
   const scan = flags.has("--scan");
   const checking = scan || flags.has("--check");
   if (scan && flags.has("--check")) throw new Error("Choose only one of --scan or --check");
+  if (flags.has("--help") || flags.has("--version")) {
+    const help = flags.has("--help");
+    const allowed = help ? ["--help", "--scan", "--check", "--no-color"] : ["--version", "--no-color"];
+    // Only bare flags can request information. Reject positional text, files
+    // and all operations before printing anything or returning a successful exit.
+    if (args.length !== flags.size || [...flags].some(flag => !allowed.includes(flag)))
+      throw new Error(help ? "Use --help alone or with --scan or --check" : "Use --version alone");
+    console.log(help ? HELP : JSON.parse(readFileSync(join(__dirname, "..", "package.json"), "utf8")).version);
+    return;
+  }
   if (baselinePath !== undefined && !scan) throw new Error("--baseline requires --scan");
   const requireEvidence = flags.has("--require-evidence");
   if (requireEvidence && !scan) throw new Error("--require-evidence requires --scan");
@@ -224,13 +275,12 @@ async function main() {
     throw new Error("--file requires --scan or --check without a positional claim");
   if (evidencePath !== undefined && !checking) throw new Error("--evidence requires --check or --scan");
   if (statement !== undefined && !flags.has("--lean")) throw new Error("--against requires --lean");
-  const modes = ["--help", "--json", "--install", "--demo"].filter(f => flags.has(f));
+  const modes = ["--json", "--install", "--demo"].filter(f => flags.has(f));
   if (checking && (statement !== undefined || modes.some(f => f !== "--json")))
-    throw new Error("--scan and --check cannot be combined with --against, --help, --install or --demo");
+    throw new Error("--scan and --check cannot be combined with --against, --install or --demo");
   if (flags.has("--lean") && modes.some(f => f !== "--json")) throw new Error("--lean accepts only --json and --no-color");
-  if (modes.length > 1) throw new Error("Choose only one of --help, --json, --install, --demo");
+  if (modes.length > 1) throw new Error("Choose only one of --json, --install, --demo");
   if (modes.some(f => f !== "--json") && words.length) throw new Error("This option does not accept a claim");
-  if (flags.has("--help")) { console.log(HELP); return; }
   if (flags.has("--install")) { install(); return; }
   if (flags.has("--demo")) {
     for (const claim of ["接口延迟升到 200ms，显然是缓存失效了。", "The new feature is definitely working", "API 肯定能扛住 10 万并发请求。"]) console.log(render(checkClaim(claim)));

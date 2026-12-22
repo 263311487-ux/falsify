@@ -9,6 +9,9 @@
 
 ## 0.10.0 (unreleased)
 
+- Keep failed imports attached to each field and draft in the [offline editor](docs/scan.html). Pause checks and command copying during a failed or pending read. Ignore superseded reads and label sample results.
+- Stop partial matches inside grouped numbers and flag conflicting fractions or extra arithmetic. Treat rows of empty TSV cells consistently in scans and marked comparisons. Reject mistyped single-dash flags. Add `--version` and CLI help aliases.
+
 - [Check evidence coverage](docs/gaps/README.md) before publishing. Use `--scan --baseline FILE` to catch shared omissions and `--require-evidence` to require a separate source. Collect gaps with line numbers, offer a local blank CSV and expose privacy-filtered locations over MCP. Replay 4,096 controlled omission pairs in three modes.
 
 - Count [individual CSV or TSV records](docs/records/README.md) with `--scan --records`, the offline editor or MCP. Trace counts to source lines, reject duplicate IDs and unknown outcomes, and optionally pool groups. Check the resulting sums and rounding with Lean. Add 211 Python cross-checks and a denominator example using 44 original answer labels.

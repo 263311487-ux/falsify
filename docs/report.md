@@ -44,7 +44,7 @@ In PowerShell 7 use the following command.
 Get-Content -Raw -Encoding utf8 docs/example-report.md | node bin/falsify-skill.mjs --check
 ```
 
-In a CI job with the CLI available, use the Bash command above and replace the sample path with your report. The [project workflow](../.github/workflows/ci.yml) runs the example on Linux and Windows. To try this without Node.js, download [report-demo.html](report-demo.html), open the file locally and change the first comparison. The editor uses exact integer arithmetic on your device. It does not run Lean.
+In a CI job with the CLI available, use the Bash command above and replace the sample path with your report. The [project workflow](https://github.com/263311487-ux/falsify/blob/feature/evidence-gaps/.github/workflows/ci.yml) runs the example on Linux and Windows. To try this without Node.js, download [report-demo.html](report-demo.html), open the file locally and change the first comparison. The editor uses exact integer arithmetic on your device. It does not run Lean.
 
 | Exit | JSON status | Meaning for a valid invocation |
 |---|---|---|

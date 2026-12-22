@@ -88,6 +88,17 @@ assert.equal(data[4].results[0].evidence.evidenceLine, 2);
 assert.equal(data[5].results[0].evidence.evidenceLine, 2);
 assert.equal(data[6].reason, 'document-too-large');
 
+// Ambiguous comparisons must never become successful MCP tool checks.
+const ambiguous = session(initialize(latest),ready,
+  call(1,{report:'PrivateLabel 1\u202f234/2,000 (11.7%)'}),
+  call(2,{report:'1/2 = 50% (1 out of 3)'}),
+  call(3,{report:'2 × 1/2 = 50%'}),
+  call(4,{report:'PrivateLabel: 1/2 (50%)',evidence:'metric\tcount\ttotal\nPrivateLabel\t1\t2\n\t\t'}),
+  call(5,{report:'1,234/2,000 (61.7%)'})).slice(1).map(r=>r.result.structuredContent);
+assert.deepEqual(ambiguous.map(r=>r.status),['incomplete','incomplete','incomplete','incomplete','pass']);
+for (const r of ambiguous.slice(0,3)) assert.equal(r.results[0].reason,'ambiguous');
+assert.equal(ambiguous[3].evidenceLine,3);
+
 // A pooled source preserves group counts and lines, never names, in both transports.
 const pool = 'PrivateLabelTotal';
 const report = 'PrivateLabelTotal: 40%';

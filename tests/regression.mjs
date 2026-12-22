@@ -22,6 +22,64 @@ test('JSON flag order and stdin are supported', () => sandbox(home=>{ for(const 
 test('plain stdin supports no-color flag', () => sandbox(home=>{ const r=run(['--no-color'],home,'A claim to investigate'); assert.equal(r.status,0); assert.match(r.stdout,/A claim to investigate/); assert.ok(!r.stdout.includes(String.fromCharCode(27))); }));
 test('empty stdin and missing JSON claim fail', () => sandbox(home=>{ for(const args of [[],['--json']]) { const r=run(args,home,'   '); assert.notEqual(r.status,0); assert.match(r.stderr,/empty|claim|usage/i); } }));
 test('help exits without prompting or writes', () => sandbox(home=>{ const r=run(['--help'],home); assert.equal(r.status,0); assert.match(r.stdout,/--install/); assert.match(r.stdout,/--json/); assert.deepEqual(readdirSync(home),[]); }));
+test('version and help work from any directory without reading a claim or installing', () => sandbox(home => {
+  const version = JSON.parse(readFileSync(join(root,'package.json'),'utf8')).version;
+  for (const args of [['--version'], ['-v','--no-color']]) {
+    const r = run(args,home);
+    assert.equal(r.status,0);
+    assert.equal(r.stdout.trim(),version);
+    assert.equal(r.stderr,'');
+  }
+  for (const args of [['-h'], ['--scan','--help'], ['--help','--check'], ['--no-color','--scan','-h']]) {
+    const r = run(args,home);
+    assert.equal(r.status,0);
+    assert.match(r.stdout,/--version/);
+    assert.match(r.stdout,/--scan "7\/20 \(35%\)"/);
+    assert.match(r.stdout,/2 incomplete/);
+    assert.equal(r.stderr,'');
+  }
+  assert.deepEqual(readdirSync(home),[]);
+}));
+test('help and version never override a check, a claim or an installation', () => sandbox(home => {
+  for (const args of [
+    ['--install','-h'], ['-v','--install'], ['--scan','--version'], ['--version','claim'],
+    ['--scan','--help','0/2 (50%)'], ['--scan','-h','--file','report.md'],
+    ['--scan','--help','--require-evidence'], ['--check','--help','--evidence','e.csv'],
+    ['--scan','--check','-h'], ['--help','--json'], ['--help','--lean'], ['-v','-h'],
+  ]) {
+    const r = run(args,home);
+    assert.equal(r.status,1,args.join(' '));
+    assert.equal(r.stdout,'');
+    assert.ok(r.stderr);
+  }
+  assert.deepEqual(readdirSync(home),[]);
+}));
+test('single-dash option typos cannot silently downgrade a verification', () => sandbox(home => {
+  for (const args of [
+    ['-scan','--json','0/2 = 50%'], ['-check','1/2 < 1/3'],
+    ['--scan','-require-evidence','Refunds: 1/20 (5%)'],
+    ['--scan','–require-evidence','Refunds: 1/20 (5%)'],
+    ['--scan','—baseline','previous.md','Refunds: 1/20 (5%)'],
+    ['－scan','--json','0/2 = 50%'],
+    ['--scan','Refunds: 1/20 (5%)','-baseline','missing.md'],
+    ['--scan','-evidence','missing.csv','Refunds: 1/20 (5%)'],
+    ['--scan','-e','missing.csv','Refunds: 1/20 (5%)'],
+  ]) {
+    const r = run(args,home);
+    assert.equal(r.status,1,args.join(' '));
+    assert.equal(r.stdout,'');
+    assert.match(r.stderr,/Unknown option/);
+  }
+  assert.equal(run(['--scan','--require-evidence','Refunds: 1/20 (5%)'],home).status,2);
+  assert.equal(run(['--scan','-1/2 (50%)'],home).status,2);
+  assert.equal(run(['--scan','- signup: 7/20 (35%)'],home).status,0);
+  for (const arg of ['-v','-h','-scan','--version']) {
+    const r = run(['--json','--',arg],home);
+    assert.equal(r.status,0);
+    assert.equal(JSON.parse(r.stdout).claim,arg);
+  }
+  assert.deepEqual(readdirSync(home),[]);
+}));
 test('unknown flags and conflicting modes fail without installing', () => sandbox(home=>{ for(const args of [['--wat'],['--install','--json','claim'],['--demo','--install']]) { const r=run(args,home); assert.notEqual(r.status,0); assert.deepEqual(readdirSync(home),[]); } }));
 test('double dash treats install-looking text as a claim', () => sandbox(home=>{ const r=run(['--json','--','--install'],home); assert.equal(r.status,0); assert.equal(JSON.parse(r.stdout).claim,'--install'); assert.deepEqual(readdirSync(home),[]); }));
 test('lightweight modes omit the prompts and mark the JSON checklist inapplicable', () => sandbox(home => {

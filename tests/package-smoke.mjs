@@ -29,6 +29,8 @@ try {
   assert.ok(readdirSync(join(project,'node_modules/.bin')).some(f=>f.startsWith('falsify-skill')),'npm did not create the .bin entry');
   // Windows .bin entries are .cmd/.ps1 shims that spawnSync cannot start without a shell; run the declared bin file via node there.
   const [executable,pre]=process.platform==='win32'?[process.execPath,[join(installed,binRel)]]:[join(project,'node_modules/.bin/falsify-skill'),[]];
+  assert.equal(run(executable,[...pre,'--version']).trim(),pack.version);
+  assert.match(run(executable,[...pre,'--scan','--help']),/--require-evidence/);
   assert.equal(JSON.parse(run(executable,[...pre,'--json','packed Unicode 🧪'])).claim,'packed Unicode 🧪');
   assert.deepEqual(readdirSync(home),[]);
   run(executable,[...pre,'--install']);

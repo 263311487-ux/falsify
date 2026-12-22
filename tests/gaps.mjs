@@ -68,6 +68,22 @@ for (const e of ['metric\tcount\ttotal\nA\t1\t2\n\t\t','metric,count,total\nA,1,
   'metric,count,total\nA,1,0','metric,count,total\nA,2,1','metric,count,total\nA,1,"','A 1/2\nA 1/2']) {
   assert.equal(strict('A: 50%',e).status,'incomplete');
 }
+// A physical line of empty cells is a data row in both CSV and TSV.
+// Whitespace without delimiters is still a blank line.
+for (const delimiter of [',','\t']) {
+  const counts = ['metric,count,total','A,1,2'].join('\r\n').replaceAll(',',delimiter);
+  for (const run of [
+    e => strict('A: 50%',e),
+    e => checkReport('<!-- falsify[A]: 1/2 = 1/2 -->',undefined,e),
+  ]) {
+    assert.equal(run(counts+'\r\n  ').status,'pass');
+    const damaged = run(counts+'\r\n '+delimiter+' '+delimiter);
+    assert.equal(damaged.status,'incomplete');
+    assert.equal(damaged.reason,'invalid-evidence');
+    assert.equal(damaged.evidenceLine,3);
+    assert.deepEqual(damaged.results,[]);
+  }
+}
 assert.equal(strict('A: 0%','metric,count,total\nA,0,10').status,'pass');
 assert.equal(checkReport('<!-- falsify[A]: 1/2 = 1/2 -->',undefined,'metric,count,total\nA,1,').reason,'invalid-evidence');
 const limit = Array.from({length:100},(_,i)=>'m'+i+': 50%').join('\n');

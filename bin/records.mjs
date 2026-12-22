@@ -18,7 +18,7 @@ function recordCells(line, delimiter) {
   if (!quoted) return cells;
 }
 
-const blankRecord = line => !line.includes('\t') && !line.trim();
+export const blankRecord = line => !line.includes('\t') && !line.trim();
 
 function recordHeader(lines) {
   const index = lines.findIndex(line => !blankRecord(line));

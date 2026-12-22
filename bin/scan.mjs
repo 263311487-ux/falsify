@@ -53,7 +53,20 @@ const separator = /(?:[=≈＝]\s*|([(（])\s*(?:占\s*)?)/;
 const inline = new RegExp('(?<![0-9.])(?<![0-9],)(?:' +
   fraction.source + '\\s*' + separator.source + percent.source + '|' +
   percent.source + '\\s*([(（])\\s*' + fraction.source + ')', 'gi');
-const badPrefix = /(?:[\w./+\-−%％０-９]|[0-9][,，]|[0-9][ \t]+)$/;
+// Only one standalone fraction can support a display. Detect another attached
+// count even with unsupported grouping, signs or an unfinished denominator.
+const secondFraction = /^\s*[(（]\s*[+−＋－-]?\s*[\d０-９][\d０-９,，.．'’\s]*(?:[\/／]|\s(?:out\s+)?of\s+[\d０-９])/i;
+const continuedMath = /^\s*[=＝<>≤≥≈+＋−－×÷*\/／-]\s*[+−＋－-]?\s*[\d０-９]/;
+
+function badPrefix(before, first) {
+  if (/[\w.．%％０-９]$/.test(before)) return true;
+  const left = before.trimEnd();
+  // A sign separated by a space is only a bullet at the start of the line.
+  if (/[×÷]$|[\d０-９)）]\s*\*$/.test(left)) return true;
+  if (/[\/／+\-−＋－]$/.test(left)) return !(first && /^[ \t]*[+-][ \t]+$/.test(before));
+  // A space, a nonbreaking space or an apostrophe can group thousands.
+  return /[0-9０-９](?:\s*[,，'’])?$/.test(left);
+}
 
 function* prose(line, text) {
   let end = 0;
@@ -64,16 +77,16 @@ function* prose(line, text) {
     const before = text.slice(end, start);
     yield* unpaired(line, before, end);
     const bracket = open || otherOpen;
+    let invalid = badPrefix(before, end === 0);
     end = start + match[0].length;
-    let invalid = badPrefix.test(before) || /[\/−+]\s*$/.test(before) || /\d\s*[-,]\s*$/.test(before);
     if (bracket) {
       while (end < text.length && /\s/.test(text[end])) end++;
       if (text[end] !== (bracket === '(' ? ')' : '）')) invalid = true;
       else end++;
     }
-    // A second fraction attached to the same percentage is ambiguous.
-    if (/^\s*[(（]\s*\d+\s*\//.test(text.slice(end)) ||
-        /^[\d%％/]/.test(text.slice(end,end+1))) invalid = true;
+    const tail = text.slice(end);
+    if (secondFraction.test(tail) || continuedMath.test(tail) ||
+        /^[\d０-９%％/／]/.test(tail)) invalid = true;
     const row = { line, column: start+1, input: text.slice(start,end) };
     if (invalid) yield skipped(row, 'ambiguous');
     else yield { ...row, a: left || first, b: right || second, p: shown || reverse };
@@ -290,7 +303,7 @@ const scanErrors = {
   'missing-counts': ['Fill in both counts from the source.', '请从来源补齐分子和分母。'],
   'no-percentages': ['No supported percentages. Try 7/20 (35%).', '未找到可检查的百分比。试试 7/20（35%）。'],
   'unpaired': ['Add the counts next to the percentage, e.g. 7/20 (35%).', '百分比缺少可识别的计数，请写成 7/20（35%）。'],
-  'ambiguous': ['Check number boundaries and parentheses.', '无法确定数字边界，请检查数字和括号。'],
+  'ambiguous': ['Check number grouping, parentheses and extra terms. Use one fraction per percentage.', '请核对数字分组、括号和额外算式。每个百分比只配一个分数。'],
   'bad-row': ['Match the table header and include a valid percentage.', '请按表头填写各列，并附上有效的百分比。'],
   'bad-divider': ['Use one Markdown divider cell per column.', '请在表头下方加上与列数对应的分隔行。'],
   'empty-table': ['The table has no data rows.', '表格中没有数据行。'],

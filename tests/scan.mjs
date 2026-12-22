@@ -48,6 +48,32 @@ for (const text of ['1/0 (0%)','3/2 (100%)','1/3 = 33.3333333%','-1/2 (50%)','1.
   '1/2 = 5e1%', '1/2 = 50%%','1/2 = 50.0.0%', '9'.repeat(31) + '/9 (100%)']) {
   assert.equal(scan(good+'\n'+text).status,'incomplete',text);
 }
+// Never validate a suffix of a number copied from a localized spreadsheet.
+// In these examples the suffix alone would make the wrong percentage pass.
+const truncated = ['\u00a0','\u202f','\u2009','\u2007','\u3000',' ', '\t', "'", '’', '， ']
+  .map(separator => '订单量 1'+separator+'234/2,000 (11.7%)');
+const conflicting = ['1/2','1/','1,000 /','1,000/2,000','1 of 2','1 OUT of 2','1,000 Of 2,000','1,000 out OF 2,000']
+  .map(second => '1/3 = 33% （'+second+'）');
+for (const input of [...truncated,...conflicting,'1．5/10 (50%)','退款率：- 1/2 (50%)','A: + 1/2 (50%)',
+  'A: − 1/2 (50%)','1\u202f50% (1/2)','50% (1/2) (1 out of 3)','1/2（50％） (1,000/3,000)',
+  '1/2 = 50% (1\u202f000 of 3\u202f000)','1/2 = 50% (１／３)','1/2 = 50% (−1/3)',
+  '1/2 = 50% (1.000/3.000)','2 × 1/2 = 50%','2 * 1/2 = 50%','2 ÷ 1/2 (50%)',
+  '1/2 = 50% / 3','1/2 = 50% = 3/4','1/2 = 50% + 10','1/2 = 50% > 2/3']) {
+  const result = scanReport(input, () => assert.fail('Ambiguous expressions must not be sent to Lean'));
+  assert.equal(result.status,'incomplete',input);
+  assert.equal(result.results[0].reason,'ambiguous',input);
+}
+for (const prefix of ['- ', '  + ', '* ', '1. ', '本期：', '']) {
+  const result = scan(prefix+'1/2 (50%)，新 1,000 OUT OF 2,000 = 50%');
+  assert.equal(result.status,'pass',prefix);
+  assert.equal(result.summary.passed,2);
+}
+assert.equal(scan('1/2 (50%) (1 of the samples)').status,'pass');
+assert.equal(scan('1/2 (50%) (group A)').status,'pass');
+assert.equal(scan('1/2 (50%) (2026 samples)').status,'pass');
+assert.equal(scan('*1/2 = 50%* of paid users.').status,'pass');
+assert.equal(scan('- **转化率**：1/2（50%）','转化率 1/2').status,'pass');
+assert.equal(run(truncated[1]+'\n'+conflicting[5],[],2).summary.skipped,2);
 const hundred = (good+'\n').repeat(100);
 assert.equal(scan(hundred.padEnd(65536)).status,'pass');
 assert.equal(scan(hundred.padEnd(65537)).reason,'document-too-large');

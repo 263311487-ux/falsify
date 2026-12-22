@@ -4,6 +4,8 @@
 
 [简体中文](README.zh-CN.md) · [Install the skill](#install-the-skill) · [Report checks](docs/report.md) · [Research](docs/research.md) · [Evaluations](evals/README.md) · [Changelog](CHANGELOG.md)
 
+**Report checks are in the 0.10.0 preview.** The default GitHub branch and npm 0.9.2 offer the coach. For `--scan`, `--check` and MCP, [download this branch](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps) or try the offline editor below.
+
 ## Were half the orders refunded?
 
 The report says **50%**. The order export has five rows. Only two orders were refunded, so the rate is **40%**.
@@ -12,7 +14,14 @@ The report says **50%**. The order export has five rows. Only two orders were re
 
 ![Five orders, two refunds. Select either highlighted source line to check the reported rate.](assets/scan-en.png)
 
-[Download this branch](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps), unzip it and run the same check with Node.js 16+.
+To try the CLI, unzip the preview and run these commands in the project directory with Node.js 16+. The first prints `0.10.0`. The second checks the corrected rate against all five orders and exits 0. No package installation is needed.
+
+```sh
+node bin/falsify-skill.mjs --version
+node bin/falsify-skill.mjs --scan "Refund rate: 40%" --evidence docs/records/orders.csv --records --id ID --outcome refunded
+```
+
+Now check the original report. The 50% claim fails and the command exits 1.
 
 ```sh
 node bin/falsify-skill.mjs --scan --file docs/records/refunds.md --evidence docs/records/orders.csv --records --id ID --outcome refunded
@@ -69,7 +78,7 @@ Change `<` to `=` and it passes. No key, model or Lean installation required.
 | Challenge an explanation | Give your agent [SKILL.md](SKILL.md) and ask “What single observation would change this diagnosis?” |
 | Verify a proof | Add `--lean --json` to `--check` with [Lean 4.24.0](docs/lean.md). |
 
-This preview is separate from the published 0.9.2 coach. The scanner checks recognized percentages. The separate `--check` command handles marked comparisons. Reviewers still need to check the words, missing claims and data sources.
+The scanner checks recognized percentages. The separate `--check` command handles marked comparisons. Reviewers still need to check the words, missing claims and data sources.
 
 ## Install the skill
 

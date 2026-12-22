@@ -2,7 +2,9 @@
 
 [中文](#中文) · [Offline editor](scan.html) · [Instructions for a writing agent](../templates/report-review.md) · [Draft](weekly.md) · [Reference counts](weekly-counts.txt) · [Revision](weekly-revised.md)
 
-Open `docs/scan.html` locally. Try **Fix sample** after switching to English. Select **English → My report** to paste text or open a UTF-8 Markdown file. The page checks the numbers on your device as you type. Select a line number to go back to the original. Use the second field to paste spreadsheet rows or open a CSV/TSV export. A failed import keeps the old text and pauses the check. The page never writes to your files.
+Open `docs/scan.html` locally. Try **Fix sample** after switching to English. Select **English → My report** to paste text or open a UTF-8 Markdown file. The page checks the numbers on your device as you type. Select a line number to go back to the original. Use the second field to paste spreadsheet rows or open a CSV/TSV export. Results in example tabs are labeled **Sample**. Use **My report** for your own data. The page never writes to your files.
+
+If a replacement file fails to load, the previous text stays visible. The check and copyable command stay paused for that draft, even after switching examples or loading another field. Retry or edit each affected field, or choose **Keep current text and recheck** to accept the displayed inputs. Check the source and previous report first. A later file selection takes precedence over a slower earlier read.
 
 ## From a terminal
 
@@ -41,6 +43,7 @@ The control group reached 1/3 ≈ 33.3%.
 
 - Pair a fraction and a percentage on one line. Use `N/D (P%)`, `P% (N/D)`, `N/D = P%` or `N/D ≈ P%`. The fraction can also use `N of D` or `N out of D`. Chinese parentheses, `％`, `＝` and `N/D（占 P%）` work too. Multiple expressions can share a line.
 - Use nonnegative whole counts up to 30 digits and a positive total at least as large as the count. ASCII commas can group thousands in the report. Use 0–100 percent with up to six decimal places. The scanner rounds half up at the displayed precision, even with `=`. Thus `1/32 = 3.13%` passes and `1/32 = 3.130%` fails. The latter should display `3.125%`. Use [marked comparisons](report.md) for exact equality or inequalities.
+- Keep one fraction per percentage. `1/3 = 33% (1 out of 2)` is ambiguous. Avoid chained calculations such as `2 × 1/2 = 50%`. For counts copied from a spreadsheet, replace space or apostrophe grouping with ungrouped digits or ASCII commas. Write `1,234/2,000 (61.7%)`.
 - Tables with visible counts have four columns in order and a divider of at least three hyphens per column. Leading and trailing pipes are optional. English headers are case insensitive. The first column can be `Metric` or `ID`, the second `Count` or `Events`, followed by `Total` and `Rate` or `Percentage`. Put prose on a separate line. Nested Markdown, escaped pipes and formulas in cells are unsupported.
 - The scan reads raw lines, including examples and comments. Every unmatched `%` or `％` is treated conservatively as unchecked, including standalone percentages, unrecognized formats and literal percent signs. Text without a percent sign can go unnoticed. Remove unrelated examples from the report you ask the checker to review. A pass covers only recognized calculations. Check the narrative, coverage, definitions and source data separately.
 
@@ -73,7 +76,7 @@ Save the two blocks as `report.md` and `counts.csv`. Run `node bin/falsify-skill
 
 - Use a colon or Chinese colon, optionally a bullet (`-`, `*` or `+`), bold name and final period. Keep other text off that line. For Markdown tables use either `Metric | Rate` or the four-column format above, with a divider row. With evidence, **every** percentage must have a name. Unlabelled prose or missing, extra or duplicate names make the check incomplete.
 - Use 1–48 characters. Start with an ASCII letter or a Chinese character in U+3400–U+9FFF. The remaining characters may also include ASCII digits, spaces, underscores and hyphens. Case and internal spaces matter. Surrounding whitespace is trimmed.
-- Use **exactly three** CSV or TSV headers in any order. Use `metric` (or `id`), `count` (or `events`) and `total`. English header case is ignored. The Chinese column names below also work. Use one physical line per record, no formulas, embedded quotes or extra columns. Quoted fields are allowed. Quote counts with thousands separators in CSV, e.g. `"1,234"`. Blank lines are ignored but still count towards line numbers. Paste spreadsheet cells including headers, or export to UTF-8 first. Excel workbooks are unsupported.
+- Use **exactly three** CSV or TSV headers in any order. Use `metric` (or `id`), `count` (or `events`) and `total`. English header case is ignored. The Chinese column names below also work. Use one physical line per record, no formulas, embedded quotes or extra columns. Quoted fields are allowed. Quote counts with thousands separators in CSV, e.g. `"1,234"`. Blank lines count towards line numbers. Rows containing only delimiters are treated as empty cells and pause the check. Paste spreadsheet cells including headers, or export to UTF-8 first. Excel workbooks are unsupported.
 - Plain text also works, one `name N/D` per line with ungrouped digits. All three formats work with [named comparison markers](cases/README.md) in `--check` too. Marker IDs retain their narrower ASCII syntax.
 - A percentage without counts uses `kind: "source"` in JSON. Read `line`, `percent`, `expectedPercent`, `evidence.expected` and `evidence.evidenceLine`. There is no original fraction to check, so `arithmetic` and `evidence.match` are absent. Without evidence the row is unchecked. When both counts are shown, the scanner checks both integers even if the percentage is right.
 - By default the scanner trusts each supplied count. Use the optional group check below to recompute a total. The [admissions example](admissions/README.md) includes a separate check of the sums. A writing agent can also [use the read-only MCP tool](mcp.md).
@@ -95,7 +98,7 @@ The six rows sum to 1,755 admissions and 4,526 applications. The check passes ev
 
 ### Check coverage before publication
 
-Select **Missing evidence** in the editor. Under **My report**, you can also paste a previous approved report to flag metrics missing from both current files. [Try the four-step example](gaps/README.md).
+Select **Missing metric** in the editor. Under **My report**, you can also open or paste a previous approved report to flag metrics missing from both current files. [Try the four-step example](gaps/README.md).
 
 - `--require-evidence` makes separate evidence mandatory even for a correct inline fraction. Supply a named claim for every percentage. Without this option, arithmetic-only checks remain available.
 - `--baseline FILE` requires every recognized percentage name from a prior report to appear in this report. A baseline supplies names only. Each name must be unique. New metrics and changed numbers are allowed.
@@ -129,7 +132,9 @@ For counts in the report, `proof.source` contains a replayable Lean proof. With 
 
 ## 中文
 
-在本机打开 [scan.html](scan.html)，选“我的报告”，粘贴正文或打开 UTF-8 文件。可在第二栏粘贴表格或打开 CSV、TSV 文件，点击行号回到报告或来源。导入失败时保留原文并暂停核对。可以把[报告交付前的核对步骤](../templates/report-review.md#中文)交给写报告的智能体。
+在本机打开 [scan.html](scan.html)，选“我的报告”，粘贴正文或打开 UTF-8 文件。可在第二栏粘贴表格或打开 CSV、TSV 文件，点击行号回到报告或来源。示例页的结果标有“示例”。请在“我的报告”中核对真实数据。可以把[报告交付前的核对步骤](../templates/report-review.md#中文)交给写报告的智能体。
+
+替换文件失败后，原文会保留，核对和复制命令都会暂停。切换示例或载入另一栏不会清除提示。请重新打开或编辑每个出错的栏位。如要沿用原文，先确认当前显示的报告、来源和上期内容，再选择“保留当前内容并重新核对”。连续选文件时，以最后一次选择为准。
 
 在本分支源码目录用 Node.js 16+ 试跑，Windows 和 macOS、Linux 使用相同命令。
 
@@ -142,6 +147,7 @@ node bin/falsify-skill.mjs --scan --file docs/weekly-revised.md --evidence docs/
 前两次发现问题，返回 1。最后一次通过，返回 0。示例周报中注册率写成了 30%，按 7/20 应为 35%。激活率的 15/150 确实是 10%，对照独立计数后会发现应为 60/150，即 40%。
 
 - 正文支持 `7/20（35%）`、`92.9%（26/28）`、`1/3 ≈ 33.3%`、`7/20 = 35%` 和 `7/20（占 35%）`。同一行可写多条。计数不超过 30 位，允许英文逗号分隔千位，分母为正，分子不超过分母。
+- 每个百分比只配一个分数。`1/3 = 33%（1 of 2）` 有歧义，`2 × 1/2 = 50%` 包含额外运算。遇到用空格或撇号分隔千位的计数，请核对原表，改用连续数字或英文逗号，如 `1,234/2,000（61.7%）`。
 - 按原文的 0 至 6 位小数四舍五入，包含等号写法。比如 `1/32 = 3.13%` 通过，`1/32 = 3.130%` 应改成 `3.125%`。要判断严格相等或大小关系，请用[精确比较](report.md#中文)。
 - 中文表头按顺序用“指标、数量、总数、占比”，各列也可用“项目、分子或次数、分母、比例或百分比”。表头下每列至少三个短横线。可直接参考[示例](weekly.md)。不支持单元格内的公式、嵌套 Markdown 和转义竖线。
 - 扫描按原文逐行处理，代码示例和注释也在范围内。孤立的百分号、未配对百分比、数据无效或没有结果时返回 2，即使其他行有错误也优先报未完成。参数错误返回 1。加 `--json` 查看逐项记录。文本中没有百分号的说法可能漏掉，正文含义、遗漏项和数据来源仍需另查。
@@ -149,7 +155,7 @@ node bin/falsify-skill.mjs --scan --file docs/weekly-revised.md --evidence docs/
 
 ### 交付前检查证据和遗漏
 
-点击“补齐证据”试用。在“我的报告”下还可以粘贴上期报告，定位本期正文和导出表同时遗漏的指标。[用示例复现漏报](gaps/README.md#中文)。
+点击“上期查漏”试用。在“我的报告”下还可以打开或粘贴上期报告，定位本期正文和导出表同时遗漏的指标。[用示例复现漏报](gaps/README.md#中文)。
 
 - 加 `--require-evidence` 后，即使原文中的分数算对了也须另交证据。每个百分比都要有名称。
 - 加 `--baseline previous.md` 后，要求本期保留上期报告中识别到的全部百分比指标名。名称须唯一，可新增指标和更新数值。旧数字不会用作新证据。
@@ -183,7 +189,7 @@ node bin/falsify-skill.mjs --scan "退款率：40%" --evidence docs/records/orde
 
 - 每行一个“指标名：百分比”，也可保留分数。支持中英文冒号、列表符号、加粗的名称和末尾句号。Markdown 表格可用“指标、占比”两列或上述四列，均需要分隔行。有独立计数时，所有百分比都必须有名称。漏项、重名、多余项或混入无名称的表达式都会报未完成。
 - 指标名用 1 至 48 个字符，以英文字母或汉字（U+3400 至 U+9FFF）开头，其余还可用数字、空格、下划线和短横线。去掉首尾空白后，名称区分大小写，内部空格也须一致。顺序不限。
-- 可从 Excel 连表头粘贴三列，或打开 UTF-8 的 CSV、TSV 文件。只保留“指标（或项目）、数量（或分子、次数）、总数（或分母）”三列，顺序不限。也支持英文表头 `metric,count,total`。每条记录一行，可用双引号包住字段，CSV 中带千位逗号的数字要写成 `"1,234"`。不支持公式、额外列、字段内的双引号、换行或直接打开工作簿。空行也计入行号。
+- 可从 Excel 连表头粘贴三列，或打开 UTF-8 的 CSV、TSV 文件。只保留“指标（或项目）、数量（或分子、次数）、总数（或分母）”三列，顺序不限。也支持英文表头 `metric,count,total`。每条记录一行，可用双引号包住字段，CSV 中带千位逗号的数字要写成 `"1,234"`。不支持公式、额外列、字段内的双引号、换行或直接打开工作簿。空行也计入行号。仅含分隔符的行会被视为空单元格，核对暂停。
 - 也可用纯文本，每行一条“注册率 7/20”，数字不加千位逗号。三种计数格式同样适用于 `--check`，其[标记名称](cases/README.md#中文)仍使用原来的英文标识符规则。
 - 原文只有百分比时，JSON 中的 `kind` 为 `source`。查看 `line`、`percent`、`expectedPercent`、`evidence.expected` 和 `evidence.evidenceLine`。没有独立计数就标为未核验。原文有分子分母时会核对这两个整数，样本量不同也会提示。
 - 默认按计数表逐行核对，也可按下方说明重算合计。[六个院系的录取率案例](admissions/README.md#中文说明)演示了如何独立复核。写作智能体也可以[通过 MCP 核对](mcp.md#中文)。

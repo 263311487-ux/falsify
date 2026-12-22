@@ -1,4 +1,4 @@
-import { parseRecords } from './records.mjs';
+import { blankRecord, parseRecords } from './records.mjs';
 
 export const byteLimit = 65536;
 // A metric name is always data. Keep controls and Markdown syntax out of IDs.
@@ -37,7 +37,7 @@ function parseCounts(text, allowMissing) {
   const counts = new Map();
   let format, order;
   for (const [i,line] of text.replace(/^\uFEFF/, '').split(/\r\n?|\n/).entries()) {
-    if (!line.trim() && (!line.includes('\t') || !allowMissing)) continue;
+    if (blankRecord(line)) continue;
     const evidenceLine = i+1;
     const invalid = { reason: 'invalid-evidence', evidenceLine };
     if (!format) {

@@ -422,7 +422,7 @@ function parseCounts(text, allowMissing) {
   const counts = new Map();
   let format, order;
   for (const [i,line] of text.replace(/^\uFEFF/, '').split(/\r\n?|\n/).entries()) {
-    if (!line.trim() && (!line.includes('\t') || !allowMissing)) continue;
+    if (blankRecord(line)) continue;
     const evidenceLine = i+1;
     const invalid = { reason: 'invalid-evidence', evidenceLine };
     if (!format) {
@@ -659,7 +659,20 @@ const separator = /(?:[=≈＝]\s*|([(（])\s*(?:占\s*)?)/;
 const inline = new RegExp('(?<![0-9.])(?<![0-9],)(?:' +
   fraction.source + '\\s*' + separator.source + percent.source + '|' +
   percent.source + '\\s*([(（])\\s*' + fraction.source + ')', 'gi');
-const badPrefix = /(?:[\w./+\-−%％０-９]|[0-9][,，]|[0-9][ \t]+)$/;
+// Only one standalone fraction can support a display. Detect another attached
+// count even with unsupported grouping, signs or an unfinished denominator.
+const secondFraction = /^\s*[(（]\s*[+−＋－-]?\s*[\d０-９][\d０-９,，.．'’\s]*(?:[\/／]|\s(?:out\s+)?of\s+[\d０-９])/i;
+const continuedMath = /^\s*[=＝<>≤≥≈+＋−－×÷*\/／-]\s*[+−＋－-]?\s*[\d０-９]/;
+
+function badPrefix(before, first) {
+  if (/[\w.．%％０-９]$/.test(before)) return true;
+  const left = before.trimEnd();
+  // A sign separated by a space is only a bullet at the start of the line.
+  if (/[×÷]$|[\d０-９)）]\s*\*$/.test(left)) return true;
+  if (/[\/／+\-−＋－]$/.test(left)) return !(first && /^[ \t]*[+-][ \t]+$/.test(before));
+  // A space, a nonbreaking space or an apostrophe can group thousands.
+  return /[0-9０-９](?:\s*[,，'’])?$/.test(left);
+}
 
 function* prose(line, text) {
   let end = 0;
@@ -670,16 +683,16 @@ function* prose(line, text) {
     const before = text.slice(end, start);
     yield* unpaired(line, before, end);
     const bracket = open || otherOpen;
+    let invalid = badPrefix(before, end === 0);
     end = start + match[0].length;
-    let invalid = badPrefix.test(before) || /[\/−+]\s*$/.test(before) || /\d\s*[-,]\s*$/.test(before);
     if (bracket) {
       while (end < text.length && /\s/.test(text[end])) end++;
       if (text[end] !== (bracket === '(' ? ')' : '）')) invalid = true;
       else end++;
     }
-    // A second fraction attached to the same percentage is ambiguous.
-    if (/^\s*[(（]\s*\d+\s*\//.test(text.slice(end)) ||
-        /^[\d%％/]/.test(text.slice(end,end+1))) invalid = true;
+    const tail = text.slice(end);
+    if (secondFraction.test(tail) || continuedMath.test(tail) ||
+        /^[\d０-９%％/／]/.test(tail)) invalid = true;
     const row = { line, column: start+1, input: text.slice(start,end) };
     if (invalid) yield skipped(row, 'ambiguous');
     else yield { ...row, a: left || first, b: right || second, p: shown || reverse };
@@ -896,7 +909,7 @@ const scanErrors = {
   'missing-counts': ['Fill in both counts from the source.', '请从来源补齐分子和分母。'],
   'no-percentages': ['No supported percentages. Try 7/20 (35%).', '未找到可检查的百分比。试试 7/20（35%）。'],
   'unpaired': ['Add the counts next to the percentage, e.g. 7/20 (35%).', '百分比缺少可识别的计数，请写成 7/20（35%）。'],
-  'ambiguous': ['Check number boundaries and parentheses.', '无法确定数字边界，请检查数字和括号。'],
+  'ambiguous': ['Check number grouping, parentheses and extra terms. Use one fraction per percentage.', '请核对数字分组、括号和额外算式。每个百分比只配一个分数。'],
   'bad-row': ['Match the table header and include a valid percentage.', '请按表头填写各列，并附上有效的百分比。'],
   'bad-divider': ['Use one Markdown divider cell per column.', '请在表头下方加上与列数对应的分隔行。'],
   'empty-table': ['The table has no data rows.', '表格中没有数据行。'],
@@ -990,12 +1003,16 @@ function scanReason(code, zh) {
     fileError:['文件未载入。请使用不超过 65,536 字节的 UTF-8 文本。保留了原有内容。','File not loaded. Use UTF-8 text up to 65,536 bytes. The previous contents are unchanged.'],
     emptyFile:['文件为空，保留了原有内容。','Empty file. Previous contents are unchanged.'],
     draftKept:['“我的报告”已有草稿。新内容未导入，已保留原有内容。请核对草稿，再在此处粘贴或打开文件。','My report already has a draft. Its contents were kept. Review the draft, then paste or open the new file here.'],
-    resume:['核对当前显示的内容','Check the text shown here'],
+    resume:['保留当前内容并重新核对','Keep current text and recheck'],
+    loading:['正在读取文件，检查已暂停。','Reading file. Check paused.'],
+    interrupted:['文件读取已中断，请重新选择文件。','File read interrupted. Select the file again.'],
+    importPaused:['文件尚未载入。请重选对应文件，或确认继续核对当前内容。','File not loaded. Retry the affected input or confirm the current text.'],
+    exampleOnly:['示例','Sample'],
     fix:['修正示例','Fix sample'],reset:['恢复此示例','Restore sample'],clear:['清空','Clear'],
     copy:['复制','Copy'],copied:['已复制。','Copied.'],manual:['已选中文本，请使用系统复制功能。','Text selected. Use your device’s Copy action.'],
     reportHelp:['每行一项，写成“注册率：30%”。结果中的行号可跳回报告或独立计数。','Use one metric per line, e.g. “signup: 30%”. Select a line number to locate the report or source row.'],
     countsHelp:['用“指标、数量、总数”三列，保留表头。指标名称与报告一致。报告已含数量和总数时可留空。','Keep the metric, count and total headers. Match metric names to the report. Leave blank if the report already includes counts and totals.'],
-    demoWarning:['其中一栏仍是示例。检查自己的数据时，请先替换示例内容。','One field still contains sample data. Replace it before checking your own figures.'],
+    demoWarning:['仍在示例中。要核对真实数据，请切换到“我的报告”，再导入自己的材料。','This is a sample. Choose My report to check your own data.'],
     reportHint:['注册率：30%\n激活率：10%','signup: 30%\nactivated: 10%'],
     pass:['识别项全部通过','Recognized items passed'],fail:['发现错误','Errors found'],incomplete:['检查未完成','Incomplete check'],
     see:['查看结果','See results'],
@@ -1135,6 +1152,7 @@ function scanReason(code, zh) {
   }
   function loadDraft() {
     const draft = drafts.get(active);
+    imports = draft?.imports ?? new Map();
     report.value = draft?.report ?? (draft?.fixed ? corrected() : sample());
     counts.value = draft?.counts ?? (draft?.fixed ? fixedReference() : reference());
     pool.value = draft?.pool ?? (active === 'poolExample' && !draft?.off ? poolName() : '');
@@ -1300,9 +1318,10 @@ function scanReason(code, zh) {
     const {status,summary,results,reason,id,gaps=[],template} = output;
     showChecklist(gaps,template);
     $('status').dataset.state = status;
-    $('status').textContent = t(status);
+    const heading = active === 'newReport' ? t(status) : t('exampleOnly')+' · '+t(status);
+    $('status').textContent = heading;
     $('quick').dataset.state = status;
-    $('quick').textContent = t(status) + ' · ' +
+    $('quick').textContent = heading + ' · ' +
       (gaps.length ? t('checklist')+' ('+gaps.length+') · ' :
         summary.total ? summary.passed+'/'+summary.total+' '+t('passed')+' · ' : '') + t('see');
     $('totals').hidden = !summary.total;
@@ -1319,16 +1338,22 @@ function scanReason(code, zh) {
     const issue = $('issue');
     issue.replaceChildren();
     issue.hidden = !reason || !!gaps.length;
-    if (!issue.hidden) {
-      const message = reason === 'poolInvalid' ? t('poolInvalid') : reason === 'import' ? t(importIssue.message) : reason === 'unavailable' ? t('unavailable') :
+    if (reason === 'import') {
+      for (const [field,{message}] of imports) {
+        const label = document.querySelector('label[for='+field.id+']').textContent;
+        add(issue,'p',label+' · '+t(message));
+      }
+    } else if (!issue.hidden) {
+      const message = reason === 'poolInvalid' ? t('poolInvalid') : reason === 'unavailable' ? t('unavailable') :
         !report.value.trim() && !counts.value.trim() && !reason.startsWith('baseline-') ? t('empty') : scanReason(reason,!lang);
       add(issue,'p',(id ? id+' · ' : '')+message);
       showLocations(issue,output);
     }
   }
-  let importIssue;
+  // Each draft owns its pending imports. A successful read only resolves that field.
+  let imports = new Map();
   function showImportIssue(message,field) {
-    importIssue = {message, field};
+    imports.set(field,{message});
     update();
     $('issue').scrollIntoView({block:'nearest'});
   }
@@ -1336,12 +1361,13 @@ function scanReason(code, zh) {
     if (active !== 'newReport') {
       $('newReport').click();
       // Never silently pair a sample-tab import with a saved user draft.
-      if (report.value || counts.value || baseline.value || pool.value || useRecords.checked || required.checked) return showImportIssue('draftKept',field);
+      if (report.value || counts.value || baseline.value || pool.value || useRecords.checked || required.checked || imports.size)
+        return showImportIssue('draftKept',field);
     }
     field.value = text;
     issuesOnly = false;
     field.focus();
-    importIssue = undefined;
+    imports.delete(field);
     update();
   }
   function update() {
@@ -1355,7 +1381,8 @@ function scanReason(code, zh) {
     $('baselineActive').hidden = !previous || comparing();
     document.querySelector('[data-t=baselineToggle]').textContent = t(comparing() ? 'comparePrevious' : 'baselineToggle');
     $('baselineHelp').textContent = t(comparing() ? 'compareHelp' : 'baselineHelp');
-    const hasCounts = Boolean(evidence.trim());
+    // A row of empty TSV cells is supplied evidence. Only an empty editor means no source.
+    const hasCounts = evidence.length > 0;
     const records = recordOptions();
     const needGroup = records && !records.group && !!pool.value.trim();
     $('recordToggle').hidden = active !== 'newReport' && active !== 'recordsExample';
@@ -1385,14 +1412,13 @@ function scanReason(code, zh) {
     $('copy').disabled = !text;
     $('clearCounts').hidden = $('copyCounts').hidden = !evidence;
     $('reset').hidden = active === 'newReport' || (pristine && (!demo || !!name) && required.checked === needsSource() && (!comparing() || !!previous));
-    $('fix').hidden = active === 'newReport' || !pristine;
+    $('fix').hidden = active === 'newReport' || !pristine || !!imports.size;
     $('fix').textContent = t(needsSource() ? 'sampleFix' : 'fix');
-    const demoCounts = evidence === exampleCounts || [csvCounts,poolCounts,recordCounts,gapCounts,completeCounts].some(list => list.includes(evidence));
-    const demoReport = active !== 'newReport' && (text === sample() || text === corrected());
-    $('sampleWarning').hidden = active === 'newReport' || !hasCounts || !text || !!state || !(demoCounts || demoReport);
+    $('sampleWarning').hidden = active === 'newReport' || !!state;
     $('evidenceHelp').textContent = t(records ? records.group ? 'recordGroups' : 'recordsHint' : name ? 'poolCountsHelp' : required.checked ? 'requiredHelp' : 'countsHelp');
     const flags = records && !document.querySelector('#recordFields option:checked:disabled') ? recordFlags(records) : '';
-    const problem = invalidName ? 'poolInvalid' : records && !hasCounts ? 'recordRequired' :
+    const reading = [...imports.values()].some(entry => entry.message === 'loading');
+    const problem = reading ? 'loading' : imports.size ? 'importPaused' : invalidName ? 'poolInvalid' : records && !hasCounts ? 'recordRequired' :
       needGroup ? 'needGroup' : records && !flags ? 'recordCommand' : name && !hasCounts ? 'requiredCounts' : null;
     $('command').textContent = problem ? '' : 'node bin/falsify-skill.mjs --scan --file report.md'+
       (hasCounts ? ' --evidence counts.txt' : '')+(flags ? ' '+flags : '')+(name ? ' --pool "'+name+'"' : '')+
@@ -1402,8 +1428,8 @@ function scanReason(code, zh) {
       (!problem && previous ? ' '+t('baselineSave') : '');
     $('coverage').textContent = t(records ? 'recordCoverage' : name ? 'poolCoverage' : required.checked ? 'requireCoverage' : hasCounts ? 'withCounts' : 'arithmeticOnly')+
       (previous ? ' '+t('baselineCoverage') : '');
-    $('resume').hidden = !importIssue;
-    if (importIssue) {
+    $('resume').hidden = !imports.size || reading;
+    if (imports.size) {
       render({status:'incomplete',reason:'import',summary:{total:0,passed:0,failed:0,skipped:0},results:[]});
       return;
     }
@@ -1439,11 +1465,14 @@ function scanReason(code, zh) {
   for (const id of Object.keys(examples)) $(id).addEventListener('click',() => {
     if (id !== active) {
       const state = sampleState();
-      const options = {required:required.checked,expanded:baselinePanel.open,withoutPrevious:!baseline.value};
+      // Switching tabs cancels unfinished reads. Keep the warning on the original tab.
+      for (const [field,entry] of imports) {
+        if (entry.message === 'loading') imports.set(field,{message:'interrupted'});
+      }
+      const options = {imports,required:required.checked,expanded:baselinePanel.open,withoutPrevious:!baseline.value};
       if (state) drafts.set(active,{...options,fixed:state === 'corrected',off:!pool.value});
       else drafts.set(active,{...options,sampleLanguage,report:report.value,counts:counts.value,pool:pool.value,baseline:baseline.value,
         enabled:useRecords.checked,columns:{recordId:$('recordId').value,outcome:$('outcome').value,group:$('group').value},yes:$('yes').value,no:$('no').value});
-      importIssue = undefined;
       issuesOnly = false;
       active = id;
       loadDraft();
@@ -1477,11 +1506,10 @@ function scanReason(code, zh) {
     $('status').scrollIntoView({block:'start'});
   });
   $('resume').addEventListener('click',() => {
-    importIssue = undefined;
+    imports.clear();
     update();
   });
   $('fix').addEventListener('click',() => {
-    importIssue = undefined;
     if (sampleState() === 'original') {
       report.value = corrected();
       counts.value = fixedReference();
@@ -1490,13 +1518,12 @@ function scanReason(code, zh) {
     $('copy').focus();
   });
   $('reset').addEventListener('click',() => {
-    importIssue = undefined;
     issuesOnly = false;
     drafts.delete(active);
     loadDraft();
   });
   $('clearCounts').addEventListener('click',() => {
-    if (importIssue?.field === counts) importIssue = undefined;
+    imports.delete(counts);
     counts.value = '';
     update();
     counts.focus();
@@ -1507,7 +1534,7 @@ function scanReason(code, zh) {
     update();
   });
   $('clearBaseline').addEventListener('click',() => {
-    if (importIssue?.field === baseline) importIssue = undefined;
+    imports.delete(baseline);
     baseline.value = '';
     update();
     baseline.focus();
@@ -1533,7 +1560,9 @@ function scanReason(code, zh) {
       if (!file) return;
       picker.value = '';
       if (field === baseline && active !== 'newReport') return;
-      const tab = active, previous = field.value;
+      const request = {message:'loading'};
+      imports.set(field,request);
+      update();
       let text, failure;
       try {
         if (file.size > byteLimit) throw new Error('size');
@@ -1542,8 +1571,10 @@ function scanReason(code, zh) {
       } catch {
         failure = 'fileError';
       }
-      if (active !== tab || field.value !== previous) return;
+      // A newer read, edit, or tab change supersedes this particular request.
+      if (imports.get(field) !== request) return;
       if (failure) return showImportIssue(failure,field);
+      imports.delete(field);
       importText(field,text);
     });
   }
@@ -1556,7 +1587,7 @@ function scanReason(code, zh) {
     importText(field,pasted);
   });
   for (const field of [report,counts,baseline]) field.addEventListener('input',() => {
-    if (importIssue?.field === field) importIssue = undefined;
+    imports.delete(field);
     update();
   });
   for (const button of document.querySelectorAll('[data-copy]')) button.addEventListener('click',async () => {

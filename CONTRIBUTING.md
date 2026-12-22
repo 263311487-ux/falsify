@@ -1,6 +1,6 @@
 # Contributing to falsify
 
-falsify is a prompt protocol plus a deterministic CLI coach. Contributions should preserve the project's design principle: **guidance, not a guarantee** — and its commitment to honest, source-linked evidence.
+falsify combines a reasoning skill, a CLI coach and local arithmetic checks. Explain which claims a change can check and what still needs independent evidence.
 
 ## What we welcome
 
@@ -18,19 +18,22 @@ falsify is a prompt protocol plus a deterministic CLI coach. Contributions shoul
 ## Development setup
 
 ```bash
-git clone https://github.com/263311487-ux/falsify.git
+git clone --branch feature/evidence-gaps https://github.com/263311487-ux/falsify.git
 cd falsify
-node tests/regression.mjs        # deterministic core tests
-npm run test:package              # isolated install smoke
+node bin/falsify-skill.mjs --version
+npm test
+npm run test:package
 node bin/falsify-skill.mjs "The cache is definitely the cause"
 python3 .github/check_consistency.py   # version + copy consistency
 ```
 
-No LLM key is needed for any of the above. The eval harness (`evals/run_evals.mjs`) requires `DEEPSEEK_API_KEY`.
+The preview uses Node.js 16+ and has no runtime dependencies. Use the version from the command above and the output of `git rev-parse --short HEAD` when reporting an issue. The checks above run without an API key. Live model evaluation with `evals/run_evals.mjs` requires `DEEPSEEK_API_KEY`.
+
+For editor changes, run `node tests/editor-offline.cjs` when Playwright and its Chromium browser are available locally. The optional test opens the local HTML file offline at mobile and desktop widths. It exercises failed and overlapping imports, switching drafts and recovery. `npm test` also checks that the editor embeds the same scanner as the CLI. To refresh that copy after a scanner change, inspect the output of `node tests/scan-page.mjs --print` in a separate file before replacing the page.
 
 ## Pull request checklist
 
-- [ ] `node tests/regression.mjs` passes
+- [ ] `npm test` passes
 - [ ] `python3 .github/check_consistency.py` passes
 - [ ] If adding a protocol change: new eval case in `evals/cases.md` with expected behavior
 - [ ] If distilling from a new source: cite it in the commit message and in `SKILL.md`

@@ -4,6 +4,8 @@
 
 [English](README.md) · [安装给智能体](#安装给智能体) · [周报检查](docs/report.md#中文) · [调研依据](docs/research.md) · [评测说明](evals/README.md) · [更新记录](CHANGELOG.md)
 
+**报告检查在 0.10.0 预览版中。** GitHub 默认分支和 npm 正式版 0.9.2 提供教练提示。要用 `--scan`、`--check` 或 MCP，请[下载本分支](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)。也可以直接试用下面的离线页。
+
 ## 一半的订单都退款了？
 
 报告写着 **50%**。翻开订单表，五笔订单里只有两笔退款。实际退款率是 **40%**。
@@ -12,7 +14,14 @@
 
 ![报告写着退款率 50%，原始订单只有 2/5 退款，检查页显示 40% 并可跳回第 3、5 行](assets/scan-zh.png)
 
-[下载本分支](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)，解压后在项目目录用 Node.js 16+ 运行同一项检查。
+想用命令行，解压后进入项目目录，用 Node.js 16+ 运行下面两条命令，无需安装依赖。第一条显示 `0.10.0`，第二条用五笔订单核对修订后的 40%，通过时返回 0。
+
+```sh
+node bin/falsify-skill.mjs --version
+node bin/falsify-skill.mjs --scan "退款率：40%" --evidence docs/records/orders.csv --records --id ID --outcome refunded
+```
+
+再核对原稿。报告中的 50% 有误，命令会返回 1。
 
 ```sh
 node bin/falsify-skill.mjs --scan --file docs/records/refunds.md --evidence docs/records/orders.csv --records --id ID --outcome refunded
@@ -69,7 +78,7 @@ node bin/falsify-skill.mjs --check "8/800 低于 10/1000"
 | 质疑一个解释 | 把 [SKILL.md](SKILL.md) 交给智能体，问“哪一条观察最可能改变这次诊断？” |
 | 复核证明 | 配置 [Lean 4.24.0](docs/lean.md#中文说明) 后，在 `--check` 的命令上加 `--lean --json`。 |
 
-本页展示开发分支。npm 已发布的 0.9.2 版只提供教练提示。`--scan` 检查识别出的百分比，`--check` 用于严格比较或带标记的报告。正文是否与算式一致、有无遗漏以及数据来源仍需核实。
+`--scan` 检查识别出的百分比，`--check` 用于严格比较或带标记的报告。正文是否与算式一致、有无遗漏以及数据来源仍需核实。
 
 ## 安装给智能体
 
