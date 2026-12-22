@@ -168,6 +168,45 @@ for (const text of [
 }
 const smallRate = '上周1000000000次请求，失败1次。本周1000000000次请求，失败2次。失败率增长100%。';
 assert.doesNotMatch(renderReview(reviewReport(smallRate),true),/≈0% 变为 ≈0%/);
+// An exact 1.5 pp change matches an integer 2 only after rounding.
+const round = '上周500次请求，失败40次。本周1000次请求，失败65次。';
+const rounded = reviewReport(round+'失败率下降2个百分点。');
+equal(rounded.status,'pass');
+equal(rounded.checks[0].beforeRounding,'-1.5');
+assert.match(renderReview(rounded,true),/-1\.5 个百分点.*舍入.*-2 个百分点/);
+assert.match(renderReview(rounded,false),/-1\.5 percentage points.*round.*-2 percentage points/);
+equal(reviewReport(round+'失败率下降2.0个百分点。').status,'fail');
+equal(reviewReport(round+'失败率下降1.5个百分点。').checks[0].beforeRounding,undefined);
+equal(reviewReport('上周3笔订单，退款1笔。本周4笔订单，退款1笔。订单数上升33%。').checks[0].beforeRounding,'≈33.33333333%');
+for (const claim of [
+  'The failure rate fell 60% from last month to this month.',
+  'The failure rate fell 60% from last month to this week.',
+  "Last week's failure rate was 60% lower than this week's.",
+  "This week's failure rate was 60% lower than last month's.",
+  'We had 20% fewer failures last month than last week.',
+  'We had 20% fewer failures this week on mobile.',
+  'We had 20% fewer failures than last week in May.',
+  'Failed requests rose by 20% by value.',
+  'The failure rate dropped 60% by count.',
+]) equal(reviewReport(traffic+claim).status,'incomplete',claim);
+for (const claim of [
+  '失败率相对下降了1.5个百分点。','失败率相对减少2次。','从上月到本周，失败率下降2个百分点。',
+  '从本周到上周，失败率下降2个百分点。','失败率上周下降2个百分点。','按相对变化计算，失败率下降2个百分点。',
+  '本周失败率上周下降2个百分点。','失败率本周比上月下降2个百分点。',
+]) equal(reviewReport(round+claim).status,'incomplete',claim);
+for (const claim of [
+  'The failure rate fell 60% from last week to this week.',
+  "This week’s failure rate was 60% lower than last week’s.",
+  'We had 20% fewer failures this week than last week.',
+  'There were 100% more requests this week.',
+  'Failures were down 20% by count this week.',
+]) equal(reviewReport(traffic+claim).status,'pass',claim);
+for (const claim of ['从上周到本周，失败率相对下降18.75%。','按相对变化计算，失败率下降18.75%。','请求量本周比上周多100%。'])
+  equal(reviewReport(round+claim).status,'pass',claim);
+equal(reviewReport(traffic+"That puts this week's failure rate 60% below last week's rate.").status,'pass');
+equal(reviewReport(traffic+"That puts this week's failure rate 60% below last month's rate.").status,'incomplete');
+equal(reviewReport(traffic+"This week's failure rate was 60% below last week's signup rate.").status,'incomplete');
+equal(reviewReport(traffic+"This week's failure rate was 60% below last week's rate from last week.").status,'incomplete');
 const unicode = '\uFEFF上周处理了1000笔订单，退款10笔。\r\n本周处理了800笔订单，退款8笔。\r\n退款率下降20%。';
 const located = reviewReport(unicode);
 equal(located.status,'fail');

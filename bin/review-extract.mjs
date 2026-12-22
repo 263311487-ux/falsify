@@ -38,17 +38,17 @@ const enMetrics = [
   {
     metric:'refunds', population:'orders?', event:'refunds?', verb:'(?:were |was )?refunded', action:'issued|processed|had',
     rate:'refund rate', count:'(?:number of )?(?:refunds|refunded orders)|refund count',
-    total:'(?:number of |total )?orders|order (?:count|volume)',
+    total:'(?:number of |total )?orders|(?:total )?order (?:count|volume)',
   },
   {
     metric:'failures', population:'(?:api )?requests?', event:'failures?', verb:'failed', action:'recorded|had|logged',
     rate:'(?:(?:api )?request )?failure rate', count:'(?:number of )?(?:failed requests|failures)|failure count',
-    total:'(?:number of |total )?(?:api )?requests|request (?:count|volume)',
+    total:'(?:number of |total )?(?:api )?requests|(?:total )?request (?:count|volume)',
   },
   {
     metric:'signups', population:'visitors?', event:'sign[ -]?ups?|registrations?', verb:'signed up|registered', action:'recorded|had',
     rate:'(?:sign[ -]?up|registration) rate', count:'(?:number of )?(?:sign[ -]?ups|registrations)|registration count',
-    total:'(?:number of |total )?visitors|visitor (?:numbers|count)',
+    total:'(?:number of |total )?visitors|(?:total )?visitor (?:numbers|count|volume)',
   },
 ];
 const facts = [], subjects = [];
@@ -65,14 +65,14 @@ function addSubjects(config, prefix = '') {
 const N = integerToken;
 for (const config of zhMetrics) {
   const { metric, population, label, event, unit, action, extra } = config;
-  const prefix = '(?:我们)?(?:总计|共计|一共|共|总共)?(?:(?:' + action + ')(?:了)?(?:共计|共)?|有)?';
+  const prefix = '(?:则)?(?:我们)?(?:总计|共计|一共|共|总共)?(?:(?:' + action + ')(?:了)?(?:共计|共)?|有)?';
   const denom = '(?:' + N + '(?:' + population + ')|' + label + '(?:共计|共|有|为|是|达|合计|增至|降至)?' + N +
     '(?:' + unit + ')?' + (metric === 'signups' ? '|到访的?' + N + '人' : '') + ')';
   const times = '(?:' + unit + ')';
   const suffix = { refunds:'数|量|笔数|单数|订单数', failures:'数|量|次数', signups:'数|量|人数' }[metric];
   const num = '(?:(?:' + event + ')(?:' + suffix + ')?(?:有|为|了|是|共计|共)?' + N + times +
     '?|' + N + times + extra + '(?:' + event + '))';
-  const join = '(?:中|里)?[,，、]?\\s*(?:其中)?(?:有)?';
+  const join = '(?:中|里)?[,，、]?\\s*(?:其中)?(?:也?有)?';
   addFact(metric, prefix + denom + join + num);
   addFact(metric, '(?:有)?' + num + '[,，]' + prefix + denom, true);
   if (metric === 'failures')
@@ -81,7 +81,7 @@ for (const config of zhMetrics) {
 }
 for (const config of enMetrics) {
   const { metric, population, event, verb, action } = config;
-  const lead = '(?:(?:we |the site |our api |it )?(?:processed|received|saw|had|logged|handled|recorded|counted|took) |there (?:were|was) )?';
+  const lead = '(?:(?:we |the site |our api |it )?(?:processed|received|saw|had|logged|handled|recorded|counted|took|brought) |there (?:were|was) )?';
   const join = '(?:, ?(?:and |with |including |of which |of whom |and we )?| (?:and |with |including ))';
   const partOf = N + ' (?:out )?of (?:our |the )?' + N;
   addFact(metric,lead + N + ' ' + population + join + '(?:(?:' + action + ') )?' + N + ' (?:' + event + ')');
@@ -93,8 +93,9 @@ for (const config of enMetrics) {
   addFact(metric,partOf + ' ' + population,true,'comparison');
   if (metric === 'refunds') {
     addFact(metric,'we refunded (?:' + partOf + ' orders?|' + N + ' orders? out of ' + N + ')',true);
-    addFact(metric,lead + N + ' orders?' + join + 'refunded ' + N);
-    addFact(metric,partOf,true,'refunded');
+    addFact(metric,lead + N + ' orders?' + join + 'refunded ' + N + '(?: of them)?');
+    addFact(metric,lead + N + ' orders?' + join + N + ' that we refunded');
+    addFact(metric,partOf + '(?: orders?)?',true,'refunded');
   }
   addSubjects(config,'(?:the |our )?');
 }
@@ -124,7 +125,7 @@ function compact(value) {
 // "processed refunds" does not mean "processed orders".
 function populationBasis(body) {
   const verb = body.match(/^(?:(?:we|the site|our api|it) )?(received|handled|processed|took) /)?.[1] ||
-    body.match(/(?:^|[,，])(?:我们)?(?:总计|共计|一共|共|总共)?(收到|接到|接收|处理|完成|发起|发出|产生)(?!注册)/)?.[1];
+    body.match(/(?:^|[,，])(?:则)?(?:我们)?(?:总计|共计|一共|共|总共)?(收到|接到|接收|处理|完成|发起|发出|产生)(?!注册)/)?.[1];
   if (!verb) return;
   if (/^(?:收到|接到|接收|received|took)$/.test(verb)) return 'received';
   if (/^(?:处理|processed|handled)$/.test(verb)) return 'processed';
@@ -178,7 +179,7 @@ function readFacts(quote, previous) {
   }
 }
 
-const moreOrLess = new RegExp('^(?:we had |there were |that is )?' + integerToken +
+const moreOrLess = new RegExp('^(?:we had |there were |that is )?(?:' + integerToken + '|' + amountToken + ' *%)' +
   ' (more|fewer) (refunded orders?|refunds?|failed requests?|failures?|registrations?|sign[ -]?ups?|orders?|requests?|visitors?)' +
   '(?: (' + enPeriods + '))?(?: than (' + enPeriods + '))?$');
 
@@ -187,20 +188,30 @@ const zhChange = new RegExp('^(?:环比)?(下降|降低|减少|下滑|下跌|增
 const enChange = new RegExp('^(fell|dropped|declined|decreased|slipped|went down|was down|were down|down|rose|grew|increased|climbed|went up|was up|were up|up)' +
   ' (?:by )?' + amountToken + ' *(%|percent|percentage points?)$');
 const higherLower = new RegExp('^(?:was|were|is|are) ' + amountToken + ' *(%|percent|percentage points?) (higher|lower)$');
-const direction = /^(?:下降|降低|减少|下滑|下跌|跌|降|少|低|fell|dropped|declined|decreased|slipped|went down|was down|were down|down|lower)$/;
+const aboveBelow = new RegExp('^(?:(?:was|is) )?' + amountToken +
+  " *(%|percent|percentage points?) (above|below) (last week|last month|yesterday)'s(?: rate)?$");
+const direction = /^(?:下降|降低|减少|下滑|下跌|跌|降|少|低|fell|dropped|declined|decreased|slipped|went down|was down|were down|down|lower|below)$/;
 const comparisons = /^(?:(?:比|较|与|和|相对(?:于)?)(上周|上月|上个月|昨天|昨日)(?:相比)?|compared (?:with|to) (last week|last month|yesterday))[,，]?\s*/;
-const baselineSuffix = / (?:from|than|relative to|compared (?:to|with)|vs\.?) (last week|last month|yesterday)$/;
+const baselineSuffix = / (?:from|than|relative to|compared (?:to|with)|vs\.?) (last week|last month|yesterday)(?:'s)?$/;
+const enInterval = / from (last week|last month|yesterday) to (this week|this month|today)$/;
+const zhInterval = /^从(上周|上月|昨天|昨日)到(本周|本月|今天|今日)[,，]?/;
 const cadence = { 'week over week':'last week', 'month over month':'last month', 'day over day':'yesterday' };
 const cadenceSuffix = / (week over week|month over month|day over day)$/;
 const countUnits = { refunds:['笔','单','个'], failures:['次','个','条'], signups:['人','位','名'] };
 const connector = /^(?:(?:so|therefore|and|but|this (?:shows|means)) |这?(?:说明|表明)|因此|所以|但|而)/;
 
 function readClaim(quote) {
-  let body = compact(quote).replace(connector,'');
-  let period = startPeriod.exec(body)?.[1];
-  if (period) body = body.slice(period.length).trim().replace(/^[,，:：]\s*/, '');
-  const prefix = comparisons.exec(body);
-  if (prefix) {
+  let body = compact(quote).replace(connector,'').replace(/’/g,"'");
+  const puts = body.startsWith('that puts ');
+  if (puts) body = body.slice('that puts '.length);
+  const relativeOnly = /^按相对变化计算[,，]/.test(body);
+  if (relativeOnly) body = body.replace(/^按相对变化计算[,，]/,'');
+  const interval = zhInterval.exec(body) || enInterval.exec(body);
+  if (interval) body = body.replace(interval[0],'');
+  let period = interval?.[2] || startPeriod.exec(body)?.[1];
+  if (period && !interval) body = body.slice(period.length).replace(/^(?:'s)?\s*[,，:：]?\s*/, '');
+  const prefix = interval || comparisons.exec(body);
+  if (prefix && !interval) {
     body = body.slice(prefix[0].length);
     if (!period) {
       period = startPeriod.exec(body)?.[1];
@@ -208,13 +219,14 @@ function readClaim(quote) {
     }
   }
   if (period) body = body.replace(/^的/,'');
-  const difference = moreOrLess.exec(body);
+  const difference = !puts && moreOrLess.exec(body);
   if (difference) {
-    const [,digits,direction,subject,when,baseline] = difference;
-    if ((period && when) || (baseline && prefix)) return;
+    const [,digits,percent,direction,subject,when,baseline] = difference;
+    if ((period && when) || (baseline && prefix) || (relativeOnly && !percent)) return;
     const metric = /^(refund|order)/.test(subject) ? 'refunds' : /^(fail|request)/.test(subject) ? 'failures' : 'signups';
-    const kind = /^(order|request|visitor)/.test(subject) ? 'total-absolute' : 'absolute';
-    return { kind, metric, number:digits.replace(/,/g,''), sign:direction === 'more' ? 1 : -1,
+    const total = /^(order|request|visitor)/.test(subject);
+    const kind = percent ? (total ? 'total' : 'count') : (total ? 'total-absolute' : 'absolute');
+    return { kind, metric, number:percent || digits.replace(/,/g,''), sign:direction === 'more' ? 1 : -1,
       period:period || when, baseline:baseline || prefix?.[1] || prefix?.[2] };
   }
   const suffix = baselineSuffix.exec(body) || cadenceSuffix.exec(body);
@@ -229,18 +241,35 @@ function readClaim(quote) {
     const label = pattern.exec(body)?.[0];
     if (!label) continue;
     let tail = body.slice(label.length).trim();
+    const embedded = startPeriod.exec(tail)?.[1];
+    if (embedded) {
+      if (period) continue;
+      tail = tail.slice(embedded.length).trim();
+    }
     const compared = comparisons.exec(tail);
     if ([compared,prefix,suffix].filter(Boolean).length > 1) continue;
     if (compared) tail = tail.slice(compared[0].length);
     const baseline = compared?.[1] || compared?.[2] || prefix?.[1] || prefix?.[2] ||
       cadence[suffix?.[1]] || suffix?.[1];
-    const info = { metric, kind, period, baseline, api:apiLabel.test(label) };
-    if (/^(?:(?:环比)?(?:持平|不变|未变|保持不变|没有变化)|remained unchanged|remained the same|stayed the same|was flat|were flat|is unchanged|was unchanged|were unchanged|did not change)$/.test(tail))
+    const info = { metric, kind, period:period || embedded, baseline, api:apiLabel.test(label) };
+    const level = kind === 'rate' && aboveBelow.exec(tail);
+    if (level && !baseline && period && !relativeOnly) {
+      const [,number,unit,word,base] = level;
+      return { ...info, number, kind:unit.includes('point') ? 'points' : 'rate',
+        baseline:base, sign:direction.test(word) ? -1 : 1 };
+    }
+    if (puts) continue;
+    const relative = relativeOnly || tail.startsWith('相对');
+    if (relative) tail = tail.replace(/^相对/,'');
+    if (kind === 'count') tail = tail.replace(/ by count$/,'');
+    if (!relative && /^(?:(?:环比)?(?:持平|不变|未变|保持不变|没有变化)|remained unchanged|remained the same|stayed the same|was flat|were flat|is unchanged|was unchanged|were unchanged|did not change)$/.test(tail))
       return { ...info, unchanged:true };
+    if (kind === 'rate') tail = tail.replace(/ half a percentage point$/,' 0.5 percentage point');
     const alt = higherLower.exec(tail);
     const match = alt ? [alt[0],alt[3],alt[1],alt[2]] : zhChange.exec(tail) || enChange.exec(tail);
     if (!match) continue;
     const [,word,number,unit] = match;
+    if (relative && !['percent','%','％'].includes(unit)) return;
     if (countUnits[metric].includes(unit)) {
       if (kind === 'rate' || number.includes('.')) return;
       info.kind = kind === 'total' ? 'total-absolute' : 'absolute';

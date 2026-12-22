@@ -127,6 +127,16 @@ async function test(browser, width) {
     await verify('pass');
     assert.doesNotMatch(await evidence.innerText(), /Total change|-25%/);
 
+    const half = '上周500次请求，失败40次。本周1000次请求，失败65次。失败率下降';
+    await report.fill(half+'2个百分点。');
+    assert.match(await verify('pass'), /-1\.5 percentage points.*rounds to -2 percentage points/);
+    await report.fill(half+'2.0个百分点。');
+    assert.match(await verify('fail'), /-1\.5 percentage points/);
+    await page.click('#lang');
+    await report.fill(half+'2个百分点。');
+    assert.match(await verify('pass'), /-1\.5 个百分点.*舍入为 -2 个百分点/);
+    await page.click('#lang');
+
     // A single source is still useful. Drop the previous comparison and
     // preserve the exact text span even when a report starts with whitespace.
     await report.fill('\n  ' + first + '。');

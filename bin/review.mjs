@@ -2,11 +2,11 @@ import { decodeReport } from './counts.mjs';
 import { decimal, percentUnits } from './percent-math.mjs';
 import { extractReview, samePeriods, currentPeriod, matchesPeriod } from './review-extract.mjs';
 
-function asRate(row) {
-  const n = BigInt(row.events), d = BigInt(row.total);
-  const rounded = percentUnits(n,d,6);
-  const digits = decimal(rounded,6).replace(/0+$/, '').replace(/\.$/, '');
-  return (rounded * d === n * 100000000n ? '' : '≈') + digits + '%';
+function showRatio(n, d, places, suffix) {
+  const rounded = percentUnits(n,d,places);
+  const digits = decimal(rounded,places).replace(/0+$/, '').replace(/\.$/, '');
+  const exact = rounded * d === n * 100n * 10n ** BigInt(places);
+  return (exact ? '' : '≈') + digits + suffix;
 }
 
 function evaluateClaim(claim, sources, problem) {
@@ -46,9 +46,11 @@ function evaluateClaim(claim, sources, problem) {
   // coincidence still needs a human to check what the writer intended.
   const matches = (diff,base) => status === 'fail' && !points && base > 0n &&
     diff * BigInt(claim.sign) > 0n && percentUnits(diff,base,places) === claimed;
+  const rounded = actual * divisor !== delta * 100n * 10n ** BigInt(places);
   const matchesCount = kind !== 'count' && matches(c-a,a);
   const matchesTotal = !total && matches(d-b,b);
   return { ...row, status, expected:format(actual), claimed:format(claimed),
+    ...(rounded ? { beforeRounding:showRatio(delta,divisor,8,points ? '' : '%') } : {}),
     direction:delta < 0n ? -1 : delta > 0n ? 1 : 0,
     ...(matchesCount ? { matchesCount:true } : {}), ...(matchesTotal ? { matchesTotal:true } : {}) };
 }
@@ -108,7 +110,7 @@ export function reviewReport(input) {
     inconsistentTrend(sources) ? 'trend' :
     candidates.some(c => c.kind === 'unknown') ? 'context' : undefined);
   if (!invalid) {
-    for (const s of sources) s.rate = asRate(s);
+    for (const s of sources) s.rate = showRatio(BigInt(s.events),BigInt(s.total),6,'%');
     if (samePeriods(sources) && currentPeriod(sources[0].period)) sources.reverse();
   }
   const checks = candidates.map(c => evaluateClaim(c,sources,problem));
@@ -152,7 +154,9 @@ export function reviewExplanation(row, zh, metric) {
   if (row.kind === 'absolute') return (zh ? '事件数差额 ' : 'Change in event count ') + row.expected;
   if (row.kind === 'total-absolute') return (zh ? '总量差额 ' : 'Change in total ') + row.expected;
   const unit = row.kind === 'points' ? (zh ? ' 个百分点' : ' percentage points') : '';
-  const base = (zh ? '复算为 ' : 'Calculated ') + row.expected + unit;
+  const detail = row.beforeRounding ? row.beforeRounding + unit +
+    (zh ? '，按原文精度舍入为 ' : ', which rounds to ') : '';
+  const base = (zh ? '复算为 ' : 'Calculated ') + detail + row.expected + unit;
   const hint = row.matchesCount && row.matchesTotal ?
     (zh ? '原文数字与事件数和总量的变化都吻合。' : 'The claim matches both the event count change and the total change.') :
     row.matchesCount ? (zh ? '原文数字与事件数变化吻合。' : 'The claim matches the change in event count.') :

@@ -1,0 +1,9 @@
+[
+  {
+    "file": "round-c.json",
+    "id": "C40",
+    "original": "fail",
+    "corrected": "pass",
+    "reason": "150/2000 to 180/3000 is a change of -1.5 percentage points. With zero decimal places and ties rounded away from zero the stated decrease of 2 points matches."
+  }
+]

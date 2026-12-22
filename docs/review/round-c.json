@@ -1,0 +1,242 @@
+[
+  {
+    "id": "C01",
+    "text": "上周共收到1200笔订单，其中60笔退款。本周1500笔订单中有78笔退款，退款笔数环比增加了30%。",
+    "expected": "pass"
+  },
+  {
+    "id": "C02",
+    "text": "上周共8000次请求，失败160次；本周共12000次请求，失败180次。请求失败率比上周低了0.25个百分点。",
+    "expected": "fail"
+  },
+  {
+    "id": "C03",
+    "text": "上周有2400名访客，新增注册用户192人。本周来了3000名访客，新增注册用户225人。按访问次数算，注册转化率下降了0.5个百分点。",
+    "expected": "abstain"
+  },
+  {
+    "id": "C04",
+    "text": "本周新增注册人数比上周多了10%。上周2000名访客里有200人注册，本周2500名访客里有225人注册。",
+    "expected": "fail"
+  },
+  {
+    "id": "C05",
+    "text": "订单总量较上周减少15%。上周共2000单，退款90单，本周共1700单，退款102单。",
+    "expected": "pass"
+  },
+  {
+    "id": "C06",
+    "text": "上周订单共3200笔，发生退款96笔。本周订单共3500笔，发生退款105笔。扣除退款后，销售额环比增长了8%。",
+    "expected": "abstain"
+  },
+  {
+    "id": "C07",
+    "text": "上周的5000次请求中有120次失败，本周的6000次请求中有108次失败。请求失败率相对上周下降了25%。",
+    "expected": "pass"
+  },
+  {
+    "id": "C08",
+    "text": "上周全站有6000名访客、420人注册，本周全站有7500名访客、450人注册。移动端的注册人数上升了12%。",
+    "expected": "abstain"
+  },
+  {
+    "id": "C09",
+    "text": "访客总数本周增长了8%。上周有8000名访客，注册480人；本周有8800名访客，注册440人。",
+    "expected": "fail"
+  },
+  {
+    "id": "C10",
+    "text": "上周访客2500人，其中200人注册。本周访客3200人，其中304人注册。注册率提高了1.5个百分点。",
+    "expected": "pass"
+  },
+  {
+    "id": "C11",
+    "text": "从上周到本周，退款率相对增长了20%。上周共有1500笔订单，退款60笔；本周共有1800笔订单，退款90笔。",
+    "expected": "fail"
+  },
+  {
+    "id": "C12",
+    "text": "上周共处理900次请求，失败0次。本周共处理1000次请求，失败8次。失败次数较上周增长了100%。",
+    "expected": "abstain"
+  },
+  {
+    "id": "C13",
+    "text": "本周共收到5000次请求，其中90次失败；上周共收到4000次请求，其中80次失败。本周失败次数增加了12.5%。",
+    "expected": "pass"
+  },
+  {
+    "id": "C14",
+    "text": "上周请求总数为3000次，失败75次。本周请求总数为4500次，失败90次。失败次数环比减少了20%。",
+    "expected": "fail"
+  },
+  {
+    "id": "C15",
+    "text": "上周有135人注册，访客总数没记下来。本周有2400名访客，注册168人。注册率比上周高了1个百分点。",
+    "expected": "abstain"
+  },
+  {
+    "id": "C16",
+    "text": "本周的退款率比上周低1.5个百分点。上周2000笔订单里有90笔退款，本周3000笔订单里也有90笔退款。",
+    "expected": "pass"
+  },
+  {
+    "id": "C17",
+    "text": "上周收到了4200次请求，84次失败。本周收到了5000次请求，90次失败。剔除重试后，失败率相对下降了15%。",
+    "expected": "abstain"
+  },
+  {
+    "id": "C18",
+    "text": "上周3000名访客中有180人注册，本周4000名访客中有300人注册。注册率下降了1.5个百分点。",
+    "expected": "fail"
+  },
+  {
+    "id": "C19",
+    "text": "请求总量本周比上周多了6.25%。上周共16000次请求，失败320次；本周共17000次请求，失败400次。",
+    "expected": "pass"
+  },
+  {
+    "id": "C20",
+    "text": "上周共5000笔订单，退款100笔。本周共6000笔订单，退款90笔。按相对变化计算，退款率下降了0.5%。",
+    "expected": "fail"
+  },
+  {
+    "id": "C21",
+    "text": "上周有2600名访客，注册了208人。本周有2800名访客，注册了252人。与上个月同期相比，注册人数增加了10%。",
+    "expected": "abstain"
+  },
+  {
+    "id": "C22",
+    "text": "本周共6750笔订单，退款189笔，上周则有7500笔订单，退款225笔。订单总量本周下滑了12%。",
+    "expected": "fail"
+  },
+  {
+    "id": "C23",
+    "text": "上周访客共1800人，注册180人；本周访客共2400人，注册288人。注册率较上周相对提升了20%。",
+    "expected": "pass"
+  },
+  {
+    "id": "C24",
+    "text": "上周的1600笔订单中，64笔有退款。本周的2000笔订单中，80笔有退款。退款金额占成交金额的比例提高了1个百分点。",
+    "expected": "abstain"
+  },
+  {
+    "id": "C25",
+    "text": "Last week, 240 of our 3,000 visitors signed up. This week, 204 of 3,400 visitors signed up. We had 15% fewer signups this week.",
+    "expected": "pass"
+  },
+  {
+    "id": "C26",
+    "text": "Last week we saw 18,000 requests and 360 failures. This week we saw 20,000 requests and 320 failures. The failure rate for our European customers fell by 0.4 percentage points.",
+    "expected": "abstain"
+  },
+  {
+    "id": "C27",
+    "text": "Refunds were up 20% by count this week. We refunded 40 of 1,000 orders last week and 50 of 1,250 orders this week.",
+    "expected": "fail"
+  },
+  {
+    "id": "C28",
+    "text": "Of 25,000 requests last week, 500 failed. Of 30,000 requests this week, 450 failed. The failure rate dropped by 0.75 percentage points.",
+    "expected": "fail"
+  },
+  {
+    "id": "C29",
+    "text": "Visitor numbers rose 12.5% week over week. Last week we had 6,400 visitors and 384 signups. This week we had 7,200 visitors and 396 signups.",
+    "expected": "pass"
+  },
+  {
+    "id": "C30",
+    "text": "Last week we took 3,000 orders and issued 90 refunds on purchases from earlier months. This week we took 4,000 orders and issued 80 refunds on older purchases. The share of new orders refunded within a week fell by 1 percentage point.",
+    "expected": "abstain"
+  },
+  {
+    "id": "C31",
+    "text": "We refunded 120 of 4,000 orders last week and 120 of 5,000 orders this week. That puts this week's refund rate 20% below last week's rate.",
+    "expected": "pass"
+  },
+  {
+    "id": "C32",
+    "text": "This week's signup rate was 20% higher than last week's. Last week, 120 of 1,500 visitors signed up. This week, 180 of 1,800 visitors signed up.",
+    "expected": "fail"
+  },
+  {
+    "id": "C33",
+    "text": "Last week, 160 requests failed out of 8,000. This week, 120 failed out of 10,000 requests. Service downtime fell by 25%.",
+    "expected": "abstain"
+  },
+  {
+    "id": "C34",
+    "text": "We received 8,550 orders this week and refunded 342 of them. Last week we received 9,000 orders and refunded 270. Total orders grew 5% this week.",
+    "expected": "fail"
+  },
+  {
+    "id": "C35",
+    "text": "We recorded 150 signups last week, but our visitor counter was offline. This week 180 of 2,000 visitors signed up. The signup rate rose by 1.5 percentage points.",
+    "expected": "abstain"
+  },
+  {
+    "id": "C36",
+    "text": "The request failure rate fell by 1.25 percentage points. Last week 360 of 12,000 requests failed, compared with 280 of 16,000 requests this week.",
+    "expected": "pass"
+  },
+  {
+    "id": "C37",
+    "text": "Last week we processed 1,200 orders, including 48 that we refunded. This week we processed 1,800 orders and refunded 60. The number of refunded orders went up by 25%.",
+    "expected": "pass"
+  },
+  {
+    "id": "C38",
+    "text": "Failed requests rose 12% from last week to this week. We had 200 failures in 10,000 requests last week and 230 failures in 11,500 requests this week.",
+    "expected": "fail"
+  },
+  {
+    "id": "C39",
+    "text": "Last week we had 5,000 visitors and 400 signups. This week we had 5,200 visitors and 416 signups. The share of new users who returned the next day rose by 2 percentage points.",
+    "expected": "abstain"
+  },
+  {
+    "id": "C40",
+    "text": "Last week 150 of 2,000 visitors signed up. This week 180 of 3,000 visitors signed up. Our signup rate slipped by 2 percentage points.",
+    "expected": "fail"
+  },
+  {
+    "id": "C41",
+    "text": "This week we handled 23,000 requests, of which 322 failed. Last week we handled 25,000 requests, of which 275 failed. Total request volume was down 8% this week.",
+    "expected": "pass"
+  },
+  {
+    "id": "C42",
+    "text": "We refunded 75 of 2,500 orders last week and 96 of 3,200 orders this week. The number of orders refunded on the day of purchase increased by 28%.",
+    "expected": "abstain"
+  },
+  {
+    "id": "C43",
+    "text": "The signup rate was up 30% relative to last week. Last week we had 3,600 visitors and 180 signups. This week we had 4,000 visitors and 260 signups.",
+    "expected": "pass"
+  },
+  {
+    "id": "C44",
+    "text": "Last week we handled 8,000 requests, with 160 failures. We handled 9,000 requests this week, but the failure log is missing. Failed requests fell by 10%.",
+    "expected": "abstain"
+  },
+  {
+    "id": "C45",
+    "text": "This week brought 6,000 visitors and 300 signups, compared with 4,800 visitors and 288 signups last week. Visitor volume increased by 20%.",
+    "expected": "fail"
+  },
+  {
+    "id": "C46",
+    "text": "Last week we refunded 90 out of 1,800 orders. This week we refunded 110 out of 2,000 orders. The refund rate climbed half a percentage point.",
+    "expected": "pass"
+  },
+  {
+    "id": "C47",
+    "text": "Last week, 150 of 10,000 requests failed. This week, 180 of 15,000 requests failed. This week's request failure rate was 20% higher than last week's.",
+    "expected": "fail"
+  },
+  {
+    "id": "C48",
+    "text": "Last week we had 900 visitors and no signups. This week we had 1,200 visitors and 12 signups. The number of signups grew by 100%.",
+    "expected": "abstain"
+  }
+]
