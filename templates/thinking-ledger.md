@@ -41,7 +41,13 @@ Name that error and how you know the expected answers independently. Use isolate
 | Known valid case | Accept | | |
 | Ambiguous case, if relevant | Withhold judgment | | |
 
+- Could a deliberately flawed method also pass these controls? Keep any counterexample alongside a matched valid case.
 - Which errors, boundary conditions and common assumptions remain untested?
+
+| Deliberate fault | Prediction under each method | Search limit | Distinguishing observation or unresolved gap | Independent reference |
+|---|---|---|---|---|
+| | | | | |
+
 - If a control failed or could not run, which conclusions still have independent support?
 
 ## 5. Decision · 收束

@@ -379,10 +379,15 @@ const moreOrLess = new RegExp('^(?:we had |there were |that is )?(?:' + integerT
   ' (more|fewer) (refunded orders?|refunds?|failed requests?|failures?|registrations?|sign[ -]?ups?|orders?|requests?|visitors?)' +
   '(?: (' + enPeriods + '))?(?: than (' + enPeriods + '))?$');
 
-const zhChange = new RegExp('^(?:环比)?(下降|降低|减少|下滑|下跌|增长|上升|增加|提高|上涨|提升|跌|降|涨|高|低|多|少)(?:了)?' +
-  amountToken + '(％|%|个百分点|笔|单|人|次|个|位|名|条)$');
-const enChange = new RegExp('^(fell|dropped|declined|decreased|slipped|went down|was down|were down|down|rose|grew|increased|climbed|went up|was up|were up|up)' +
-  ' (?:by )?' + amountToken + ' *(%|percent|percentage points?)$');
+const zhChangeVerb = '^(?:环比)?(下降|降低|减少|下滑|下跌|增长|上升|增加|提高|上涨|提升|跌|降|涨|高|低|多|少)(?:了)?';
+const enChangeVerb = '^(fell|dropped|declined|decreased|slipped|went down|was down|were down|down|rose|grew|increased|climbed|went up|was up|were up|up) ';
+const zhChange = new RegExp(zhChangeVerb + amountToken + '(％|%|个百分点|笔|单|人|次|个|位|名|条)$');
+const enChange = new RegExp(enChangeVerb + '(?:by )?' + amountToken + ' *(%|percent|percentage points?)$');
+// Match a complete relative change. "To a fifth" is a level and "half a
+// percentage point" belongs to the existing point-difference grammar.
+const zhFraction = new RegExp(zhChangeVerb + '(五分之一|四分之一|一半)$');
+const enFraction = new RegExp(enChangeVerb + 'by ((?:a |one[ -])(?:fifth|quarter)|(?:one[ -])?half)$');
+const denominators = { fifth:5, quarter:4, half:2, 五分之一:5, 四分之一:4, 一半:2 };
 const byUnits = new RegExp('^(fell|dropped|declined|decreased|went down|rose|grew|increased|climbed|went up) by ' + integerToken + '$');
 const bothPeriods = /^(?:was|were|remained|stayed) (?:exactly )?(?:the same|unchanged) (?:in )?both (weeks|months|days)$/;
 const higherLower = new RegExp('^(?:was|were|is|are) ' + amountToken + ' *(%|percent|percentage points?) (higher|lower)$');
@@ -459,6 +464,12 @@ function readClaim(quote) {
     if (puts) continue;
     const relative = relativeOnly || tail.startsWith('相对');
     if (relative) tail = tail.replace(/^相对/,'');
+    const fraction = zhFraction.exec(tail) || (body[label.length] === ' ' && body.endsWith(' ' + tail) && enFraction.exec(tail));
+    if (fraction) {
+      const [,word,phrase] = fraction;
+      const denominator = denominators[phrase.split(/[ -]/).pop()];
+      return { ...info, denominator, sign:direction.test(word) ? -1 : 1 };
+    }
     if (kind === 'count') tail = tail.replace(/ by count$/,'');
     const both = bothPeriods.exec(tail);
     if (both && !baseline && !relative) {
@@ -863,28 +874,38 @@ function evaluateClaim(claim, sources, problem) {
   const delta = total ? d-b : kind === 'count' ? c-a : c*b-a*d;
   const divisor = total ? b : kind === 'count' ? a : kind === 'points' ? b*d : a*d;
   const points = kind === 'points';
-  const places = claim.unchanged ? 6 : claim.number.split('.')[1]?.length || 0;
-  const format = value => decimal(value,places) + (points ? '' : '%');
   if (!divisor && !claim.unchanged) return skip('zero-base');
   if (claim.unchanged) {
     const status = delta === 0n ? 'pass' : 'fail';
     return { ...row, status, unchanged:true, direction:delta < 0n ? -1 : delta > 0n ? 1 : 0 };
   }
-  const claimed = BigInt(claim.sign) * BigInt(claim.number.replace('.',''));
+  const sign = BigInt(claim.sign);
+  // Apply the same precision rule to the verdict and any mix-up hints.
+  // A word fraction has no rounding interval. Even a single count matters.
+  function result(matches, values) {
+    const status = matches(delta,divisor) ? 'pass' : 'fail';
+    const suggest = status === 'fail' && !points;
+    const matchesCount = suggest && kind !== 'count' && matches(c-a,a);
+    const matchesTotal = suggest && !total && matches(d-b,b);
+    return { ...row, status, ...values,
+      direction:delta < 0n ? -1 : delta > 0n ? 1 : 0,
+      ...(matchesCount ? { matchesCount:true } : {}), ...(matchesTotal ? { matchesTotal:true } : {}) };
+  }
+  if (claim.denominator) {
+    const denominator = BigInt(claim.denominator);
+    const matches = (diff,base) => base > 0n && diff * denominator === sign * base;
+    return result(matches,{ expected:showRatio(delta,divisor,8,'%'), claimed:showRatio(sign,denominator,8,'%'),
+      fraction:sign + '/' + denominator });
+  }
+  const places = claim.number.split('.')[1]?.length || 0;
+  const format = value => decimal(value,places) + (points ? '' : '%');
+  const claimed = sign * BigInt(claim.number.replace('.',''));
   const actual = percentUnits(delta,divisor,places);
   // A rounded zero must not erase a wrong direction.
-  const status = actual === claimed && delta * BigInt(claim.sign) > 0n ? 'pass' : 'fail';
-  // Only point out a possible mix-up between like units. A rounded
-  // coincidence still needs a human to check what the writer intended.
-  const matches = (diff,base) => status === 'fail' && !points && base > 0n &&
-    diff * BigInt(claim.sign) > 0n && percentUnits(diff,base,places) === claimed;
+  const matches = (diff,base) => base > 0n && diff * sign > 0n && percentUnits(diff,base,places) === claimed;
   const rounded = actual * divisor !== delta * 100n * 10n ** BigInt(places);
-  const matchesCount = kind !== 'count' && matches(c-a,a);
-  const matchesTotal = !total && matches(d-b,b);
-  return { ...row, status, expected:format(actual), claimed:format(claimed),
-    ...(rounded ? { beforeRounding:showRatio(delta,divisor,8,points ? '' : '%') } : {}),
-    direction:delta < 0n ? -1 : delta > 0n ? 1 : 0,
-    ...(matchesCount ? { matchesCount:true } : {}), ...(matchesTotal ? { matchesTotal:true } : {}) };
+  return result(matches,{ expected:format(actual), claimed:format(claimed),
+    ...(rounded ? { beforeRounding:showRatio(delta,divisor,8,points ? '' : '%') } : {}) });
 }
 
 function comparison([old,now], checks) {
@@ -991,9 +1012,11 @@ function reviewExplanation(row, zh, metric) {
   if (row.kind === 'total-absolute') return (zh ? '总量差额 ' : 'Change in total ') + row.expected;
   const unit = value => row.kind !== 'points' ? '' : zh ? ' 个百分点' :
     /^-?1(?:\.0+)?$/.test(value) ? ' percentage point' : ' percentage points';
+  const exact = row.fraction ? (zh ? '原文要求精确变化 ' : 'Exact change claimed ') +
+    row.fraction + ' (' + row.claimed + ')' + (zh ? '，' : '. ') : '';
   const detail = row.beforeRounding ? row.beforeRounding + unit(row.beforeRounding) +
     (zh ? '，按原文精度舍入为 ' : ', which rounds to ') : '';
-  const base = (zh ? '复算为 ' : 'Calculated ') + detail + row.expected + unit(row.expected);
+  const base = exact + (zh ? '复算为 ' : 'Calculated ') + detail + row.expected + unit(row.expected);
   const hint = row.matchesCount && row.matchesTotal ?
     (zh ? '原文数字与事件数和总量的变化都吻合。' : 'The claim matches both the event count change and the total change.') :
     row.matchesCount ? (zh ? '原文数字与事件数变化吻合。' : 'The claim matches the change in event count.') :

@@ -1,0 +1,110 @@
+[
+  {
+    "id": "wordsen01",
+    "checker": "review",
+    "input": "Last week 42 of 175 requests failed. This week 48 of 250 requests failed. The failure rate fell by a fifth.",
+    "expected": "pass"
+  },
+  {
+    "id": "wordszh01",
+    "checker": "review",
+    "input": "上周175次请求，失败42次。本周250次请求，失败48次。失败率下降了五分之一。",
+    "expected": "pass"
+  },
+  {
+    "id": "wordsen02",
+    "checker": "review",
+    "input": "Last week 27 of 180 requests failed. This week 47 of 250 requests failed. The failure rate rose by one-quarter.",
+    "expected": "fail"
+  },
+  {
+    "id": "wordszh02",
+    "checker": "review",
+    "input": "上周180次请求，失败27次。本周250次请求，失败47次。失败率上升了四分之一。",
+    "expected": "fail"
+  },
+  {
+    "id": "wordsen03",
+    "checker": "review",
+    "input": "Last week 55 of 345 requests failed. This week 67 of 310 requests failed. Failures rose by about one fifth.",
+    "expected": "incomplete"
+  },
+  {
+    "id": "wordszh03",
+    "checker": "review",
+    "input": "上周345次请求，失败55次。本周310次请求，失败67次。失败次数大约上升了五分之一。",
+    "expected": "incomplete"
+  },
+  {
+    "id": "wordsen04",
+    "checker": "review",
+    "input": "Last week 224 of 520 requests failed. This week 112 of 260 requests failed. Requests fell by half.",
+    "expected": "pass"
+  },
+  {
+    "id": "wordszh04",
+    "checker": "review",
+    "input": "上周520次请求，失败224次。本周260次请求，失败112次。请求总数下降了一半。",
+    "expected": "pass"
+  },
+  {
+    "id": "wordsen05",
+    "checker": "review",
+    "input": "Last week 151 of 450 requests failed. This week 121 of 325 requests failed. Failures fell by one-fifth.",
+    "expected": "fail"
+  },
+  {
+    "id": "wordszh05",
+    "checker": "review",
+    "input": "上周450次请求，失败151次。本周325次请求，失败121次。失败次数下降了五分之一。",
+    "expected": "fail"
+  },
+  {
+    "id": "wordsen06",
+    "checker": "review",
+    "input": "Last week 0 of 200 requests failed. This week 7 of 120 requests failed. The failure rate rose by one half.",
+    "expected": "incomplete"
+  },
+  {
+    "id": "wordszh06",
+    "checker": "review",
+    "input": "上周200次请求，失败0次。本周120次请求，失败7次。失败率上升了一半。",
+    "expected": "incomplete"
+  },
+  {
+    "id": "wordsen07",
+    "checker": "review",
+    "input": "Last week 28 of 140 requests failed. This week 35 of 250 requests failed. Failures rose by one quarter.",
+    "expected": "pass"
+  },
+  {
+    "id": "wordszh07",
+    "checker": "review",
+    "input": "上周140次请求，失败28次。本周250次请求，失败35次。失败次数上升了四分之一。",
+    "expected": "pass"
+  },
+  {
+    "id": "wordsen08",
+    "checker": "review",
+    "input": "Last week 31 of 216 requests failed. This week 12 of 54 requests failed. Requests fell to a quarter of last week’s total.",
+    "expected": "incomplete"
+  },
+  {
+    "id": "wordszh08",
+    "checker": "review",
+    "input": "上周216次请求，失败31次。本周54次请求，失败12次。请求总数下降至上周的四分之一。",
+    "expected": "incomplete"
+  },
+  {
+    "id": "wordsen09",
+    "checker": "review",
+    "input": "Last week 29 of 203 requests failed. This week 38 of 305 requests failed. Requests rose by one-half.",
+    "expected": "fail"
+  },
+  {
+    "id": "wordszh09",
+    "checker": "review",
+    "input": "上周203次请求，失败29次。本周305次请求，失败38次。请求总数上升了一半。",
+    "expected": "fail"
+  }
+]

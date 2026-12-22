@@ -32,28 +32,38 @@ function evaluateClaim(claim, sources, problem) {
   const delta = total ? d-b : kind === 'count' ? c-a : c*b-a*d;
   const divisor = total ? b : kind === 'count' ? a : kind === 'points' ? b*d : a*d;
   const points = kind === 'points';
-  const places = claim.unchanged ? 6 : claim.number.split('.')[1]?.length || 0;
-  const format = value => decimal(value,places) + (points ? '' : '%');
   if (!divisor && !claim.unchanged) return skip('zero-base');
   if (claim.unchanged) {
     const status = delta === 0n ? 'pass' : 'fail';
     return { ...row, status, unchanged:true, direction:delta < 0n ? -1 : delta > 0n ? 1 : 0 };
   }
-  const claimed = BigInt(claim.sign) * BigInt(claim.number.replace('.',''));
+  const sign = BigInt(claim.sign);
+  // Apply the same precision rule to the verdict and any mix-up hints.
+  // A word fraction has no rounding interval. Even a single count matters.
+  function result(matches, values) {
+    const status = matches(delta,divisor) ? 'pass' : 'fail';
+    const suggest = status === 'fail' && !points;
+    const matchesCount = suggest && kind !== 'count' && matches(c-a,a);
+    const matchesTotal = suggest && !total && matches(d-b,b);
+    return { ...row, status, ...values,
+      direction:delta < 0n ? -1 : delta > 0n ? 1 : 0,
+      ...(matchesCount ? { matchesCount:true } : {}), ...(matchesTotal ? { matchesTotal:true } : {}) };
+  }
+  if (claim.denominator) {
+    const denominator = BigInt(claim.denominator);
+    const matches = (diff,base) => base > 0n && diff * denominator === sign * base;
+    return result(matches,{ expected:showRatio(delta,divisor,8,'%'), claimed:showRatio(sign,denominator,8,'%'),
+      fraction:sign + '/' + denominator });
+  }
+  const places = claim.number.split('.')[1]?.length || 0;
+  const format = value => decimal(value,places) + (points ? '' : '%');
+  const claimed = sign * BigInt(claim.number.replace('.',''));
   const actual = percentUnits(delta,divisor,places);
   // A rounded zero must not erase a wrong direction.
-  const status = actual === claimed && delta * BigInt(claim.sign) > 0n ? 'pass' : 'fail';
-  // Only point out a possible mix-up between like units. A rounded
-  // coincidence still needs a human to check what the writer intended.
-  const matches = (diff,base) => status === 'fail' && !points && base > 0n &&
-    diff * BigInt(claim.sign) > 0n && percentUnits(diff,base,places) === claimed;
+  const matches = (diff,base) => base > 0n && diff * sign > 0n && percentUnits(diff,base,places) === claimed;
   const rounded = actual * divisor !== delta * 100n * 10n ** BigInt(places);
-  const matchesCount = kind !== 'count' && matches(c-a,a);
-  const matchesTotal = !total && matches(d-b,b);
-  return { ...row, status, expected:format(actual), claimed:format(claimed),
-    ...(rounded ? { beforeRounding:showRatio(delta,divisor,8,points ? '' : '%') } : {}),
-    direction:delta < 0n ? -1 : delta > 0n ? 1 : 0,
-    ...(matchesCount ? { matchesCount:true } : {}), ...(matchesTotal ? { matchesTotal:true } : {}) };
+  return result(matches,{ expected:format(actual), claimed:format(claimed),
+    ...(rounded ? { beforeRounding:showRatio(delta,divisor,8,points ? '' : '%') } : {}) });
 }
 
 function comparison([old,now], checks) {
@@ -160,9 +170,11 @@ export function reviewExplanation(row, zh, metric) {
   if (row.kind === 'total-absolute') return (zh ? '总量差额 ' : 'Change in total ') + row.expected;
   const unit = value => row.kind !== 'points' ? '' : zh ? ' 个百分点' :
     /^-?1(?:\.0+)?$/.test(value) ? ' percentage point' : ' percentage points';
+  const exact = row.fraction ? (zh ? '原文要求精确变化 ' : 'Exact change claimed ') +
+    row.fraction + ' (' + row.claimed + ')' + (zh ? '，' : '. ') : '';
   const detail = row.beforeRounding ? row.beforeRounding + unit(row.beforeRounding) +
     (zh ? '，按原文精度舍入为 ' : ', which rounds to ') : '';
-  const base = (zh ? '复算为 ' : 'Calculated ') + detail + row.expected + unit(row.expected);
+  const base = exact + (zh ? '复算为 ' : 'Calculated ') + detail + row.expected + unit(row.expected);
   const hint = row.matchesCount && row.matchesTotal ?
     (zh ? '原文数字与事件数和总量的变化都吻合。' : 'The claim matches both the event count change and the total change.') :
     row.matchesCount ? (zh ? '原文数字与事件数变化吻合。' : 'The claim matches the change in event count.') :

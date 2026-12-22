@@ -39,7 +39,10 @@ try {
   assert.equal(audit.broadClaim,'refuted');
   assert.equal(audit.probes.substitution.trials[1].controls[1].classification,'detected');
   run(executable,[...pre,'--audit','--file',join(installed,'docs/audit/controls.json')]);
-  for (const test of ['audit.mjs','audit-page.mjs']) run(process.execPath,[join(installed,'tests',test)]);
+  const trial = JSON.parse(run(executable,[...pre,'--mutate','--json']));
+  assert.deepEqual([trial.before,trial.after,trial.additions.length],[1,5,8]);
+  run(executable,[...pre,'--mutate','--file',join(installed,'docs/audit/holdout.json')]);
+  for (const test of ['audit.mjs','mutate.mjs','audit-page.mjs']) run(process.execPath,[join(installed,'tests',test)]);
   run(process.execPath,[join(installed,'tests/regression.mjs')]);
   run(process.execPath,[join(installed,'tests/adherence.mjs')]);
   run(process.execPath,[join(installed,'tests/paired.mjs')]);
@@ -96,6 +99,7 @@ try {
   assert.equal(report.status, 'pass');
   for (const file of ['docs/admissions/README.md','docs/admissions/draft.md','docs/admissions/revised.md',
     'docs/audit.html','docs/audit/README.md','bin/audit.mjs','tests/audit-oracle.py',
+    'bin/mutate.mjs','docs/audit/mutations.md','tests/mutation-oracle.py',
     'tests/replay-audit.mjs','docs/audit/revisions.json','tests/audit-offline.cjs',
     'docs/review/README.md','docs/review.html','tests/review-oracle.py',
     'docs/cases/raw-coverage.md','tests/replay-raw.mjs','tests/change-oracle.py',

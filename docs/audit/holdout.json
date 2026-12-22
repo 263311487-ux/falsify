@@ -1,0 +1,64 @@
+[
+  {
+    "id": "beech",
+    "checker": "check",
+    "input": "634587122/634587123 = 634587123/634587124",
+    "expected": "fail"
+  },
+  {
+    "id": "pine",
+    "checker": "check",
+    "input": "634587122/634587123 < 634587123/634587124",
+    "expected": "pass"
+  },
+  {
+    "id": "aspen",
+    "checker": "scan",
+    "input": "rate: 27/72 (38%)",
+    "expected": "pass"
+  },
+  {
+    "id": "cedar",
+    "checker": "scan",
+    "input": "rate: 27/72 (37%)",
+    "expected": "fail"
+  },
+  {
+    "id": "linden",
+    "checker": "scan",
+    "input": "rate: 51/300 (17%)",
+    "expected": "fail",
+    "evidence": "rate 68/400"
+  },
+  {
+    "id": "maple",
+    "checker": "scan",
+    "input": "rate: 68/400 (17%)",
+    "expected": "pass",
+    "evidence": "rate 68/400"
+  },
+  {
+    "id": "elm",
+    "checker": "review",
+    "input": "Last week 108 of 450 requests failed. This week 81 of 450 requests failed. The failure rate fell by 6 percentage points.",
+    "expected": "pass"
+  },
+  {
+    "id": "fir",
+    "checker": "review",
+    "input": "Last week 108 of 450 requests failed. This week 81 of 450 requests failed. The failure rate fell by 25 percentage points.",
+    "expected": "fail"
+  },
+  {
+    "id": "birch",
+    "checker": "review",
+    "input": "Last week 285 of 740 requests failed. This week 229 of 740 requests failed. Failures fell by a fifth.",
+    "expected": "fail"
+  },
+  {
+    "id": "willow",
+    "checker": "review",
+    "input": "Last week 285 of 740 requests failed. This week 228 of 740 requests failed. Failures fell by a fifth.",
+    "expected": "pass"
+  }
+]

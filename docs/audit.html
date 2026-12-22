@@ -15,7 +15,9 @@ header{padding-bottom:14px;border-bottom:1px solid var(--rule)}
 .logo{font:bold 24px var(--mono);gap:8px}
 .logo svg{width:29px;height:29px}
 header span,footer,.bar,details,.meta{font-size:14px;color:var(--muted)}
-#lang{margin-left:auto}
+nav{display:flex;margin-left:auto;gap:4px;padding:3px;background:#dce7f5;border-radius:9px}
+nav button{border-color:transparent;background:none;color:var(--muted);min-height:36px}
+nav button[aria-pressed=true]{background:white;color:var(--blue);border-color:var(--rule)}
 button,input{color:inherit;font:inherit;min-height:42px;border:1px solid #abbdd5;border-radius:7px;background:white}
 button{cursor:pointer;color:var(--blue);font-size:14px;font-weight:600;padding:6px 14px}
 button:hover{background:#e3ebff;border-color:#9fb4ef}
@@ -27,6 +29,45 @@ h2{font-size:17px}
 p{text-wrap:pretty}
 .intro{color:var(--muted);margin-bottom:18px}
 article,details{border:1px solid var(--rule);border-radius:12px;background:white}
+.search,.export,.faults,.case-heading,.range{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.search{padding:15px 22px;background:#173363;color:#d7e6ff;font-size:14px;border-radius:11px 11px 0 0}
+#mutation-score{font:600 clamp(28px,3.6vw,40px)/1.25 var(--mono);color:white}
+#mutation-after,#budget-value{color:#95efd9}
+.steps{width:50%;display:block;flex:none;color:inherit}
+.steps label{color:inherit}
+.steps output{font:600 21px var(--mono);margin-left:8px}
+.range{font:14px var(--mono);height:36px}
+.range span{white-space:nowrap;flex:none}
+#budget{flex:1;min-width:0;margin:0;padding:0;accent-color:#48d3aa;cursor:pointer}
+#budget:focus-visible{outline-color:#95efd9}
+.experiment{display:grid;grid-template-columns:53% 47%}
+.faults,.case-heading{min-height:48px;padding:10px 20px 6px;font-size:14px;color:var(--muted)}
+.faults>:last-child{text-align:right}
+#variants{padding-bottom:7px}
+#variants button{position:relative;display:grid;width:100%;min-height:54px;align-items:center;text-align:left;gap:14px;grid-template-columns:1.7fr 1fr 6em;padding:8px 20px;color:var(--ink);border:0;border-radius:0;border-top:1px solid #e4ebf4}
+#variants [aria-pressed=true]{background:#e4eeff;color:#173d9f;box-shadow:inset 4px 0 var(--blue)}
+#variants button:focus-visible{z-index:1;outline-offset:-3px}
+#variants small{text-align:right;font:600 13px/1.4 system-ui,"Microsoft YaHei",sans-serif;color:var(--amber)}
+#variants [data-replay=exposed] small{color:var(--ok)}
+.track{height:4px;background:#dbe3ee;border-radius:2px}
+.track i{display:block;height:100%;background:#ac731e;border-radius:2px;position:relative}
+[data-replay=exposed] .track i{background:#168461}
+[data-replay=exposed] .track i::after{content:"";position:absolute;right:-4px;top:-2px;width:8px;height:8px;background:inherit;border-radius:50%}
+#witness{background:#f5f9ff;border-left:1px solid var(--rule);padding:0 20px 14px;font-size:15px}
+.case-heading{padding-inline:0}
+.case-heading code{font-size:13px}
+#witness h2{font-size:18px}
+#witness-input,#witness-evidence{display:block;font-size:14px}
+#witness-input{margin:9px 0}
+#witness-evidence{color:var(--muted)}
+.decisions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:11px 0;border-block:1px solid var(--rule);margin:12px 0;color:var(--muted);font-size:13px}
+.decisions dd{font:600 17px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+#witness-note{margin-top:9px}
+.export{border-top:1px solid var(--rule);padding:14px 20px;font-size:14px}
+.export code{color:var(--muted);font-size:13px}
+#download-plan{background:var(--blue);color:white;flex:none;border:1px solid var(--blue)}
+#download-plan:hover{background:#173d9f}
+#mutation-error:not(:empty){padding:15px 20px;color:var(--red)}
 .tools{padding:14px 20px 17px;align-items:end}
 label{flex:1;min-width:0;color:var(--muted);font-size:14px;font-weight:600}
 input{display:block;margin-top:5px;padding:6px 10px;width:100%;color:var(--ink);font:600 18px var(--mono)}
@@ -65,12 +106,25 @@ dd{font:600 22px var(--mono);color:var(--ink)}
 #wording{margin-bottom:16px}
 #wording h2,details h2{color:var(--ink);margin-bottom:6px}
 footer{margin-top:18px}
+@media(max-width:840px){
+  .experiment{display:block}
+  #variants button{grid-template-columns:1.4fr 1fr 6em;min-height:46px}
+  #witness{border-left:0;border-top:1px solid var(--rule)}
+}
 @media(max-width:680px){
   body{font-size:15px}
   main{padding-top:10px}
   header{padding-bottom:9px;gap:8px}
   .logo{font-size:21px}
   header span{font-size:12px}
+  header{flex-wrap:wrap}
+  nav{order:1;width:100%}
+  nav button{flex:1}
+  #lang{margin-left:auto}
+  .search,.export{padding:12px;flex-wrap:wrap}
+  .export>div{min-width:0}
+  .faults,#variants button{padding-inline:12px}
+  #witness{padding-inline:12px}
   h1{margin-top:16px}
   .intro{margin-bottom:12px}
   .tools{display:grid;grid-template-columns:1fr 1fr .82fr auto;gap:7px;padding:11px}
@@ -83,6 +137,15 @@ footer{margin-top:18px}
   details{padding-inline:12px}
   #summary{grid-template-columns:repeat(2,minmax(0,1fr))}
   .meta b{margin-left:0}
+}
+@media(max-width:510px){
+  .search{display:block}
+  .search>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:6px;border-bottom:1px solid #506a93;padding-bottom:8px;margin-bottom:8px}
+  #mutation-score{white-space:nowrap;font-size:24px}
+  .steps,#download-plan{width:100%}
+  .range{height:30px}
+  #variants button{grid-template-columns:1fr 6em;gap:6px}
+  .track{display:none}
 }
 @media(max-width:420px){
   header span{display:none}
@@ -103,11 +166,61 @@ footer{margin-top:18px}
       <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M3 3h24v26H3z" fill="#2048bb"/><path d="M9 10h12m-12 6h7m-7 6h5" stroke="white" stroke-width="2.5"/><path d="m16 20 4 4L31 9" stroke="#48d3aa" stroke-width="4"/></svg>
       falsify
     </div>
-    <span data-t="name"></span><button id="lang" lang="en">English</button>
+    <span data-t="name"></span>
+    <nav>
+      <button id="tab-mutations" data-t="mutations" aria-controls="mutations" aria-pressed="true"></button>
+      <button id="tab-counts" data-t="counts" aria-controls="counts" aria-pressed="false"></button>
+    </nav>
+    <button id="lang" lang="en">English</button>
   </header>
+  <noscript>请启用 JavaScript 运行离线实验。 Enable JavaScript to run this offline experiment.</noscript>
+  <section id="mutations" aria-labelledby="tab-mutations">
+    <h1 data-t="mutationTitle">5 个检查器各有一处错，测试能发现几个？</h1>
+    <p class="intro" data-t="mutationIntro"></p>
+    <article>
+      <div class="search">
+        <div>
+          <span data-t="scoreLabel"></span>
+          <div id="mutation-score" aria-live="polite" aria-atomic="true"><span id="mutation-before"></span> → <span id="mutation-after"></span></div>
+        </div>
+        <div class="steps">
+          <label for="budget" data-t="searchLabel"></label><output id="budget-value" for="budget">32</output>
+          <div class="range"><span>0</span><input id="budget" type="range" min="0" max="32" step="1" value="32"><span>32</span></div>
+        </div>
+      </div>
+      <p id="mutation-error" role="alert"></p>
+      <div id="mutation-results" hidden>
+        <div class="experiment">
+          <div>
+            <div class="faults"><strong data-t="faults"></strong><span data-t="found"></span></div>
+            <div id="variants"></div>
+          </div>
+          <section id="witness" aria-live="polite" aria-atomic="true">
+            <div class="case-heading"><strong data-t="sample"></strong><code id="probe"></code></div>
+            <h2 id="fault-name"></h2>
+            <div id="witness-data">
+              <code id="witness-input"></code>
+              <code id="witness-evidence"></code>
+              <dl class="decisions">
+                <div><dt data-t="expected"></dt><dd id="witness-expected"></dd></div>
+                <div><dt data-t="faulty"></dt><dd id="witness-actual"></dd></div>
+                <div><dt data-t="classification"></dt><dd id="witness-class"></dd></div>
+              </dl>
+            </div>
+            <p id="witness-note"></p>
+          </section>
+        </div>
+        <div class="export">
+          <div><strong id="plan-size"></strong><br><code>node bin/falsify-skill.mjs --mutate --steps 0 --file falsify-audit.json</code></div>
+          <button id="download-plan" data-t="download"></button>
+        </div>
+      </div>
+    </article>
+    <div class="bar"><span data-t="mutationLimit"></span><span data-t="local"></span></div>
+  </section>
+  <section id="counts" aria-labelledby="tab-counts" hidden>
   <h1 data-t="title">百分比算对了，样本量就对吗？</h1>
   <p class="intro" data-t="intro"></p>
-  <noscript>请启用 JavaScript 运行离线实验。 Enable JavaScript to run this offline experiment.</noscript>
   <article>
     <div class="tools">
       <label><span data-t="events"></span><input id="events" inputmode="numeric" autocomplete="off" aria-describedby="error" value="8"></label>
@@ -131,6 +244,7 @@ footer{margin-top:18px}
     </div>
   </article>
   <div class="bar"><span data-t="limit"></span><span data-t="local"></span></div>
+  </section>
   <details id="audit">
     <summary data-t="show"></summary>
     <p id="scope"></p>
@@ -1038,10 +1152,15 @@ const moreOrLess = new RegExp('^(?:we had |there were |that is )?(?:' + integerT
   ' (more|fewer) (refunded orders?|refunds?|failed requests?|failures?|registrations?|sign[ -]?ups?|orders?|requests?|visitors?)' +
   '(?: (' + enPeriods + '))?(?: than (' + enPeriods + '))?$');
 
-const zhChange = new RegExp('^(?:环比)?(下降|降低|减少|下滑|下跌|增长|上升|增加|提高|上涨|提升|跌|降|涨|高|低|多|少)(?:了)?' +
-  amountToken + '(％|%|个百分点|笔|单|人|次|个|位|名|条)$');
-const enChange = new RegExp('^(fell|dropped|declined|decreased|slipped|went down|was down|were down|down|rose|grew|increased|climbed|went up|was up|were up|up)' +
-  ' (?:by )?' + amountToken + ' *(%|percent|percentage points?)$');
+const zhChangeVerb = '^(?:环比)?(下降|降低|减少|下滑|下跌|增长|上升|增加|提高|上涨|提升|跌|降|涨|高|低|多|少)(?:了)?';
+const enChangeVerb = '^(fell|dropped|declined|decreased|slipped|went down|was down|were down|down|rose|grew|increased|climbed|went up|was up|were up|up) ';
+const zhChange = new RegExp(zhChangeVerb + amountToken + '(％|%|个百分点|笔|单|人|次|个|位|名|条)$');
+const enChange = new RegExp(enChangeVerb + '(?:by )?' + amountToken + ' *(%|percent|percentage points?)$');
+// Match a complete relative change. "To a fifth" is a level and "half a
+// percentage point" belongs to the existing point-difference grammar.
+const zhFraction = new RegExp(zhChangeVerb + '(五分之一|四分之一|一半)$');
+const enFraction = new RegExp(enChangeVerb + 'by ((?:a |one[ -])(?:fifth|quarter)|(?:one[ -])?half)$');
+const denominators = { fifth:5, quarter:4, half:2, 五分之一:5, 四分之一:4, 一半:2 };
 const byUnits = new RegExp('^(fell|dropped|declined|decreased|went down|rose|grew|increased|climbed|went up) by ' + integerToken + '$');
 const bothPeriods = /^(?:was|were|remained|stayed) (?:exactly )?(?:the same|unchanged) (?:in )?both (weeks|months|days)$/;
 const higherLower = new RegExp('^(?:was|were|is|are) ' + amountToken + ' *(%|percent|percentage points?) (higher|lower)$');
@@ -1118,6 +1237,12 @@ function readClaim(quote) {
     if (puts) continue;
     const relative = relativeOnly || tail.startsWith('相对');
     if (relative) tail = tail.replace(/^相对/,'');
+    const fraction = zhFraction.exec(tail) || (body[label.length] === ' ' && body.endsWith(' ' + tail) && enFraction.exec(tail));
+    if (fraction) {
+      const [,word,phrase] = fraction;
+      const denominator = denominators[phrase.split(/[ -]/).pop()];
+      return { ...info, denominator, sign:direction.test(word) ? -1 : 1 };
+    }
     if (kind === 'count') tail = tail.replace(/ by count$/,'');
     const both = bothPeriods.exec(tail);
     if (both && !baseline && !relative) {
@@ -1500,28 +1625,38 @@ function evaluateClaim(claim, sources, problem) {
   const delta = total ? d-b : kind === 'count' ? c-a : c*b-a*d;
   const divisor = total ? b : kind === 'count' ? a : kind === 'points' ? b*d : a*d;
   const points = kind === 'points';
-  const places = claim.unchanged ? 6 : claim.number.split('.')[1]?.length || 0;
-  const format = value => decimal(value,places) + (points ? '' : '%');
   if (!divisor && !claim.unchanged) return skip('zero-base');
   if (claim.unchanged) {
     const status = delta === 0n ? 'pass' : 'fail';
     return { ...row, status, unchanged:true, direction:delta < 0n ? -1 : delta > 0n ? 1 : 0 };
   }
-  const claimed = BigInt(claim.sign) * BigInt(claim.number.replace('.',''));
+  const sign = BigInt(claim.sign);
+  // Apply the same precision rule to the verdict and any mix-up hints.
+  // A word fraction has no rounding interval. Even a single count matters.
+  function result(matches, values) {
+    const status = matches(delta,divisor) ? 'pass' : 'fail';
+    const suggest = status === 'fail' && !points;
+    const matchesCount = suggest && kind !== 'count' && matches(c-a,a);
+    const matchesTotal = suggest && !total && matches(d-b,b);
+    return { ...row, status, ...values,
+      direction:delta < 0n ? -1 : delta > 0n ? 1 : 0,
+      ...(matchesCount ? { matchesCount:true } : {}), ...(matchesTotal ? { matchesTotal:true } : {}) };
+  }
+  if (claim.denominator) {
+    const denominator = BigInt(claim.denominator);
+    const matches = (diff,base) => base > 0n && diff * denominator === sign * base;
+    return result(matches,{ expected:showRatio(delta,divisor,8,'%'), claimed:showRatio(sign,denominator,8,'%'),
+      fraction:sign + '/' + denominator });
+  }
+  const places = claim.number.split('.')[1]?.length || 0;
+  const format = value => decimal(value,places) + (points ? '' : '%');
+  const claimed = sign * BigInt(claim.number.replace('.',''));
   const actual = percentUnits(delta,divisor,places);
   // A rounded zero must not erase a wrong direction.
-  const status = actual === claimed && delta * BigInt(claim.sign) > 0n ? 'pass' : 'fail';
-  // Only point out a possible mix-up between like units. A rounded
-  // coincidence still needs a human to check what the writer intended.
-  const matches = (diff,base) => status === 'fail' && !points && base > 0n &&
-    diff * BigInt(claim.sign) > 0n && percentUnits(diff,base,places) === claimed;
+  const matches = (diff,base) => base > 0n && diff * sign > 0n && percentUnits(diff,base,places) === claimed;
   const rounded = actual * divisor !== delta * 100n * 10n ** BigInt(places);
-  const matchesCount = kind !== 'count' && matches(c-a,a);
-  const matchesTotal = !total && matches(d-b,b);
-  return { ...row, status, expected:format(actual), claimed:format(claimed),
-    ...(rounded ? { beforeRounding:showRatio(delta,divisor,8,points ? '' : '%') } : {}),
-    direction:delta < 0n ? -1 : delta > 0n ? 1 : 0,
-    ...(matchesCount ? { matchesCount:true } : {}), ...(matchesTotal ? { matchesTotal:true } : {}) };
+  return result(matches,{ expected:format(actual), claimed:format(claimed),
+    ...(rounded ? { beforeRounding:showRatio(delta,divisor,8,points ? '' : '%') } : {}) });
 }
 
 function comparison([old,now], checks) {
@@ -1795,9 +1930,206 @@ function runAudit(custom) {
     limitations:[
       'The controls cover selected generated inputs and the stated decision rules only.',
       'A separate file can repeat the same mistake. Check the origin of the counts.',
-      'New wording, hidden causes and errors outside the tested families remain open.',
+      'Other wording, hidden causes and errors outside the tested families remain open.',
       'Both sets of counts use the same template. Independent validation remains open.',
     ] };
+}
+
+// A controlled fault changes one decision rule. These variants run in memory.
+// No source rewriting, operator-supplied code or answer labels reach a target.
+
+const decision = ok => {
+  const status = ok ? 'pass' : 'fail';
+  return {status,results:[{status}]};
+};
+function floatCompare(input,evidence,exercise) {
+  const report = checkReport(input,undefined,evidence);
+  const row = report.results[0];
+  if (report.results.length !== 1 || !row.formula || row.evidence?.match === false) return report;
+  exercise();
+  const [a,op,b] = row.formula.split(' ');
+  const ratio = value => {
+    const [n,d] = value.split('/').map(Number);
+    return n/d;
+  };
+  const x = ratio(a), y = ratio(b);
+  return decision({'=':x === y,'<':x < y,'>':x > y,'≤':x <= y,'≥':x >= y}[op]);
+}
+function roundDown(input,evidence,exercise) {
+  const report = scanReport(input,undefined,evidence);
+  if (report.results.length !== 1 || !report.results[0].formula ||
+      report.results[0].evidence?.match === false) return report;
+  const {formula,percent} = report.results[0];
+  const [n,d] = formula.split(' ')[0].split('/').map(BigInt);
+  const digits = percent.slice(0,-1);
+  const scaled = n*100n*10n**BigInt(digits.split('.')[1]?.length || 0);
+  if (2n*(scaled%d) !== d) return report;
+  exercise();
+  return decision(scaled/d === BigInt(digits.replace('.','')));
+}
+// Only vary the unit of a recognized, decisive claim. Editing unknown prose
+// could accidentally turn unsupported text into a parseable claim.
+function changeUnit(input,points,exercise) {
+  const original = reviewReport(input);
+  if (original.status === 'incomplete' || original.checks.length !== 1) return original;
+  const [row] = original.checks;
+  if (points ? row.kind !== 'points' : !['1/5','-1/5'].includes(row.fraction)) return original;
+  const altered = points ?
+    row.quote.replace(/percentage\s+points?\b/i,'percent').replace(/个\s*百\s*分\s*点/,'%') :
+    row.quote.replace(/\b(?:a\s+|one(?:\s+|-))fifth\b/i,'20%').replace(/五\s*分\s*之\s*一/,'20%');
+  if (altered === row.quote) return original;
+  exercise();
+  return reviewReport(input.slice(0,row.start)+altered+input.slice(row.end));
+}
+const variants = [
+  {id:'float', checker:'check', label:'Compare ratios using binary floating point', run:floatCompare},
+  {id:'ties', checker:'scan', label:'Round exact ties down', run:roundDown},
+  {id:'source', checker:'scan', label:'Ignore the supplied counts', run:(input,evidence,exercise) => {
+    if (evidence !== undefined) exercise();
+    return scanReport(input);
+  }},
+  {id:'points', checker:'review', label:'Treat percentage points as percent',
+    run:(input,evidence,exercise) => changeUnit(input,true,exercise)},
+  {id:'fifth', checker:'review', label:'Accept a rounded 20% as an exact fifth',
+    run:(input,evidence,exercise) => changeUnit(input,false,exercise)},
+];
+
+// Construct one true and one false claim per step. Compute expectations
+// independently of the checkers. Each step tests two claims for one fault.
+function examples(id,i) {
+  if (id === 'float') {
+    // (k-1)(k+1) = k²-1 < k², even when binary division hides the difference.
+    const k = 2**i, left = (k-1)+'/'+k, right = k+'/'+(k+1);
+    return [left+' < '+right,left+' = '+right];
+  }
+  if (id === 'ties') {
+    const d = 2*i;
+    const nearest = Math.floor((100+i)/d);
+    const show = p => '1/'+d+' = '+p+'%';
+    return [show(nearest),show(nearest-1)];
+  }
+  if (id === 'source') {
+    const show = k => 'sample: '+k*i+'/'+(100*k)+' ('+i+'%)';
+    return [show(1),show(2),'sample '+i+'/100'];
+  }
+  if (id === 'points') {
+    // Integer percentages hide small differences. Vary the base until they separate.
+    const count = 102-2*i;
+    const before = count+' of 100 requests failed. This week '+(count-1)+' of 100 requests failed. ';
+    const prefix = 'Last week '+before+'The failure rate fell by ';
+    return [prefix+'1 percentage point.',prefix+'2 percentage points.'];
+  }
+  if (id !== 'fifth') throw Error('Unknown variant');
+  const show = offset => 'Last week '+(5*i+offset)+' of 200 requests failed. This week '+
+    (4*i+offset)+' of 200 requests failed. Failures fell by a fifth.';
+  return [show(0),show(1)];
+}
+
+function candidatePair(id,i) {
+  const variant = variants.find(v => v.id === id);
+  if (!variant || !Number.isInteger(i) || i < 1 || i > 32) throw Error('Invalid search step');
+  const [yes,no,evidence] = examples(id,i);
+  return [yes,no].map((input,index) => ({
+    id:'probe-'+id+'-'+i+'-'+index, checker:variant.checker,input,
+    ...(evidence === undefined ? {} : {evidence}), expected:index ? 'fail' : 'pass',
+  }));
+}
+
+const mistake = row => ['missed','falseAlarm','overreach'].includes(row.classification);
+const known = row => ['accepted','detected','abstained'].includes(row.classification);
+const identity = row => JSON.stringify([row.checker,row.input,row.evidence]);
+// Export only the plan, keeping the expected labels separate from observations.
+function planRows(controls) {
+  return controls.map(({actual,classification,reason,...row}) => row);
+}
+
+function mutationPlan(study) {
+  return [...planRows(study.baseline.controls),...study.additions];
+}
+
+function challenge(group,variant) {
+  let exercised = 0;
+  const result = evaluateControls(group,{[variant.checker]:(input,evidence) =>
+    variant.run(input,evidence,() => { exercised++; })});
+  const first = result.controls.find(mistake);
+  const status = first ? 'exposed' : result.status !== 'pass' ? 'inconclusive' :
+    exercised ? 'survived' : 'untested';
+  return {status,first,exercised};
+}
+
+// Include the unmodified checker as a control. Never credit a variant's crash,
+// abstention, or a disagreement with an unverified label as a detection.
+function mutationStudy(plan = auditPlan(),budget = 32) {
+  if (!Number.isInteger(budget) || budget < 0 || budget > 32)
+    throw Error('Use a search budget from 0 to 32 steps per surviving variant.');
+  const baseline = evaluateControls(plan);
+  if (plan.some(r => r.checker === 'recorded'))
+    throw Error('Mutation testing requires local checkers. Use --audit for recorded outcomes.');
+  if (baseline.status !== 'pass') return {mode:'mutate',status:baseline.status,budget,baseline,
+    reason:'baseline',variants:[],additions:[]};
+  const additions = [], ids = new Set(plan.map(r => r.id)), inputs = new Set(plan.map(identity));
+  const results = [];
+  for (const variant of variants) {
+    const {id,label,checker} = variant;
+    const group = plan.filter(row => row.checker === checker);
+    if (!group.length) continue;
+    const before = challenge(group,variant);
+    const result = {id,label,checker,before:before.status,initialExercises:before.exercised,steps:0,after:before.status};
+    results.push(result);
+    if (before.first) {
+      result.witness = before.first;
+      continue;
+    }
+    for (let i=1; i<=budget; i++) {
+      const pair = candidatePair(id,i);
+      const real = evaluateControls(pair);
+      result.steps++;
+      if (real.status !== 'pass') {
+        result.after = 'baseline';
+        result.problem = real.controls.find(row => !known(row));
+        break;
+      }
+      const trial = challenge(pair,variant);
+      if (trial.status === 'inconclusive') result.after = 'inconclusive';
+      if (!trial.first) continue;
+      const fresh = pair.filter(row => !inputs.has(identity(row)));
+      for (const row of fresh) {
+        let suffix = 1;
+        const base = row.id;
+        while (ids.has(row.id)) row.id = base+'-'+suffix++;
+      }
+      const proposed = [...plan,...additions,...fresh];
+      if (proposed.length > 100 || new TextEncoder().encode(JSON.stringify(proposed)+'\n').length > 65536) {
+        result.after = 'capacity';
+        result.witness = trial.first;
+        break;
+      }
+      for (const row of fresh) {
+        ids.add(row.id);
+        inputs.add(identity(row));
+        additions.push(row);
+      }
+      result.after = 'exposed';
+      result.witness = trial.first;
+      break;
+    }
+  }
+  const augmented = [...plan,...additions];
+  const replay = evaluateControls(augmented);
+  for (const variant of variants) {
+    const row = results.find(r=>r.id === variant.id);
+    if (!row) continue;
+    const final = challenge(augmented.filter(r=>r.checker === variant.checker),variant);
+    row.replay = final.status;
+    row.replayExercises = final.exercised;
+    if (final.first) row.witness = final.first;
+  }
+  const exposed = phase => results.filter(r => r[phase] === 'exposed').length;
+  const observed = results.filter(r=>r.problem);
+  const status = replay.status === 'fail' || observed.some(r => mistake(r.problem)) ? 'fail' :
+    observed.length || replay.status !== 'pass' || exposed('replay') !== results.length ? 'incomplete' : 'pass';
+  return {mode:'mutate',status,budget,baseline,variants:results,additions,
+    before:exposed('before'),after:exposed('replay'),replay:replay.summary};
 }
 // END AUDIT
 
@@ -1807,6 +2139,25 @@ function runAudit(custom) {
   const messages = {
     zh: {
       name:'检验能力实验', title:'百分比算对了，样本量就对吗？',
+      mutations:'寻找盲区', counts:'替换计数',
+      mutationTitle:'5 个检查器各有一处错，测试能发现几个？',
+      mutationIntro:'先跑内置对照，再为漏网的错误寻找反例。拖动滑块限制搜索步数，每步试一对真假样本。设为 0 只跑原有对照。',
+      scoreLabel:'检出数 · 原有 → 补测后', searchLabel:'每项最多搜索几步',
+      faults:'故意引入的错误 · 点选查看', found:'首次检出', sample:'反例', faulty:'错误版判断',
+      float:'用浮点数比较分数', ties:'遇到半数就舍去', source:'忽略原始计数',
+      points:'混淆百分点和百分比', fifth:'把近似值当成五分之一',
+      explanations:{
+        float:'交叉相乘后，左边比右边恰好小 1。浮点除法却把两个分数舍入成同一个数，导致正确的不等式被拒绝。',
+        ties:'1/8 等于 12.5%。按四舍五入保留整数应写成 13%，错误版却把 12.5% 舍为 12%。',
+        source:'2/200 和 1/100 都是 1%。错误版只验算比例，忽略了原始记录中的计数。',
+        points:'从 66% 到 65% 下降了 1 个百分点。相对降幅是 1/66，约为 1.52%。错误版混淆了两种说法。',
+        fifth:'少了 8 次，降幅为 8/41，约 19.51%。四舍五入可以写成 20%，但精确的五分之一要求 8 × 5 等于 41。'
+      },
+      existing:'原有对照', step:n=>'第 '+n+' 步', survived:'尚未检出', untested:'未覆盖', inconclusive:'未判定',
+      pending:n=>n===0 ? '原有对照没有检出这个错误。拖动滑块开始搜索。' : '已试 '+n+' 步，尚未找到能让这个检查器误判的样本。提高上限后再试。',
+      planSize:(a,b)=>'完整计划 · 原有 '+a+' 条 + 新增 '+b+' 条，共 '+(a+b)+' 条',
+      download:'导出计划 JSON', baselineError:'原版检查器未通过内置对照，请展开下方记录核查。',
+      mutationLimit:'这组人工样本只检验了 5 种已知错误，仍需用独立样本复测。',
       intro:'给同一次观测写两份报告。一份照实记录，另一份将事件数和总数同时放大。falsify 能看出哪份有错吗？',
       events:'事件数', total:'总数', factor:'倍数', reset:'恢复示例',
       original:'正确对照', changed:'错误样本', same:'比例相同',
@@ -1822,7 +2173,7 @@ function runAudit(custom) {
       show:'查看内置对照实验与逐条结果', log:'对照实验记录',
       scope:n=>'以下 '+n+' 条对照在运行前已设定预期，涵盖算式、计数和推理。下表只汇总固定对照，额外挑战单独列出。',
       shortcut:(d,n)=>'再检验这套题。一个只看关键词、不做算术的程序，在最初 '+d.firstSize+' 条上的结果为“'+t(d.initial)+'”。在全部 '+n+' 条上为“'+t(d.current)+'”，漏掉 '+d.missed+' 条错误，误报 '+d.falseAlarm+' 条正确样本。',
-      extra:'额外挑战 · 换个说法', words:'把“下降 20%”改成“下降五分之一”。这里下降的是失败次数，失败率没变。未判定表示没有得出结论。',
+      extra:'额外挑战 · 换个说法', words:'失败次数从 10 次降到 8 次，失败率仍是 10%。无论声称失败率下降了“20%”还是“五分之一”，当前检查器都能检出错误。',
       input:'输入', expected:'预期', actual:'实际', classification:'分类',
       note:'这些实验衡量检验方法在给定样本上的表现，无法据此推算一个主张为真的概率。',
       badTotal:'总数须为 1 到 1,000,000 的整数。', badEvents:'事件数须为 0 到总数之间的整数。',
@@ -1830,6 +2181,25 @@ function runAudit(custom) {
     },
     en: {
       name:'Checker audit', title:'Right rate, wrong sample size?',
+      mutations:'Find blind spots', counts:'Swap counts',
+      mutationTitle:'Five faulty checkers. How many can the tests catch?',
+      mutationIntro:'Start with the built-in tests, then search for missed faults. Drag to limit the steps per fault. Each step tries one true and one false claim. Set 0 for the original tests alone.',
+      scoreLabel:'Faults caught · Before → After', searchLabel:'Max steps per fault',
+      faults:'Choose a fault', found:'First caught', sample:'Counterexample', faulty:'Faulty checker',
+      float:'Use floating-point division', ties:'Round exact ties down', source:'Ignore the source counts',
+      points:'Read points as percent', fifth:'Treat a rounded 20% as a fifth',
+      explanations:{
+        float:'Cross-multiply and the left side is smaller by exactly 1. Floating-point division rounds both fractions to the same number and rejects the true inequality.',
+        ties:'1/8 is 12.5%. Rounding half up gives 13%. The faulty checker rounds down to 12%.',
+        source:'Both 2/200 and 1/100 give 1%. The faulty checker accepts the percentage without checking the counts against the record.',
+        points:'The change from 66% to 65% is one percentage point. The relative drop is 1/66, about 1.52%. The faulty checker confuses the two.',
+        fifth:'The drop is 8/41, about 19.51%. That rounds to 20%. An exact fifth would require 8 × 5 to equal 41.'
+      },
+      existing:'Original', step:n=>'Step '+n, survived:'Undetected', untested:'Untested', inconclusive:'Inconclusive',
+      pending:n=>n===0 ? 'The original tests missed this fault. Move the slider to start searching.' : 'No wrong decision in '+n+(n===1 ? ' step.' : ' steps.')+' Raise the limit to search further.',
+      planSize:(a,b)=>'Full plan · '+a+' original + '+b+' new = '+(a+b)+' controls',
+      download:'Export plan JSON', baselineError:'The original checkers did not pass the built-in tests. Inspect the log below.',
+      mutationLimit:'These synthetic tests cover five selected faults. Retest on independent examples.',
       intro:'Scale up both counts for the same observation. Can falsify spot the swap?',
       events:'Events', total:'Total', factor:'Factor', reset:'Reset example',
       original:'Control', changed:'Altered', same:'Same rate',
@@ -1845,7 +2215,7 @@ function runAudit(custom) {
       show:'Inspect the built-in controls and outcomes', log:'Control log',
       scope:n=>'These '+n+' controls test arithmetic, counts and reasoning against expectations set before the run. The totals exclude the separate challenges.',
       shortcut:(d,n)=>'Testing the controls themselves. A keyword-only program did no arithmetic. On the first '+d.firstSize+' controls it scored “'+t(d.initial)+'”. On all '+n+' it scored “'+t(d.current)+'”, with '+d.missed+' misses and '+d.falseAlarm+' false alarms.',
-      extra:'Extra challenge · Different wording', words:'Replace “20%” with “a fifth”. The number of failures fell while the failure rate stayed flat. An unresolved result leaves the claim open.',
+      extra:'Extra challenge · Different wording', words:'Failures fell from 10 to 8, but the rate stayed at 10%. The current checker catches the false rate claim with both “20%” and “a fifth”.',
       input:'Input', expected:'Expected', actual:'Observed', classification:'Classification',
       note:'These trials measure how a method handled the supplied examples. They cannot estimate the probability that a claim is true.',
       badTotal:'Enter a whole total from 1 to 1,000,000.', badEvents:'Enter a whole event count between 0 and the total.',
@@ -1859,6 +2229,83 @@ function runAudit(custom) {
     if (text !== undefined) node.textContent = text;
     return node;
   }
+  for (const page of ['mutations','counts']) {
+    byId('tab-'+page).addEventListener('click',() => {
+      for (const name of ['mutations','counts']) {
+        byId(name).hidden = name !== page;
+        byId('tab-'+name).setAttribute('aria-pressed',String(name === page));
+      }
+    });
+  }
+  let study, selected = 'fifth';
+  const budget = byId('budget');
+  function inspectFault(variant) {
+    selected = variant.id;
+    for (const row of byId('variants').children) {
+      row.setAttribute('aria-pressed',String(row.dataset.variant === selected));
+    }
+    const witness = variant.witness;
+    byId('witness').dataset.variant = selected;
+    byId('fault-name').textContent = t(selected);
+    byId('probe').textContent = variant.checker+(witness ? ' · '+witness.id : '');
+    byId('witness-data').hidden = !witness;
+    byId('witness-input').textContent = witness?.input || '';
+    byId('witness-evidence').textContent = witness?.evidence ? t('reference')+witness.evidence : '';
+    byId('witness-expected').textContent = witness ? t(witness.expected) : '';
+    byId('witness-actual').textContent = witness ? t(witness.actual) : '';
+    byId('witness-class').dataset.classification = witness?.classification || '';
+    byId('witness-class').textContent = witness ? t(witness.classification) : '';
+    byId('witness-note').textContent = witness ? t('explanations')[selected] : t('pending')(variant.steps);
+  }
+  function faultRow(variant) {
+    const button = element('button');
+    button.dataset.variant = variant.id;
+    button.dataset.replay = variant.replay;
+    button.dataset.steps = variant.steps;
+    button.setAttribute('aria-controls','witness');
+    const track = element('span');
+    track.className = 'track';
+    track.setAttribute('aria-hidden','true');
+    const marker = element('i');
+    marker.style.width = (100*variant.steps/Number(budget.max))+'%';
+    track.append(marker);
+    const status = variant.replay === 'exposed' ?
+      (variant.steps ? t('step')(variant.steps) : t('existing')) : t(variant.replay);
+    button.append(element('span',t(variant.id)),track,element('small',status));
+    button.addEventListener('click',() => inspectFault(variant));
+    return button;
+  }
+  function runSearch() {
+    byId('budget-value').value = budget.value;
+    byId('mutation-error').textContent = '';
+    byId('mutation-results').hidden = true;
+    byId('mutation-before').textContent = byId('mutation-after').textContent = '–';
+    try {
+      study = mutationStudy(undefined,Number(budget.value));
+      if (study.reason || study.variants.some(v => v.problem)) {
+        byId('mutation-error').textContent = t('baselineError');
+        return;
+      }
+      const {before,after,variants,baseline,additions} = study;
+      byId('mutation-before').textContent = before+'/'+variants.length;
+      byId('mutation-after').textContent = after+'/'+variants.length;
+      byId('variants').replaceChildren(...variants.map(faultRow));
+      inspectFault(variants.find(variant => variant.id === selected) || variants[0]);
+      byId('plan-size').textContent = t('planSize')(baseline.controls.length,additions.length);
+      byId('mutation-results').hidden = false;
+    } catch {
+      byId('mutation-error').textContent = t('error');
+    }
+  }
+  budget.addEventListener('input',runSearch);
+  byId('download-plan').addEventListener('click',() => {
+    const json = JSON.stringify(mutationPlan(study),null,2)+'\n';
+    const link = element('a');
+    link.download = 'falsify-audit.json';
+    link.href = URL.createObjectURL(new Blob([json],{type:'application/json'}));
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href),10000);
+  });
   function showTrial(trial) {
     const tr = element('tr');
     tr.dataset.method = trial.id;
@@ -1958,6 +2405,7 @@ function runAudit(custom) {
     byId('lang').lang = lang === 'zh' ? 'en' : 'zh-CN';
     byId('lang').textContent = lang === 'zh' ? 'English' : '中文';
     for (const node of document.querySelectorAll('[data-t]')) node.textContent = t(node.dataset.t);
+    runSearch();
     showChallenge();
     showControls();
   }

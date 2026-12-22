@@ -40,6 +40,16 @@ Pass a quoted argument, a local UTF-8 file or stdin. Limit input to 65,536 bytes
 
 In the [requests example](requests.txt), requests fell 50% while failures fell 25%. Because the total shrank faster, the failure rate **rose from 2% to 3%**. That is an increase of 1 percentage point, or 50% relative to the earlier rate.
 
+### Fractions in words
+
+> Last week 10 of 100 requests failed. This week 8 of 80 requests failed. The failure rate fell by a fifth.
+
+The last sentence fails. The failure rate stayed at 10%. Both “Failures fell by a fifth” and “Requests fell by a fifth” pass.
+
+Use “fell by” or “rose by” with **a fifth**, **a quarter** or **half** for an event count, total or rate. The reviewer also accepts “one fifth”, “one quarter” and “one half”, with a space or hyphen. It leaves “fell to a fifth”, “fell by about a fifth” and ranges unchecked.
+
+These fractions require **exact equality**. A drop from 500 to 402 is 19.6%. “Fell by 20%” passes at whole-percent precision. “Fell by a fifth” fails. For a checked fraction, the JSON field `fraction` gives the signed ratio (for example, `-1/5`) and `claimed` gives its percentage. The calculated `expected` value displays up to eight decimal places. Rounding the display cannot change the verdict.
+
 These are examples of the supported wording. The [extractor](../../bin/review-extract.mjs) uses explicit patterns. It can miss paraphrases, reports with multiple subjects, missing repeated nouns, qualifications and comparisons spread across several sentences. It cannot check a count against a ledger, verify that the populations are comparable, assess statistical significance or prove causality. Some inference words trigger a reminder to check evidence. Other unsupported text can make the entire comparison ambiguous. A pass concerns only arithmetic under the reading shown. Inspect the highlighted text before accepting it.
 
 Use [`--scan`](../scan.md) to check percentages against separate counts or individual records. Use [`--change`](../finance/README.md) to test a single pair of values. This reviewer does not take `--lean` or `--evidence`. The skill, MCP configuration and existing commands do not need to change.
@@ -100,6 +110,12 @@ node bin/falsify-skill.mjs --review --json --file docs/review/signups.txt
 ```
 
 第一条会同时发现数字不符和推断缺证据，返回 2。第二条吻合，返回 0。第三条发现注册率从 4% 变为 6%，增加 **2 个百分点**，相对增长 **50%**，返回 1。
+
+> 上周 100 次请求，失败 10 次。本周 80 次请求，失败 8 次。失败率下降了五分之一。
+
+最后一句会判为不符。两期失败率都是 10%，下降五分之一的是失败次数和请求量。事件数、总量和比率都可以写成“下降了”或“上升了”加**五分之一、四分之一、一半**。“降到五分之一”“下降了约五分之一”和区间说法保留为未核验。
+
+文字分数要求精确相等。比如从 500 降到 402，实际下降 19.6%，写成“下降了 20%”按整数精度核对会通过，写成“下降了五分之一”就会判为不符。核验结果中的 `fraction` 记录带方向的分数（例如 `-1/5`），`claimed` 是对应的百分比。`expected` 最多显示八位小数，显示精度不影响分数判定。
 
 - 每次核对一组订单与退款、请求与失败、访客与注册。写明昨天和今天、上周和本周，或上月和本月的总数与事件数。建议两期都写出指标名称。只认出一期时也能查看计数。少数紧邻的省略句会承接前文指标，页面会提醒核对。收到订单和完成订单等明确冲突的口径会阻止比较。计数用不超过 30 位的非负整数，比例声明最多六位小数。支持 UTF-8 文件、标准输入和引号内的文字，最多 65,536 字节、100 个分句，每段匹配最多 512 个 UTF-16 码元。
 - 依据未舍入的计数比较总量、事件数、比率和百分点。例如[请求示例](requests.txt)中，请求量减少 50%，失败次数减少 25%，失败率从 2% 增至 3%，上升 1 个百分点，相对增长 50%。方向单独判断，最后按声明精度舍入，遇到一半向远离零的方向取整。基期为零时相对变化无法定义。需要舍入时额外显示最多八位小数，`≈` 表示近似。原文位置、判定和未核验原因见 `sources` 与 `checks`。含任何未核验项时，整份报告返回 2，请同时查看 `summary.failed`。

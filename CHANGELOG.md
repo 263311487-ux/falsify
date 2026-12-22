@@ -7,7 +7,13 @@
 - **README / 元数据 / 落地页等用户可见面的实质更新算 bump（patch）**——用户看到的产物变了，就该有版本。
 - 保持时间倒序；`Distribution log` 是按轮次记录的透明档案。
 
-## 0.11.0 (unreleased)
+## 0.12.0 (unreleased)
+
+- Challenge the controls in the [protocol](SKILL.md). Identify a flawed method that might pass them, predict a difference, retain a matched pair and record the limits of the search. Update the [ledger](templates/thinking-ledger.md), case 20 and the rubric.
+- Add [`--mutate`](docs/audit/mutations.md) and a bilingual search in the [offline experiment](docs/audit.html). The original 48 controls expose one of five deliberate faults. Four generated pairs expose the rest. Export the plan and replay with search disabled. Use `--file -` to reject empty pipes.
+- Check [exact fractions in words](docs/review/README.md#fractions-in-words) for selected Chinese and English count, total and rate changes. Publish nine bilingual pairs, ten separate fault tests, historical replay and an independent check of the expected results.
+
+## 0.11.0 (previous preview, unreleased)
 
 - Ask what error a test can detect before relying on its verdict. Update the [protocol](SKILL.md), coach, [evidence ledger](templates/thinking-ledger.md) and evaluation prompts. Preserve failed controls and distinguish replay from a fresh test. The earlier paired pilot replays against its archived 0.10.0 protocol.
 - Add [`--audit`](docs/audit/README.md) and a bilingual [offline experiment](docs/audit.html). Generate 48 controls, challenge the test with a keyword-only checker, vary evidence sources, and score local plans or recorded observations. Keep missed substitutions and unsupported wording visible.

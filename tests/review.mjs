@@ -106,6 +106,70 @@ equal(reviewReport(traffic+'Requests were unchanged.').status,'fail');
 equal(reviewReport(traffic+'Failures rose by 100%.').checks[0].matchesTotal,true);
 equal(reviewReport(traffic+'The failure rate fell by 20%.').checks[0].matchesCount,true);
 equal(reviewReport(traffic+'Orders rose by 100%.').status,'incomplete');
+// Fractions name exact relative changes. Both counts shrink together here.
+const fifth = 'Last week 10 of 100 requests failed. This week 8 of 80 requests failed. ';
+const wordReport = fifth + '\r\nThe failure rate fell by a fifth. Failures fell by one fifth. Requests fell by one-fifth.';
+const words = reviewReport(wordReport);
+deepEqual(outcomes(wordReport),[['rate','fail','0%'],['count','pass','-20%'],['total','pass','-20%']]);
+const incorrect = words.checks[0];
+equal(incorrect.fraction,'-1/5');
+equal(incorrect.claimed,'-20%');
+equal(incorrect.matchesCount,true);
+equal(incorrect.matchesTotal,true);
+equal(incorrect.line,2);
+equal(wordReport.slice(incorrect.start,incorrect.end),'The failure rate fell by a fifth');
+assert.match(renderReview(words,false),/-1\/5 \(-20%\).*Calculated 0%.*equal/);
+for (const [amount,percent,forms,zh] of [
+  [4,20,['a fifth','one fifth','one-fifth'],'五分之一'],
+  [5,25,['a quarter','one quarter','one-quarter'],'四分之一'],
+  [10,50,['half','one half','one-half'],'一半'],
+]) {
+  for (const [sign,verb,change] of [[1,'rose','上升了'],[-1,'fell','下降了']]) {
+    const now = 20 + sign*amount;
+    const facts = 'Last week 20 of 100 visitors registered. This week '+now+' of 100 visitors registered. ';
+    for (const form of forms) {
+      const claim = 'The registration rate '+verb+' by '+form+'.';
+      deepEqual(outcomes(facts+claim),[['rate','pass',sign*percent+'%']],claim);
+      equal(reviewReport(facts+claim.replace(verb,sign > 0 ? 'fell' : 'rose')).status,'fail',claim);
+    }
+    const text = '上周100笔订单，退款20笔。本周100笔订单，退款'+now+'笔。\r\n本周退款率比上周'+change+zh+'。退款量'+change+zh+'。';
+    deepEqual(outcomes(text),[['rate','pass',sign*percent+'%'],['count','pass',sign*percent+'%']],text);
+    const row = reviewReport(text).checks[0];
+    equal(text.slice(row.start,row.end),'本周退款率比上周'+change+zh);
+    equal(row.line,2);
+    equal(reviewReport('上周20笔订单，退款1笔。本周'+now+'笔订单，退款1笔。订单量'+change+zh+'。').status,'pass');
+  }
+}
+const closeFifth = '上周1000次请求，失败500次。本周1000次请求，失败402次。';
+const near = reviewReport(closeFifth+'失败率下降了五分之一。失败率下降了20%。');
+deepEqual(near.checks.map(c=>[c.status,c.expected,c.beforeRounding]),[
+  ['fail','-19.6%',undefined],['pass','-20%','-19.6%'],
+]);
+equal(near.checks[0].matchesCount,undefined);
+assert.match(renderReview(near,true),/五分之一.*-1\/5.*复算为 -19\.6%/);
+const huge = 10n**29n;
+const tinyError = reviewReport('Last week 1 of '+(5n*huge)+' requests failed. This week 1 of '+(4n*huge+1n)+' requests failed. Requests fell by a fifth.');
+equal(tinyError.status,'fail');
+equal(tinyError.checks[0].expected,'≈-20%');
+deepEqual(outcomes('上周100笔订单，退款0笔。本周150笔订单，退款2笔。退款量上升了一半。退款率上升了一半。订单量上升了一半。'),
+  [['count','skipped',undefined],['rate','skipped',undefined],['total','pass','50%']]);
+deepEqual(outcomes(en+'The failure rate rose by half a percentage point.'),[['points','fail','1.0']]);
+for (const claim of [
+  'Failures fell to a fifth.', 'Failures fell a fifth.', 'Failures fell by nearly a fifth.',
+  'Failuresfell by a fifth.', 'Failures fell by a fifth by count.', 'Failures fell by a fifth last week.',
+  'Failures fell by a fifth or more.', 'Failures fell by a fifth to a quarter.',
+  'Failures fell by one fifth percent.', 'Failures fell by a fifth of a request.',
+  'Failures fell by a fifth on mobile.', 'Failures did not fall by a fifth.',
+  'Failures fell by a third.', 'Failures fell by a fifth compared with last month.',
+  'The API request failure rate fell by half.', 'The failure rate fell by half percent.',
+  '失败次数下降到了五分之一。','失败次数约下降了五分之一。','失败次数下降了约五分之一。',
+  '失败次数下降了五分之一到四分之一。','失败次数下降了五分之一倍。','失败率下降了五分之一个百分点。',
+  '失败率下降了一半（仅限移动端）。','失败率并未下降一半。','请求总数下降了四分之一条。',
+]) {
+  const result = reviewReport(fifth+claim);
+  equal(result.status,'incomplete',claim);
+  equal(result.summary.failed+result.summary.passed,0,claim);
+}
 const totals = '上周100笔订单，退款0笔。本周150笔订单，退款3笔。';
 deepEqual(outcomes(totals+'订单总量增长50%。订单数增加50笔。退款率增长10%。'),
   [['total','pass','50%'],['total-absolute','pass','50'],['rate','skipped',undefined]]);

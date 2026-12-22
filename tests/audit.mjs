@@ -16,12 +16,11 @@ assert.equal(report.controls.length,48);
 assert.deepEqual(report.summary,{ detected:21,missed:0,accepted:21,falseAlarm:0,abstained:6,
   overreach:0,unresolved:0,unavailable:0 });
 assert.equal(report.broadClaim,'refuted');
-assert.equal(report.probes.wording.status,'incomplete');
+assert.equal(report.probes.wording.status,'pass');
 const [,digits,words] = report.probes.wording.controls;
 assert.equal(digits.classification,'detected');
 assert.equal(digits.input.replace('20%','a fifth'),words.input);
-assert.equal(words.classification,'unresolved');
-assert.equal(words.reason,'unsupported');
+assert.equal(words.classification,'detected');
 assert.deepEqual(report.controls.filter(c => c.expected === 'incomplete').map(c => c.reason),
   ['inference','inference','inference','zero-denominator','ambiguous','missing-total']);
 for (const event of [0,1,8,99,100]) {

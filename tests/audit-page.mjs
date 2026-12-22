@@ -17,6 +17,7 @@ const engine = [
   code('percent-math'),code('review-extract'),code('finance-review','export function financeExplanation'),
   code('review','const notices'),'return reviewReport; })();',
   code('audit','export function renderAudit'),
+  code('mutate','export function renderMutations'),
 ].join('\n\n');
 assert.doesNotMatch(engine, /<\/script|\b(?:import|export)\s+\{/i);
 const page = read('docs/audit.html');
@@ -29,5 +30,8 @@ if (process.argv[2] === '--print') {
   assert.ok(page.split(start)[1].split(stop)[0] === engine+'\n','Refresh the offline audit with --print');
   const result = runInNewContext(engine+'\nJSON.stringify(runAudit())',{ TextEncoder,TextDecoder },{timeout:5000});
   assert.deepEqual(JSON.parse(result),runAudit());
+  const { mutationStudy } = await import('../bin/mutate.mjs');
+  const study = runInNewContext(engine+'\nJSON.stringify(mutationStudy())',{ TextEncoder,TextDecoder },{timeout:5000});
+  assert.deepEqual(JSON.parse(study),mutationStudy());
   console.log('PASS offline audit and CLI share inputs, code, verdicts and blind spots');
 }

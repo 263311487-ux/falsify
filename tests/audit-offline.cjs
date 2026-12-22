@@ -17,6 +17,50 @@ async function test(browser, width, audit) {
       'Horizontal overflow at width ' + width);
   }
 
+  async function mutations() {
+    const { mutationStudy, mutationPlan } = await import('../bin/mutate.mjs');
+    assert.ok(await page.isVisible('#mutations'));
+    assert.equal(await page.isVisible('#counts'),false);
+    assert.equal(await page.getAttribute('#witness','data-variant'),'fifth');
+    assert.equal(await page.textContent('#mutation-score'),'1/5 → 5/5');
+    for (const limit of [0,4,8,18,27,32]) {
+      await page.locator('#budget').fill(String(limit));
+      const study = mutationStudy(undefined,limit);
+      assert.equal(await page.textContent('#mutation-error'),'');
+      assert.equal(await page.textContent('#mutation-after'),study.after+'/5');
+      assert.equal(await page.textContent('#budget-value'),String(limit));
+      const buttons = page.locator('#variants button');
+      assert.deepEqual(await buttons.evaluateAll(all=>all.map(b=>[b.dataset.variant,b.dataset.replay,Number(b.dataset.steps)])),
+        study.variants.map(v=>[v.id,v.replay,v.steps]));
+      if (limit === 0 || limit === 32) {
+        for (const v of study.variants) {
+          await page.click('[data-variant="'+v.id+'"][aria-controls=witness]');
+          assert.equal(await page.getAttribute('#witness','data-variant'),v.id);
+          assert.equal(await page.textContent('#witness-input'),v.witness?.input || '');
+          assert.equal(await page.getAttribute('#witness-class','data-classification'),v.witness?.classification || '');
+          assert.equal(await page.isVisible('#witness-data'),!!v.witness);
+          if (v.witness?.evidence) assert.ok((await page.textContent('#witness-evidence')).includes(v.witness.evidence));
+          await checkWidth();
+        }
+        const [download] = await Promise.all([page.waitForEvent('download'),page.click('#download-plan')]);
+        assert.equal(download.suggestedFilename(),'falsify-audit.json');
+        const chunks=[];
+        for await (const chunk of await download.createReadStream()) chunks.push(chunk);
+        assert.deepEqual(JSON.parse(Buffer.concat(chunks).toString('utf8')),mutationPlan(study));
+      }
+    }
+    await page.locator('#budget').press('Home');
+    await page.locator('#budget').press('ArrowRight');
+    await page.click('#lang');
+    assert.equal(await page.inputValue('#budget'),'1');
+    assert.equal(await page.textContent('#mutation-after'),'1/5');
+    assert.equal(await page.getAttribute('#witness','data-variant'),'fifth');
+    await checkWidth();
+    await page.click('#lang');
+    await page.click('#tab-counts');
+    assert.ok(await page.isVisible('#counts'));
+  }
+
   async function verify(events, total, factor, percent) {
     const original = events + '/' + total;
     const changed = events * factor + '/' + total * factor;
@@ -65,11 +109,16 @@ async function test(browser, width, audit) {
 
   try {
     await page.goto(pathToFileURL(join(__dirname, '..', 'docs/audit.html')).href);
+    await mutations();
     assert.equal(await page.getAttribute('html', 'lang'), 'zh-CN');
     await verify(8, 100, 2, '8%');
     await page.fill('#events', '13');
     await page.fill('#total', '37');
     await page.fill('#factor', '3');
+    await verify(13, 37, 3, '35.135135%');
+    await page.click('#tab-mutations');
+    assert.equal(await page.inputValue('#budget'),'1');
+    await page.click('#tab-counts');
     await verify(13, 37, 3, '35.135135%');
     await page.click('#audit summary');
     await checkDetails();

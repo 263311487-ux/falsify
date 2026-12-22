@@ -6,7 +6,7 @@ An alarm stays silent. Before treating that as evidence of a safe temperature, r
 
 ## Try the experiment
 
-Open `docs/audit.html` locally and choose **English**. Or run these in the project directory with Node.js 16+.
+Open `docs/audit.html` locally. **English → Find blind spots** runs the [fault search](mutations.md). Choose **Swap counts** for the experiment below. Or run these in the project directory with Node.js 16+.
 
 ```sh
 node bin/falsify-skill.mjs --audit
@@ -40,7 +40,7 @@ The real methods detected 21 errors, accepted 21 valid cases and withheld judgme
 
 A separate agent wrote [12 contrast cases](contrast.json) from format instructions without viewing the code. The same shortcut missed two errors and rejected four valid inputs. The real methods met all 12 expectations. Both sets are public regression cases now. Another shortcut could memorize them.
 
-A further probe keeps the inputs and the false rate claim fixed, changing “20%” to “a fifth”. The first form is detected. The second goes unresolved. Inspect `probes` separately from `summary`. Changing the labels after seeing an answer would invalidate the comparison.
+A further probe keeps the inputs and the false rate claim fixed, changing “20%” to “a fifth”. The 0.11.0 reviewer caught the first form and deferred the second. The current reviewer catches both. [Replay the bilingual cases](mutations.md). Inspect `probes` separately from `summary`. Changing the labels after seeing an answer would invalidate the comparison.
 
 ## Supply a plan
 
@@ -52,7 +52,7 @@ A further probe keeps the inputs and the false rate claim fixed, changing “20%
 ]
 ```
 
-Use a local UTF-8 JSON array of 1–100 objects, up to 65,536 bytes. Pass it via `--file` or pipe the JSON to `--audit`. A file takes priority. Empty stdin without a file selects the built-in plan. In automation check `scope === "custom"` if an upstream command might output nothing. JSON results include the inputs and evidence. Keep sensitive records local.
+Use a local UTF-8 JSON array of 1–100 objects, up to 65,536 bytes. Pass it via `--file` or pipe the JSON to `--audit`. A file takes priority. Empty stdin without a file selects the built-in plan. Use `--file -` in automation to require a nonempty pipe. JSON results include the inputs and evidence. Keep sensitive records local.
 
 | Field | Meaning |
 |---|---|
@@ -102,13 +102,13 @@ python -B tests/audit-oracle.py
 node tests/replay-audit.mjs
 ```
 
-The first three work offline in the unpacked preview. The Python check independently derives 54 labels from exact fractions and counts, and six deferrals from explicit scope rules across the 48 built-in and 12 contrast cases. The last command requires Git history including [affe8f3](https://github.com/263311487-ux/falsify/commit/affe8f3b0a75ae9d4d835e58621f17faf703b22a). It rebuilds the intermediate scanners in memory from [the versioned edits](revisions.json), verifies each SHA-256 and reruns every historical observation. No checkout or working files change.
+The first three work offline in the unpacked preview. The Python check independently derives 54 labels from exact fractions and counts, and six deferrals from explicit scope rules across the 48 built-in and 12 contrast cases. The last command requires Git history including [6f5c922](https://github.com/263311487-ux/falsify/commit/6f5c922c2123f7aea5bb5dccf928ee01faa5a916) and [affe8f3](https://github.com/263311487-ux/falsify/commit/affe8f3b0a75ae9d4d835e58621f17faf703b22a). It rebuilds the intermediate scanners in memory from [the versioned edits](revisions.json), verifies each SHA-256 and reruns every historical observation. No checkout or working files change.
 
 ## 中文
 
 报警器没响，温度就安全吗？先用两段已知温度的记录做一次隔离试验。79°C 应保持安静，80°C 必须报警。如果两次都没响，就不能靠这台报警器排除超温。下一步是查独立温度记录。
 
-在本机打开 [audit.html](../audit.html)，或在项目目录用 Node.js 16+ 运行下面的命令。无需联网、模型或 Lean。页面和命令使用同一套检查器。
+在本机打开 [audit.html](../audit.html)。“寻找盲区”可以[自动搜索反例](mutations.md#中文)。点“替换计数”做下方实验，或在项目目录用 Node.js 16+ 运行下面的命令。无需联网、模型或 Lean。页面和命令使用同一套检查器。
 
 ```sh
 node bin/falsify-skill.mjs --audit
@@ -138,11 +138,11 @@ node bin/falsify-skill.mjs --audit --file docs/audit/controls.json
 
 另一个没看过源码的智能体按照格式说明写了 [12 道新题](contrast.json)。假检查器漏掉 2 条错误，误报 4 条正确结论，真实检查器 12 条都符合预期。两组题现在已公开，仍有可能被其他投机策略通过。
 
-额外挑战单列在 JSON 的 `probes` 中。把同一句错误结论中的 “20%” 换成 “a fifth”，系统就从检出变成无法判断。它还不能理解任意自然语言，也没有测量新版协议能否改善通用模型推理。
+额外挑战单列在 JSON 的 `probes` 中。把同一句错误结论中的 “20%” 换成 “a fifth”，0.11.0 版就从检出变成无法判断。新版能检出这两种写法。[重放中英对照](mutations.md#中文)。这些测试未覆盖任意自然语言，也没有测量新版协议能否改善通用模型推理。
 
 ### 用自己的对照
 
-复制[最小计划](controls.json)，给每种方法至少一个应该接受和一个应该拒绝的样本。先独立写下预期，再观察结果。使用 UTF-8 JSON 数组，限 1 至 100 项，最多 65,536 字节。可传 `--file`，也可用管道输入 JSON。文件优先。没有文件且标准输入为空时使用内置计划。自动化流程可检查输出的 `scope` 是否为 `custom`，防止上游没传数据。JSON 输出含原文和证据，注意隐私。
+复制[最小计划](controls.json)，给每种方法至少一个应该接受和一个应该拒绝的样本。先独立写下预期，再观察结果。使用 UTF-8 JSON 数组，限 1 至 100 项，最多 65,536 字节。可传 `--file`，也可用管道输入 JSON。文件优先。没有文件且标准输入为空时使用内置计划。自动化流程可用 `--file -` 要求管道传入非空计划。JSON 输出含原文和证据，注意隐私。
 
 | 字段 | 用途 |
 |---|---|
@@ -183,4 +183,4 @@ node bin/falsify-skill.mjs --audit --file docs/audit/pending.json
 
 前两轮分别漏掉了 “times 4” 和 “raised to the power of 3”、“的平方”。第三轮后又发现 “times two” 和 “✕ 2” 等写法被错放，已修订并增加回归测试。这次补充还没有做新一轮盲测。当前回放合计 14 条正确放行，11 条正确拒绝，26 条暂缓。暂缓不算检出错误。这些针对特定写法的合成题无法估计真实环境中的准确率。
 
-解压后可用 `node tests/audit.mjs` 和 `node tests/audit-page.mjs` 核对当前版本。`python -B tests/audit-oracle.py` 另用精确分数和原始计数核对 54 个标签，按明确的适用范围核对其余 6 个暂缓原因。拥有包含 `affe8f3` 的 Git 历史时，运行 `node tests/replay-audit.mjs` 可按[修订记录](revisions.json)在内存中重建当时的检查器，校验每个版本的 SHA-256，再逐条核对历史结果。
+解压后可用 `node tests/audit.mjs` 和 `node tests/audit-page.mjs` 核对当前版本。`python -B tests/audit-oracle.py` 另用精确分数和原始计数核对 54 个标签，按明确的适用范围核对其余 6 个暂缓原因。拥有包含 `affe8f3` 和 `6f5c922` 的 Git 历史时，运行 `node tests/replay-audit.mjs` 可按[修订记录](revisions.json)在内存中重建当时的检查器，校验每个版本的 SHA-256，再逐条核对历史结果。

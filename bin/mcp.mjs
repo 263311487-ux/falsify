@@ -4,7 +4,7 @@ import { once } from 'node:events';
 import { renderScan, scanReport } from './scan.mjs';
 
 const versions = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
-const serverInfo = { name: 'falsify', version: '0.11.0' };
+const serverInfo = { name: 'falsify', version: '0.12.0' };
 const tool = {
   name: 'scan_report',
   description: 'Check displayed percentages against counts, rounded half up. ' +

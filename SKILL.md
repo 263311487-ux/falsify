@@ -21,7 +21,7 @@ triggers:
   - phrase: "am I thinking about this right"
 license: MIT
 metadata:
-  version: "0.11.0"
+  version: "0.12.0"
 ---
 
 # Falsify — The Scientific Thinking Protocol
@@ -102,6 +102,7 @@ Before relying on a clean result, name the error that would change the decision.
 
 - Set expected outcomes independently of the checker. Pair a known error it should flag with a valid case it should preserve. Include an ambiguous case when the method should withhold judgment.
 - On safe, isolated copies, generate plausible errors one at a time. Try a false hypothesis, a corrupted measurement or an invalid inference. Label synthetic cases. Never alter the original evidence.
+- Challenge the controls too. Could a shortcut or a deliberately flawed version of the method pass them? If so, seek a case where the flawed and sound methods predict different outcomes. Check both against an independent reference. Keep the counterexample and a matched valid case. Report the search limit and any faults still indistinguishable.
 - Use the same check and decision rule. Record detections, misses, false alarms and abstentions separately. A skipped case cannot count as a detection. Name untested failure modes and shared assumptions.
 - A failed control undermines the check for that purpose. It leaves the underlying claim open unless independent evidence decides it. If controls are infeasible, explain the limit. Passing selected controls gives no probability that the claim is true.
 

@@ -145,6 +145,7 @@ async function interactive() {
 
 const HELP = `Usage: falsify-skill [--json] [--no-color] [--] <claim>
        falsify-skill --audit [--json] [--file PLAN.json]
+       falsify-skill --mutate [--steps N] [--json | --plan] [--file PLAN.json]
        falsify-skill --review [--json] [--file PATH | <report>]
        falsify-skill --scan [--json] [--lean] [--file PATH | <report>]
        falsify-skill --change [--json] [--file PATH | <change>]
@@ -153,6 +154,13 @@ const HELP = `Usage: falsify-skill [--json] [--no-color] [--] <claim>
   Omit the text to read stdin. Use -- before text that looks like an option.
   With no mode, the coach suggests checks. It does not verify a claim.
 
+  --mutate   Test your controls against deliberate faults and search for counterexamples.
+             --steps N limits each search to 0–32 pairs (default 32).
+             Use 0 to measure the input plan alone.
+             --plan prints the revised controls for --audit. --json prints the study.
+             Supply a local plan via --file or stdin. Empty stdin selects built-ins.
+             Exit 0 when all applicable faults are exposed, 2 if unresolved,
+             1 on a wrong original verdict or invalid input. See docs/audit/mutations.md.
   --audit    Challenge the checkers with known errors and valid controls.
              With --file or piped JSON, score a custom plan or recorded observations.
              Empty stdin without --file runs the built-in controls.
@@ -173,6 +181,7 @@ const HELP = `Usage: falsify-skill [--json] [--no-color] [--] <claim>
              falsify-skill --change "28,000 -> 11,000 = 154.55%"
              This example fails (exit 1). The change is -60.71%.
   --file PATH  Read a local audit plan or report instead of stdin.
+             For --mutate or --audit, --file - requires a nonempty piped plan.
   --evidence FILE  Match named metrics to CSV, TSV or plain text counts.
   --baseline FILE  Require every named metric from a previous report in --scan. Previous values are ignored.
   --require-evidence  Require independent evidence for every --scan claim, even with counts in the report.
@@ -204,11 +213,17 @@ async function readStdin(byteLimit) {
 
 async function main() {
   const flags = new Set(), words = [];
-  let literal = false, statement, evidencePath, reportPath, poolName, baselinePath;
+  let literal = false, statement, evidencePath, reportPath, poolName, baselinePath, steps;
   const mapping = {};
   const args = process.argv.slice(2);
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
+    if (!literal && arg === "--steps") {
+      if (steps !== undefined || !/^(?:[0-9]|[12]\d|3[0-2])$/.test(args[i+1]))
+        throw new Error("--steps requires one integer from 0 to 32");
+      steps = Number(args[++i]);
+      continue;
+    }
     if (!literal && arg === "--file") {
       if (reportPath !== undefined || !args[i + 1]?.trim() || args[i + 1].startsWith("--"))
         throw new Error("--file requires one file path");
@@ -266,7 +281,7 @@ async function main() {
     if (!literal && /^(?:-|[–—−－]{1,2})[A-Za-z]/.test(arg))
       throw new Error("Unknown option: " + arg + ". Use two hyphens for long options or -- before literal text.");
     if (!literal && arg.startsWith("--")) {
-      if (!["--help", "--version", "--json", "--install", "--demo", "--no-color", "--lean", "--check", "--scan", "--change", "--review", "--audit"].includes(arg)) throw new Error("Unknown option: " + arg);
+      if (!["--help", "--version", "--json", "--install", "--demo", "--no-color", "--lean", "--check", "--scan", "--change", "--review", "--audit", "--mutate", "--plan"].includes(arg)) throw new Error("Unknown option: " + arg);
       if ((arg === "--change" || arg === "--review" || arg === "--audit") && flags.has(arg)) throw new Error("Use " + arg + " once");
       flags.add(arg);
     } else words.push(arg);
@@ -275,30 +290,35 @@ async function main() {
   const change = flags.has("--change");
   const review = flags.has("--review");
   const audit = flags.has("--audit");
-  const checking = audit || scan || change || review || flags.has("--check");
-  if ([audit, scan, change, review, flags.has("--check")].filter(Boolean).length > 1)
-    throw new Error("Choose only one of --audit, --scan, --check, --review or --change");
+  const mutate = flags.has("--mutate");
+  if (!mutate && (flags.has("--plan") || steps !== undefined))
+    throw new Error("--steps and --plan require --mutate");
+  const checking = audit || mutate || scan || change || review || flags.has("--check");
+  if ([mutate, audit, scan, change, review, flags.has("--check")].filter(Boolean).length > 1)
+    throw new Error("Choose only one of --mutate, --audit, --scan, --check, --review or --change");
   if ((change || review) && (flags.has("--lean") || evidencePath !== undefined))
     throw new Error((change ? "--change" : "--review") + " does not accept --lean or --evidence");
   if (flags.has("--help") || flags.has("--version")) {
     const help = flags.has("--help");
-    const allowed = help ? ["--help", "--scan", "--check", "--change", "--review", "--audit", "--no-color"] : ["--version", "--no-color"];
+    const allowed = help ? ["--help", "--scan", "--check", "--change", "--review", "--audit", "--mutate", "--no-color"] : ["--version", "--no-color"];
     // Only bare flags can request information. Reject positional text, files
     // and all operations before printing anything or returning a successful exit.
     if (args.length !== flags.size || [...flags].some(flag => !allowed.includes(flag)))
-      throw new Error(help ? "Use --help alone or with --audit, --scan, --change, --review or --check" : "Use --version alone");
+      throw new Error(help ? "Use --help alone or with --mutate, --audit, --scan, --change, --review or --check" : "Use --version alone");
     console.log(help ? HELP : JSON.parse(readFileSync(join(__dirname, "..", "package.json"), "utf8")).version);
     return;
   }
-  if (audit) {
-    const options = ["--audit", "--json", "--no-color"];
-    if (args.length !== flags.size + (reportPath === undefined ? 0 : 2) ||
-        [...flags].some(f => !options.includes(f)))
-      throw new Error("Use --audit [--json] [--file PLAN.json] without other inputs or modes");
+  if (audit || mutate) {
+    const options = ["--audit", "--mutate", "--json", "--no-color", "--plan"];
+    const n = flags.size + (reportPath === undefined ? 0 : 2) + (steps === undefined ? 0 : 2);
+    if (args.length !== n || [...flags].some(f => !options.includes(f)) ||
+        (flags.has("--plan") && flags.has("--json")))
+      throw new Error("Check --help for valid audit and mutation options");
     const { runAudit, renderAudit } = await import("./audit.mjs");
     const { byteLimit, readLocalFile } = await import("./evidence.mjs");
-    const raw = reportPath !== undefined ? readLocalFile(reportPath, "document") :
+    const raw = reportPath !== undefined && reportPath !== "-" ? readLocalFile(reportPath, "document") :
       process.stdin.isTTY ? undefined : await readStdin(byteLimit);
+    if (reportPath === "-" && !raw?.length) throw new Error("Expected a nonempty audit plan on stdin.");
     let plan;
     if (reportPath !== undefined || raw?.length) {
       if (raw.reason || raw.length > byteLimit)
@@ -307,9 +327,21 @@ async function main() {
         plan = JSON.parse(new TextDecoder("utf-8", { fatal:true }).decode(raw));
       } catch { throw new Error("Invalid UTF-8 or JSON in audit plan."); }
     }
-    const report = runAudit(plan);
-    console.log(flags.has("--json") ? JSON.stringify(report,null,2) : renderAudit(report));
+    const mode = mutate ? await import("./mutate.mjs") : null;
+    const report = mutate ? mode.mutationStudy(plan,steps) : runAudit(plan);
     process.exitCode = { pass:0, fail:1, incomplete:2 }[report.status];
+    if (flags.has("--plan")) {
+      if (report.reason || report.variants.some(r => r.problem)) {
+        console.error("Original controls need review. Run --mutate without --plan.");
+        return;
+      }
+      if (report.status !== "pass")
+        console.error("Partial plan. Some faults are still undetected. Check with --mutate --steps 0.");
+      const data = JSON.stringify(mode.mutationPlan(report));
+      if (Buffer.byteLength(data+"\n") > byteLimit) throw new Error("Plan exceeds 65,536 bytes.");
+      console.log(data);
+    } else console.log(flags.has("--json") ? JSON.stringify(report,null,2) :
+      mutate ? mode.renderMutations(report) : renderAudit(report));
     return;
   }
   if (baselinePath !== undefined && !scan) throw new Error("--baseline requires --scan");

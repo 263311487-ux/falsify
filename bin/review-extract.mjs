@@ -185,10 +185,15 @@ const moreOrLess = new RegExp('^(?:we had |there were |that is )?(?:' + integerT
   ' (more|fewer) (refunded orders?|refunds?|failed requests?|failures?|registrations?|sign[ -]?ups?|orders?|requests?|visitors?)' +
   '(?: (' + enPeriods + '))?(?: than (' + enPeriods + '))?$');
 
-const zhChange = new RegExp('^(?:环比)?(下降|降低|减少|下滑|下跌|增长|上升|增加|提高|上涨|提升|跌|降|涨|高|低|多|少)(?:了)?' +
-  amountToken + '(％|%|个百分点|笔|单|人|次|个|位|名|条)$');
-const enChange = new RegExp('^(fell|dropped|declined|decreased|slipped|went down|was down|were down|down|rose|grew|increased|climbed|went up|was up|were up|up)' +
-  ' (?:by )?' + amountToken + ' *(%|percent|percentage points?)$');
+const zhChangeVerb = '^(?:环比)?(下降|降低|减少|下滑|下跌|增长|上升|增加|提高|上涨|提升|跌|降|涨|高|低|多|少)(?:了)?';
+const enChangeVerb = '^(fell|dropped|declined|decreased|slipped|went down|was down|were down|down|rose|grew|increased|climbed|went up|was up|were up|up) ';
+const zhChange = new RegExp(zhChangeVerb + amountToken + '(％|%|个百分点|笔|单|人|次|个|位|名|条)$');
+const enChange = new RegExp(enChangeVerb + '(?:by )?' + amountToken + ' *(%|percent|percentage points?)$');
+// Match a complete relative change. "To a fifth" is a level and "half a
+// percentage point" belongs to the existing point-difference grammar.
+const zhFraction = new RegExp(zhChangeVerb + '(五分之一|四分之一|一半)$');
+const enFraction = new RegExp(enChangeVerb + 'by ((?:a |one[ -])(?:fifth|quarter)|(?:one[ -])?half)$');
+const denominators = { fifth:5, quarter:4, half:2, 五分之一:5, 四分之一:4, 一半:2 };
 const byUnits = new RegExp('^(fell|dropped|declined|decreased|went down|rose|grew|increased|climbed|went up) by ' + integerToken + '$');
 const bothPeriods = /^(?:was|were|remained|stayed) (?:exactly )?(?:the same|unchanged) (?:in )?both (weeks|months|days)$/;
 const higherLower = new RegExp('^(?:was|were|is|are) ' + amountToken + ' *(%|percent|percentage points?) (higher|lower)$');
@@ -265,6 +270,12 @@ function readClaim(quote) {
     if (puts) continue;
     const relative = relativeOnly || tail.startsWith('相对');
     if (relative) tail = tail.replace(/^相对/,'');
+    const fraction = zhFraction.exec(tail) || (body[label.length] === ' ' && body.endsWith(' ' + tail) && enFraction.exec(tail));
+    if (fraction) {
+      const [,word,phrase] = fraction;
+      const denominator = denominators[phrase.split(/[ -]/).pop()];
+      return { ...info, denominator, sign:direction.test(word) ? -1 : 1 };
+    }
     if (kind === 'count') tail = tail.replace(/ by count$/,'');
     const both = bothPeriods.exec(tail);
     if (both && !baseline && !relative) {

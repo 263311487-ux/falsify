@@ -4,23 +4,31 @@
 
 [简体中文](README.zh-CN.md) · [Install the skill](#install-the-skill) · [Report checks](docs/report.md) · [Research](docs/research.md) · [Evaluations](evals/README.md) · [Changelog](CHANGELOG.md)
 
-**[Download the 0.11.0 preview](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)** for the audit, report checks and MCP. The default branch and npm 0.9.2 offer the coach.
+**[Download the 0.12.0 preview](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)** for the audit, report checks and MCP. The default branch and npm 0.9.2 offer the coach.
 
-## Could a checker pass without doing any math?
+## All 48 tests passed. Would they catch a broken checker?
 
-**Yes. Our first 27 controls let it through.** A program that looked for clues like `=` and “failure rate” got every verdict right. We kept the program and changed the test. Now the same phrase can be right or wrong depending on the numbers. Across 48 controls the shortcut misses 9 errors and rejects 12 valid claims.
+**Only one of five deliberate faults showed up.** Falsify tried each faulty rule separately, then searched for pairs of claims where it would give a wrong answer. Eight new tests exposed the other four faults.
 
-[Save the offline experiment](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/evidence-gaps/docs/audit.html) as `audit.html`, open it and choose **English**. Change **8/100** to **16/200** by doubling both counts. The rate stays at 8%. Only the check against the original log catches the substitution. A second file copied from the report repeats the error.
+[Save the offline experiment](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/evidence-gaps/docs/audit.html) as `audit.html`, open it and choose **English**. Move the slider to **0** to replay the original tests. At **8**, look at the drop from **41 to 33**. The decrease rounds to 20%, but it is short of an exact fifth. At **27**, two different fractions look identical to a floating-point comparison.
 
-![The same altered counts pass arithmetic and a copied record. An independent log exposes the swap.](assets/audit-en.png)
+![The original tests expose one fault. Four new pairs expose the other four. Select any fault to inspect the example.](assets/mutate-en.png)
 
 Run from the unzipped directory with Node.js 16+. No dependencies, uploads or API key.
 
 ```sh
-node bin/falsify-skill.mjs --audit
+node bin/falsify-skill.mjs --mutate
 ```
 
-Falsify generates false hypotheses, altered data and faulty inferences alongside valid and ambiguous controls. It runs three local checkers and reports where they fail. One open problem is that “the failure rate fell by 20%” is caught here, while “by a fifth” goes unresolved. Passing selected controls gives no probability that a theory is true.
+The five faults are synthetic. The exercise also led to a fix for a real blind spot. The previous reviewer could flag a false rate claim written as “fell by 20%” but deferred “fell by a fifth”. Both now fail on the same data. [Replay the bilingual examples and inspect the limits](docs/audit/mutations.md).
+
+### Could a checker pass without doing any math?
+
+**Yes. Our first 27 controls let it through.** A program that looked for clues like `=` and “failure rate” got every verdict right. We kept the program and changed the test. Across 48 controls the shortcut misses 9 errors and rejects 12 valid claims.
+
+Try **Swap counts** on the same page. Change **8/100** to **16/200**. The rate stays at 8%. Only the check against the original log catches the substitution. A second file copied from the report repeats the error.
+
+Run `node bin/falsify-skill.mjs --audit` to replay the false hypotheses, altered data and faulty inferences alongside valid and ambiguous controls. These tests cannot tell you the probability that a theory is true.
 
 [Design a test or replay the failures](docs/audit/README.md) · [Record a hypothesis, prediction, counterexample, test, controls, revision and retest](templates/thinking-ledger.md)
 
@@ -56,7 +64,7 @@ The report says **50%**. The order export has five rows. Only two orders were re
 
 ![Five orders, two refunds. Select either highlighted source line to check the reported rate.](assets/scan-en.png)
 
-To try the CLI, unzip the preview and run these commands in the project directory with Node.js 16+. The first prints `0.11.0`. The second checks the corrected rate against all five orders and exits 0. No package installation is needed.
+To try the CLI, unzip the preview and run these commands in the project directory with Node.js 16+. The first prints `0.12.0`. The second checks the corrected rate against all five orders and exits 0. No package installation is needed.
 
 ```sh
 node bin/falsify-skill.mjs --version

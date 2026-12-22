@@ -205,7 +205,7 @@ export function runAudit(custom) {
     limitations:[
       'The controls cover selected generated inputs and the stated decision rules only.',
       'A separate file can repeat the same mistake. Check the origin of the counts.',
-      'New wording, hidden causes and errors outside the tested families remain open.',
+      'Other wording, hidden causes and errors outside the tested families remain open.',
       'Both sets of counts use the same template. Independent validation remains open.',
     ] };
 }

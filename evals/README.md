@@ -4,6 +4,8 @@ Historical reports are author-run development measurements of adherence, not acc
 
 ## Current checks
 
+Run `npm run eval:mutate` to [test the controls against five deliberate faults](../docs/audit/mutations.md). The original 48 catch one. Adding four generated pairs catches all five. Run `node tests/mutate.mjs` to check the search limits, saved plans, ten separate controls and nine bilingual pairs. Use `python -B tests/mutation-oracle.py` to verify all 348 labels independently. The historical replay below includes the previous reviewer's 18 deferrals. These tests exercise local checkers. There is no new model score.
+
 Run `npm run eval:audit` for [48 generated controls](../docs/audit/README.md), the keyword-only checker, count substitutions and a wording challenge. The built-in exit code covers the 48 controls only. Run `node tests/audit.mjs` for the separate 12 contrast cases and 51 scanner regressions. With Git history, `node tests/replay-audit.mjs` reruns the original scanner and each revision on its own set. These are targeted synthetic inputs. The [saved paired pilot](paired/README.md) still refers to the exact 0.10.0 protocol.
 
 Run `npm run eval:review` for [four collections of 150 synthetic reports](../docs/review/README.md#coverage). Before viewing the last collection, the revised rules judged 17 of 20 answerable claims correctly and deferred all ten ambiguous claims. The previous preview judged 12 of the same 20 correctly. The replay now uses all four collections as regressions. It also reports the original label conflict for C40 alongside the documented rounding correction. `python tests/review-oracle.py` checks 344 claims in 86 reports against exact fractions.
