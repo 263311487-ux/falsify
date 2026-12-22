@@ -43,6 +43,9 @@ jobs:
           python tests/pool-oracle.py
           node bin/falsify-skill.mjs --scan "Refund rate: 40%" --evidence docs/records/orders.csv --records --id ID --outcome refunded
           python tests/records-oracle.py
+          node bin/falsify-skill.mjs --scan --require-evidence --file docs/gaps/reviewed.md --evidence docs/gaps/complete.csv --baseline docs/gaps/previous.md
+          python tests/gaps-oracle.py
+          python tests/gaps-admissions.py
           npm run eval:percentages
       - name: Cross-check pooled rates with Python fractions
         run: |

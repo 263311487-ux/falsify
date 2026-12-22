@@ -9,6 +9,8 @@
 
 ## 0.10.0 (unreleased)
 
+- [Check evidence coverage](docs/gaps/README.md) before publishing. Use `--scan --baseline FILE` to catch shared omissions and `--require-evidence` to require a separate source. Collect gaps with line numbers, offer a local blank CSV and expose privacy-filtered locations over MCP. Replay 4,096 controlled omission pairs in three modes.
+
 - Count [individual CSV or TSV records](docs/records/README.md) with `--scan --records`, the offline editor or MCP. Trace counts to source lines, reject duplicate IDs and unknown outcomes, and optionally pool groups. Check the resulting sums and rounding with Lean. Add 211 Python cross-checks and a denominator example using 44 original answer labels.
 
 - Recompute a named total from independent group counts with `--scan --pool NAME`, the offline editor or MCP. Verify group sums, optional exported totals and displayed rounding with Lean. Add a filter for failed and unchecked rows, [a deliberately inconsistent export](docs/admissions/README.md), 800 independent checks and [a replay of 44 saved model answers](docs/cases/percentages.md).

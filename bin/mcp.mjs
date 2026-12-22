@@ -8,14 +8,18 @@ const serverInfo = { name: 'falsify', version: '0.10.0' };
 const tool = {
   name: 'scan_report',
   description: 'Check displayed percentages against counts, rounded half up. ' +
+    'Set requireEvidence to true to require independent sources even for inline counts. ' +
+    'Use baseline to flag metrics from a previous approved report that the current report omits. ' +
     'For individual samples, map the evidence columns with records. To combine groups, set pool to the total metric name. ' +
     'Returns pass, fail or incomplete with line numbers. Only recognized arithmetic is checked. ' +
-    'Inline text only, up to 65,536 UTF-8 bytes each for report and evidence. No file access, network, Lean or installation.',
+    'Inline text only, up to 65,536 UTF-8 bytes each for report, evidence and baseline. No file access, network, Lean or installation.',
   inputSchema: {
     type: 'object', required: ['report'], additionalProperties: false,
     properties: {
       report: { type: 'string', description: 'Report text, e.g. 7/20 (35%), or signup: 35% with evidence.' },
-      evidence: { type: 'string', description: 'Inline counts keyed by metric, e.g. metric,count,total\nsignup,7,20, or individual samples with records. Required with pool or records.' },
+      baseline: { type: 'string', description: 'Previous approved report with unique named percentages. The current report must retain each exact name. New metrics and changed values are allowed. Prior counts never supply evidence.' },
+      evidence: { type: 'string', description: 'Inline counts keyed by metric, e.g. metric,count,total\nsignup,7,20, or individual samples with records. Required with pool, records or requireEvidence set to true.' },
+      requireEvidence: { type: 'boolean', default: false, description: 'Require independent evidence for each recognized percentage. Missing evidence yields incomplete. Check gaps for reasons and line numbers.' },
       pool: { type: 'string', minLength: 1, description: 'Optional total metric in the report. Requires evidence with at least two disjoint groups. Only precomputed counts may include a total row, which must match both sums.' },
       records: {
         type: 'object', required: ['id', 'outcome'], additionalProperties: false,
@@ -45,7 +49,7 @@ const fields = [
   'mode', 'kind', 'engine', 'status', 'summary', 'total', 'passed', 'failed', 'skipped', 'results',
   'reason', 'line', 'column', 'formula', 'arithmetic', 'percent', 'expectedPercent',
   'evidence', 'expected', 'observed', 'match', 'evidenceLine', 'pool', 'parts', 'supplied',
-  'records', 'lines', 'positiveLines', 'firstLine',
+  'records', 'lines', 'positiveLines', 'firstLine', 'baselineLine', 'gaps',
 ];
 
 const nonblank = value => typeof value === 'string' && value.trim().length > 0;
@@ -60,10 +64,15 @@ function scan(args) {
   const zh = typeof args.report === 'string' && /[\u4e00-\u9fff]/.test(args.report);
   if (typeof args.report !== 'string' ||
       (args.evidence !== undefined && typeof args.evidence !== 'string') ||
+      (args.baseline !== undefined && typeof args.baseline !== 'string') ||
       (args.pool !== undefined && !nonblank(args.pool)) ||
       Object.keys(args).some(k => !Object.prototype.hasOwnProperty.call(tool.inputSchema.properties, k))) {
-    const help = zh ? '仅支持 report、evidence、pool 和 records。报告和证据请直接传文本。若提供 pool，请填写非空的合计指标名。' :
-      'Use only report, evidence, pool and records. Supply report and evidence as inline strings. An optional pool must be a nonblank metric name.';
+    const help = zh ? '仅支持 report、evidence、baseline、requireEvidence、pool 和 records。报告、证据和基准报告请直接传文本。若提供 pool，请填写非空的合计指标名。' :
+      'Use only report, evidence, baseline, requireEvidence, pool and records. Supply report, evidence and baseline as inline strings. An optional pool must be a nonblank metric name.';
+    return { isError: true, content: [text(help)] };
+  }
+  if (args.requireEvidence !== undefined && typeof args.requireEvidence !== 'boolean') {
+    const help = zh ? 'requireEvidence 须为布尔值 true 或 false。' : 'Use a boolean for requireEvidence, either true or false.';
     return { isError: true, content: [text(help)] };
   }
   if (args.records !== undefined && !validRecords(args.records)) {
@@ -71,7 +80,11 @@ function scan(args) {
       'Supply records as an object with id and outcome headers, an optional group header, and both yes and no if customized. Use nonblank strings for all values.';
     return { isError: true, content: [text(help)] };
   }
-  const json = JSON.stringify(scanReport(args.report, undefined, args.evidence, args.pool, args.records), fields);
+  const scanResult = scanReport(args.report, undefined, args.evidence, args.pool, args.records, args.requireEvidence, args.baseline);
+  // A gap only needs a scanner reason and locations. Templates can contain user labels.
+  if (scanResult.gaps) scanResult.gaps = scanResult.gaps.map(({ reason, line, column, firstLine, evidenceLine, baselineLine }) =>
+    ({ reason, line, column, firstLine, evidenceLine, baselineLine }));
+  const json = JSON.stringify(scanResult, fields);
   const report = JSON.parse(json);
   const content = [text(renderScan(report, zh))];
   // Older MCP versions transport the same data in a text block.

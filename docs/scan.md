@@ -93,13 +93,22 @@ The six rows sum to 1,755 admissions and 4,526 applications. The check passes ev
 - `evidence.expected` is the unreduced pair of sums. `evidence.status` checks the percentage against those sums. `evidence.pool.parts` lists source rows and counts. With a source total, `evidence.pool.supplied`, `evidence.pool.match` and `evidence.evidenceLine` record that comparison. With counts in the report, `evidence.match` separately checks those. A mismatch of either pair fails the row even if both percentages round identically.
 - With `--lean --json`, the total's `evidence.proof.source` includes both sums, a check of the supplied total if present, and the rounding interval. The proof's verdict refers to the displayed percentage. A proved percentage can coexist with an incorrect source total. Use the top-level `status` to decide whether the entire report passed.
 
+### Check coverage before publication
+
+Select **Missing evidence** in the editor. Under **My report**, you can also paste a previous approved report to flag metrics missing from both current files. [Try the four-step example](gaps/README.md).
+
+- `--require-evidence` makes separate evidence mandatory even for a correct inline fraction. Supply a named claim for every percentage. Without this option, arithmetic-only checks remain available.
+- `--baseline FILE` requires every recognized percentage name from a prior report to appear in this report. A baseline supplies names only. Each name must be unique. New metrics and changed numbers are allowed.
+- In JSON, inspect `gaps` and the optional blank CSV in `template`. Fix the listed issues before rechecking the arithmetic. Source errors can interrupt the checklist. An explicit zero count is valid. Empty cells remain unresolved.
+- For a writing agent, use the [MCP baseline](mcp.md#catch-missing-metrics) and [required evidence](mcp.md#require-an-independent-source) options. The service returns locations without metric names or templates.
+
 ### Automate the last check
 
-In a report-writing job, run this step after the report exists. Use the checkout path of this version of the tool and replace the two sample paths. Omit `--evidence` if every claim already includes its counts and no independent export exists. Only exit 0 should allow automatic publication.
+For recurring reports, use the actual paths to your current report, its independent export and the approved reference. Omit `--baseline previous.md` for a first report. Only exit 0 should allow automatic publication.
 
 ```yaml
 - name: Check report percentages
-  run: node bin/falsify-skill.mjs --scan --file report.md --evidence counts.txt
+  run: node bin/falsify-skill.mjs --scan --require-evidence --file report.md --evidence counts.txt --baseline previous.md
 ```
 
 | Exit | Result |
@@ -137,6 +146,15 @@ node bin/falsify-skill.mjs --scan --file docs/weekly-revised.md --evidence docs/
 - 中文表头按顺序用“指标、数量、总数、占比”，各列也可用“项目、分子或次数、分母、比例或百分比”。表头下每列至少三个短横线。可直接参考[示例](weekly.md)。不支持单元格内的公式、嵌套 Markdown 和转义竖线。
 - 扫描按原文逐行处理，代码示例和注释也在范围内。孤立的百分号、未配对百分比、数据无效或没有结果时返回 2，即使其他行有错误也优先报未完成。参数错误返回 1。加 `--json` 查看逐项记录。文本中没有百分号的说法可能漏掉，正文含义、遗漏项和数据来源仍需另查。
 - 支持文件、直接传入的文本或管道输入。每份文件限 65,536 个 UTF-8 字节，每次最多 100 项。加 `--lean --json` 后每次最多 10 项，Lean 复核舍入区间。网页只做本地整数运算。
+
+### 交付前检查证据和遗漏
+
+点击“补齐证据”试用。在“我的报告”下还可以粘贴上期报告，定位本期正文和导出表同时遗漏的指标。[用示例复现漏报](gaps/README.md#中文)。
+
+- 加 `--require-evidence` 后，即使原文中的分数算对了也须另交证据。每个百分比都要有名称。
+- 加 `--baseline previous.md` 后，要求本期保留上期报告中识别到的全部百分比指标名。名称须唯一，可新增指标和更新数值。旧数字不会用作新证据。
+- 用 `--json` 查看 `gaps` 和可选的空白 CSV `template`。先补好来源和遗漏项，再重新验算。解析错误可能中断清单。数量为零请写 0，空白代表未提供。
+- [智能体接入说明](mcp.md#中文)包含对应参数。MCP 只返回缺项原因和位置，省略原文、模板和指标名称。
 
 ### 从逐条记录核算百分比
 

@@ -143,10 +143,10 @@ async function interactive() {
   }
 }
 
-const HELP = "Usage: falsify-skill [--json] [--no-color] [--] <claim>\n  Omit claim to read stdin (or interactive terminal).\n  --check    Check a proportion or marked report on stdin. Add --lean for proofs.\n             Example: falsify-skill --check \"8/800 < 10/1000\". See docs/report.md.\n  --scan     Scan prose or a Markdown table for percentages, e.g. 26/28 (92.9%).\n             For signup: 35% supply counts, e.g. --scan --file report.md --evidence counts.csv.\n             See docs/scan.md for supported formats.\n  --file PATH  Read a local report for --scan or --check instead of stdin.\n  --evidence FILE  Match named metrics to CSV, TSV or plain text counts.\n  --records --id COLUMN --outcome COLUMN  Count individual CSV/TSV rows with --scan --evidence FILE.\n             Optional --group COLUMN, --yes VALUE --no VALUE (default 1 and 0). See docs/records/README.md.\n  --pool NAME  Recompute one named total from all other groups in --scan --evidence FILE.\n  --lean     Check rates or channel totals with local Lean 4. Supports --json.\n             See docs/cohorts.md for tables and docs/thresholds.md for common shares.\n             See docs/weights.md for minimum shares across 2-6 channels.\n  --against <statement>  Check a labeled translation against the original text before --lean.\n  --demo     Local examples, no API key\n  --install  Install skill + resources; refuses existing destinations\n  --help     Show this help";
+const HELP = "Usage: falsify-skill [--json] [--no-color] [--] <claim>\n  Omit claim to read stdin (or interactive terminal).\n  --check    Check a proportion or marked report on stdin. Add --lean for proofs.\n             Example: falsify-skill --check \"8/800 < 10/1000\". See docs/report.md.\n  --scan     Scan prose or a Markdown table for percentages, e.g. 26/28 (92.9%).\n             For signup: 35% supply counts, e.g. --scan --file report.md --evidence counts.csv.\n             See docs/scan.md for supported formats.\n  --file PATH  Read a local report for --scan or --check instead of stdin.\n  --evidence FILE  Match named metrics to CSV, TSV or plain text counts.\n  --baseline FILE  Require every named metric from a previous report in --scan. Previous values are ignored.\n  --require-evidence  Require independent evidence for every --scan claim, even with counts in the report.\n  --records --id COLUMN --outcome COLUMN  Count individual CSV/TSV rows with --scan --evidence FILE.\n             Optional --group COLUMN, --yes VALUE --no VALUE (default 1 and 0). See docs/records/README.md.\n  --pool NAME  Recompute one named total from all other groups in --scan --evidence FILE.\n  --lean     Check rates or channel totals with local Lean 4. Supports --json.\n             See docs/cohorts.md for tables and docs/thresholds.md for common shares.\n             See docs/weights.md for minimum shares across 2-6 channels.\n  --against <statement>  Check a labeled translation against the original text before --lean.\n  --demo     Local examples, no API key\n  --install  Install skill + resources; refuses existing destinations\n  --help     Show this help";
 async function main() {
   const flags = new Set(), words = [];
-  let literal = false, statement, evidencePath, reportPath, poolName;
+  let literal = false, statement, evidencePath, reportPath, poolName, baselinePath;
   const mapping = {};
   const args = process.argv.slice(2);
   for (let i = 0; i < args.length; i++) {
@@ -155,6 +155,12 @@ async function main() {
       if (reportPath !== undefined || !args[i + 1]?.trim() || args[i + 1].startsWith("--"))
         throw new Error("--file requires one file path");
       reportPath = args[++i];
+      continue;
+    }
+    if (!literal && arg === "--baseline") {
+      if (baselinePath !== undefined || !args[i+1]?.trim() || args[i+1].startsWith("--"))
+        throw new Error("--baseline requires one reference report path");
+      baselinePath = args[++i];
       continue;
     }
     if (!literal && arg === "--evidence") {
@@ -168,6 +174,11 @@ async function main() {
       if (mapping[key] !== undefined || !args[i + 1]?.trim() || args[i + 1].startsWith("--"))
         throw new Error(arg + " requires one value");
       mapping[key] = args[++i];
+      continue;
+    }
+    if (!literal && arg === "--require-evidence") {
+      if (flags.has(arg)) throw new Error("Use --require-evidence once");
+      flags.add(arg);
       continue;
     }
     if (!literal && arg === "--records") {
@@ -196,6 +207,9 @@ async function main() {
   const scan = flags.has("--scan");
   const checking = scan || flags.has("--check");
   if (scan && flags.has("--check")) throw new Error("Choose only one of --scan or --check");
+  if (baselinePath !== undefined && !scan) throw new Error("--baseline requires --scan");
+  const requireEvidence = flags.has("--require-evidence");
+  if (requireEvidence && !scan) throw new Error("--require-evidence requires --scan");
   const records = flags.has("--records") ? mapping : undefined;
   if (records) {
     const { recordMapping } = await import("./records.mjs");
@@ -239,7 +253,8 @@ async function main() {
     }
     const lean = flags.has("--lean") ? await import("./lean-rate.mjs") : undefined;
     const evidence = evidencePath === undefined ? undefined : readEvidence(evidencePath);
-    const report = scan ? mode.scanReport(text, lean?.verifyDisplay, evidence, poolName, records) :
+    const baseline = baselinePath === undefined ? undefined : readLocalFile(baselinePath, 'baseline');
+    const report = scan ? mode.scanReport(text, lean?.verifyDisplay, evidence, poolName, records, requireEvidence, baseline) :
       mode.checkReport(text, lean?.verifyRate, evidence);
     const render = scan ? mode.renderScan : mode.renderReport;
     const zh = text.length <= byteLimit && /[\u4e00-\u9fff]/.test(text);

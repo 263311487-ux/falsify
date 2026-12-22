@@ -50,7 +50,10 @@ assert.deepEqual(pong, {});
 assert.deepEqual(listed.tools.map(t => t.name), ['scan_report']);
 const [{ inputSchema, annotations }] = listed.tools;
 assert.deepEqual(inputSchema.required, ['report']);
-assert.deepEqual(Object.keys(inputSchema.properties).sort(), ['evidence', 'pool', 'records', 'report']);
+assert.deepEqual(Object.keys(inputSchema.properties).sort(), ['baseline', 'evidence', 'pool', 'records', 'report', 'requireEvidence']);
+assert.equal(inputSchema.properties.baseline.type, 'string');
+assert.equal(inputSchema.properties.requireEvidence.type, 'boolean');
+assert.equal(inputSchema.properties.requireEvidence.default, false);
 assert.equal(inputSchema.properties.pool.type, 'string');
 assert.equal(inputSchema.properties.pool.minLength, 1);
 const recordSchema = inputSchema.properties.records;
@@ -190,6 +193,97 @@ const [, ...rejected] = session(initialize(latest), ready,
 assert.equal(rejected.length, malformed.length);
 assert.ok(rejected.every(({ result }) => result.isError && /非空字符串/.test(result.content[0].text)));
 
+// Missing sources can produce a local CSV template. Keep names and templates
+// out of both the human summary and the JSON sent to every client version.
+const inline = 'PrivateLabelA: 1/2 (50%)';
+const strict = { report: inline, requireEvidence: true };
+const mismatch = { report: 'PrivateLabelA: 50%\nPrivateLabelB: 25%', evidence: 'PrivateLabelA 1/2\nPrivateLabelC 3/4' };
+const prior = 'PrivateLabelA: 137/1000 (13.7%)';
+const baseline = 'PrivateProse\n' + prior + '\n\nPrivateLabelB: 12.3%';
+for (const version of [latest, '2025-06-18', '2025-03-26', '2024-11-05']) {
+  const [, ...replies] = session(initialize(version), ready,
+    call(1, { report: inline }), call(2, { report: inline, requireEvidence: false }),
+    call(3, strict), call(4, { ...strict, evidence: 'PrivateLabelA 1/2' }),
+    call(5, { ...strict, evidence: 'PrivateLabelA 2/4' }),
+    call(6, mismatch), call(7, { ...mismatch, requireEvidence: true }),
+    call(8, { ...strict, report: 'PrivateProse\n' + inline + '\n\nPrivateLabelB: 25%' }),
+    call(9, { ...strict, report: 'PrivateProse 1/2 (50%)' }),
+    call(10, { ...strict, report: inline + '\n\n' + inline }),
+    call(11, { ...combined, requireEvidence: true }),
+    call(12, { report: mismatch.report + '\nPrivateLabelC: 75%',
+      evidence: 'metric,count,total\nPrivateLabelA,,\nPrivateLabelB,,4\nPrivateLabelC,3,' }),
+    // The same metric disappeared from the report and the export.
+    call(13, { ...strict, evidence: 'PrivateLabelA 1/2', baseline }),
+    call(14, { report: 'PrivateProse', baseline }),
+    call(15, { report: inline + '\nPrivateLabelC: 1/4 (25%)', baseline: prior }),
+    call(16, { ...strict, baseline: prior }),
+    call(17, { report: 'PrivateLabelA: 50%', baseline: prior }),
+    call(18, { report: inline, baseline: '' }),
+    call(19, { report: inline, baseline: prior + '\n' + prior }),
+    call(20, { report: inline, baseline: 'PrivateLabelA: 101%' }),
+    call(21, { report: inline, baseline: 'X'.repeat(65537) }),
+    call(22, { report: inline, baseline: 'PrivateLabela: 12.3%' }),
+  );
+  assert.doesNotMatch(JSON.stringify(replies), /undefined|template|metric,count,total|137\/1000|13\.7%|12\.3%/);
+  const checked = replies.map(({ result }) => {
+    assert.equal(result.isError, false);
+    const payload = version < '2025-06-18' ? JSON.parse(result.content[1].text) : result.structuredContent;
+    for (const gap of payload.gaps ?? []) {
+      assert.equal(typeof gap.reason, 'string');
+      for (const [key, n] of Object.entries(gap)) {
+        if (key === 'reason') continue;
+        assert.ok(['line', 'column', 'firstLine', 'evidenceLine', 'baselineLine'].includes(key));
+        assert.ok(Number.isSafeInteger(n) && n > 0);
+      }
+    }
+    return payload;
+  });
+  assert.deepEqual(checked.slice(0,12).map(r => r.status), ['pass', 'pass', 'incomplete', 'pass', 'fail',
+    'incomplete', 'incomplete', 'incomplete', 'incomplete', 'incomplete', 'pass', 'incomplete']);
+  assert.deepEqual(checked[0], checked[1]);
+  assert.equal(checked[2].gaps[0].reason, 'source-required');
+  for (const result of [checked[5], checked[6]]) {
+    assert.deepEqual(result.results, []);
+    assert.deepEqual(result.gaps, [{ reason: 'unknown-id', line: 2 }, { reason: 'unused-id', evidenceLine: 2 }]);
+  }
+  assert.deepEqual(checked[7].gaps.map(g => [g.reason, g.line]), [['source-required', 2], ['source-required', 4]]);
+  const [unnamed] = checked[8].gaps;
+  assert.deepEqual([unnamed.reason, unnamed.line, unnamed.column], ['missing-id', 1, 14]);
+  const duplicate = checked[9].gaps.find(g => g.reason === 'duplicate-id');
+  assert.deepEqual([duplicate.firstLine, duplicate.line], [1, 3]);
+  assert.deepEqual(checked[11].results, []);
+  assert.deepEqual(checked[11].gaps, [
+    { reason: 'missing-counts', line: 1, evidenceLine: 2 },
+    { reason: 'missing-count', line: 2, evidenceLine: 3 },
+    { reason: 'missing-total', line: 3, evidenceLine: 4 },
+  ]);
+  const [omitted, emptyReport, added, noExport, noCounts, emptyBase, repeated, invalidBase, tooLarge, renamed] = checked.slice(12);
+  assert.equal(added.status, 'pass');
+  assert.equal(added.results.length, 2);
+  for (const r of [omitted, emptyReport, noExport, noCounts, emptyBase, repeated, invalidBase, tooLarge, renamed])
+    assert.equal(r.status, 'incomplete');
+  assert.deepEqual(omitted.gaps, [{ reason: 'missing-metric', baselineLine: 4 }]);
+  assert.deepEqual(omitted.results, []);
+  assert.deepEqual(emptyReport.gaps, [2, 4].map(baselineLine => ({ reason: 'missing-metric', baselineLine })));
+  assert.equal(noExport.gaps[0].reason, 'source-required');
+  assert.equal(emptyBase.reason, 'baseline-empty');
+  assert.equal(repeated.reason, 'baseline-invalid');
+  assert.equal(repeated.baselineLine, 2);
+  assert.equal(invalidBase.reason, 'baseline-invalid');
+  assert.equal(tooLarge.reason, 'baseline-too-large');
+  assert.deepEqual(renamed.gaps, [{ reason: 'missing-metric', baselineLine: 1 }]);
+}
+
+const [, ...badFlags] = session(initialize(latest), ready,
+  ...[null, 0, 1, 'false', 'true', [], {}].map((value, i) =>
+    call(i+1, { report: '注册：50%', requireEvidence: value })));
+assert.equal(badFlags.length, 7);
+assert.ok(badFlags.every(({ result }) => result.isError && /布尔值/.test(result.content[0].text)));
+const [, ...badBaselines] = session(initialize(latest), ready,
+  ...[null, false, 1, [], { report: prior }].map((value, i) => call(i+1, { report: inline, baseline: value })));
+assert.equal(badBaselines.length, 5);
+assert.ok(badBaselines.every(({ result }) => result.isError && /baseline/.test(result.content[0].text)));
+
 // Negotiate old clients and fall back to the newest supported version.
 for (const version of ['2024-11-05', '2025-03-26', '2025-06-18', 'unknown']) {
   const [hello, scan, batch] = session(initialize(version), ready,
@@ -224,4 +318,4 @@ assert.deepEqual(invalid.map(r => r.error?.code ?? (r.result.isError ? 'tool' : 
   'tool', 'tool', 'tool', 'tool',
   -32700, -32700, -32600, -32600, 'recovered',
 ]);
-console.log('PASS stdio MCP versions, tool calls, counts, records, pooling, privacy and frame recovery.');
+console.log('PASS stdio MCP versions, calls, counts, records, pooling, evidence gaps, privacy and frame recovery.');

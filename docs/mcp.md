@@ -47,10 +47,12 @@ Pass these **arguments** to `scan_report`. In JSON, use `\n` for a line break an
 The result has `status: "fail"`. In `results[0]`, `line` is 1, `evidence.evidenceLine` is 2 and `evidence.expectedPercent` is `"35%"`. Change the report to `signup: 35%` and it passes. Line numbers start at one, including blank lines and the source header.
 
 - **`report`** is required. If the counts are already present, use `{"report":"Signups reached 7/20 (35%)."}`. The scanner rounds half up at the displayed precision, from zero to six decimal places.
-- **`evidence`** is optional unless you use `pool` or `records`. Supply CSV, TSV or one `name N/D` per line. By default, report and source metrics must match one to one by exact name. If the report gives counts, the scanner checks both raw counts against the source.
+- **`evidence`** is required with `pool`, `records` or `requireEvidence: true`. Supply CSV, TSV or one `name N/D` per line. By default, report and source metrics must match one to one by exact name. If the report gives counts, the scanner checks both raw counts against the source.
+- **`requireEvidence`** defaults to `false`. Set it to `true` to [require an independent source](#require-an-independent-source) even when the report includes counts.
+- **`baseline`** optionally supplies a previous approved report to [catch missing metrics](#catch-missing-metrics).
 - **`pool`** optionally names the total metric to recompute from independent group counts. See [Check a combined percentage](#check-a-combined-percentage).
 - **`records`** is an optional object that maps CSV or TSV columns for [counting individual samples](#count-individual-samples).
-- `report` and `evidence` each accept up to 65,536 UTF-8 bytes. A report can contain up to 100 items, including unchecked items. Only these four arguments are accepted. Paths and URLs are treated as literal text.
+- `report`, `evidence` and `baseline` each accept up to 65,536 UTF-8 bytes. A report can contain up to 100 items, including unchecked items. Only these six arguments are accepted. Paths and URLs are treated as literal text.
 
 | Scan status | How to act |
 |---|---|
@@ -59,6 +61,41 @@ The result has `status: "fail"`. In `results[0]`, `line` is 1, `evidence.evidenc
 | `incomplete` | Check the top-level or row-level `reason`. At least one check could not finish, or there were no items. Other items may still be wrong. |
 
 All three are ordinary tool results with `isError: false`. For automation, require `status === "pass"`. Invalid tool arguments can set `isError: true`. Unknown tools and malformed requests produce protocol errors.
+
+### Require an independent source
+
+Before sharing a report, set `requireEvidence` to the JSON boolean `true`. For example, `signup: 7/20 (35%)` passes the default arithmetic check. The same report with `requireEvidence: true` and no source returns `incomplete` with a `source-required` gap. Add `"evidence": "signup 7/20"` from an independent export to complete the check. The scanner cannot verify where the export came from.
+
+```json
+{
+  "report": "signup: 35%\nrenewal: 25%",
+  "evidence": "signup 7/20\nrefund 3/4",
+  "requireEvidence": true
+}
+```
+
+This returns `incomplete` with an empty `results` array. The top-level `gaps` array identifies both problems. Report line 2 has no matching source (`unknown-id`, `line: 2`). Source line 2 has no matching report entry (`unused-id`, `evidenceLine: 2`). Check the names in both documents, supply the renewal counts and remove unrelated data from the export. Run the check again before relying on any percentage.
+
+Check `gaps` whenever present, even if you omitted `requireEvidence`. A `missing-id` gap asks for a metric name. For `duplicate-id`, `firstLine` identifies the first report entry and `line` identifies the repeat. A `column` may narrow down the location.
+
+For blank table cells, `missing-count` indicates a missing numerator, `missing-total` a missing denominator and `missing-counts` both. Use `line` and `evidenceLine` to locate the matching rows. MCP returns reason codes and positions only for gaps. It omits names, original text and any CSV template.
+
+### Catch missing metrics
+
+If a metric disappears from both the current report and its export, the two can still agree. Pass the previous approved report as `baseline` to check which metrics must appear.
+
+```json
+{
+  "baseline": "signup: 30%\nrenewal: 25%",
+  "report": "signup: 35%",
+  "evidence": "signup 7/20",
+  "requireEvidence": true
+}
+```
+
+This returns `incomplete`. The gap `{"reason":"missing-metric","baselineLine":2}` points to renewal in the earlier report. If the current report has no percentages, both baseline lines are flagged. Restore the missing metric using current figures, then rerun the check.
+
+Every baseline metric needs a unique name and a well-formed percentage. The tool uses these names without validating the previous report's arithmetic. Names must match exactly, including case. Updated values and new metrics are allowed. The baseline supplies no evidence and leaves `requireEvidence` unchanged. An empty, invalid or oversized baseline yields `baseline-empty`, `baseline-invalid` or `baseline-too-large`. Check `baselineLine` when available. MCP omits the earlier report's names and values.
 
 ### Check a combined percentage
 
@@ -177,9 +214,46 @@ Codex 的个人配置默认位于 `~/.codex/config.toml`，Windows 下为 `%USER
 - 报告已写明计数时，可直接传 `{"report":"注册 7/20（35%）。"}`。按显示的 0 至 6 位小数四舍五入。
 - 独立计数支持 CSV、TSV 或每行一个“名称 N/D”。默认要求报告和来源中的指标名称一一对应，区分大小写。若报告也提供了计数，会核对原始分子和分母。
 - 可用 `pool` 指定需要重算的合计指标，或用 `records` 对象指定逐条记录的列名。使用其中任一参数时都须提供 `evidence`，否则返回 `incomplete`。
-- `report` 和 `evidence` 各自最多 65,536 个 UTF-8 字节。每份报告最多 100 项，包含未核验项。只接受这四个参数，路径和网址会按普通文本处理。
+- `requireEvidence` 默认为 `false`。设为 `true` 时，即使报告写明了分子和分母，也要提供独立来源。
+- 可选的 `baseline` 用于传入上一份已核准的报告，检查本期是否遗漏指标。
+- `report`、`evidence` 和 `baseline` 各自最多 65,536 个 UTF-8 字节。每份报告最多 100 项，包含未核验项。只接受这六个参数，路径和网址会按普通文本处理。
 
 `pass` 表示至少识别一项且全部通过。`fail` 表示百分比或原始计数不符。`incomplete` 表示没有可查项或核验不完整，请查看报告或行内的 `reason`，其他行仍可能有错。三种状态都属于正常工具返回，`isError` 均为 `false`。自动流程应明确检查 `status === "pass"`。工具无法判断是否漏写了指标、正文是否准确或数据是否真实。
+
+### 交付前检查独立证据
+
+交付报告前，可把 `requireEvidence` 设为 JSON 布尔值 `true`。例如，“注册：7/20（35%）”默认可以通过算术检查。要求独立证据时，如果没有提供来源，就会返回 `incomplete`，并列出 `source-required`。可从独立导出的数据中取出 `"evidence": "注册 7/20"` 再核对。数据来源是否独立仍需人工确认。
+
+```json
+{
+  "report": "注册：35%\n续订：25%",
+  "evidence": "注册 7/20\n退款 3/4",
+  "requireEvidence": true
+}
+```
+
+本例返回 `incomplete`，`results` 为空数组。顶层 `gaps` 同时列出两处问题。报告第 2 行的续订没有对应计数（`unknown-id`，`line: 2`），来源第 2 行的退款没有对应报告项（`unused-id`，`evidenceLine: 2`）。先核对两边的名称，补上续订计数，移除导出表里无关的行，再重新核验。
+
+即使没有设置 `requireEvidence`，只要回复中有 `gaps`，也应逐项核对。`missing-id` 提示需要补上指标名。`duplicate-id` 用 `firstLine` 和 `line` 分别标出指标在报告中首次出现和重复出现的行号。部分缺项还会提供列号 `column`。
+
+计数表留空时，`missing-count` 表示缺分子，`missing-total` 表示缺分母，`missing-counts` 表示两者都缺。可用 `line` 和 `evidenceLine` 分别定位报告和来源中的对应行。MCP 的缺项只包含原因代码和位置，回复省略指标名、原文和 CSV 模板。
+
+### 检查两边同时遗漏的指标
+
+如果本期报告和导出表同时漏掉一个指标，两边仍然可能完全相符。把上一份已核准的报告放入 `baseline`，即可检查本期应保留哪些指标。
+
+```json
+{
+  "baseline": "注册：30%\n续订：25%",
+  "report": "注册：35%",
+  "evidence": "注册 7/20",
+  "requireEvidence": true
+}
+```
+
+本例返回 `incomplete`。`gaps` 中的 `{"reason":"missing-metric","baselineLine":2}` 指向基准报告第 2 行的续订指标。若本期报告没有任何百分比，基准报告的两行都会被列出。请用本期数据补齐遗漏指标后重新核对。
+
+基准报告的每个百分比须格式有效且有唯一名称。工具提取指标名，不审核上期计算是否正确。核对时按名称精确匹配，区分大小写，允许更新数值和新增指标。上期数据不参与本期计数，传入 `baseline` 也不会自动开启 `requireEvidence`。基准报告为空、无效或超出大小限制时，分别返回 `baseline-empty`、`baseline-invalid` 或 `baseline-too-large`。如有 `baselineLine`，可据此定位。MCP 回复省略基准报告中的名称和数值。
 
 ### 核对合计比例
 

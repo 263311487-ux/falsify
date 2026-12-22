@@ -53,6 +53,11 @@ try {
   run(process.execPath,[join(installed,'tests/replay-percentages.mjs')]);
   run(process.execPath,[join(installed,'tests/records.mjs')]);
   run(process.execPath,[join(installed,'tests/records-sample.mjs')]);
+  run(process.execPath,[join(installed,'tests/gaps.mjs')]);
+  const ready = JSON.parse(run(executable,[...pre,'--scan','--require-evidence','--json',
+    '--file',join(installed,'docs/gaps/reviewed.md'),'--evidence',join(installed,'docs/gaps/complete.csv'),
+    '--baseline',join(installed,'docs/gaps/previous.md')]));
+  assert.equal(ready.summary.passed,4);
   const refunds = JSON.parse(run(executable,[...pre,'--scan','Refund rate: 40%','--json',
     '--evidence',join(installed,'docs/records/orders.csv'),'--records','--id','ID','--outcome','refunded']));
   assert.deepEqual(refunds.results[0].evidence.records.positiveLines,[3,5]);
@@ -71,6 +76,7 @@ try {
     'docs/cases/percentages.md','docs/cases/percentages.json',
     'docs/admissions/wrong-total.csv','docs/admissions/departments.csv','tests/pool-oracle.py',
     'docs/records/README.md','tests/records-oracle.py','bin/records.mjs',
+    'docs/gaps/README.md','tests/gaps-oracle.py','tests/gaps-admissions.py',
     'docs/admissions/counts.csv','docs/mcp.md','bin/mcp.mjs','tests/source-oracle.py',
     'docs/scan.md','docs/scan.html','tests/scan-oracle.py','docs/case-lab.html', 'docs/cases/GSM8K-LICENSE.txt', 'docs/cases/README.md',
     'docs/report-demo.html','docs/report.md','docs/example-report.md','bin/WeightBounds.lean','tests/weights-oracle.py','docs/mix-lab.html','docs/weights.md',

@@ -1,6 +1,6 @@
 // Conservative scan of displayed percentages. This module and its dependencies
 // run unchanged (minus module declarations) in the standalone HTML editor.
-import { errors, decodeReport, matchEvidence, summarize, metricName, wholeCount, columnType } from './counts.mjs';
+import { errors, byteLimit, decodeReport, matchEvidence, evidenceGaps, summarize, metricName, wholeCount, columnType } from './counts.mjs';
 
 function cells(line) {
   return line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(cell => cell.trim());
@@ -170,25 +170,100 @@ function evaluateScan({ a, b, p, ...row }, verify, entry) {
   };
 }
 
-export function scanReport(input, verify, evidence, poolName, records) {
+// Previously approved percentages define required names, never current counts.
+// Validate the syntax of every old claim before trusting even one name.
+function readBaseline(input) {
+  if (input === undefined) return {};
+  if (typeof input !== 'string') {
+    const reason = ['baseline-unreadable','baseline-too-large'].includes(input?.reason) ?
+      input.reason : 'baseline-invalid';
+    return { reason };
+  }
+  if (input.length > byteLimit || new TextEncoder().encode(input).length > byteLimit)
+    return { reason: 'baseline-too-large' };
+  const required = new Map();
+  for (const row of candidates(input.replace(/^\uFEFF/,''))) {
+    if (!row.id || required.has(row.id) || required.size === 100 || reportProblem(row))
+      return { reason: 'baseline-invalid', baselineLine: row.line };
+    required.set(row.id,row.line);
+  }
+  return required.size ? { required } : { reason: 'baseline-empty' };
+}
+
+// An unavailable source must not mask a malformed claim in the same draft.
+function reportProblem(row) {
+  if (row.reason) return row.reason;
+  const { reason } = evaluateScan(row);
+  if (reason !== 'source-required') return reason;
+}
+
+// Produce an empty worksheet only for unambiguous, labelled claims.
+// Never copy the draft's numbers into an independent source.
+function countTemplate(rows, gaps) {
+  if (!gaps || gaps.some(g => g.reason === 'duplicate-id')) return {};
+  const missing = gaps.filter(g => g.reason === 'source-required' || g.reason === 'unknown-id' ||
+    (g.reason === 'missing-metric' && !g.evidenceLine));
+  if (!missing.length || rows.some(r => !r.id || reportProblem(r))) return {};
+  const header = missing.some(g => /[\u3400-\u9fff]/.test(g.id)) ? '指标,数量,总数' : 'metric,count,total';
+  return { template: [header,...missing.map(g => g.id + ',,')].join('\n') };
+}
+
+export function scanReport(input, verify, evidence, poolName, records, requireEvidence = false, baseline) {
   const engine = verify ? 'lean' : 'exact';
   const limit = verify ? 10 : 100;
   const { text, reason } = decodeReport(input);
   const finish = (results,problem = {}) => ({ mode: 'scan', ...summarize(engine, results, problem) });
   if (reason) return finish([], { reason });
+  const prior = readBaseline(baseline);
+  if (prior.reason) return finish([],prior);
   const rows = [];
   for (const row of candidates(text)) {
     if (rows.length === limit) return finish([], { reason: 'too-many-assertions' });
     rows.push(row);
   }
-  if (!rows.length) return finish([], { reason: 'no-percentages' });
-  if (evidence === undefined && poolName === undefined && records === undefined) return finish(rows.map(row => evaluateScan(row,verify)));
-  const { counts, ...problem } = matchEvidence(evidence, rows, poolName, limit, records);
-  if (problem.reason) return finish([], problem);
+  const { required } = prior;
+  if (!rows.length && !required) return finish([], { reason: 'no-percentages' });
+  const pending = problem => {
+    // The export can be empty or unreadable while omissions in the draft
+    // are still knowable. Keep the source error and withhold any assumptions.
+    if (!problem.gaps && problem.reason === 'empty-evidence' && !records && !poolName) {
+      problem.gaps = evidenceGaps(rows,undefined,undefined,required);
+    } else if (!problem.gaps && required) {
+      const omissions = evidenceGaps(rows,undefined,undefined,required,false);
+      if (omissions.length) return finish([], { ...problem, gaps: [problem,...omissions] });
+    }
+    if (problem.gaps) {
+      for (const row of rows) {
+        if (!row.id) continue;
+        const error = reportProblem(row);
+        if (error) problem.gaps.push({ reason: error, id: row.id, line: row.line });
+      }
+      if (poolName === undefined && records === undefined)
+        Object.assign(problem,countTemplate(rows,problem.gaps));
+    }
+    return finish([],problem);
+  };
+  if (evidence === undefined && poolName === undefined && records === undefined) {
+    if (requireEvidence || required) {
+      const needsCounts = requireEvidence || rows.some(row => row.kind === 'source');
+      const gaps = evidenceGaps(rows,undefined,undefined,required,needsCounts);
+      if (gaps.length) return pending({ ...gaps[0], gaps });
+    }
+    const results = rows.map(row => evaluateScan(row,verify));
+    return finish(results,results.some(r => r.reason === 'source-required') ?
+      countTemplate(rows,evidenceGaps(rows)) : {});
+  }
+  const { counts, ...problem } = matchEvidence(evidence, rows, poolName, limit, records, true, required);
+  if (problem.reason) return pending(problem);
   return finish(rows.map(row => evaluateScan(row, verify, counts.get(row.id))));
 }
 
 const scanErrors = {
+  'baseline-invalid': ['Use up to 100 uniquely named, well-formed percentages in the reference report.', '参照报告最多 100 项，每个百分比须格式有效且有唯一指标名。'],
+  'baseline-empty': ['The reference report contains no percentages.', '参照报告中没有百分比。'],
+  'baseline-unreadable': ['Cannot read the reference report as UTF-8.', '无法读取 UTF-8 参照报告。'],
+  'baseline-too-large': ['Reference report exceeds 65,536 bytes.', '参照报告超过 65,536 字节。'],
+  'missing-metric': ['Required metric missing from the current report.', '本期报告缺少这项必报指标。'],
   'records-header': ['Use 2–64 distinct headers (1–128 characters). Quote commas or tabs inside a header.', '请提供 2 至 64 个不重复的列名，每个 1 至 128 个字符。含逗号或制表符的列名请加双引号。'],
   'records-repeated-header': ['Repeated header. Keep just one header row.', '表头重复，请只保留一行表头。'],
   'records-mapping': ['Select distinct ID, outcome and optional group columns. Use two distinct nonblank outcomes.', '请分别选择编号、结果和可选的分组列。两种结果取值须非空且不同。'],
@@ -208,7 +283,11 @@ const scanErrors = {
   'pool-conflict': ['This name resembles the total. Match the total exactly or give the group a distinct name.', '该名称与合计名相似。请统一合计名称，或为分组使用不同的名称。'],
   'pool-groups': ['Supply at least two groups in addition to any total.', '除合计外，至少需要两组独立计数。'],
   'pool-limit': ['Limit 100 groups, or 10 with Lean.', '最多 100 组，启用 Lean 时最多 10 组。'],
-  'source-required': ['Supply independent counts for a labelled percentage or include the fraction.', '请提供独立计数，或在百分比旁附上分数。'],
+  'source-required': ['Supply independent counts for this metric.', '请为该指标提供独立计数。'],
+  'unknown-id': ['No matching source. Check the name or supply counts.', '未找到同名来源，请核对名称或补充计数。'],
+  'missing-count': ['Fill in the event count from the source.', '请从来源补齐分子。'],
+  'missing-total': ['Fill in the denominator from the source.', '请从来源补齐分母。'],
+  'missing-counts': ['Fill in both counts from the source.', '请从来源补齐分子和分母。'],
   'no-percentages': ['No supported percentages. Try 7/20 (35%).', '未找到可检查的百分比。试试 7/20（35%）。'],
   'unpaired': ['Add the counts next to the percentage, e.g. 7/20 (35%).', '百分比缺少可识别的计数，请写成 7/20（35%）。'],
   'ambiguous': ['Check number boundaries and parentheses.', '无法确定数字边界，请检查数字和括号。'],
@@ -238,7 +317,18 @@ export function renderScan(report, zh) {
     (zh ? '命中行' : 'Positive lines') + ' (' + positiveLines.length + ') ' + list(positiveLines);
   const at = n => zh ? '第 ' + n + ' 行' : 'Line ' + n;
   const lines = ['falsify · ' + (engine === 'lean' ? 'Lean 4' : zh ? '百分比' : 'Percentages') + ' · ' + label(status)];
-  if (reason) lines.push([id, line && at(line), evidenceLine && (zh ? '计数行 ' : 'Evidence line ') + evidenceLine,
+  if (report.gaps) {
+    lines.push(zh ? '有 ' + report.gaps.length + ' 处待补或核对，尚未验算。' :
+      'Evidence review · ' + report.gaps.length + (report.gaps.length === 1 ? ' issue' : ' issues') + ' · Arithmetic pending');
+    for (const gap of report.gaps) {
+      lines.push([gap.line && at(gap.line), gap.column && (zh ? '列 ' : 'col ') + gap.column,
+        gap.baselineLine && (zh ? '参照报告第 ' + gap.baselineLine + ' 行' : 'Baseline line ' + gap.baselineLine),
+        gap.evidenceLine && (zh ? '来源行 ' : 'Evidence line ') + gap.evidenceLine,
+        gap.id, gap.firstLine && (zh ? '首次出现于第 ' + gap.firstLine + ' 行' : 'First seen on line ' + gap.firstLine),
+        scanReason(gap.reason,zh)].filter(Boolean).join(' · '));
+    }
+  } else if (reason) lines.push([id, line && at(line), evidenceLine && (zh ? '计数行 ' : 'Evidence line ') + evidenceLine,
+    report.baselineLine && (zh ? '参照报告第 ' + report.baselineLine + ' 行' : 'Baseline line ' + report.baselineLine),
     firstLine && (zh ? '首次出现于第 ' + firstLine + ' 行' : 'First seen on line ' + firstLine),
     scanReason(reason,zh)].filter(Boolean).join(' · '));
   for (const row of results) {
@@ -278,6 +368,8 @@ export function renderScan(report, zh) {
         (zh ? '  按原始计数应为 ' : '  From source ') + e.expectedPercent);
     }
   }
+  if (report.template) lines.push(zh ? '待补计数，请从独立来源填写' :
+    'Missing counts · Fill from an independent source',report.template);
   if (results.some(row => row.evidence?.pool)) lines.push(zh ?
     '合计假设各组互斥、覆盖全部样本且统计口径一致。' :
     'Pooling assumes disjoint groups, full coverage and consistent definitions.');

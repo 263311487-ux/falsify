@@ -8,11 +8,11 @@
 
 The report says **50%**. The order export has five rows. Only two orders were refunded, so the rate is **40%**.
 
-[Save the offline editor](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/record-evidence/docs/scan.html) as `scan.html` and open it locally. Choose **English**. Select lines **3** and **5** to inspect the two refunds, then choose **Fix sample**. No installation, upload or API key.
+[Save the offline editor](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/evidence-gaps/docs/scan.html) as `scan.html` and open it locally. Choose **English**. Select lines **3** and **5** to inspect the two refunds, then choose **Fix sample**. No installation, upload or API key.
 
 ![Five orders, two refunds. Select either highlighted source line to check the reported rate.](assets/scan-en.png)
 
-[Download this branch](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/record-evidence), unzip it and run the same check with Node.js 16+.
+[Download this branch](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps), unzip it and run the same check with Node.js 16+.
 
 ```sh
 node bin/falsify-skill.mjs --scan --file docs/records/refunds.md --evidence docs/records/orders.csv --records --id ID --outcome refunded
@@ -24,6 +24,12 @@ Line 1 · Refund rate · FAIL · 50% · 2/5 → 40%
 ```
 
 Try `Refund rate: 4/10 (40%)`. The arithmetic checks out. The report still fails because it doubled the sample size. A duplicate order ID or an unknown outcome stops the check and identifies the affected lines. [Use your own CSV or TSV](docs/records/README.md).
+
+### What if the report and export both omit refunds?
+
+Three out of three rates pass in [this draft](docs/gaps/draft.md). Add the previous report with `--baseline previous.md` and the missing fourth metric appears. Use `--require-evidence` to require a separate source even when the draft includes counts.
+
+Choose **Missing evidence** in the editor for a checklist and a blank CSV. [Reproduce the shared omission and check 4,096 report/export pairs](docs/gaps/README.md).
 
 ### Two reports you can reproduce
 
@@ -52,8 +58,8 @@ Change `<` to `=` and it passes. No key, model or Lean installation required.
 
 | What you want | Start here |
 |---|---|
-| Edit marked comparisons | [Download the offline editor](https://github.com/263311487-ux/falsify/raw/refs/heads/feature/record-evidence/docs/report-demo.html), open it locally and select English. |
-| Check a report before merging | [Download this branch](https://github.com/263311487-ux/falsify/archive/refs/heads/feature/record-evidence.zip), extract it and run the command above with Node.js 16+. [Mark comparisons in Markdown](docs/report.md) for CI. |
+| Edit marked comparisons | [Download the offline editor](https://github.com/263311487-ux/falsify/raw/refs/heads/feature/evidence-gaps/docs/report-demo.html), open it locally and select English. |
+| Check a report before merging | [Download this branch](https://github.com/263311487-ux/falsify/archive/refs/heads/feature/evidence-gaps.zip), extract it and run the command above with Node.js 16+. [Mark comparisons in Markdown](docs/report.md) for CI. |
 | Challenge an explanation | Give your agent [SKILL.md](SKILL.md) and ask “What single observation would change this diagnosis?” |
 | Verify a proof | Add `--lean --json` to `--check` with [Lean 4.24.0](docs/lean.md). |
 

@@ -8,11 +8,11 @@
 
 报告写着 **50%**。翻开订单表，五笔订单里只有两笔退款。实际退款率是 **40%**。
 
-[保存离线检查页](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/record-evidence/docs/scan.html)为 `scan.html`，在本机打开。点“命中行”里的 **3** 和 **5**，就能看到是哪两笔订单。再点“修正示例”复查。无需安装、上传数据或提供密钥。
+[保存离线检查页](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/evidence-gaps/docs/scan.html)为 `scan.html`，在本机打开。点“命中行”里的 **3** 和 **5**，就能看到是哪两笔订单。再点“修正示例”复查。无需安装、上传数据或提供密钥。
 
 ![报告写着退款率 50%，原始订单只有 2/5 退款，检查页显示 40% 并可跳回第 3、5 行](assets/scan-zh.png)
 
-[下载本分支](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/record-evidence)，解压后在项目目录用 Node.js 16+ 运行同一项检查。
+[下载本分支](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)，解压后在项目目录用 Node.js 16+ 运行同一项检查。
 
 ```sh
 node bin/falsify-skill.mjs --scan --file docs/records/refunds.md --evidence docs/records/orders.csv --records --id ID --outcome refunded
@@ -24,6 +24,12 @@ Line 1 · Refund rate · FAIL · 50% · 2/5 → 40%
 ```
 
 试着在网页里写“退款率：4/10（40%）”。算术正确，样本量却翻了一倍，仍会报错。订单编号重复或结果无法识别时，检查会暂停并标出问题行。[使用自己的 CSV 或 TSV](docs/records/README.md#中文)。
+
+### 如果报告和表格都漏了退款率呢？
+
+[这份草稿](docs/gaps/draft.md)的三项比例全部通过。加上 `--baseline previous.md` 对照上期报告，才发现应有的第四项漏了。加 `--require-evidence` 后，即使报告里有分数，也须提供独立计数。
+
+在离线页点“补齐证据”，可以定位缺项并复制空白 CSV。[复现漏报，并核对 4,096 对报告和表格](docs/gaps/README.md#中文)。
 
 ### 用公开数据试两次
 
@@ -52,8 +58,8 @@ node bin/falsify-skill.mjs --check "8/800 低于 10/1000"
 
 | 想做什么 | 从这里开始 |
 |---|---|
-| 编辑标记内的比较式 | [下载双语检查页](https://github.com/263311487-ux/falsify/raw/refs/heads/feature/record-evidence/docs/report-demo.html)，保存后在浏览器打开，数据留在本机。 |
-| 合并前检查报告 | [下载本分支](https://github.com/263311487-ux/falsify/archive/refs/heads/feature/record-evidence.zip)，解压后在源码目录用 Node.js 16+ 运行上面的命令。可以[在 Markdown 中标注比较式](docs/report.md#中文)并接入自动检查。 |
+| 编辑标记内的比较式 | [下载双语检查页](https://github.com/263311487-ux/falsify/raw/refs/heads/feature/evidence-gaps/docs/report-demo.html)，保存后在浏览器打开，数据留在本机。 |
+| 合并前检查报告 | [下载本分支](https://github.com/263311487-ux/falsify/archive/refs/heads/feature/evidence-gaps.zip)，解压后在源码目录用 Node.js 16+ 运行上面的命令。可以[在 Markdown 中标注比较式](docs/report.md#中文)并接入自动检查。 |
 | 质疑一个解释 | 把 [SKILL.md](SKILL.md) 交给智能体，问“哪一条观察最可能改变这次诊断？” |
 | 复核证明 | 配置 [Lean 4.24.0](docs/lean.md#中文说明) 后，在 `--check` 的命令上加 `--lean --json`。 |
 

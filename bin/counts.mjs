@@ -18,7 +18,7 @@ export function columnType(name) {
 
 // One physical line per record preserves reviewable source line numbers.
 // Names and integer fields never contain newlines or literal quotes.
-function splitRow(text, delimiter) {
+function splitRow(text, delimiter, allowEmpty = false) {
   const fields = [];
   let start = 0, quoted = false;
   for (let i=0; i<=text.length; i++) {
@@ -26,18 +26,18 @@ function splitRow(text, delimiter) {
     if (quoted || (i < text.length && text[i] !== delimiter)) continue;
     const raw = text.slice(start,i).trim();
     const field = raw.startsWith('"') && raw.endsWith('"') ? raw.slice(1,-1).trim() : raw;
-    if (!field || field.includes('"') || fields.length === 3) return;
+    if ((!field && !allowEmpty) || field.includes('"') || fields.length === 3) return;
     fields.push(field);
     start = i+1;
   }
   if (!quoted && fields.length === 3) return fields;
 }
 
-function parseCounts(text) {
+function parseCounts(text, allowMissing) {
   const counts = new Map();
   let format, order;
   for (const [i,line] of text.replace(/^\uFEFF/, '').split(/\r\n?|\n/).entries()) {
-    if (!line.trim()) continue;
+    if (!line.trim() && (!line.includes('\t') || !allowMissing)) continue;
     const evidenceLine = i+1;
     const invalid = { reason: 'invalid-evidence', evidenceLine };
     if (!format) {
@@ -54,26 +54,29 @@ function parseCounts(text) {
     let fields;
     if (format === 'plain') fields = record.exec(line.trim())?.slice(1);
     else {
-      const cells = splitRow(line,format);
+      const cells = splitRow(line,format,allowMissing);
       if (cells) fields = order.map(index => cells[index]);
     }
     if (!fields) return invalid;
     const [id, count, total] = fields;
-    if (!metricName.test(id) || !wholeCount.test(count) || !wholeCount.test(total)) return invalid;
+    if (!metricName.test(id) || (count && !wholeCount.test(count)) || (total && !wholeCount.test(total))) return invalid;
     const a = count.replace(/,/g,''), b = total.replace(/,/g,'');
-    if (a.length > 30 || b.length > 30 || !BigInt(b) || BigInt(a) > BigInt(b)) return invalid;
+    if (a.length > 30 || b.length > 30 || (b && (!BigInt(b) || (a && BigInt(a) > BigInt(b))))) return invalid;
     if (counts.has(id)) return { reason: 'duplicate-evidence', evidenceLine, id };
-    counts.set(id, { expected: BigInt(a) + '/' + BigInt(b), evidenceLine });
+    if (!a || !b) {
+      const missing = a ? 'missing-total' : b ? 'missing-count' : 'missing-counts';
+      counts.set(id, { missing, evidenceLine });
+    } else counts.set(id, { expected: BigInt(a) + '/' + BigInt(b), evidenceLine });
     if (counts.size > 100) return { reason: 'too-many-assertions' };
   }
   return counts.size ? { counts } : { reason: 'empty-evidence' };
 }
 
-// The operator names the total. Every other source row is one group.
-// Never include a supplied total as a summand or silently drop a group.
 const sourceLine = entry => entry.evidenceLine ?? entry.records?.lines[0];
 
-function combineCounts(counts, rows, name, limit) {
+// The operator names the total. Every other source row is one group.
+// Never include a supplied total as a summand or silently drop a group.
+function combineCounts(counts, name, limit) {
   // A differently capitalized or spaced total could be counted twice.
   // Never guess which one to use. Require the operator to disambiguate.
   const key = id => id.toLowerCase().replace(/[ _-]/g, '');
@@ -99,11 +102,45 @@ function combineCounts(counts, rows, name, limit) {
     pool.match = supplied.expected === expected;
   }
   counts.set(name, { expected, pool, ...(supplied && { evidenceLine: supplied.evidenceLine }) });
-  // A summary may report just the total. Otherwise every group must appear.
-  if (rows.length === 1 && rows[0].id === name) return { counts };
 }
 
-export function matchEvidence(text, rows, poolName, limit = 100, records) {
+// Reconcile in report order, then source order. A repeated name is never
+// a second request for counts. Keep this pass separate from the arithmetic.
+export function evidenceGaps(rows, counts, poolName, required, requireCounts = true) {
+  const seen = new Map(), gaps = [];
+  const summaryOnly = poolName !== undefined && rows.length === 1 && rows[0].id === poolName;
+  for (const { id, line, column, reason } of rows) {
+    if (!id) {
+      gaps.push({ reason: reason && reason !== 'unpaired' ? reason : 'missing-id', line,
+        ...(column && { column }) });
+      continue;
+    }
+    if (seen.has(id)) {
+      gaps.push({ reason: 'duplicate-id', line, id, firstLine: seen.get(id) });
+      continue;
+    }
+    seen.set(id,line);
+    const entry = counts?.get(id);
+    if (entry?.missing) gaps.push({ reason: entry.missing, id, line, evidenceLine: entry.evidenceLine });
+    else if (requireCounts && !entry && id !== poolName)
+      gaps.push({ reason: counts ? 'unknown-id' : 'source-required', line, id });
+  }
+  for (const [id,baselineLine] of required ?? []) {
+    if (seen.has(id)) continue;
+    const entry = counts?.get(id);
+    const evidenceLine = entry && sourceLine(entry);
+    gaps.push({ reason: 'missing-metric', id, baselineLine, ...(evidenceLine && { evidenceLine }) });
+  }
+  for (const [id,entry] of counts ?? []) {
+    if (seen.has(id)) continue;
+    const evidenceLine = sourceLine(entry);
+    if (!summaryOnly && id !== poolName && !required?.has(id)) gaps.push({ reason: 'unused-id', evidenceLine, id });
+    if (entry.missing) gaps.push({ reason: entry.missing, evidenceLine, id });
+  }
+  return gaps;
+}
+
+export function matchEvidence(text, rows, poolName, limit = 100, records, collectGaps = false, required) {
   if (records !== undefined && text === undefined) return { reason: 'records-required' };
   if (poolName !== undefined) {
     if (typeof poolName !== 'string' || !metricName.test(poolName.trim())) return { reason: 'pool-name' };
@@ -114,25 +151,22 @@ export function matchEvidence(text, rows, poolName, limit = 100, records) {
   if (typeof text !== 'string') return { reason: text?.reason || 'evidence-unreadable' };
   if (text.length > byteLimit || new TextEncoder().encode(text).length > byteLimit)
     return { reason: 'evidence-too-large' };
-  const data = records === undefined ? parseCounts(text) : parseRecords(text,records,rows,poolName,metricName);
+  const data = records === undefined ? parseCounts(text,collectGaps) : parseRecords(text,records,rows,poolName,metricName);
   if (data.reason) return data;
   const { counts } = data;
-  if (poolName !== undefined) {
-    if (rows.every(row => row.id && row.id !== poolName)) return { reason: 'pool-missing', id: poolName };
-    const outcome = combineCounts(counts, rows, poolName, limit);
-    if (outcome) return outcome;
+  // Partial counts never reach the adder, even for a total-only report.
+  const partial = [...counts.values()].find(entry => entry.missing);
+  const missingPool = poolName !== undefined && rows.every(row => row.id && row.id !== poolName);
+  if (poolName !== undefined && !partial && !missingPool) {
+    const problem = combineCounts(counts, poolName, limit);
+    if (problem) return problem;
   }
-  const used = new Set();
-  for (const { id, line } of rows) {
-    if (!id) return { reason: 'missing-id', line };
-    if (used.has(id)) return { reason: 'duplicate-id', line, id };
-    if (!counts.has(id)) return { reason: 'unknown-id', line, id };
-    used.add(id);
-  }
-  for (const [id,entry] of counts) {
-    if (!used.has(id)) return { reason: 'unused-id', evidenceLine: sourceLine(entry), id };
-  }
-  return { counts };
+  const gaps = evidenceGaps(rows, counts, poolName, required);
+  if (missingPool && !required?.has(poolName)) gaps.unshift({ reason: 'pool-missing', id: poolName });
+  if (!gaps.length) return { counts };
+  // Preserve the first legacy failure as the primary diagnostic.
+  const first = partial ? { reason: 'invalid-evidence', evidenceLine: partial.evidenceLine } : gaps[0];
+  return collectGaps ? { ...first, gaps } : first;
 }
 
 // The CLI and offline scanner share the same document limits and completion rules.

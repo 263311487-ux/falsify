@@ -4,6 +4,8 @@ Historical reports are author-run development measurements of adherence, not acc
 
 ## Current checks
 
+Run `python tests/gaps-oracle.py` for 330 coverage and blank-template checks. Run `python tests/gaps-admissions.py` to [enumerate 4,096 pairs of report and source subsets](../docs/gaps/README.md#how-much-can-the-reference-catch). Holding the overall row fixed, direct matching passes 64 pairs, pooling passes two and requiring the complete reference passes only the complete pair. These 12,288 scans describe controlled omissions from one historical table.
+
 Run `node tests/records-sample.mjs` to [rebuild a CSV from the same 44 original labels](../docs/records/README.md) and catch the deliberate exclusion of five answers in a practice report. Run `python tests/records-oracle.py` for 211 independent CSV, TSV, grouping, rounding and limit checks. This example reuses the answers below. Count them once.
 
 Run `npm run eval:percentages` to [replay all four answers to each of 11 selected questions](../docs/cases/percentages.md). With manually derived counts, 9 passed, 30 failed and 5 were outside the supported range or precision. Two of the questions use group sums. The separate `python tests/pool-oracle.py` cross-checks 800 reports against Python fractions, including proportional count substitutions and missing totals.
