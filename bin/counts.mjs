@@ -67,7 +67,43 @@ function parseCounts(text) {
   return counts.size ? { counts } : { reason: 'empty-evidence' };
 }
 
-export function matchEvidence(text, rows) {
+// The operator names the total. Every other source row is one group.
+// Never include a supplied total as a summand or silently drop a group.
+function combineCounts(counts, rows, name, limit) {
+  // A differently capitalized or spaced total could be counted twice.
+  // Never guess which one to use. Require the operator to disambiguate.
+  const key = id => id.toLowerCase().replace(/[ _-]/g, '');
+  const totalKey = key(name);
+  const supplied = counts.get(name);
+  const parts = [];
+  let n = 0n, d = 0n;
+  for (const [id, entry] of counts) {
+    if (id === name) continue;
+    if (key(id) === totalKey) return { reason: 'pool-conflict', id, evidenceLine: entry.evidenceLine };
+    const [a,b] = entry.expected.split('/').map(BigInt);
+    n += a;
+    d += b;
+    parts.push({ id, ...entry });
+  }
+  if (parts.length < 2) return { reason: 'pool-groups' };
+  if (parts.length > limit) return { reason: 'pool-limit' };
+  const expected = n + '/' + d;
+  const pool = { parts };
+  if (supplied) {
+    pool.supplied = supplied.expected;
+    pool.match = supplied.expected === expected;
+  }
+  counts.set(name, { expected, pool, ...(supplied && { evidenceLine: supplied.evidenceLine }) });
+  // A summary may report just the total. Otherwise every group must appear.
+  if (rows.length === 1 && rows[0].id === name) return { counts };
+}
+
+export function matchEvidence(text, rows, poolName, limit = 100) {
+  if (poolName !== undefined) {
+    if (typeof poolName !== 'string' || !metricName.test(poolName.trim())) return { reason: 'pool-name' };
+    poolName = poolName.trim();
+    if (text === undefined) return { reason: 'pool-evidence' };
+  }
   if (text === undefined) return rows.some(r => r.id) ? { reason: 'evidence-required' } : {};
   if (typeof text !== 'string') return { reason: text?.reason || 'evidence-unreadable' };
   if (text.length > byteLimit || new TextEncoder().encode(text).length > byteLimit)
@@ -75,6 +111,11 @@ export function matchEvidence(text, rows) {
   const data = parseCounts(text);
   if (data.reason) return data;
   const { counts } = data;
+  if (poolName !== undefined) {
+    if (rows.every(row => row.id && row.id !== poolName)) return { reason: 'pool-missing', id: poolName };
+    const outcome = combineCounts(counts, rows, poolName, limit);
+    if (outcome) return outcome;
+  }
   const used = new Set();
   for (const { id, line } of rows) {
     if (!id) return { reason: 'missing-id', line };

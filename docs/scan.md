@@ -66,7 +66,22 @@ Save the two blocks as `report.md` and `counts.csv`. Run `node bin/falsify-skill
 - Use **exactly three** CSV or TSV headers in any order. Use `metric` (or `id`), `count` (or `events`) and `total`. English header case is ignored. The Chinese column names below also work. Use one physical line per record, no formulas, embedded quotes or extra columns. Quoted fields are allowed. Quote counts with thousands separators in CSV, e.g. `"1,234"`. Blank lines are ignored but still count towards line numbers. Paste spreadsheet cells including headers, or export to UTF-8 first. Excel workbooks are unsupported.
 - Plain text also works, one `name N/D` per line with ungrouped digits. All three formats work with [named comparison markers](cases/README.md) in `--check` too. Marker IDs retain their narrower ASCII syntax.
 - A percentage without counts uses `kind: "source"` in JSON. Read `line`, `percent`, `expectedPercent`, `evidence.expected` and `evidence.evidenceLine`. There is no original fraction to check, so `arithmetic` and `evidence.match` are absent. Without evidence the row is unchecked. When both counts are shown, the scanner checks both integers even if the percentage is right.
-- A scanner cannot tell if an export has the wrong denominator or an erroneous total. Verify the export independently. The [admissions example](admissions/README.md) includes a separate check of the sums. A writing agent can also [use the read-only MCP tool](mcp.md).
+- By default the scanner trusts each supplied count. Use the optional group check below to recompute a total. The [admissions example](admissions/README.md) includes a separate check of the sums. A writing agent can also [use the read-only MCP tool](mcp.md).
+
+### Recompute a total from the groups
+
+Use `--pool NAME` with `--scan --evidence FILE` when one percentage covers all groups. In the editor, type that metric's name into **Total metric name**. For an agent, use [the MCP pool argument](mcp.md#check-a-combined-percentage).
+
+```sh
+node bin/falsify-skill.mjs --scan "overall: 38.8%" --evidence docs/admissions/departments.csv --pool overall
+```
+
+The six rows sum to 1,755 admissions and 4,526 applications. The check passes even though the CSV has no overall row. In [the deliberately incorrect export](admissions/wrong-total.csv), the optional overall row gives 1,725 admissions. Using it in the same command fails even with the right percentage in the report.
+
+- Only combine disjoint groups that cover the full population and use consistent definitions. Every row except the exact named total is a group. Remove subtotals and unrelated metrics first. Use the exact same spelling for the total in both files. A group name differing from the total only by case, spaces, underscores or hyphens pauses the check to prevent double counting. The tool cannot detect overlaps, missing groups, mislabeled subtotals or incorrect group data.
+- Report the total once, either alone or with **all** the groups. At least two groups are required. The source can contain up to 100 records including the optional total. Lean accepts at most ten groups and ten report items. Existing limits on digits apply to input counts. A computed sum can have extra digits.
+- `evidence.expected` is the unreduced pair of sums. `evidence.status` checks the percentage against those sums. `evidence.pool.parts` lists source rows and counts. With a source total, `evidence.pool.supplied`, `evidence.pool.match` and `evidence.evidenceLine` record that comparison. With counts in the report, `evidence.match` separately checks those. A mismatch of either pair fails the row even if both percentages round identically.
+- With `--lean --json`, the total's `evidence.proof.source` includes both sums, a check of the supplied total if present, and the rounding interval. The proof's verdict refers to the displayed percentage. A proved percentage can coexist with an incorrect source total. Use the top-level `status` to decide whether the entire report passed.
 
 ### Automate the last check
 
@@ -133,4 +148,17 @@ node bin/falsify-skill.mjs --scan --file docs/weekly-revised.md --evidence docs/
 - 可从 Excel 连表头粘贴三列，或打开 UTF-8 的 CSV、TSV 文件。只保留“指标（或项目）、数量（或分子、次数）、总数（或分母）”三列，顺序不限。也支持英文表头 `metric,count,total`。每条记录一行，可用双引号包住字段，CSV 中带千位逗号的数字要写成 `"1,234"`。不支持公式、额外列、字段内的双引号、换行或直接打开工作簿。空行也计入行号。
 - 也可用纯文本，每行一条“注册率 7/20”，数字不加千位逗号。三种计数格式同样适用于 `--check`，其[标记名称](cases/README.md#中文)仍使用原来的英文标识符规则。
 - 原文只有百分比时，JSON 中的 `kind` 为 `source`。查看 `line`、`percent`、`expectedPercent`、`evidence.expected` 和 `evidence.evidenceLine`。没有独立计数就标为未核验。原文有分子分母时会核对这两个整数，样本量不同也会提示。
-- 工具信任独立计数中的总计，需要另行确认数据范围和加总方法。[六个院系的录取率案例](admissions/README.md#中文说明)演示了如何独立复核。写作智能体也可以[通过 MCP 核对](mcp.md#中文)。
+- 默认按计数表逐行核对，也可按下方说明重算合计。[六个院系的录取率案例](admissions/README.md#中文说明)演示了如何独立复核。写作智能体也可以[通过 MCP 核对](mcp.md#中文)。
+
+### 从分组明细重算合计
+
+在页面中选“重算合计”试用，也可以在自己的报告下填写“合计指标名”。命令行用 `--pool 合计` 指定名称。以下示例按六个院系的计数核对总体录取率，文件里无需预先填好合计行。
+
+```sh
+node bin/falsify-skill.mjs --scan "overall: 38.8%" --evidence docs/admissions/departments.csv --pool overall
+```
+
+- 只合并互不重叠、覆盖完整且口径一致的组。程序将合计名以外的每一行当作分组。请先排除小计和无关指标，核对合计名称及大小写。如果分组与合计名称仅大小写、空格、下划线或短横线不同，工具会暂停核验，避免重复计数。程序无法自行确认重叠、遗漏、分组数据真伪或错标的合计行。
+- 报告可只写合计，或同时列出合计和全部分组。至少两组，计数文件连同可选的合计最多 100 行记录。启用 Lean 时最多 10 组，报告也最多 10 项。
+- `evidence.expected` 是分子、分母分别求和得到的原始计数，`evidence.pool.parts` 列出分组和行号。若来源已提供合计，则 `evidence.pool.match` 核对它与求和结果是否完全相同。若报告也写了计数，`evidence.match` 另行核对。即便比例相同，样本量不符也会判为错误。
+- 加 `--lean --json` 后，合计行的 `evidence.proof.source` 会核验两列加总、可选的来源合计和舍入区间。证明中的 `verdict` 只指百分比。判断报告能否通过，请看最外层 `status`。

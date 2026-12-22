@@ -49,6 +49,11 @@ try {
   run(process.execPath,[join(installed,'tests/scan-page.mjs')]);
   run(process.execPath,[join(installed,'tests/source.mjs')]);
   run(process.execPath,[join(installed,'tests/mcp.mjs')]);
+  run(process.execPath,[join(installed,'tests/pool.mjs')]);
+  run(process.execPath,[join(installed,'tests/replay-percentages.mjs')]);
+  const pooled = JSON.parse(run(executable,[...pre,'--scan','--pool','overall','overall: 38.8%',
+    '--evidence',join(installed,'docs/admissions/departments.csv'),'--json']));
+  assert.equal(pooled.results[0].evidence.expected,'1755/4526');
   const scanned = JSON.parse(run(executable,[...pre,'--scan','--file',join(installed,'docs/weekly-revised.md'),
     '--evidence',join(installed,'docs/weekly-counts.txt'),'--json']));
   assert.equal(scanned.summary.passed, 3);
@@ -58,6 +63,8 @@ try {
   const report = JSON.parse(run(executable,[...pre,'--check','--json','8/800 = 10/1000']));
   assert.equal(report.status, 'pass');
   for (const file of ['docs/admissions/README.md','docs/admissions/draft.md','docs/admissions/revised.md',
+    'docs/cases/percentages.md','docs/cases/percentages.json',
+    'docs/admissions/wrong-total.csv','docs/admissions/departments.csv','tests/pool-oracle.py',
     'docs/admissions/counts.csv','docs/mcp.md','bin/mcp.mjs','tests/source-oracle.py',
     'docs/scan.md','docs/scan.html','tests/scan-oracle.py','docs/case-lab.html', 'docs/cases/GSM8K-LICENSE.txt', 'docs/cases/README.md',
     'docs/report-demo.html','docs/report.md','docs/example-report.md','bin/WeightBounds.lean','tests/weights-oracle.py','docs/mix-lab.html','docs/weights.md',

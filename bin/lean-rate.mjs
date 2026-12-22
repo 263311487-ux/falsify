@@ -55,13 +55,48 @@ export function verifyRate(input, run = spawnSync) {
   return verifyPlan(input, formalize(input), run);
 }
 
+// Build a closed proposition from checked integers only. The total must equal
+// both column sums. If a source total is present, certify its agreement or
+// disagreement separately from the displayed percentage.
+function poolPlan(pool, n, d) {
+  if (!Array.isArray(pool?.parts) || pool.parts.length < 2 || pool.parts.length > 10) return;
+  function pair(text) {
+    if (typeof text !== 'string' || !/^\d{1,30}\/\d{1,30}$/.test(text)) return;
+    const [a,b] = text.split('/').map(BigInt);
+    if (b && a <= b) return [a,b];
+  }
+  const terms = [], left = [], right = [];
+  for (const part of pool.parts) {
+    const counts = pair(part?.expected);
+    if (!counts) return;
+    left.push(counts[0]);
+    right.push(counts[1]);
+    terms.push(counts.join('/'));
+  }
+  const facts = [left.join(' + ') + ' = ' + n, right.join(' + ') + ' = ' + d];
+  const data = { terms };
+  if (pool.supplied !== undefined) {
+    const supplied = pair(pool.supplied);
+    if (!supplied) return;
+    const [a,b] = supplied;
+    data.supplied = supplied.join('/');
+    data.suppliedMatches = a === n && b === d;
+    facts.push((data.suppliedMatches ? '' : '¬ ') + '(' + a + ' = ' + n + ' ∧ ' + b + ' = ' + d + ')');
+  }
+  return { data, prefix: facts.join(' ∧\n    ') + ' ∧\n    ' };
+}
+
 // The scan displays rounded percentages. Prove the integer interval for
 // half-up rounding independently of the scanner's division algorithm.
-export function verifyDisplay(input, run = spawnSync) {
-  const m = /^([0-9]{1,30})\/([0-9]{1,30}) → ([0-9]{1,3})(?:\.([0-9]{1,6}))?%$/.exec(input);
+export function verifyDisplay(input, run = spawnSync, pool) {
+  // A sum of ten 30-digit group counts can need one extra digit.
+  const m = /^([0-9]{1,31})\/([0-9]{1,31}) → ([0-9]{1,3})(?:\.([0-9]{1,6}))?%$/.exec(input);
   if (!m) return { checked: false, reason: 'unsupported-claim' };
   const [, a, b, whole, decimal = ''] = m;
   const n = BigInt(a), d = BigInt(b), shown = BigInt(whole + decimal);
+  const pooled = pool === undefined ? undefined : poolPlan(pool, n, d);
+  if (pool === undefined ? a.length > 30 || b.length > 30 : !pooled)
+    return { checked: false, reason: 'unsupported-claim' };
   const scale = 100n * 10n ** BigInt(decimal.length);
   if (!d || n > d || shown > scale) return { checked: false, reason: 'unsupported-claim' };
   const offset = 2n * scale * n + d;
@@ -71,13 +106,15 @@ export function verifyDisplay(input, run = spawnSync) {
   const interval = '(' + unit + shown + ' ≤ ' + value + ' ∧ ' + value + ' < ' + unit + '(' + shown + ' + 1))';
   const bounds = '0 < ' + d + ' ∧ ' + n + ' ≤ ' + d + ' ∧ ' + shown + ' ≤ 100 * 10 ^ ' + decimal.length;
   return verifyPlan(input, {
-    kind: 'percentage', formula: input, candidate: holds ? 'proved' : 'refuted',
-    source: source(bounds + ' ∧ ' + (holds ? '' : '¬ ') + interval, 'decide'),
+    ...pooled?.data, kind: 'percentage', formula: input, candidate: holds ? 'proved' : 'refuted',
+    source: source((pooled?.prefix || '') + bounds + ' ∧ ' + (holds ? '' : '¬ ') + interval, 'decide'),
   }, run);
 }
 
 function verifyPlan(input, { candidate, reason, evidence, ...plan }, run) {
   const report = { input, scope, ...plan, verdict: 'deferred', checked: false };
+  if (plan.terms) report.scope =
+    'Pooling assumes disjoint groups, full coverage and consistent definitions. ' + scope;
   if (evidence || plan.kind === 'fixed-mix') report.scope =
     'Assumes disjoint, exhaustive channels and consistent conversion definitions. ' + scope;
   if (reason) return { ...report, reason };

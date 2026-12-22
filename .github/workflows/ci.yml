@@ -39,6 +39,9 @@ jobs:
           python tests/scan-oracle.py
           node bin/falsify-skill.mjs --scan --file docs/admissions/revised.md --evidence docs/admissions/counts.csv
           python tests/source-oracle.py
+          node bin/falsify-skill.mjs --scan --file docs/admissions/revised.md --evidence docs/admissions/departments.csv --pool overall
+          python tests/pool-oracle.py
+          npm run eval:percentages
       - name: Cross-check pooled rates with Python fractions
         run: |
           python tests/cohort-oracle.py

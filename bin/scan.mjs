@@ -111,7 +111,7 @@ function* candidates(text) {
   }
 }
 
-function calculate(a, b, p, places, verify) {
+function calculate(a, b, p, places, verify, pool) {
   // Round half up only at the displayed precision. No binary floating point.
   const scale = 10n ** BigInt(places);
   const rounded = (2n * a * 100n * scale + b) / (2n * b);
@@ -119,7 +119,11 @@ function calculate(a, b, p, places, verify) {
   const expectedPercent = (places ? digits.slice(0,-places) + '.' + digits.slice(-places) : digits) + '%';
   const status = rounded === BigInt(p.replace('.', '')) ? 'pass' : 'fail';
   const formula = a + '/' + b + ' → ' + p + '%';
-  const proof = verify?.(formula);
+  const proof = pool ? verify?.(formula, undefined, pool) : verify?.(formula);
+  if (pool && proof?.checked === true &&
+      (proof.supplied !== pool.supplied || proof.suppliedMatches !== pool.match ||
+       !Array.isArray(proof.terms) || proof.terms.length !== pool.parts.length ||
+       pool.parts.some((part,i) => proof.terms[i] !== part.expected))) return { reason: 'proof-mismatch' };
   if (verify && proof?.checked !== true) return { reason: proof?.reason || 'lean-check-failed' };
   if (verify && (proof.formula !== formula || proof.verdict !== (status === 'pass' ? 'proved' : 'refuted')))
     return { reason: 'proof-mismatch' };
@@ -139,10 +143,10 @@ function evaluateScan({ a, b, p, ...row }, verify, entry) {
   if (row.kind === 'source') {
     if (!entry) return skipped(row, 'source-required');
     const [x,y] = entry.expected.split('/').map(BigInt);
-    const result = calculate(x,y,p,places,verify);
+    const result = calculate(x,y,p,places,verify,entry.pool);
     if (result.reason) return skipped(row,result.reason);
     const { status, expectedPercent, formula } = result;
-    return { ...row, status, percent: p+'%', expectedPercent, formula, evidence: { ...entry, ...result } };
+    return { ...row, status: entry.pool?.match === false ? 'fail' : status, percent: p+'%', expectedPercent, formula, evidence: { ...entry, ...result } };
   }
   if (!wholeCount.test(a) || !wholeCount.test(b)) return skipped(row, 'invalid-count');
   a = a.replace(/,/g, '');
@@ -151,22 +155,22 @@ function evaluateScan({ a, b, p, ...row }, verify, entry) {
   const n = BigInt(a), d = BigInt(b);
   if (!d) return skipped(row, 'zero-denominator');
   if (n > d) return skipped(row, 'events-exceed-total');
-  const original = calculate(n,d,p,places,verify);
+  const observed = n + '/' + d;
+  const match = entry?.expected === observed;
+  const original = calculate(n,d,p,places,verify,match ? entry.pool : undefined);
   if (original.reason) return skipped(row,original.reason);
   const result = { ...row, ...original, percent: p+'%', arithmetic: original.status };
   if (!entry) return result;
-  const observed = n + '/' + d;
-  const match = observed === entry.expected;
   const [x,y] = entry.expected.split('/').map(BigInt);
-  const rebuilt = match ? original : calculate(x,y,p,places,verify);
+  const rebuilt = match ? original : calculate(x,y,p,places,verify,entry.pool);
   if (rebuilt.reason) return skipped(row,rebuilt.reason);
   return {
-    ...result, status: match ? original.status : 'fail',
+    ...result, status: match && entry.pool?.match !== false ? original.status : 'fail',
     evidence: { ...entry, observed, match, ...rebuilt },
   };
 }
 
-export function scanReport(input, verify, evidence) {
+export function scanReport(input, verify, evidence, poolName) {
   const engine = verify ? 'lean' : 'exact';
   const limit = verify ? 10 : 100;
   const { text, reason } = decodeReport(input);
@@ -178,13 +182,19 @@ export function scanReport(input, verify, evidence) {
     rows.push(row);
   }
   if (!rows.length) return finish([], { reason: 'no-percentages' });
-  if (evidence === undefined) return finish(rows.map(row => evaluateScan(row,verify)));
-  const { counts, ...problem } = matchEvidence(evidence, rows);
+  if (evidence === undefined && poolName === undefined) return finish(rows.map(row => evaluateScan(row,verify)));
+  const { counts, ...problem } = matchEvidence(evidence, rows, poolName, limit);
   if (problem.reason) return finish([], problem);
   return finish(rows.map(row => evaluateScan(row, verify, counts.get(row.id))));
 }
 
 const scanErrors = {
+  'pool-name': ['Use a valid metric name for the combined total.', '请填写有效的合计指标名。'],
+  'pool-evidence': ['Supply independent group counts to recompute the total.', '请提供各组的独立计数以重算合计。'],
+  'pool-missing': ['Include the named total in the report.', '报告中缺少指定的合计指标。'],
+  'pool-conflict': ['This name resembles the total. Match the total exactly or give the group a distinct name.', '该名称与合计名相似。请统一合计名称，或为分组使用不同的名称。'],
+  'pool-groups': ['Supply at least two groups in addition to any total.', '除合计外，至少需要两组独立计数。'],
+  'pool-limit': ['Limit 100 groups, or 10 with Lean.', '最多 100 组，启用 Lean 时最多 10 组。'],
   'source-required': ['Supply independent counts for a labelled percentage or include the fraction.', '请提供独立计数，或在百分比旁附上分数。'],
   'no-percentages': ['No supported percentages. Try 7/20 (35%).', '未找到可检查的百分比。试试 7/20（35%）。'],
   'unpaired': ['Add the counts next to the percentage, e.g. 7/20 (35%).', '百分比缺少可识别的计数，请写成 7/20（35%）。'],
@@ -218,8 +228,21 @@ export function renderScan(report, zh) {
     const location = at(row.line) + (row.column ? (zh ? '，第 ' + row.column + ' 列' : ', col ' + row.column) : '');
     const prefix = [location, row.id, label(row.status)].filter(Boolean).join(' · ') + ' · ';
     if (row.reason) { lines.push(prefix + scanReason(row.reason,zh)); continue; }
+    const e = row.evidence;
+    if (e?.pool) {
+      const pool = e.pool;
+      lines.push(prefix + (row.kind === 'source' ? row.percent : row.formula) +
+        (zh ? '  分组重算 ' : '  Pooled ') + e.expected + ' → ' + e.expectedPercent);
+      lines.push((zh ? '  分组来源行 ' : '  Group source lines ') +
+        pool.parts.map(part => part.evidenceLine).join(', '));
+      if (e.match === false) lines.push((zh ? '  报告计数不符' : '  Report count mismatch') +
+        ' · ' + e.observed + ' → ' + e.expected);
+      if (pool.supplied !== undefined) lines.push((zh ? '  计数行 ' : '  Source line ') +
+        e.evidenceLine + ' · ' + pool.supplied + ' · ' +
+        (pool.match ? (zh ? '合计相符' : 'Total matches') : (zh ? '合计不符' : 'Total mismatch')));
+      continue;
+    }
     if (row.kind === 'source') {
-      const e = row.evidence;
       lines.push(prefix + row.percent + (zh ? '  来自计数行 ' : '  Source line ') + e.evidenceLine +
         ' · ' + e.expected + ' → ' + e.expectedPercent);
       continue;
@@ -227,11 +250,13 @@ export function renderScan(report, zh) {
     lines.push(prefix + row.formula + (row.arithmetic === 'fail' ?
       (zh ? '  应为 ' : '  Expected ') + row.expectedPercent : ''));
     if (row.evidence && !row.evidence.match) {
-      const e = row.evidence;
       lines.push('  ' + (zh ? '原始计数不符' : 'Count mismatch') + ' · ' + e.observed + ' → ' + e.expected +
         (zh ? '  按原始计数应为 ' : '  From source ') + e.expectedPercent);
     }
   }
+  if (results.some(row => row.evidence?.pool)) lines.push(zh ?
+    '合计假设各组互斥、覆盖全部样本且统计口径一致。' :
+    'Pooling assumes disjoint groups, full coverage and consistent definitions.');
   if (summary.total) lines.push(zh ?
     summary.passed + ' 条通过，' + summary.failed + ' 条需核对，' + summary.skipped + ' 条未核验。' :
     summary.passed + ' passed, ' + summary.failed + ' flagged, ' + summary.skipped + ' unchecked.');

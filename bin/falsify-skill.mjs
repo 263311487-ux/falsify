@@ -143,10 +143,10 @@ async function interactive() {
   }
 }
 
-const HELP = "Usage: falsify-skill [--json] [--no-color] [--] <claim>\n  Omit claim to read stdin (or interactive terminal).\n  --check    Check a proportion or marked report on stdin. Add --lean for proofs.\n             Example: falsify-skill --check \"8/800 < 10/1000\". See docs/report.md.\n  --scan     Scan prose or a Markdown table for percentages, e.g. 26/28 (92.9%).\n             For signup: 35% supply counts, e.g. --scan --file report.md --evidence counts.csv.\n             See docs/scan.md for supported formats.\n  --file PATH  Read a local report for --scan or --check instead of stdin.\n  --evidence FILE  Match named metrics to CSV, TSV or plain text counts.\n  --lean     Check rates or channel totals with local Lean 4. Supports --json.\n             See docs/cohorts.md for tables and docs/thresholds.md for common shares.\n             See docs/weights.md for minimum shares across 2-6 channels.\n  --against <statement>  Check a labeled translation against the original text before --lean.\n  --demo     Local examples, no API key\n  --install  Install skill + resources; refuses existing destinations\n  --help     Show this help";
+const HELP = "Usage: falsify-skill [--json] [--no-color] [--] <claim>\n  Omit claim to read stdin (or interactive terminal).\n  --check    Check a proportion or marked report on stdin. Add --lean for proofs.\n             Example: falsify-skill --check \"8/800 < 10/1000\". See docs/report.md.\n  --scan     Scan prose or a Markdown table for percentages, e.g. 26/28 (92.9%).\n             For signup: 35% supply counts, e.g. --scan --file report.md --evidence counts.csv.\n             See docs/scan.md for supported formats.\n  --file PATH  Read a local report for --scan or --check instead of stdin.\n  --evidence FILE  Match named metrics to CSV, TSV or plain text counts.\n  --pool NAME  Recompute one named total from all other groups in --scan --evidence FILE.\n  --lean     Check rates or channel totals with local Lean 4. Supports --json.\n             See docs/cohorts.md for tables and docs/thresholds.md for common shares.\n             See docs/weights.md for minimum shares across 2-6 channels.\n  --against <statement>  Check a labeled translation against the original text before --lean.\n  --demo     Local examples, no API key\n  --install  Install skill + resources; refuses existing destinations\n  --help     Show this help";
 async function main() {
   const flags = new Set(), words = [];
-  let literal = false, statement, evidencePath, reportPath;
+  let literal = false, statement, evidencePath, reportPath, poolName;
   const args = process.argv.slice(2);
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
@@ -160,6 +160,12 @@ async function main() {
       if (evidencePath !== undefined || !args[i + 1]?.trim() || args[i + 1].startsWith("--"))
         throw new Error("--evidence requires one file path");
       evidencePath = args[++i];
+      continue;
+    }
+    if (!literal && arg === "--pool") {
+      if (poolName !== undefined || !args[i + 1]?.trim() || args[i + 1].startsWith("--"))
+        throw new Error("--pool requires one total metric name");
+      poolName = args[++i];
       continue;
     }
     if (!literal && arg === "--against") {
@@ -177,13 +183,15 @@ async function main() {
   const scan = flags.has("--scan");
   const checking = scan || flags.has("--check");
   if (scan && flags.has("--check")) throw new Error("Choose only one of --scan or --check");
+  if (poolName !== undefined && (!scan || evidencePath === undefined))
+    throw new Error("--pool requires --scan and --evidence FILE");
   if (reportPath !== undefined && (!checking || words.length))
     throw new Error("--file requires --scan or --check without a positional claim");
   if (evidencePath !== undefined && !checking) throw new Error("--evidence requires --check or --scan");
   if (statement !== undefined && !flags.has("--lean")) throw new Error("--against requires --lean");
   const modes = ["--help", "--json", "--install", "--demo"].filter(f => flags.has(f));
   if (checking && (statement !== undefined || modes.some(f => f !== "--json")))
-    throw new Error("--check and --scan accept only --file, --evidence, --lean, --json and --no-color");
+    throw new Error("--scan and --check cannot be combined with --against, --help, --install or --demo");
   if (flags.has("--lean") && modes.some(f => f !== "--json")) throw new Error("--lean accepts only --json and --no-color");
   if (modes.length > 1) throw new Error("Choose only one of --help, --json, --install, --demo");
   if (modes.some(f => f !== "--json") && words.length) throw new Error("This option does not accept a claim");
@@ -210,7 +218,7 @@ async function main() {
     }
     const lean = flags.has("--lean") ? await import("./lean-rate.mjs") : undefined;
     const evidence = evidencePath === undefined ? undefined : readEvidence(evidencePath);
-    const report = scan ? mode.scanReport(text, lean?.verifyDisplay, evidence) :
+    const report = scan ? mode.scanReport(text, lean?.verifyDisplay, evidence, poolName) :
       mode.checkReport(text, lean?.verifyRate, evidence);
     const render = scan ? mode.renderScan : mode.renderReport;
     const zh = text.length <= byteLimit && /[\u4e00-\u9fff]/.test(text);

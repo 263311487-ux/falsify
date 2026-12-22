@@ -50,7 +50,9 @@ assert.deepEqual(pong, {});
 assert.deepEqual(listed.tools.map(t => t.name), ['scan_report']);
 const [{ inputSchema, annotations }] = listed.tools;
 assert.deepEqual(inputSchema.required, ['report']);
-assert.deepEqual(Object.keys(inputSchema.properties).sort(), ['evidence', 'report']);
+assert.deepEqual(Object.keys(inputSchema.properties).sort(), ['evidence', 'pool', 'report']);
+assert.equal(inputSchema.properties.pool.type, 'string');
+assert.equal(inputSchema.properties.pool.minLength, 1);
 assert.equal(inputSchema.additionalProperties, false);
 assert.equal(annotations.readOnlyHint, true);
 assert.equal(annotations.openWorldHint, false);
@@ -76,6 +78,46 @@ assert.equal(data[4].results[0].evidence.evidenceLine, 2);
 assert.equal(data[5].results[0].evidence.evidenceLine, 2);
 assert.equal(data[6].reason, 'document-too-large');
 
+// A pooled source preserves group counts and lines, never names, in both transports.
+const pool = 'PrivateLabelTotal';
+const report = 'PrivateLabelTotal: 40%';
+const evidence = 'metric,count,total\nPrivateLabelA,1,5\nPrivateLabelB,7,15';
+const parts = [{ expected: '1/5', evidenceLine: 2 }, { expected: '7/15', evidenceLine: 3 }];
+for (const version of [latest, '2024-11-05']) {
+  const [, ...replies] = session(initialize(version), ready,
+    call(1, { report, evidence, pool }),
+    call(2, { report, evidence: evidence + '\nPrivateLabelTotal,2,5', pool }),
+    call(3, { report: 'PrivateLabelA: 20%\nPrivateLabelB: 46.7%\n' + report,
+      evidence: evidence + '\nPrivateLabelTotal,8,20', pool }),
+    call(4, { report: 'PrivateLabelTotal: 33.3%', evidence, pool }),
+    call(5, { report: 'PrivateLabelTotal: 8/20 (40%)', pool }),
+    call(6, { report, evidence, pool: 'PrivateLabelMissing' }),
+    call(7, { report, evidence: evidence + '\nPrivateLabelTOTAL,8,20', pool }),
+  );
+  assert.doesNotMatch(JSON.stringify(replies), /undefined/);
+  const pooled = replies.map(({ result }) => {
+    assert.equal(result.isError, false);
+    return version === latest ? result.structuredContent : JSON.parse(result.content[1].text);
+  });
+  assert.deepEqual(pooled.map(r => r.status), ['pass', 'fail', 'pass', 'fail', 'incomplete', 'incomplete', 'incomplete']);
+  assert.equal(pooled[6].reason,'pool-conflict');
+  assert.equal(pooled[6].evidenceLine,4);
+  const total = pooled[0].results[0].evidence;
+  assert.equal(total.expected, '8/20');
+  assert.equal(total.expectedPercent, '40%');
+  assert.equal('evidenceLine' in total, false);
+  assert.deepEqual(total.pool, { parts });
+  const wrong = pooled[1].results[0].evidence;
+  assert.equal(wrong.expected, '8/20');
+  assert.equal(wrong.evidenceLine, 4);
+  assert.deepEqual(wrong.pool, { parts, supplied: '2/5', match: false });
+  const right = pooled[2].results[2].evidence;
+  assert.equal(right.evidenceLine, 4);
+  assert.deepEqual(right.pool, { parts, supplied: '8/20', match: true });
+  assert.equal(pooled[3].results[0].evidence.expectedPercent, '40.0%');
+  assert.match(replies[3].result.content[0].text, /40\.0%/);
+}
+
 // Negotiate old clients and fall back to the newest supported version.
 for (const version of ['2024-11-05', '2025-03-26', '2025-06-18', 'unknown']) {
   const [hello, scan, batch] = session(initialize(version), ready,
@@ -99,11 +141,15 @@ const invalid = session(
   call(5, { report: '7/20 (35%)', file: 'PrivateProse' }),
   call(6, { report: 123 }), call(7, { report: '', evidence: {} }),
   call(8, { report: '7/20 (35%)', lean: true }),
+  call(9, { report, evidence, pool: 42 }), call(10, { report, evidence, pool: '' }),
+  call(11, { report, evidence, pool: ' \t' }), call(12, { report: '合计：40%', evidence, pool: null }),
   Buffer.from('{\n'), Buffer.from([255, 10]), ping(null),
   Buffer.from('X'.repeat(1024 * 1024 + 1) + '\n'), ping('recovered'),
 );
+assert.match(invalid.find(r=>r.id===12).result.content[0].text,/合计指标名/);
 assert.deepEqual(invalid.map(r => r.error?.code ?? (r.result.isError ? 'tool' : r.id)), [
   -32002, -32602, 0, -32601, -32602, 'tool', 'tool', 'tool', 'tool',
+  'tool', 'tool', 'tool', 'tool',
   -32700, -32700, -32600, -32600, 'recovered',
 ]);
-console.log('PASS stdio MCP versions, tool calls, evidence, privacy and frame recovery.');
+console.log('PASS stdio MCP versions, tool calls, evidence, pooled counts, privacy and frame recovery.');

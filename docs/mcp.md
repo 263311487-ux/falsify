@@ -35,7 +35,7 @@ On macOS or Linux, example paths are `/usr/local/bin/node` and `/home/alex/falsi
 
 ## Call the tool
 
-Pass these **arguments** to `scan_report`. Both fields contain text, with `\n` for a line break and `\t` for a tab in JSON.
+Pass these **arguments** to `scan_report`. All arguments are strings. In JSON, use `\n` for a line break and `\t` for a tab.
 
 ```json
 {
@@ -47,8 +47,9 @@ Pass these **arguments** to `scan_report`. Both fields contain text, with `\n` f
 The result has `status: "fail"`. In `results[0]`, `line` is 1, `evidence.evidenceLine` is 2 and `evidence.expectedPercent` is `"35%"`. Change the report to `signup: 35%` and it passes. Line numbers start at one, including blank lines and the source header.
 
 - **`report`** is required. If the counts are already present, use `{"report":"Signups reached 7/20 (35%)."}`. The scanner rounds half up at the displayed precision, from zero to six decimal places.
-- **`evidence`** is optional. Supply CSV, TSV or one `name N/D` per line. Match each reported metric to one source record by exact name. For a report that also gives counts, the scanner checks both raw counts against the source. Equal fractions with different sample sizes can fail.
-- Each string is limited to 65,536 UTF-8 bytes. A report can contain up to 100 items, including unchecked items. Only these two arguments are accepted. Paths and URLs are treated as literal text.
+- **`evidence`** is optional unless you use `pool`. Supply CSV, TSV or one `name N/D` per line. By default, report and source metrics must match one to one by exact name. If the report gives counts, the scanner checks both raw counts against the source.
+- **`pool`** optionally names the total metric to recompute from independent group counts. See [Check a combined percentage](#check-a-combined-percentage).
+- `report` and `evidence` each accept up to 65,536 UTF-8 bytes. A report can contain up to 100 items, including unchecked items. Only these three arguments are accepted. Paths and URLs are treated as literal text.
 
 | Scan status | How to act |
 |---|---|
@@ -57,6 +58,24 @@ The result has `status: "fail"`. In `results[0]`, `line` is 1, `evidence.evidenc
 | `incomplete` | Check the top-level or row-level `reason`. At least one check could not finish, or there were no items. Other items may still be wrong. |
 
 All three are ordinary tool results with `isError: false`. For automation, require `status === "pass"`. Invalid tool arguments can set `isError: true`. Unknown tools and malformed requests produce protocol errors.
+
+### Check a combined percentage
+
+Use `pool` when the report gives a total for at least two groups. Include the total alone or the total and **all** groups in the report. Every other metric in `evidence` counts as a group. Before combining counts, check that the groups cover the whole population, never overlap and use the same definitions. The scanner cannot verify these assumptions. A group name differing from the total only by case, spaces, underscores or hyphens yields `pool-conflict` to prevent double counting.
+
+```json
+{
+  "report": "overall: 40%",
+  "evidence": "metric,count,total\nalpha,1,5\nbeta,7,15",
+  "pool": "overall"
+}
+```
+
+This passes. The scanner adds the counts, giving `(1 + 7) / (5 + 15) = 8/20 = 40%`. Averaging the two group percentages would give about 33.3% and fail.
+
+In `results[0].evidence`, `expected` is `"8/20"` and `expectedPercent` is `"40%"`. Each entry in `pool.parts` gives the group counts (`expected`) and source line (`evidenceLine`). Group and total names are omitted.
+
+If you append `overall,2,5` to the source, the rate still equals 40% but both counts differ from the sums. The result is `fail`, with `pool.supplied` set to `"2/5"`, `pool.match` set to `false` and `evidenceLine` set to 4. These three fields appear only when the source includes the total. Use `overall,8,20` to pass. Omitting `evidence` when using `pool` yields `incomplete`.
 
 ## Privacy and protocol
 
@@ -114,7 +133,7 @@ Codex 的个人配置默认位于 `~/.codex/config.toml`，Windows 下为 `%USER
 
 ### 核对报告
 
-下面是工具参数。报告正文用 `report` 传入，独立计数用可选的 `evidence` 传入。两者都直接传文本。JSON 中的 `\n` 表示换行，`\t` 表示制表符。
+报告正文用 `report` 传入，独立计数用 `evidence` 传入。所有参数都直接传文本。JSON 中的 `\n` 表示换行，`\t` 表示制表符。
 
 ```json
 {
@@ -126,10 +145,29 @@ Codex 的个人配置默认位于 `~/.codex/config.toml`，Windows 下为 `%USER
 本例返回 `fail`。报告第 1 行对应计数第 2 行，7/20 应为 **35%**。可在首项 `results[0]` 查看 `line`、`evidence.evidenceLine` 和 `evidence.expectedPercent`。把正文改成“注册：35%”后即可通过。行号从 1 开始，空行和表头也计入。
 
 - 报告已写明计数时，可直接传 `{"report":"注册 7/20（35%）。"}`。按显示的 0 至 6 位小数四舍五入。
-- 独立计数支持 CSV、TSV 或每行一个“名称 N/D”。报告和来源中的指标名称须一一对应，区分大小写。若报告也提供了计数，会核对原始分子和分母，约分后相等仍可能因样本量不同而失败。
-- 每段文本最多 65,536 个 UTF-8 字节。每份报告最多 100 项，包含未核验项。只接受这两个参数，路径和网址会按普通文本处理。
+- 独立计数支持 CSV、TSV 或每行一个“名称 N/D”。默认要求报告和来源中的指标名称一一对应，区分大小写。若报告也提供了计数，会核对原始分子和分母。
+- 可用 `pool` 指定需要重算的合计指标。此时必须提供 `evidence`，否则会返回 `incomplete`。
+- `report` 和 `evidence` 各自最多 65,536 个 UTF-8 字节。每份报告最多 100 项，包含未核验项。只接受这三个参数，路径和网址会按普通文本处理。
 
 `pass` 表示至少识别一项且全部通过。`fail` 表示百分比或原始计数不符。`incomplete` 表示没有可查项或核验不完整，请查看报告或行内的 `reason`，其他行仍可能有错。三种状态都属于正常工具返回，`isError` 均为 `false`。自动流程应明确检查 `status === "pass"`。工具无法判断是否漏写了指标、正文是否准确或数据是否真实。
+
+### 核对合计比例
+
+报告可以只写合计，也可以同时列出合计和**全部分组**。独立计数中除合计外的每个指标都算作一个分组，至少需要两组。请先确认各组互不重叠、覆盖完整且统计口径一致，这些条件需要人工核实。为防止重复计数，分组名与合计名仅大小写、空格、下划线或短横线不同时，会提示 `pool-conflict`。
+
+```json
+{
+  "report": "合计：40%",
+  "evidence": "指标,数量,总数\n甲组,1,5\n乙组,7,15",
+  "pool": "合计"
+}
+```
+
+本例通过。分子、分母分别相加，得到 `(1 + 7) / (5 + 15) = 8/20 = 40%`。若直接平均两组百分比，得到的约 33.3% 会核对失败。
+
+在 `results[0].evidence` 中，`expected` 为 `"8/20"`，`expectedPercent` 为 `"40%"`。`pool.parts` 的每一项保留分组计数 `expected` 和来源行号 `evidenceLine`。回复省略分组名和合计指标名。
+
+如果在独立计数末尾追加一行 `合计,2,5`，比例仍是 40%，但原始计数与求和结果不符，返回 `fail`。此时 `pool.supplied` 为 `"2/5"`，`pool.match` 为 `false`，合计的 `evidenceLine` 为 4。只有来源提供合计时才有这三个字段。改成 `合计,8,20` 即可通过。
 
 ### 隐私、协议与测试
 

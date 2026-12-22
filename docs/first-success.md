@@ -1,8 +1,8 @@
 # First success / 首次运行
 
-Open [scan.html](scan.html) locally. Choose English and select Fix sample. Then choose My report. Open [the draft](admissions/draft.md) under Report and [the CSV](admissions/counts.csv) under Independent counts. Follow both line links for the flagged row. [See why 38.8% is correct](admissions/README.md) or [connect a writing agent](mcp.md).
+Open [scan.html](scan.html) locally. Choose English and select Recheck totals. Compare Turn off with Recheck total, then select Fix sample. Then choose My report. Open [the draft](admissions/draft.md) under Report and [the CSV](admissions/counts.csv) under Independent counts. Follow both line links for the flagged row. [See why 38.8% is correct](admissions/README.md) or [connect a writing agent](mcp.md).
 
-在本机打开[离线检查页](scan.html)，点“修正示例”，再选“我的报告”。在“报告原文”打开[草稿](admissions/draft.md)，在“独立计数”打开[表格](admissions/counts.csv)，点击出错项的两个行号定位原文。[查看计算方法](admissions/README.md#中文说明)或[接入写作智能体](mcp.md#中文)。
+在本机打开[离线检查页](scan.html)，点“重算合计”，试着关闭和开启重算，点“修正示例”。再选“我的报告”。在“报告原文”打开[草稿](admissions/draft.md)，在“独立计数”打开[表格](admissions/counts.csv)，点击出错项的两个行号定位原文。[查看计算方法](admissions/README.md#中文说明)或[接入写作智能体](mcp.md#中文)。
 
 Open [case-lab.html](case-lab.html) locally to catch an omitted group in a real model response. Try the correction, then [check the counts from the CLI](cases/README.md).
 

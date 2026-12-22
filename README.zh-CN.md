@@ -4,30 +4,31 @@
 
 [English](README.md) · [安装给智能体](#安装给智能体) · [周报检查](docs/report.md#中文) · [调研依据](docs/research.md) · [评测说明](evals/README.md) · [更新记录](CHANGELOG.md)
 
-## 发报告前，把百分比再算一遍
+## 报告和表格对上了，为什么还会错？
 
-草稿写着 **注册率 30%**，表格里是 **20 人中有 7 人注册**。Falsify 算出 **35%**，点行号就能回到报告和表格里的对应位置。
+报告写着 **50%**，表格合计是 **5/10**。再看两组明细，甲组 2 人中有 1 人，乙组 8 人中有 1 人。合起来应是 **2/10，也就是 20%**。
 
-[保存离线检查页](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/source-percentages/docs/scan.html)为 `scan.html`，在浏览器打开，点“修正示例”。再选“我的报告”，粘贴自己的指标和 Excel 中的“指标、数量、总数”三列。页面可以断网使用。
+[保存离线检查页](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/pooled-totals/docs/scan.html)为 `scan.html`，用浏览器打开，点“重算合计”。试着关闭重算，看看逐行核对为什么会漏掉这个错误。再开启重算，点“修正示例”。
 
-![用独立计数检查三项百分比，两项需要核对，一项正确](assets/scan-zh.png)
+![两组明细合计为 2/10，导出表写成 5/10，检查页同时显示计算过程和来源行](assets/scan-zh.png)
 
 ### 用公开数据试一次
 
-六个院系的录取率都算对了，[总体录取率](docs/admissions/README.md#中文说明)为什么错了？我们用 1973 年加州大学伯克利分校的公开计数编了一份草稿，故意在总计行放入一个错误。[下载源码](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/source-percentages)，解压后在项目目录用 Node.js 16+ 运行下面的命令。
+我们用 1973 年加州大学伯克利分校六个研究生院系的真实数据编了一份草稿，在总计行故意写错了录取率，又做了一份[与错误草稿一致的模拟导出表](docs/admissions/wrong-total.csv)。[下载源码](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/pooled-totals)，解压后在项目目录用 Node.js 16+ 运行下面的命令。
 
 ```sh
-node bin/falsify-skill.mjs --scan --file docs/admissions/draft.md --evidence docs/admissions/counts.csv
+node bin/falsify-skill.mjs --scan --file docs/admissions/draft.md --evidence docs/admissions/wrong-total.csv --pool overall
 ```
 
 ```text
-Line 11 · overall · FAIL · 38.1%  Source line 8 · 1755/4526 → 38.8%
-6 passed, 1 flagged, 0 unchecked.
+Line 11 · overall · FAIL · 38.1%  Pooled 1755/4526 → 38.8%
+  Group source lines 2, 3, 4, 5, 6, 7
+  Source line 8 · 1725/4526 · Total mismatch
 ```
 
-将命令里的 `draft.md` 换成同目录的 `revised.md`，七项全部通过。扫描器信任 CSV 中的总计，[另有脚本独立核对合计数](docs/admissions/README.md#中文说明)。
+去掉 `--pool overall`，七项都会通过。加上它，工具会把六个院系的录取数和申请数分别相加，查出表格少算了 30 份录取。仅在分组互斥、覆盖完整、统计口径一致时使用。[查看数据来源、计算过程和修订稿](docs/admissions/README.md#中文说明)。
 
-正文已有分子和分母时，可以直接试 `node bin/falsify-skill.mjs --scan "注册 7/20（30%）。"`。也可以[通过 MCP 接入写作智能体](docs/mcp.md#中文)、[复制检查步骤](templates/report-review.md#中文)或[接入自动检查](docs/scan.md#中文)。
+[回放 44 份模型回答](docs/cases/percentages.md#中文) · [通过 MCP 接入写作智能体](docs/mcp.md#中文) · [复制核对步骤](templates/report-review.md#中文) · [检查自己的报告](docs/scan.md#中文)
 
 ## 算式没错，45 个深蓝色线轴去哪了？
 
@@ -49,8 +50,8 @@ node bin/falsify-skill.mjs --check "8/800 低于 10/1000"
 
 | 想做什么 | 从这里开始 |
 |---|---|
-| 编辑标记内的比较式 | [下载双语检查页](https://github.com/263311487-ux/falsify/raw/refs/heads/feature/source-percentages/docs/report-demo.html)，保存后在浏览器打开，数据留在本机。 |
-| 合并前检查报告 | [下载本分支](https://github.com/263311487-ux/falsify/archive/refs/heads/feature/source-percentages.zip)，解压后在源码目录用 Node.js 16+ 运行上面的命令。可以[在 Markdown 中标注比较式](docs/report.md#中文)并接入自动检查。 |
+| 编辑标记内的比较式 | [下载双语检查页](https://github.com/263311487-ux/falsify/raw/refs/heads/feature/pooled-totals/docs/report-demo.html)，保存后在浏览器打开，数据留在本机。 |
+| 合并前检查报告 | [下载本分支](https://github.com/263311487-ux/falsify/archive/refs/heads/feature/pooled-totals.zip)，解压后在源码目录用 Node.js 16+ 运行上面的命令。可以[在 Markdown 中标注比较式](docs/report.md#中文)并接入自动检查。 |
 | 质疑一个解释 | 把 [SKILL.md](SKILL.md) 交给智能体，问“哪一条观察最可能改变这次诊断？” |
 | 复核证明 | 配置 [Lean 4.24.0](docs/lean.md#中文说明) 后，在 `--check` 的命令上加 `--lean --json`。 |
 

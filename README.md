@@ -4,30 +4,31 @@
 
 [简体中文](README.zh-CN.md) · [Install the skill](#install-the-skill) · [Report checks](docs/report.md) · [Research](docs/research.md) · [Evaluations](evals/README.md) · [Changelog](CHANGELOG.md)
 
-## Catch a wrong percentage before you send the report
+## Can a report and a spreadsheet agree and both be wrong?
 
-Your draft says **signup: 30%**. The spreadsheet says **7 out of 20**. Falsify shows **35%** and links back to both lines.
+The report says **50%**. The spreadsheet says **5 out of 10**. Check the two groups and the total changes to **(1 + 1) / (2 + 8) = 20%**.
 
-[Save the offline editor](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/source-percentages/docs/scan.html) as `scan.html` and open it locally. Select **English → Fix sample**. Then choose **My report** and paste your own metrics and three spreadsheet columns. The page works offline.
+[Save the offline editor](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/pooled-totals/docs/scan.html) as `scan.html` and open it locally. Choose **English → Recheck totals**. Turn the check off to see why a row-by-row review misses the mistake. Turn it back on and select **Fix sample**.
 
-![Two incorrect percentages and one correct percentage checked against a CSV export](assets/scan-en.png)
+![Falsify showing the two groups, the exported total of 5/10 and the recomputed total of 2/10](assets/scan-en.png)
 
 ### Try it on public data
 
-All six departmental rates are correct. Can you spot the mistake in the [overall admission rate](docs/admissions/README.md)? We planted one error in a draft using UC Berkeley counts from 1973. [Download the source](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/source-percentages), unzip it and run this with Node.js 16+.
+We used UC Berkeley's six largest graduate departments in 1973 to create a draft with one wrong percentage. We also made a [deliberately incorrect export](docs/admissions/wrong-total.csv) that agrees with the draft. [Download the source](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/pooled-totals), unzip it and run this with Node.js 16+.
 
 ```sh
-node bin/falsify-skill.mjs --scan --file docs/admissions/draft.md --evidence docs/admissions/counts.csv
+node bin/falsify-skill.mjs --scan --file docs/admissions/draft.md --evidence docs/admissions/wrong-total.csv --pool overall
 ```
 
 ```text
-Line 11 · overall · FAIL · 38.1%  Source line 8 · 1755/4526 → 38.8%
-6 passed, 1 flagged, 0 unchecked.
+Line 11 · overall · FAIL · 38.1%  Pooled 1755/4526 → 38.8%
+  Group source lines 2, 3, 4, 5, 6, 7
+  Source line 8 · 1725/4526 · Total mismatch
 ```
 
-Use `revised.md` in the same folder to see all seven pass. The scanner trusts the overall counts in the CSV. The [example includes a separate check of the totals](docs/admissions/README.md#check-the-denominator).
+Without `--pool overall` all seven percentages match the export. With it, both columns are summed from the six groups. Use pooling only when the groups are disjoint, complete and comparable. [Reproduce the correction and check the original data](docs/admissions/README.md).
 
-With counts in the draft, try `node bin/falsify-skill.mjs --scan "Signups 7/20 (30%)."` You can also [connect a writing agent over MCP](docs/mcp.md), [copy a review prompt](templates/report-review.md) or [check a report in CI](docs/scan.md).
+[Replay 44 saved model answers](docs/cases/percentages.md) · [Connect an agent over MCP](docs/mcp.md) · [Copy a review prompt](templates/report-review.md) · [Check your own report](docs/scan.md)
 
 ## What if the arithmetic is correct?
 
@@ -49,8 +50,8 @@ Change `<` to `=` and it passes. No key, model or Lean installation required.
 
 | What you want | Start here |
 |---|---|
-| Edit marked comparisons | [Download the offline editor](https://github.com/263311487-ux/falsify/raw/refs/heads/feature/source-percentages/docs/report-demo.html), open it locally and select English. |
-| Check a report before merging | [Download this branch](https://github.com/263311487-ux/falsify/archive/refs/heads/feature/source-percentages.zip), extract it and run the command above with Node.js 16+. [Mark comparisons in Markdown](docs/report.md) for CI. |
+| Edit marked comparisons | [Download the offline editor](https://github.com/263311487-ux/falsify/raw/refs/heads/feature/pooled-totals/docs/report-demo.html), open it locally and select English. |
+| Check a report before merging | [Download this branch](https://github.com/263311487-ux/falsify/archive/refs/heads/feature/pooled-totals.zip), extract it and run the command above with Node.js 16+. [Mark comparisons in Markdown](docs/report.md) for CI. |
 | Challenge an explanation | Give your agent [SKILL.md](SKILL.md) and ask “What single observation would change this diagnosis?” |
 | Verify a proof | Add `--lean --json` to `--check` with [Lean 4.24.0](docs/lean.md). |
 

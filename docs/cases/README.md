@@ -4,6 +4,8 @@
 
 In [OpenAI's example #729](https://github.com/openai/grade-school-math/blob/3101c7d5072418e28b9008a6636bde82a006892c/grade_school_math/data/example_model_solutions.jsonl#L729), a model wrote `15/150 = 10%`. The 15 light blue spools account for exactly 10%. The question also includes 45 dark blue spools. The blue share is **60/150 = 40%**.
 
+[Replay 44 final percentage answers](percentages.md) or run the separate equation checks below.
+
 ## Check a report against a separate file
 
 From this branch with Node.js 16+, try the following command. It should exit 1.
@@ -88,6 +90,8 @@ npm run eval:cases -- --source example_model_solutions.jsonl
 | 1180 | Treated teeth / 治疗的牙齿 | (4 + 4 + 7) / 30 | 15/30 |
 
 ## 中文
+
+[回放 44 份模型回答里的最终百分比](percentages.md#中文)，或使用下面的算式核验。
 
 [第 729 题](records.json)中，模型写了 `15/150 = 10%`。算式成立，但它只数了浅蓝色，漏掉 45 个深蓝色线轴。按题意合计 60 个，正确比例为 40%。在本机打开[离线实验](../case-lab.html)，切换两份原回答和修正示例，或直接改数字。
 

@@ -8,13 +8,15 @@ const serverInfo = { name: 'falsify', version: '0.10.0' };
 const tool = {
   name: 'scan_report',
   description: 'Check displayed percentages against counts, rounded half up. ' +
+    'To recompute a total, set pool to its metric name and supply independent group counts in evidence. ' +
     'Returns pass, fail or incomplete with line numbers. Only recognized arithmetic is checked. ' +
-    'Inline text only, up to 65,536 UTF-8 bytes per field. No file access, network, Lean or installation.',
+    'Inline text only, up to 65,536 UTF-8 bytes each for report and evidence. No file access, network, Lean or installation.',
   inputSchema: {
     type: 'object', required: ['report'], additionalProperties: false,
     properties: {
       report: { type: 'string', description: 'Report text, e.g. 7/20 (35%), or signup: 35% with evidence.' },
-      evidence: { type: 'string', description: 'Optional inline counts keyed by metric, e.g. metric,count,total\nsignup,7,20.' },
+      evidence: { type: 'string', description: 'Inline counts keyed by metric, e.g. metric,count,total\nsignup,7,20. Required with pool.' },
+      pool: { type: 'string', minLength: 1, description: 'Optional total metric in the report. Requires evidence with at least two disjoint groups. All other metrics count as groups. An optional total row must match both sums.' },
     },
   },
 };
@@ -30,18 +32,22 @@ let ready = false;
 const fields = [
   'mode', 'kind', 'engine', 'status', 'summary', 'total', 'passed', 'failed', 'skipped', 'results',
   'reason', 'line', 'column', 'formula', 'arithmetic', 'percent', 'expectedPercent',
-  'evidence', 'expected', 'observed', 'match', 'evidenceLine',
+  'evidence', 'expected', 'observed', 'match', 'evidenceLine', 'pool', 'parts', 'supplied',
 ];
 
 function scan(args) {
+  const zh = typeof args.report === 'string' && /[\u4e00-\u9fff]/.test(args.report);
   if (typeof args.report !== 'string' ||
       (args.evidence !== undefined && typeof args.evidence !== 'string') ||
-      Object.keys(args).some(k => k !== 'report' && k !== 'evidence')) {
-    return { isError: true, content: [text('Supply report and optional evidence as inline strings only.')] };
+      (args.pool !== undefined && (typeof args.pool !== 'string' || !args.pool.trim())) ||
+      Object.keys(args).some(k => k !== 'report' && k !== 'evidence' && k !== 'pool')) {
+    const help = zh ? '请直接传入报告正文和可选的计数文本。若提供 pool，请填写非空的合计指标名。' :
+      'Supply report and optional evidence as inline strings. An optional pool must be a nonblank metric name.';
+    return { isError: true, content: [text(help)] };
   }
-  const json = JSON.stringify(scanReport(args.report, undefined, args.evidence), fields);
+  const json = JSON.stringify(scanReport(args.report, undefined, args.evidence, args.pool), fields);
   const report = JSON.parse(json);
-  const content = [text(renderScan(report, /[\u4e00-\u9fff]/.test(args.report)))];
+  const content = [text(renderScan(report, zh))];
   // Older MCP versions transport the same data in a text block.
   if (version < '2025-06-18') return { isError: false, content: [...content, text(json)] };
   return { isError: false, content, structuredContent: report };
@@ -109,7 +115,7 @@ function handle(line) {
   if (responses.length) return responses;
 }
 
-// Both fields may contain escaped Unicode. Discard oversized frames through
+// Text fields may contain escaped Unicode. Discard oversized frames through
 // the next newline without buffering the remainder or losing the next request.
 const frame = Buffer.alloc(1024 * 1024);
 let size = 0;
