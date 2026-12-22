@@ -1,35 +1,48 @@
 // Conservative scan of displayed percentages. This module and counts.mjs also
 // run unchanged (minus module declarations) in the standalone HTML editor.
-import { errors, decodeReport, matchEvidence, summarize } from './counts.mjs';
-
-const headers = [
-  ['metric', 'id', '指标', '项目'],
-  ['count', 'events', '数量', '次数', '分子'],
-  ['total', '总数', '分母'],
-  ['rate', 'percentage', '占比', '比例', '百分比'],
-];
+import { errors, decodeReport, matchEvidence, summarize, metricName, wholeCount, columnType } from './counts.mjs';
 
 function cells(line) {
   return line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(cell => cell.trim());
 }
 
-function header(line) {
-  if (!line.includes('|')) return false;
-  const columns = cells(line);
-  return columns.length === 4 && columns.every((c,i) => headers[i].includes(c.toLowerCase()));
+function tableWidth(line) {
+  if (!line?.includes('|')) return 0;
+  const columns = cells(line).map(columnType);
+  const order = columns.join(',');
+  return order === '0,1,2,3' || order === '0,3' ? columns.length : 0;
 }
 
 const skipped = (row, reason) => ({ ...row, status: 'skipped', reason });
 
-function tableRow(line, text) {
+function tableRow(line, text, width) {
   const row = { line, input: text.trim() };
   const fields = cells(text);
-  const [name, a, b, p] = fields;
-  if (fields.length !== 4 || !name || /[%％]/.test(name)) return skipped(row, 'bad-row');
-  if (/^[a-z][a-z0-9_-]{0,47}$/i.test(name)) row.id = name;
-  if (!/^\d+(?:\.\d+)?\s*[%％]$/.test(p))
-    return skipped(row, 'bad-row');
-  return { ...row, a, b, p: p.slice(0,-1).trim() };
+  const [name, a, b] = fields, p = fields[width-1];
+  if (fields.length !== width || !name || /[%％]/.test(name)) return skipped(row, 'bad-row');
+  if (metricName.test(name)) row.id = name;
+  if (!/^\d+(?:\.\d+)?\s*[%％]$/.test(p)) return skipped(row, 'bad-row');
+  row.p = p.slice(0,-1).trim();
+  if (width === 2) return { ...row, kind: 'source' };
+  return { ...row, a, b };
+}
+
+// Only a complete, labelled line may borrow counts from another document.
+// No nearest-number matching and no assumptions about unlabelled sentences.
+function labelled(line, text) {
+  const input = text.trim();
+  const match = /^(?:[-*+][ \t]+)?([^:：]{1,52})[:：][ \t]*(.+)$/.exec(input);
+  if (!match) return;
+  const id = match[1].trim().replace(/^\*\*(.+)\*\*$/, '$1').trim();
+  if (!metricName.test(id)) return;
+  const value = match[2].replace(/[.。]$/, '');
+  const shown = /^(\d+(?:\.\d+)?)[ \t]*[%％]$/.exec(value);
+  if (shown) return { kind: 'source', line, id, input, p: shown[1] };
+  // Reuse the normal inline grammar only when it covers the entire value.
+  // Unrecognized suffixes or multiple claims must not inherit this metric.
+  const first = prose(line, value).next().value;
+  if (first && !first.reason && first.input === value)
+    return { ...first, id, column: text.indexOf(input) + input.length - match[2].length + 1 };
 }
 
 // A candidate must consume a whole numeric token. In particular, never read
@@ -77,20 +90,23 @@ function* unpaired(line, text, offset) {
 function* candidates(text) {
   const lines = text.split(/\r\n?|\n/);
   for (let i=0; i<lines.length; i++) {
-    if (!header(lines[i])) {
-      yield* prose(i+1, lines[i]);
+    const width = tableWidth(lines[i]);
+    if (!width) {
+      const row = labelled(i+1, lines[i]);
+      if (row) yield row;
+      else yield* prose(i+1, lines[i]);
       continue;
     }
     const divider = cells(lines[i+1] || '');
-    if (divider.length !== 4 || divider.some(cell => !/^:?-{3,}:?$/.test(cell))) {
+    if (divider.length !== width || divider.some(cell => !/^:?-{3,}:?$/.test(cell))) {
       yield skipped({ line: i+1, input: lines[i] }, 'bad-divider');
       continue;
     }
     i++;
-    if (!lines[i+1]?.includes('|') || header(lines[i+1])) yield skipped({ line: i, input: lines[i-1] }, 'empty-table');
-    while (lines[i+1]?.includes('|') && !header(lines[i+1])) {
+    if (!lines[i+1]?.includes('|') || tableWidth(lines[i+1])) yield skipped({ line: i, input: lines[i-1] }, 'empty-table');
+    while (lines[i+1]?.includes('|') && !tableWidth(lines[i+1])) {
       i++;
-      yield tableRow(i+1, lines[i]);
+      yield tableRow(i+1, lines[i], width);
     }
   }
 }
@@ -112,19 +128,29 @@ function calculate(a, b, p, places, verify) {
 
 function evaluateScan({ a, b, p, ...row }, verify, entry) {
   if (row.reason) return row;
-  const count = /^(?:\d+|\d{1,3}(?:,\d{3})+)$/;
-  if (!count.test(a) || !count.test(b)) return skipped(row, 'invalid-count');
+  const [integer, fraction = ''] = p.split('.');
+  const places = fraction.length;
+  if (places > 6) return skipped(row, 'precision');
+  if (integer.length > 3 || BigInt(integer + fraction) > 100n * 10n ** BigInt(places))
+    return skipped(row, 'invalid-percent');
+
+  // There is no original fraction here. Avoid a fictitious arithmetic pass
+  // or count match when the only available counts come from the export.
+  if (row.kind === 'source') {
+    if (!entry) return skipped(row, 'source-required');
+    const [x,y] = entry.expected.split('/').map(BigInt);
+    const result = calculate(x,y,p,places,verify);
+    if (result.reason) return skipped(row,result.reason);
+    const { status, expectedPercent, formula } = result;
+    return { ...row, status, percent: p+'%', expectedPercent, formula, evidence: { ...entry, ...result } };
+  }
+  if (!wholeCount.test(a) || !wholeCount.test(b)) return skipped(row, 'invalid-count');
   a = a.replace(/,/g, '');
   b = b.replace(/,/g, '');
   if (a.length > 30 || b.length > 30) return skipped(row, 'count-too-long');
   const n = BigInt(a), d = BigInt(b);
   if (!d) return skipped(row, 'zero-denominator');
   if (n > d) return skipped(row, 'events-exceed-total');
-  const [integer, fraction = ''] = p.split('.');
-  const places = fraction.length;
-  if (places > 6) return skipped(row, 'precision');
-  if (integer.length > 3 || BigInt(integer + fraction) > 100n * 10n ** BigInt(places))
-    return skipped(row, 'invalid-percent');
   const original = calculate(n,d,p,places,verify);
   if (original.reason) return skipped(row,original.reason);
   const result = { ...row, ...original, percent: p+'%', arithmetic: original.status };
@@ -159,18 +185,19 @@ export function scanReport(input, verify, evidence) {
 }
 
 const scanErrors = {
+  'source-required': ['Supply independent counts for a labelled percentage or include the fraction.', '请提供独立计数，或在百分比旁附上分数。'],
   'no-percentages': ['No supported percentages. Try 7/20 (35%).', '未找到可检查的百分比。试试 7/20（35%）。'],
   'unpaired': ['Add the counts next to the percentage, e.g. 7/20 (35%).', '百分比缺少可识别的计数，请写成 7/20（35%）。'],
   'ambiguous': ['Check number boundaries and parentheses.', '无法确定数字边界，请检查数字和括号。'],
-  'bad-row': ['Use four cells with a label, count, total and percentage.', '每行应有指标、数量、总数、占比四项。'],
-  'bad-divider': ['Add a Markdown divider with four cells, such as |---|---|---|---|.', '请在表头下方加四列分隔行，例如 |---|---|---|---|。'],
+  'bad-row': ['Match the table header and include a valid percentage.', '请按表头填写各列，并附上有效的百分比。'],
+  'bad-divider': ['Use one Markdown divider cell per column.', '请在表头下方加上与列数对应的分隔行。'],
   'empty-table': ['The table has no data rows.', '表格中没有数据行。'],
   'invalid-count': ['Use whole counts with valid thousands separators.', '请用非负整数，千位分隔符须每三位一组。'],
   'invalid-percent': ['Enter a percentage from 0 to 100.', '请输入 0 到 100 之间的百分数。'],
   'precision': ['Use at most six decimal places.', '百分比最多支持六位小数。'],
-  'missing-id': ['With evidence, every item needs a table row with an ASCII ID.', '使用独立计数时，每条都须在表格内，首列用英文标识符。'],
-  'unused-id': ['No table row for this ID.', '表格中找不到此名称。'],
-  'duplicate-id': ['Duplicate table ID.', '表格中的名称重复。'],
+  'missing-id': ['Use a metric name on each line or in the first table column.', '请在每一行或表格首列提供对应的指标名称。'],
+  'unused-id': ['No reported percentage for this metric.', '报告中找不到这个指标。'],
+  'duplicate-id': ['Duplicate metric name in the report.', '报告中的指标重复。'],
   'proof-mismatch': ['Proof and percentage disagree.', '证明和百分比判断不一致。'],
 };
 
@@ -191,6 +218,12 @@ export function renderScan(report, zh) {
     const location = at(row.line) + (row.column ? (zh ? '，第 ' + row.column + ' 列' : ', col ' + row.column) : '');
     const prefix = [location, row.id, label(row.status)].filter(Boolean).join(' · ') + ' · ';
     if (row.reason) { lines.push(prefix + scanReason(row.reason,zh)); continue; }
+    if (row.kind === 'source') {
+      const e = row.evidence;
+      lines.push(prefix + row.percent + (zh ? '  来自计数行 ' : '  Source line ') + e.evidenceLine +
+        ' · ' + e.expected + ' → ' + e.expectedPercent);
+      continue;
+    }
     lines.push(prefix + row.formula + (row.arithmetic === 'fail' ?
       (zh ? '  应为 ' : '  Expected ') + row.expectedPercent : ''));
     if (row.evidence && !row.evidence.match) {

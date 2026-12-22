@@ -37,6 +37,8 @@ jobs:
         run: |
           node bin/falsify-skill.mjs --scan --file docs/weekly-revised.md --evidence docs/weekly-counts.txt
           python tests/scan-oracle.py
+          node bin/falsify-skill.mjs --scan --file docs/admissions/revised.md --evidence docs/admissions/counts.csv
+          python tests/source-oracle.py
       - name: Cross-check pooled rates with Python fractions
         run: |
           python tests/cohort-oracle.py

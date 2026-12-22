@@ -4,6 +4,8 @@ Historical reports are author-run development measurements of adherence, not acc
 
 ## Current checks
 
+Run `python tests/source-oracle.py` to verify the [admissions example](../docs/admissions/README.md) and 600 generated rows across 24 CSV/TSV variants. This checks column order, quoting, two languages and rounding boundaries with Python fractions and Decimal. An optional pinned R source file lets you verify the six departmental counts too. Run `node tests/mcp.mjs` for [MCP](../docs/mcp.md) transport and result checks. These tests measure arithmetic and tool behavior, independent of any language model.
+
 Run `python tests/scan-oracle.py` for 1,026 inline percentage checks and 21 table rows against Python Decimal. Run `node bin/falsify-skill.mjs --scan --file docs/cases/answers.md` to check the 20 displayed equations directly. Four arithmetic errors produce exit 1. [Scope and rounding](../docs/scan.md).
 
 Run `npm run eval:cases` to [replay 20 GSM8K equations](../docs/cases/README.md) with independently derived counts. The filter is retrospective. Flags track errors in arithmetic or count identity, including two records whose final answers match the reference. The replay uses saved excerpts and makes no model calls.

@@ -9,6 +9,8 @@
 
 ## 0.10.0 (unreleased)
 
+- Match named percentages and two-column tables to CSV, TSV or plain counts. Paste spreadsheet rows into the offline editor and jump to both lines. Try the [Berkeley admissions example](docs/admissions/README.md) or [connect a local, read-only MCP tool](docs/mcp.md). CSV and TSV also work with named `--check` markers.
+
 - Scan visible percentages and four-column tables with `--scan`, with optional independent counts and Lean checks for rounding. Read files directly with `--file` in both report modes. Add a [standalone editor](docs/scan.html), a [writing agent template](templates/report-review.md), and independent Decimal tests.
 
 - Match named report comparisons against independent left-hand counts with `--check --evidence FILE`. Recalculate with the recorded counts and optionally replay both formulas in Lean. Reject invalid UTF-8 input in report mode. Add a [bilingual offline example](docs/case-lab.html) and [20 source-linked GSM8K equations](docs/cases/README.md) with reproducible selection.

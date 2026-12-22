@@ -4,24 +4,30 @@
 
 [简体中文](README.zh-CN.md) · [Install the skill](#install-the-skill) · [Report checks](docs/report.md) · [Research](docs/research.md) · [Evaluations](evals/README.md) · [Changelog](CHANGELOG.md)
 
-## Check the percentages in an AI report
+## Catch a wrong percentage before you send the report
 
-“Signups reached 7 of 20 (30%).” The rate is **35%**. Try a line with two calculations and see which one needs a correction.
+Your draft says **signup: 30%**. The spreadsheet says **7 out of 20**. Falsify shows **35%** and links back to both lines.
 
-[Save the offline editor](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/report-scan/docs/scan.html) as `scan.html` and open it locally. Choose **English → My report** to paste text or open a file. Nothing is uploaded.
+[Save the offline editor](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/source-percentages/docs/scan.html) as `scan.html` and open it locally. Select **English → Fix sample**. Then choose **My report** and paste your own metrics and three spreadsheet columns. The page works offline.
 
-Or [download the source](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/report-scan), extract it and run this with Node.js 16+.
+![Two incorrect percentages and one correct percentage checked against a CSV export](assets/scan-en.png)
+
+### Try it on public data
+
+All six departmental rates are correct. Can you spot the mistake in the [overall admission rate](docs/admissions/README.md)? We planted one error in a draft using UC Berkeley counts from 1973. [Download the source](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/source-percentages), unzip it and run this with Node.js 16+.
 
 ```sh
-node bin/falsify-skill.mjs --scan "Signups 7/20 (30%). Checks 26/28 (92.9%)."
+node bin/falsify-skill.mjs --scan --file docs/admissions/draft.md --evidence docs/admissions/counts.csv
 ```
 
 ```text
-Line 1, col 9 · FAIL · 7/20 → 30%  Expected 35%
-Line 1, col 28 · PASS · 26/28 → 92.9%
+Line 11 · overall · FAIL · 38.1%  Source line 8 · 1755/4526 → 38.8%
+6 passed, 1 flagged, 0 unchecked.
 ```
 
-Scan a draft with `--scan --file report.md`. Add `--evidence counts.txt` for a table with independently reviewed counts. [See supported formats and limits](docs/scan.md) or [give the workflow to your writing agent](templates/report-review.md).
+Use `revised.md` in the same folder to see all seven pass. The scanner trusts the overall counts in the CSV. The [example includes a separate check of the totals](docs/admissions/README.md#check-the-denominator).
+
+With counts in the draft, try `node bin/falsify-skill.mjs --scan "Signups 7/20 (30%)."` You can also [connect a writing agent over MCP](docs/mcp.md), [copy a review prompt](templates/report-review.md) or [check a report in CI](docs/scan.md).
 
 ## What if the arithmetic is correct?
 
@@ -43,8 +49,8 @@ Change `<` to `=` and it passes. No key, model or Lean installation required.
 
 | What you want | Start here |
 |---|---|
-| Edit marked comparisons | [Download the offline editor](https://github.com/263311487-ux/falsify/raw/refs/heads/feature/report-scan/docs/report-demo.html), open it locally and select English. |
-| Check a report before merging | [Download this branch](https://github.com/263311487-ux/falsify/archive/refs/heads/feature/report-scan.zip), extract it and run the command above with Node.js 16+. [Mark comparisons in Markdown](docs/report.md) for CI. |
+| Edit marked comparisons | [Download the offline editor](https://github.com/263311487-ux/falsify/raw/refs/heads/feature/source-percentages/docs/report-demo.html), open it locally and select English. |
+| Check a report before merging | [Download this branch](https://github.com/263311487-ux/falsify/archive/refs/heads/feature/source-percentages.zip), extract it and run the command above with Node.js 16+. [Mark comparisons in Markdown](docs/report.md) for CI. |
 | Challenge an explanation | Give your agent [SKILL.md](SKILL.md) and ask “What single observation would change this diagnosis?” |
 | Verify a proof | Add `--lean --json` to `--check` with [Lean 4.24.0](docs/lean.md). |
 

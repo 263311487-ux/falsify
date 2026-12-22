@@ -47,6 +47,8 @@ try {
   run(process.execPath,[join(installed,'tests/replay-cases.mjs')]);
   run(process.execPath,[join(installed,'tests/scan.mjs')]);
   run(process.execPath,[join(installed,'tests/scan-page.mjs')]);
+  run(process.execPath,[join(installed,'tests/source.mjs')]);
+  run(process.execPath,[join(installed,'tests/mcp.mjs')]);
   const scanned = JSON.parse(run(executable,[...pre,'--scan','--file',join(installed,'docs/weekly-revised.md'),
     '--evidence',join(installed,'docs/weekly-counts.txt'),'--json']));
   assert.equal(scanned.summary.passed, 3);
@@ -55,7 +57,9 @@ try {
   assert.equal(evidence.results[0].evidence.match, true);
   const report = JSON.parse(run(executable,[...pre,'--check','--json','8/800 = 10/1000']));
   assert.equal(report.status, 'pass');
-  for (const file of ['docs/scan.md','docs/scan.html','tests/scan-oracle.py','docs/case-lab.html', 'docs/cases/GSM8K-LICENSE.txt', 'docs/cases/README.md',
+  for (const file of ['docs/admissions/README.md','docs/admissions/draft.md','docs/admissions/revised.md',
+    'docs/admissions/counts.csv','docs/mcp.md','bin/mcp.mjs','tests/source-oracle.py',
+    'docs/scan.md','docs/scan.html','tests/scan-oracle.py','docs/case-lab.html', 'docs/cases/GSM8K-LICENSE.txt', 'docs/cases/README.md',
     'docs/report-demo.html','docs/report.md','docs/example-report.md','bin/WeightBounds.lean','tests/weights-oracle.py','docs/mix-lab.html','docs/weights.md',
     'docs/ExampleFloor.lean',
     'bin/MixThreshold.lean','tests/threshold-oracle.py','docs/cohort-demo.html','docs/FixedMix.lean','tests/cohort-oracle.py',

@@ -209,11 +209,11 @@ h2{font-size:clamp(24px,3.4vw,32px);font-weight:800;letter-spacing:-.5px;margin-
   </div>
   <span class="en">Falsify before you believe</span>
   <h1>20 人里有 7 人注册，<br><span class="grad">注册率真是 30% 吗？</span></h1>
-  <p class="lead">实际是 <b>35%</b>。把 AI 写的报告粘贴进来，直接检查百分比。表格还可以和独立计数逐行核对，找出算式成立却漏掉数据的地方。</p>
+  <p class="lead">实际是 <b>35%</b>。粘贴报告和 Excel 里的三列数据，逐项核对百分比。点行号，回到原文和计数表。</p>
   <div class="btns">
     <a class="btn btn-primary" href="docs/scan.html">检查我的报告 →</a>
     <a class="btn btn-ghost" href="docs/case-lab.html">模型漏算了 45 个线轴</a>
-    <a class="btn btn-ghost" href="https://github.com/263311487-ux/falsify/tree/feature/report-scan">查看源码 ↗</a>
+    <a class="btn btn-ghost" href="https://github.com/263311487-ux/falsify/tree/feature/source-percentages">查看源码 ↗</a>
   </div>
   <p class="sec-sub">浏览器在本地验算，无需密钥。还可<a href="docs/report-demo.html">检查标记内的比较式</a>或<a href="docs/mix-lab.html">寻找渠道反例</a>。正文和数据来源仍需另行核对。</p>
 </div>
@@ -281,8 +281,9 @@ h2{font-size:clamp(24px,3.4vw,32px);font-weight:800;letter-spacing:-.5px;margin-
 <section style="padding-top:0">
   <div class="wrap">
     <div class="sec-label">Evidence</div>
-    <p>OpenAI 公开的模型回答中，有一份把 15 个浅蓝线轴当成全部蓝色线轴。算式成立，却漏算了 45 个深蓝线轴。可在源码目录用 <code>npm run eval:cases</code> 重放 11 道题的 20 条算式。<a href="https://github.com/263311487-ux/falsify/blob/feature/report-scan/docs/cases/README.md#中文">样本筛选和限制</a></p>
-    <p>历史记录缺少对照组。另一次 15 题配对试验中，两组都答对全部题目，未观察到增益。可在源码目录运行 <code>npm run eval:paired</code> 回放。<a href="https://github.com/263311487-ux/falsify/blob/feature/report-scan/evals/provenance.json">报告溯源</a> · <a href="https://github.com/263311487-ux/falsify/blob/feature/report-scan/docs/failure-cases.md">失败案例与限制</a></p>
+    <p>六个院系的录取率都对，总计却错了。用 1973 年伯克利的公开计数，<a href="https://github.com/263311487-ux/falsify/blob/feature/source-percentages/docs/admissions/README.md#中文说明">检查一份故意把简单平均值写成总体比例的草稿</a>。</p>
+    <p>OpenAI 公开的模型回答中，有一份把 15 个浅蓝线轴当成全部蓝色线轴。算式成立，却漏算了 45 个深蓝线轴。可在源码目录用 <code>npm run eval:cases</code> 重放 11 道题的 20 条算式。<a href="https://github.com/263311487-ux/falsify/blob/feature/source-percentages/docs/cases/README.md#中文">样本筛选和限制</a></p>
+    <p>历史记录缺少对照组。另一次 15 题配对试验中，两组都答对全部题目，未观察到增益。可在源码目录运行 <code>npm run eval:paired</code> 回放。<a href="https://github.com/263311487-ux/falsify/blob/feature/source-percentages/evals/provenance.json">报告溯源</a> · <a href="https://github.com/263311487-ux/falsify/blob/feature/source-percentages/docs/failure-cases.md">失败案例与限制</a></p>
     <h2>历史评测记录</h2>
     <p class="sec-sub">历史开发评测关联 v0.8.3：报告头为 2026-08-26、文件名为 2026-08-27，日期差异未解决。以下为作者报告，不是正确性保证。</p>
     <div class="stats">
@@ -329,7 +330,7 @@ h2{font-size:clamp(24px,3.4vw,32px);font-weight:800;letter-spacing:-.5px;margin-
   <div class="wrap">
     <div class="sec-label">Install</div>
     <h2>选择使用方式</h2>
-    <p class="sec-sub">安装技能后，智能体能阅读检查步骤。周报检查和 Lean 核验是单独的工具，可<a href="https://github.com/263311487-ux/falsify/archive/refs/heads/feature/report-scan.zip">下载开发分支</a>后在本地运行。</p>
+    <p class="sec-sub">安装技能后，智能体能阅读检查步骤。还可以<a href="https://github.com/263311487-ux/falsify/blob/feature/source-percentages/docs/mcp.md#中文">通过 MCP 核对报告</a>，或用命令行调用 Lean。<a href="https://github.com/263311487-ux/falsify/archive/refs/heads/feature/source-percentages.zip">下载开发分支</a>后在本地运行。</p>
     <div class="install-grid">
       <div class="install">
         <h3>skills.sh 一键安装</h3>
@@ -349,7 +350,7 @@ h2{font-size:clamp(24px,3.4vw,32px);font-weight:800;letter-spacing:-.5px;margin-
   <div class="wrap">
     <div class="sec-label">Grounded</div>
     <h2>从哪来</h2>
-    <p class="sec-sub"><a href="https://github.com/263311487-ux/falsify/blob/feature/report-scan/docs/research.md">研究笔记</a>整理了相关论文、开源实现及其适用范围。以下为要点摘录。</p>
+    <p class="sec-sub"><a href="https://github.com/263311487-ux/falsify/blob/feature/source-percentages/docs/research.md">研究笔记</a>整理了相关论文、开源实现及其适用范围。以下为要点摘录。</p>
     <div class="quotes">
       <div class="quote">「如果写不出什么能证明你错了，你就不被允许下结论。一个自信却没有证伪路径的回答不是答案——是穿着白大褂的猜测。」<span class="src">Iron Law · SKILL.md</span></div>
       <div class="quote">「结构 ≠ 真相：一张完美的论证图证明不了什么，如果它的前提是假的——要验证承重前提本身，而不是只验证逻辑。」<span class="src">Argument Mapping · references/</span></div>
@@ -361,7 +362,7 @@ h2{font-size:clamp(24px,3.4vw,32px);font-weight:800;letter-spacing:-.5px;margin-
 <div class="wrap">
   <div class="foot">
     <span>falsify · MIT License · npm: falsify-skill</span>
-    <span><a href="https://github.com/263311487-ux/falsify">GitHub</a> · <a href="https://github.com/263311487-ux/falsify/blob/feature/report-scan/evals/cases.md">Evals</a> · <a href="https://263311487-ux.github.io/falsify/">Home</a></span>
+    <span><a href="https://github.com/263311487-ux/falsify">GitHub</a> · <a href="https://github.com/263311487-ux/falsify/blob/feature/source-percentages/evals/cases.md">Evals</a> · <a href="https://263311487-ux.github.io/falsify/">Home</a></span>
   </div>
 </div>
 
