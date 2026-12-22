@@ -144,6 +144,7 @@ async function interactive() {
 }
 
 const HELP = `Usage: falsify-skill [--json] [--no-color] [--] <claim>
+       falsify-skill --review [--json] [--file PATH | <report>]
        falsify-skill --scan [--json] [--lean] [--file PATH | <report>]
        falsify-skill --change [--json] [--file PATH | <change>]
        falsify-skill --check [--json] [--lean] [--file PATH | <comparison>]
@@ -151,6 +152,9 @@ const HELP = `Usage: falsify-skill [--json] [--no-color] [--] <claim>
   Omit the text to read stdin. Use -- before text that looks like an option.
   With no mode, the coach suggests checks. It does not verify a claim.
 
+  --review   Compare counts and rates in a short two-period report.
+             falsify-skill --review --file docs/review/refunds-en.txt
+             See docs/review/README.md for supported English and Chinese.
   --scan     Check displayed percentages in prose and Markdown tables.
              falsify-skill --scan "7/20 (35%)"
              For a percentage without counts, supply a separate source.
@@ -162,7 +166,7 @@ const HELP = `Usage: falsify-skill [--json] [--no-color] [--] <claim>
   --change   Check relative changes, one per line. See docs/finance/README.md.
              falsify-skill --change "28,000 -> 11,000 = 154.55%"
              This example fails (exit 1). The change is -60.71%.
-  --file PATH  Read a local report for --scan, --change or --check instead of stdin.
+  --file PATH  Read a local report for --scan, --change, --review or --check instead of stdin.
   --evidence FILE  Match named metrics to CSV, TSV or plain text counts.
   --baseline FILE  Require every named metric from a previous report in --scan. Previous values are ignored.
   --require-evidence  Require independent evidence for every --scan claim, even with counts in the report.
@@ -178,7 +182,7 @@ const HELP = `Usage: falsify-skill [--json] [--no-color] [--] <claim>
   -v, --version  Print the installed package version
   -h, --help     Show this help
 
-  For --scan, --change and --check, exit codes are 0 passed, 1 failed, 2 incomplete.
+  For --scan, --change, --review and --check, exit codes are 0 passed, 1 failed, 2 incomplete.
   Invalid arguments exit 1 and write to stderr. Standalone --lean exits 0
   for both proved and refuted claims. Use --check to flag false comparisons.`;
 async function main() {
@@ -245,25 +249,26 @@ async function main() {
     if (!literal && /^(?:-|[–—−－]{1,2})[A-Za-z]/.test(arg))
       throw new Error("Unknown option: " + arg + ". Use two hyphens for long options or -- before literal text.");
     if (!literal && arg.startsWith("--")) {
-      if (!["--help", "--version", "--json", "--install", "--demo", "--no-color", "--lean", "--check", "--scan", "--change"].includes(arg)) throw new Error("Unknown option: " + arg);
-      if (arg === "--change" && flags.has(arg)) throw new Error("Use --change once");
+      if (!["--help", "--version", "--json", "--install", "--demo", "--no-color", "--lean", "--check", "--scan", "--change", "--review"].includes(arg)) throw new Error("Unknown option: " + arg);
+      if ((arg === "--change" || arg === "--review") && flags.has(arg)) throw new Error("Use " + arg + " once");
       flags.add(arg);
     } else words.push(arg);
   }
   const scan = flags.has("--scan");
   const change = flags.has("--change");
-  const checking = scan || change || flags.has("--check");
-  if ([scan, change, flags.has("--check")].filter(Boolean).length > 1)
-    throw new Error("Choose only one of --scan, --check or --change");
-  if (change && (flags.has("--lean") || evidencePath !== undefined))
-    throw new Error("--change does not accept --lean or --evidence");
+  const review = flags.has("--review");
+  const checking = scan || change || review || flags.has("--check");
+  if ([scan, change, review, flags.has("--check")].filter(Boolean).length > 1)
+    throw new Error("Choose only one of --scan, --check, --review or --change");
+  if ((change || review) && (flags.has("--lean") || evidencePath !== undefined))
+    throw new Error((change ? "--change" : "--review") + " does not accept --lean or --evidence");
   if (flags.has("--help") || flags.has("--version")) {
     const help = flags.has("--help");
-    const allowed = help ? ["--help", "--scan", "--check", "--change", "--no-color"] : ["--version", "--no-color"];
+    const allowed = help ? ["--help", "--scan", "--check", "--change", "--review", "--no-color"] : ["--version", "--no-color"];
     // Only bare flags can request information. Reject positional text, files
     // and all operations before printing anything or returning a successful exit.
     if (args.length !== flags.size || [...flags].some(flag => !allowed.includes(flag)))
-      throw new Error(help ? "Use --help alone or with --scan, --change or --check" : "Use --version alone");
+      throw new Error(help ? "Use --help alone or with --scan, --change, --review or --check" : "Use --version alone");
     console.log(help ? HELP : JSON.parse(readFileSync(join(__dirname, "..", "package.json"), "utf8")).version);
     return;
   }
@@ -281,12 +286,12 @@ async function main() {
   if (poolName !== undefined && (!scan || evidencePath === undefined))
     throw new Error("--pool requires --scan and --evidence FILE");
   if (reportPath !== undefined && (!checking || words.length))
-    throw new Error("--file requires --scan, --change or --check without a positional claim");
+    throw new Error("--file requires --scan, --change, --review or --check without a positional claim");
   if (evidencePath !== undefined && !checking) throw new Error("--evidence requires --check or --scan");
   if (statement !== undefined && !flags.has("--lean")) throw new Error("--against requires --lean");
   const modes = ["--json", "--install", "--demo"].filter(f => flags.has(f));
   if (checking && (statement !== undefined || modes.some(f => f !== "--json")))
-    throw new Error("--scan, --change and --check cannot be combined with --against, --install or --demo");
+    throw new Error("--scan, --change, --review and --check cannot be combined with --against, --install or --demo");
   if (flags.has("--lean") && modes.some(f => f !== "--json")) throw new Error("--lean accepts only --json and --no-color");
   if (modes.length > 1) throw new Error("Choose only one of --json, --install, --demo");
   if (modes.some(f => f !== "--json") && words.length) throw new Error("This option does not accept a claim");
@@ -297,7 +302,8 @@ async function main() {
   }
   if (checking) {
     const { byteLimit, readEvidence, readLocalFile } = await import("./evidence.mjs");
-    const mode = change ? await import("./change.mjs") : scan ? await import("./scan.mjs") : await import("./report.mjs");
+    const mode = review ? await import("./review.mjs") : change ? await import("./change.mjs") :
+      scan ? await import("./scan.mjs") : await import("./report.mjs");
     let text = words.join(" ");
     if (reportPath !== undefined) text = readLocalFile(reportPath, 'document');
     else if (!words.length && !process.stdin.isTTY) {
@@ -313,9 +319,10 @@ async function main() {
     const lean = flags.has("--lean") ? await import("./lean-rate.mjs") : undefined;
     const evidence = evidencePath === undefined ? undefined : readEvidence(evidencePath);
     const baseline = baselinePath === undefined ? undefined : readLocalFile(baselinePath, 'baseline');
-    const report = change ? mode.checkChanges(text) : scan ? mode.scanReport(text, lean?.verifyDisplay, evidence, poolName, records, requireEvidence, baseline) :
+    const report = review ? mode.reviewReport(text) : change ? mode.checkChanges(text) :
+      scan ? mode.scanReport(text, lean?.verifyDisplay, evidence, poolName, records, requireEvidence, baseline) :
       mode.checkReport(text, lean?.verifyRate, evidence);
-    const render = change ? mode.renderChanges : scan ? mode.renderScan : mode.renderReport;
+    const render = review ? mode.renderReview : change ? mode.renderChanges : scan ? mode.renderScan : mode.renderReport;
     const zh = text.length <= byteLimit && /[\u4e00-\u9fff]/.test(text);
     console.log(flags.has("--json") ? JSON.stringify(report, null, 2) : render(report, zh));
     process.exitCode = { pass: 0, fail: 1, incomplete: 2 }[report.status];

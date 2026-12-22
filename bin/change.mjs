@@ -1,23 +1,10 @@
+import { decimal, percentUnits } from './percent-math.mjs';
 import { decodeReport, errors, metricName, summarize } from './counts.mjs';
 
 // Both periods use the same decimal scale. No intermediate rounding.
 const amount = String.raw`((?:\d{1,30}|\d{1,3}(?:,\d{3}){1,9})(?:\.\d{1,12})?)(%?)`;
 const equation = new RegExp('^' + amount + '[ \\t]*(?:->|→)[ \\t]*' + amount +
   '[ \\t]*=[ \\t]*([+-]?\\d{1,44}(?:\\.\\d{1,12})?)%$');
-
-function decimal(value, places) {
-  const digits = (value < 0n ? -value : value).toString().padStart(places + 1, '0');
-  return (value < 0n ? '-' : '') +
-    (places ? digits.slice(0, -places) + '.' + digits.slice(-places) : digits);
-}
-
-function relative(before, after, places) {
-  const numerator = (after - before) * 100n * 10n ** BigInt(places);
-  const magnitude = numerator < 0n ? -numerator : numerator;
-  // Round the magnitude once, with ties away from zero.
-  const rounded = (2n * magnitude + before) / (2n * before);
-  return numerator < 0n ? -rounded : rounded;
-}
 
 export function checkChange(input) {
   const match = equation.exec(input);
@@ -31,11 +18,11 @@ export function checkChange(input) {
   if (!before) return { status: 'skipped', reason: 'zero-base' };
   const places = precision(claim);
   const shown = BigInt(claim.replace('.', ''));
-  const calculated = relative(before, after, places);
+  const calculated = percentUnits(after - before, before, places);
   const row = { status: calculated === shown ? 'pass' : 'fail', before: first + unit,
     after: last + unit, claimed: claim + '%', expected: decimal(calculated, places) + '%' };
   if (unit) row.points = decimal(after - before, scale).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
-  if (row.status === 'fail' && after > 0n && relative(after, before, places) === shown)
+  if (row.status === 'fail' && after > 0n && percentUnits(before - after, after, places) === shown)
     row.reversed = true;
   return row;
 }

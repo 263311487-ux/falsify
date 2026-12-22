@@ -7,7 +7,7 @@ const page = read('docs/change.html');
 const start = '// BEGIN CHANGE CORE\n', end = '// END CHANGE CORE';
 assert.equal(page.split(start).length, 2);
 assert.equal(page.split(end).length, 2);
-const core = read('bin/change.mjs').split('export function checkChanges(')[0]
+const core = (read('bin/percent-math.mjs') + '\n' + read('bin/change.mjs').split('export function checkChanges(')[0])
   .replace(/^import .+?;\n|^export /gm, '').trim();
 assert.doesNotMatch(core, /<\/script/i);
 const embedded = page.split(start)[1].split(end)[0];
