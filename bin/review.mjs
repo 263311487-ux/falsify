@@ -106,7 +106,8 @@ export function reviewReport(input) {
   const invalid = sources.find(r => r.reason);
   // A second population, qualification or unknown time period could change
   // the meaning of otherwise valid claims. Do not select a convenient pair.
-  const problem = invalid?.reason || (sources.length < 2 ? 'missing' :
+  const financial = !sources.length && /(?:\$\s*\d|元)/.test(data.text) && /(?:19|20)\d{2}/.test(data.text);
+  const problem = invalid?.reason || (financial ? 'annual' : sources.length < 2 ? 'missing' :
     !samePeriods(sources) ? 'periods' : sources[0].metric !== sources[1].metric ? 'metric' :
     sources[0].api !== sources[1].api ? 'metric' :
     sources[0].basis && sources[1].basis && sources[0].basis !== sources[1].basis ? 'basis' :
@@ -126,6 +127,7 @@ const notices = {
   'document-too-large':['Use at most 65,536 bytes.','文本不能超过 65,536 字节。'],
   'document-unreadable':['The report file could not be read.','无法读取报告文件。'],
   'too-many-clauses':['Use at most 100 clauses.','请把报告缩短至 100 个分句以内。'],
+  'annual':['Could not identify one comparable change. Check the years, metric, positive amounts, units and percent. Keep any qualifications.','未能识别一项可比的年度变化。请核对两期年份、同一指标的正数金额、单位和百分比，保留原文的限定条件。'],
   'missing':['Give a total and event count for each period.','请分别写出两期的总数和事件数。'],
   'periods':['Use two distinct periods of the same length and compare the later one to the earlier one.','请只保留同一时间单位的两期数据，按前期到本期比较。'],
   'invalid-counts':['A total must be positive and at least as large as its event count.','总数应大于零，且不能小于事件数。'],
@@ -218,6 +220,7 @@ export function renderReview(report, zh) {
   const line = item => (zh ? '第 ' + item.line + ' 行' : 'Line ' + item.line);
   const lines = ['falsify · ' + (zh ? '报告核对' : 'Report review') + ' · ' + state(report.status)];
   if (report.finance) {
+    lines[0] = 'falsify · ' + (zh ? '仅核对正文' : 'Text only') + ' · ' + state(report.status);
     for (const s of sources) lines.push([line(s),s.year,s.quote.replace(/\s+/g,' ')].join(' · '));
     lines.push(...financeLines(report.finance,zh));
     return lines.join('\n');

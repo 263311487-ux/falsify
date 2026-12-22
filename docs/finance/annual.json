@@ -1,0 +1,2058 @@
+{
+  "source": "TAT-QA training set, Fengbin Zhu, Wenqiang Lei, Youcheng Huang, Chao Wang, Shuo Zhang, Jiancheng Lv, Fuli Feng and Tat-Seng Chua (2021)",
+  "paper": "https://aclanthology.org/2021.acl-long.254/",
+  "commit": "870accc41953dcde885aabeb963d94aabdc0fbc3",
+  "url": "https://github.com/NExTplusplus/TAT-QA/blob/870accc41953dcde885aabeb963d94aabdc0fbc3/dataset_raw/tatqa_dataset_train.json",
+  "sha256": "2df6e722cdbaaa37efcbfb280f5c9a15be29a6ec18f618ef936fe63cc6d07c69",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "licenseName": "CC BY 4.0",
+  "notes": [
+    "Verbatim paragraph fragments from the TAT-QA training split. We selected excerpts, grouped exact duplicates, removed any exact matches in sentences.json and added locations, annotations and initial outcomes. Locations are one-based and uid identifies the paragraph.",
+    "The 83 rows are ordered by the lowercase SHA-256 digest of the exact UTF-8 text. Each row retains all of its source locations. The selection includes shorter periods as well as full years.",
+    "Annotations were made independently of the reviewer. A reference requires one relative percentage change in a named monetary measure, two positive stated levels and a year for each. A null reference retains a lookalike or an ambiguous comparison.",
+    "Value and step express the amount and its last displayed unit in base currency units. Claimed is the signed reported percent. Expected is the change between the displayed levels rounded to the same precision, ties away from zero.",
+    "Reference calculations use exact Python fractions. Each amount ranges over a closed interval of half a step on either side. Pass means every pair supports the stated direction and rounded change. Skipped means only some pairs do. Fail means none do.",
+    "Initial records the first replay before adapting the sentence rules to this sample. Only the original text is supplied to the reviewer. The references and outcomes are local annotations, independent of the original TAT-QA answers."
+  ],
+  "counts": {
+    "tables": 2201,
+    "paragraphs": 10519,
+    "fragments": 21472,
+    "percent": 1392,
+    "twoYears": 455,
+    "change": 286,
+    "candidates": 86,
+    "distinct": 83,
+    "overlap": 0
+  },
+  "rows": [
+    {
+      "text": "The difference between operating lease commitments at December 31, 2018 and lease liabilities of $2,304 million upon adoption of IFRS 16 at January 1, 2019, is due mainly to an increase of $1,122 million related to renewal options reasonably certain to be exercised, an increase of $112 million mainly related to non-monetary transactions and a decrease of ($542) million as a result of discounting applied to future lease payments, which was determined using a weighted average incremental borrowing rate of 3.49% at January 1, 2019.",
+      "locations": [
+        {
+          "table": 1488,
+          "paragraph": 3,
+          "sentence": 2,
+          "uid": "864d9d2c-9eb8-41a5-8808-13ab5b800c3f"
+        }
+      ],
+      "sha256": "0b8bd7f27f560c406c467b529040ec6918ef0a1d7c6cef2e571dca71665c99a3",
+      "reference": null,
+      "note": "The percent is a borrowing rate.",
+      "initial": "excluded"
+    },
+    {
+      "text": "Corporate and other revenues decreased $124 million, or 1.2%, during 2019 compared to 2018, primarily due to a decrease of $232 million in revenues within Verizon Media.",
+      "locations": [
+        {
+          "table": 1687,
+          "paragraph": 4,
+          "sentence": 1,
+          "uid": "e71fd9d0-ef2a-4d76-810d-bd7b83d8c6a7"
+        }
+      ],
+      "sha256": "111b4158443ed8d9146c37822d2eda8cef35f240bde7b08e82985b1abeeebd1c",
+      "reference": null,
+      "note": "Only changes in revenue are given.",
+      "initial": "excluded"
+    },
+    {
+      "text": "EBITDA was $567.2 million in 2018 compared to $516.5 million in 2017, an increase of $50.7 million, or 10%, with an EBITDA Margin of 59.0%, an increase of 190 basis points from the prior year.",
+      "locations": [
+        {
+          "table": 1821,
+          "paragraph": 4,
+          "sentence": 1,
+          "uid": "69a9467a-a4e5-4b02-b06f-368f79eea220"
+        }
+      ],
+      "sha256": "12cbef9a22c97eec9b93c065f2d262626959ee684637bd84ba1a75943d8edc13",
+      "reference": {
+        "old": {
+          "quote": "$516.5 million",
+          "year": "2017",
+          "value": "516500000",
+          "step": "100000"
+        },
+        "now": {
+          "quote": "$567.2 million",
+          "year": "2018",
+          "value": "567200000",
+          "step": "100000"
+        },
+        "claimed": "10%",
+        "direction": 1,
+        "expected": "10%",
+        "status": "pass"
+      },
+      "note": "Both EBITDA totals are stated. The margin is a separate ratio.",
+      "initial": "unrecognized"
+    },
+    {
+      "text": "Foodservice net sales for fiscal 2018 were $1.05 billion, a decrease of $23.5 million, or 2%, compared to fiscal 2017.",
+      "locations": [
+        {
+          "table": 51,
+          "paragraph": 7,
+          "sentence": 1,
+          "uid": "d4f99560-3b16-4cfd-8bf6-c6bb063665ea"
+        }
+      ],
+      "sha256": "1321d7f5cdc798f9f01794c6abe267f95b871fd87af31bef90cea15f41e9213c",
+      "reference": null,
+      "note": "Prior foodservice sales are absent.",
+      "initial": "excluded"
+    },
+    {
+      "text": "Removing the Special Dividend would give a figure for 2018 of $24.9 million with an increase of 14.86 per cent to the 2019 figure of $28.6 million.",
+      "locations": [
+        {
+          "table": 480,
+          "paragraph": 5,
+          "sentence": 3,
+          "uid": "5abbd317-3042-4e79-bf7a-6d5c2cab620a"
+        }
+      ],
+      "sha256": "13d9e11a72ddd65cc899c7e8b71fbde8067ebe027262172d3afb6c1c432a299e",
+      "reference": null,
+      "note": "The adjusted comparison is hypothetical and the metric is unnamed.",
+      "initial": "excluded"
+    },
+    {
+      "text": "The $81.9 million increase in total revenue in 2019 as compared to 2018 was the result of a $46.3 million, or 16%, increase in our SaaS and license revenue and a $35.6 million, or 27%, increase in our hardware and other revenue.",
+      "locations": [
+        {
+          "table": 1712,
+          "paragraph": 4,
+          "sentence": 1,
+          "uid": "604e9445-1bd1-48d7-a8bd-902f6115cdfd"
+        }
+      ],
+      "sha256": "141348677ed06c66f22b7b29eb4b63b4ce97cb07282f0afe69a2aac09fec19e5",
+      "reference": null,
+      "note": "Multiple segment changes without revenue totals.",
+      "initial": "excluded"
+    },
+    {
+      "text": "Adjusted EBITDA: CTS Adjusted EBITDA increased 50% to $73.3 million in 2018 compared to $48.8 million in 2017 primarily due to the same items described in the operating income section above.",
+      "locations": [
+        {
+          "table": 1656,
+          "paragraph": 5,
+          "sentence": 1,
+          "uid": "b0a6c0c9-47bd-4175-8170-0290ad6b6af1"
+        }
+      ],
+      "sha256": "1581eaa5ea67848ae3b96a547f7ec2dcbd629437ef114301a7d8db89cb884b53",
+      "reference": {
+        "old": {
+          "quote": "$48.8 million",
+          "year": "2017",
+          "value": "48800000",
+          "step": "100000"
+        },
+        "now": {
+          "quote": "$73.3 million",
+          "year": "2018",
+          "value": "73300000",
+          "step": "100000"
+        },
+        "claimed": "50%",
+        "direction": 1,
+        "expected": "50%",
+        "status": "pass"
+      },
+      "note": "CTS adjusted EBITDA is stated for both years.",
+      "initial": "pass"
+    },
+    {
+      "text": "Small and Medium Business Fios revenues totaled $915 million and increased $110 million, or 13.7%, during 2019 compared to 2018, reflecting the increase in total connections, as well as increased demand for higher broadband speeds.",
+      "locations": [
+        {
+          "table": 787,
+          "paragraph": 8,
+          "sentence": 1,
+          "uid": "75762843-0034-4eb8-84e7-d3396076c5bc"
+        }
+      ],
+      "sha256": "1ba3d53a8917221fa9a3275be6f3949250a1e5e2bad95e589900aa698a4ab1df",
+      "reference": null,
+      "note": "Only the current total and increase are given.",
+      "initial": "excluded"
+    },
+    {
+      "text": "Net cash used in investing activities in fiscal year 2019 was $157.7 million compared to $185.4 million in fiscal year 2018, a decrease of $27.7 million, or 14.9%, primarily as a result of investment in restricted deposits amounting to $53.5 million in fiscal year 2019 and offset by the decrease in purchase of intangible film rights and content rights in fiscal year 2019 was $107.7 million, compared to $186.8 million in fiscal year 2018, decrease of $79.1 million, or 42.3%.",
+      "locations": [
+        {
+          "table": 2099,
+          "paragraph": 4,
+          "sentence": 1,
+          "uid": "b4e87e96-0b43-483d-adff-9438eeaad083"
+        }
+      ],
+      "sha256": "1c9add5d5b86f513d7896d1c0641f6ad80eb20a535fd689b63369a5ac4c7dd61",
+      "reference": null,
+      "note": "Two complete changes cover investing cash flows and rights purchases.",
+      "initial": "excluded"
+    },
+    {
+      "text": "Revenues from our net-centric customers decreased by 5.4% to $172.5 million for 2019 from $182.3 million for 2018 primarily due to an increase in our number of net-centric customers being offset by a decline in our average price per megabit.",
+      "locations": [
+        {
+          "table": 144,
+          "paragraph": 8,
+          "sentence": 5,
+          "uid": "6d985719-7a86-408b-acea-d315038599ec"
+        }
+      ],
+      "sha256": "1f0a0549d24200fee43db8e5697753c8f7da8099b2e7ed21ec4e851754f20b04",
+      "reference": {
+        "old": {
+          "quote": "$182.3 million",
+          "year": "2018",
+          "value": "182300000",
+          "step": "100000"
+        },
+        "now": {
+          "quote": "$172.5 million",
+          "year": "2019",
+          "value": "172500000",
+          "step": "100000"
+        },
+        "claimed": "-5.4%",
+        "direction": -1,
+        "expected": "-5.4%",
+        "status": "skipped"
+      },
+      "note": "Net-centric revenue is stated for both years.",
+      "initial": "unrecognized"
+    },
+    {
+      "text": "The difference between operating lease commitments at December 31, 2018 and lease liabilities of $2,304 million upon adoption of IFRS 16 at January 1, 2019, is due mainly to an increase of $1,122 million related to renewal options reasonably certain to be exercised, an increase of $112 million mainly related to non-monetary transactions and a decrease of ($542) million as a result of discounting applied to future lease payments, which was determined using a weighted average incremental borrowing rate of 3.49% at January 1, 2019.",
+      "locations": [
+        {
+          "table": 1716,
+          "paragraph": 3,
+          "sentence": 2,
+          "uid": "cbd3fe10-b871-4236-8640-268a6c596c1b"
+        }
+      ],
+      "sha256": "2f38724a5e1ac994b87beec79d29855906121cb03ebe0c9868eb5f0b57d0c06e",
+      "reference": null,
+      "note": "The percent is an incremental borrowing rate.",
+      "initial": "excluded"
+    },
+    {
+      "text": "Research and development expenses increased $94.7 million, or 69.6%, for the year ended December 31, 2018 compared to the same period in 2017, due to an increase of $89.6 million in employee-related costs, an increase of $3.1 million in computer hardware and software costs, and a $2.0 million increase in professional services fees, all as a result of growth in our research and development employee base and expanded development programs.",
+      "locations": [
+        {
+          "table": 1141,
+          "paragraph": 3,
+          "sentence": 1,
+          "uid": "0354c7bb-a8e6-4abf-aa3e-3bfb0c7273e5"
+        }
+      ],
+      "sha256": "3157f8a07a122147a8ba8943935348d1e3bac929b03f1363f34e1aeef29b19e3",
+      "reference": null,
+      "note": "Expense changes are listed without period totals.",
+      "initial": "excluded"
+    },
+    {
+      "text": "Selling, general and administrative expenses (\"SG&A\"), which include costs of marketing, distribution, accounting and corporate overhead, were $174.8 million in fiscal 2019, a decrease of $4.5 million, or 2.5%, compared to fiscal 2018.",
+      "locations": [
+        {
+          "table": 623,
+          "paragraph": 2,
+          "sentence": 7,
+          "uid": "8cc2dd28-5bee-4c65-a2fc-3a3e2d0a7a61"
+        },
+        {
+          "table": 623,
+          "paragraph": 2,
+          "sentence": 9,
+          "uid": "8cc2dd28-5bee-4c65-a2fc-3a3e2d0a7a61"
+        }
+      ],
+      "sha256": "34468d715e12e069506b944d25aed62e2cfeb03ccf1dac26470fff4679bb82ce",
+      "reference": null,
+      "note": "Prior SG&A expense is missing.",
+      "initial": "excluded"
+    },
+    {
+      "text": "Refrigerated & Frozen operating profit for fiscal 2018 was $479.4 million, an increase of $33.6 million, or 8%, compared to fiscal 2017.",
+      "locations": [
+        {
+          "table": 209,
+          "paragraph": 3,
+          "sentence": 1,
+          "uid": "39a92e1e-1514-4876-bf4f-34cd08269d09"
+        }
+      ],
+      "sha256": "34830696631d94d0c62bc606120f22803739a2f7dff8413327998ea5161d6038",
+      "reference": null,
+      "note": "Prior operating profit is missing.",
+      "initial": "excluded"
+    },
+    {
+      "text": "Net Sales MSA net sales of $240.7 million in fiscal year 2019 increased $13.8 million or 6.1% from $227.0 million in fiscal year 2018.",
+      "locations": [
+        {
+          "table": 1392,
+          "paragraph": 3,
+          "sentence": 1,
+          "uid": "e9cb53ae-a031-4bb1-9f8a-f8c1880747aa"
+        }
+      ],
+      "sha256": "360645dd51c455d26ebfe6cb20f426be737135952d0a753ffe0b26434349fb0b",
+      "reference": {
+        "old": {
+          "quote": "$227.0 million",
+          "year": "2018",
+          "value": "227000000",
+          "step": "100000"
+        },
+        "now": {
+          "quote": "$240.7 million",
+          "year": "2019",
+          "value": "240700000",
+          "step": "100000"
+        },
+        "claimed": "6.1%",
+        "direction": 1,
+        "expected": "6.0%",
+        "status": "skipped"
+      },
+      "note": "Both MSA sales totals are explicit.",
+      "initial": "unrecognized"
+    },
+    {
+      "text": "Net cash generated from operating activities in fiscal year 2019 was $75.0 million compared to $83.2 million in the in fiscal year 2018, a decrease of $8.2 million, or 9.9%, primarily due to decrease in working capital movement of $65.1 million, mainly attributable to increase in trade receivables by $88.5 million and increase in trade payables by $23.4 million and as a result of lower operating profit before exceptional item generated in fiscal year 2019 as compared to fiscal year 2018.",
+      "locations": [
+        {
+          "table": 2099,
+          "paragraph": 3,
+          "sentence": 1,
+          "uid": "0fa08f63-9c91-46e3-acb8-336e43977c72"
+        }
+      ],
+      "sha256": "42358c94dddee731cf0447618e8a1b9f91ef30c84ce379b20c9ee48ff9c6c482",
+      "reference": {
+        "old": {
+          "quote": "$83.2 million",
+          "year": "2018",
+          "value": "83200000",
+          "step": "100000"
+        },
+        "now": {
+          "quote": "$75.0 million",
+          "year": "2019",
+          "value": "75000000",
+          "step": "100000"
+        },
+        "claimed": "-9.9%",
+        "direction": -1,
+        "expected": "-9.9%",
+        "status": "skipped"
+      },
+      "note": "The percentage applies to net operating cash flow.",
+      "initial": "unrecognized"
+    },
+    {
+      "text": "Operating Income: CTS operating income increased 52% in 2018 to $60.4 million compared to $39.8 million in 2017.",
+      "locations": [
+        {
+          "table": 1656,
+          "paragraph": 4,
+          "sentence": 1,
+          "uid": "1ca050fc-3581-4b45-b901-7df1c8712150"
+        }
+      ],
+      "sha256": "49eabe1060d2d9e0ad68a507b542ae37ebdb3d6d43f4f24bf355eb424cbc5af5",
+      "reference": {
+        "old": {
+          "quote": "$39.8 million",
+          "year": "2017",
+          "value": "39800000",
+          "step": "100000"
+        },
+        "now": {
+          "quote": "$60.4 million",
+          "year": "2018",
+          "value": "60400000",
+          "step": "100000"
+        },
+        "claimed": "52%",
+        "direction": 1,
+        "expected": "52%",
+        "status": "skipped"
+      },
+      "note": "CTS operating income is explicit for both years.",
+      "initial": "skipped"
+    },
+    {
+      "text": "The increase reflects $2.6 million of interest expense related to the sale of the 4.50% Convertible Senior Notes due 2024 issued on April 15, 2019 (the \"2024 notes\") as well as $2.0 million of accretion of 2024 notes debt discount for 2019.",
+      "locations": [
+        {
+          "table": 1138,
+          "paragraph": 15,
+          "sentence": 2,
+          "uid": "dbfd1153-7b3b-4e00-b873-9d03706e7232"
+        }
+      ],
+      "sha256": "4a06229bb22946968ff5d0ebfe3a106acef82e5faabbcca4216e0c5688ca427a",
+      "reference": null,
+      "note": "The percentage is a note coupon.",
+      "initial": "excluded"
+    },
+    {
+      "text": "Voyage Expenses and Commissions: Voyage expenses and commissions increased by 32.5%, or $5.0 million, from $15.4 million during the year ended December 31, 2017 to $20.4 million during the year ended December 31, 2018.",
+      "locations": [
+        {
+          "table": 684,
+          "paragraph": 2,
+          "sentence": 1,
+          "uid": "28b68a8e-b8b1-49ef-b4e5-4e70c7a0d0d9"
+        }
+      ],
+      "sha256": "50788213bc4911084af4216c0397c01bfc9decd71d7061c1ca949121aaafa464",
+      "reference": {
+        "old": {
+          "quote": "$15.4 million",
+          "year": "2017",
+          "value": "15400000",
+          "step": "100000"
+        },
+        "now": {
+          "quote": "$20.4 million",
+          "year": "2018",
+          "value": "20400000",
+          "step": "100000"
+        },
+        "claimed": "32.5%",
+        "direction": 1,
+        "expected": "32.5%",
+        "status": "skipped"
+      },
+      "note": "Both annual voyage expense and commission totals are given.",
+      "initial": "unrecognized"
+    },
+    {
+      "text": "CAPITAL INTENSITY AND ACQUISITIONS OF PROPERTY, PLANT AND EQUIPMENT Fiscal 2019 acquisitions of property, plant and equipment decreased by 9.4% (12.4% in constant currency) mainly due to: • the acquisition of several dark fibres throughout south Florida from FiberLight, LLC for a consideration of $21.2 million (US$16.8 million) during the second quarter of fiscal 2018; partly offset by • additional capital expenditures related to the impact of the MetroCast acquisition; and • additional capital expenditures related to the expansion in Florida.",
+      "locations": [
+        {
+          "table": 1046,
+          "paragraph": 8,
+          "sentence": 1,
+          "uid": "7b04b17b-4b52-484d-bce9-c86ebcd11e31"
+        }
+      ],
+      "sha256": "50820558526c8f6777bf838258d8a990477ead6edf1042df30ef38a26ddfcd00",
+      "reference": null,
+      "note": "The amounts are two currencies for one purchase.",
+      "initial": "excluded"
+    },
+    {
+      "text": "Our interest expense increased by 12.5% for 2019 from 2018 primarily due to the issuance of $70.0 million of senior secured notes we issued in August 2018, the issuance of €135.0 million of senior unsecured notes we issued in June 2019 and an increase in our finance lease obligations.",
+      "locations": [
+        {
+          "table": 144,
+          "paragraph": 15,
+          "sentence": 3,
+          "uid": "7e8845b8-6d62-4f09-8153-cd71aebcca30"
+        }
+      ],
+      "sha256": "51996ed734cda2ea5f9438491ca0837d4140a429636493fe410256fd233c1e53",
+      "reference": null,
+      "note": "The amounts describe debt issuances. Interest expense totals are absent.",
+      "initial": "excluded"
+    },
+    {
+      "text": "The 10.8% increase in domains revenue was primarily driven by the increase in domains under management from 77.6 million as of December 31, 2018 to 79.6 million as of December 31, 2019, increased aftermarket domain sales and international growth",
+      "locations": [
+        {
+          "table": 1346,
+          "paragraph": 9,
+          "sentence": 2,
+          "uid": "bb194e84-5283-4172-adbe-5bc17442ec0e"
+        }
+      ],
+      "sha256": "5300f319d7af2584ed3e3535233abe7cecfc3d6abf3f85def2ba6b886dc8c1dc",
+      "reference": null,
+      "note": "The two totals count domains. Revenue totals are absent.",
+      "initial": "excluded"
+    },
+    {
+      "text": "The purchase of intangible film rights and content rights in fiscal year 2018 was $186.8 million, compared to $173.5 million in fiscal year 2017, an increase of $13.3 million, or 7.7%.",
+      "locations": [
+        {
+          "table": 2099,
+          "paragraph": 8,
+          "sentence": 2,
+          "uid": "dbff1331-0329-4cd9-b436-f65c74450c25"
+        }
+      ],
+      "sha256": "53522a2199a1b1f878afe4c2aa90ebcdebf1f8e44994a313898b0e8c47252c96",
+      "reference": {
+        "old": {
+          "quote": "$173.5 million",
+          "year": "2017",
+          "value": "173500000",
+          "step": "100000"
+        },
+        "now": {
+          "quote": "$186.8 million",
+          "year": "2018",
+          "value": "186800000",
+          "step": "100000"
+        },
+        "claimed": "7.7%",
+        "direction": 1,
+        "expected": "7.7%",
+        "status": "skipped"
+      },
+      "note": "Rights purchases are given for both years.",
+      "initial": "unrecognized"
+    },
+    {
+      "text": "Revenues from corporate customers increased 11.8% to $337.8 million for 2018 from $302.1 million for 2017 primarily due to an increase in our number of our corporate customers.",
+      "locations": [
+        {
+          "table": 598,
+          "paragraph": 7,
+          "sentence": 4,
+          "uid": "9a0ed94d-6fe9-4c5e-810c-67d046ec4c03"
+        }
+      ],
+      "sha256": "54b624ada740f5639ba460ce2a85cec870096a8c1752bf0b5003d4c987a12972",
+      "reference": {
+        "old": {
+          "quote": "$302.1 million",
+          "year": "2017",
+          "value": "302100000",
+          "step": "100000"
+        },
+        "now": {
+          "quote": "$337.8 million",
+          "year": "2018",
+          "value": "337800000",
+          "step": "100000"
+        },
+        "claimed": "11.8%",
+        "direction": 1,
+        "expected": "11.8%",
+        "status": "skipped"
+      },
+      "note": "Both corporate customer revenue totals are stated.",
+      "initial": "unrecognized"
+    },
+    {
+      "text": "Grocery & Snacks operating profit for fiscal 2019 was $689.2 million, a decrease of $35.6 million, or 5%, compared to fiscal 2018.",
+      "locations": [
+        {
+          "table": 194,
+          "paragraph": 2,
+          "sentence": 1,
+          "uid": "39d6324e-0a1e-4e7f-b57d-1c28a2b73d5b"
+        },
+        {
+          "table": 194,
+          "paragraph": 2,
+          "sentence": 9,
+          "uid": "39d6324e-0a1e-4e7f-b57d-1c28a2b73d5b"
+        }
+      ],
+      "sha256": "565f3ac825e2159e17aff46176100541af16619b9ce49a0cdec2e62eda4f47c3",
+      "reference": null,
+      "note": "Prior operating profit is missing.",
+      "initial": "excluded"
+    },
+    {
+      "text": "Net sales for fiscal 2019 decreased $471.9 million, or 25%, compared to fiscal 2018, with decreases of $372.8 million, or 30%, in our OLS segment and decreases of $99.1 million, or 15%, in our ILS segment.",
+      "locations": [
+        {
+          "table": 1810,
+          "paragraph": 4,
+          "sentence": 1,
+          "uid": "59997063-d0bb-463c-9b8f-a9cc05a99772"
+        }
+      ],
+      "sha256": "579cdf22bf18c391dddefcca0eddc9e510e758601d1a3f5e329fe20ab7ae9c9a",
+      "reference": null,
+      "note": "Overall and segment changes lack period totals.",
+      "initial": "excluded"
+    },
+    {
+      "text": "Revenues: Revenues increased by 8.1%, or $50.3 million, from $618.3 million during the year ended December 31, 2018 to $668.6 million during the year ended December 31, 2019.",
+      "locations": [
+        {
+          "table": 25,
+          "paragraph": 4,
+          "sentence": 1,
+          "uid": "b54972b8-781b-4b99-84ba-72aca8cecbb1"
+        }
+      ],
+      "sha256": "5991c000d40cca61a73eb25bb9a5f7cfb5554abc0c780d55f951f985d5924017",
+      "reference": {
+        "old": {
+          "quote": "$618.3 million",
+          "year": "2018",
+          "value": "618300000",
+          "step": "100000"
+        },
+        "now": {
+          "quote": "$668.6 million",
+          "year": "2019",
+          "value": "668600000",
+          "step": "100000"
+        },
+        "claimed": "8.1%",
+        "direction": 1,
+        "expected": "8.1%",
+        "status": "skipped"
+      },
+      "note": "Revenue totals accompany the stated increase.",
+      "initial": "unrecognized"
+    },
+    {
+      "text": "Sales and marketing expenses increased by $5.6 million, or 11%, in 2019 compared to 2018, primarily due to a $4.9 million increase in performance-based compensation expense and a $2.5 million increase in compensation and other personnel-related expenses, offset by a $1.9 million decrease in marketing related expenses.",
+      "locations": [
+        {
+          "table": 960,
+          "paragraph": 4,
+          "sentence": 2,
+          "uid": "8aa195a0-ba78-42a0-8a3d-8ae852fef20d"
+        },
+        {
+          "table": 960,
+          "paragraph": 4,
+          "sentence": 4,
+          "uid": "8aa195a0-ba78-42a0-8a3d-8ae852fef20d"
+        }
+      ],
+      "sha256": "5aad770322b5f3f36b644d29f99da38a4fdbea8f98a0e836a1b2401547246f39",
+      "reference": null,
+      "note": "Only changes in expenses and their components are given.",
+      "initial": "excluded"
+    },
+    {
+      "text": "Sales: CGD sales decreased 10% to $325.2 million in 2018 compared to $360.2 million in 2017.",
+      "locations": [
+        {
+          "table": 1608,
+          "paragraph": 2,
+          "sentence": 1,
+          "uid": "2242b2fb-9062-464a-8e35-87c578fd4b4e"
+        }
+      ],
+      "sha256": "5fd13f045dac7f06f1b5e317c3bc681516472d661cb0ab4e4375ae82cce0c4f7",
+      "reference": {
+        "old": {
+          "quote": "$360.2 million",
+          "year": "2017",
+          "value": "360200000",
+          "step": "100000"
+        },
+        "now": {
+          "quote": "$325.2 million",
+          "year": "2018",
+          "value": "325200000",
+          "step": "100000"
+        },
+        "claimed": "-10%",
+        "direction": -1,
+        "expected": "-10%",
+        "status": "pass"
+      },
+      "note": "CGD sales are given for both years.",
+      "initial": "pass"
+    },
+    {
+      "text": "SG&A expense was $42.3 million for the thirteen weeks ended June 1, 2019, a decrease of $7.4 million, or 14.8%,\ncompared to $49.7 million for the thirteen weeks ended June 2, 2018.",
+      "locations": [
+        {
+          "table": 623,
+          "paragraph": 4,
+          "sentence": 1,
+          "uid": "eaa1fea8-ad14-478f-84a0-28d3f68e046d"
+        }
+      ],
+      "sha256": "61d603423356533a2b480ca8e47c474b420f3e48a29608e6091c1cfd26173f2f",
+      "reference": {
+        "old": {
+          "quote": "$49.7 million",
+          "year": "2018",
+          "value": "49700000",
+          "step": "100000"
+        },
+        "now": {
+          "quote": "$42.3 million",
+          "year": "2019",
+          "value": "42300000",
+          "step": "100000"
+        },
+        "claimed": "-14.8%",
+        "direction": -1,
+        "expected": "-14.9%",
+        "status": "skipped"
+      },
+      "note": "Both comparable thirteen-week SG&A totals are stated.",
+      "initial": "unrecognized"
+    },
+    {
+      "text": "Service revenues were $57.0 million for the year ended December 31, 2019, an increase of 3.1% from $55.3 million reported for the year ended December 31, 2018, primarily due to an increase in Brink, including a $3.9 million increase in Brink POS SaaS revenue more than offsetting a reduction in Services to our traditional Tier 1 customers and SureCheck Services.",
+      "locations": [
+        {
+          "table": 1138,
+          "paragraph": 6,
+          "sentence": 1,
+          "uid": "58ef8816-aea6-496a-a275-2f8fed7c13db"
+        }
+      ],
+      "sha256": "6955203f5488b53a18944c0df4c3412005e0bc8cd193d4b7926430f69fc22ab5",
+      "reference": {
+        "old": {
+          "quote": "$55.3 million",
+          "year": "2018",
+          "value": "55300000",
+          "step": "100000"
+        },
+        "now": {
+          "quote": "$57.0 million",
+          "year": "2019",
+          "value": "57000000",
+          "step": "100000"
+        },
+        "claimed": "3.1%",
+        "direction": 1,
+        "expected": "3.1%",
+        "status": "skipped"
+      },
+      "note": "Both annual service revenue totals are explicit.",
+      "initial": "unrecognized"
+    },
+    {
+      "text": "Net cash from financing activities in fiscal year 2019 was $84.1 million compared to $77.4 million in fiscal year 2018, an increase of $6.7 million, or 8.7%, primarily as a result of the proceeds from the issuance of share capital and an increase in short-term borrowings in fiscal year, 2019.",
+      "locations": [
+        {
+          "table": 2099,
+          "paragraph": 5,
+          "sentence": 1,
+          "uid": "44c38d5e-b87c-49b8-9e0f-a8f808eeb717"
+        }
+      ],
+      "sha256": "6c8b09b752a2dfa35f88ad475f83a3ab2c9a1530338095f3e151f74b59b0802f",
+      "reference": {
+        "old": {
+          "quote": "$77.4 million",
+          "year": "2018",
+          "value": "77400000",
+          "step": "100000"
+        },
+        "now": {
+          "quote": "$84.1 million",
+          "year": "2019",
+          "value": "84100000",
+          "step": "100000"
+        },
+        "claimed": "8.7%",
+        "direction": 1,
+        "expected": "8.7%",
+        "status": "skipped"
+      },
+      "note": "Both financing cash flow totals are present.",
+      "initial": "unrecognized"
+    },
+    {
+      "text": "Revenues from our net-centric customers decreased by 0.4% to $182.3 million for 2018 from $183.1 million for 2017 primarily due to an increase in our number of net-centric customers being offset by a decline in our average price per megabit.",
+      "locations": [
+        {
+          "table": 598,
+          "paragraph": 7,
+          "sentence": 5,
+          "uid": "9a0ed94d-6fe9-4c5e-810c-67d046ec4c03"
+        }
+      ],
+      "sha256": "6fd938dafbca0211dae11cc9f252fc6812e0d1834c145a238c380409ef10822d",
+      "reference": {
+        "old": {
+          "quote": "$183.1 million",
+          "year": "2017",
+          "value": "183100000",
+          "step": "100000"
+        },
+        "now": {
+          "quote": "$182.3 million",
+          "year": "2018",
+          "value": "182300000",
+          "step": "100000"
+        },
+        "claimed": "-0.4%",
+        "direction": -1,
+        "expected": "-0.4%",
+        "status": "skipped"
+      },
+      "note": "Net-centric revenue is given for both years.",
+      "initial": "unrecognized"
+    },
+    {
+      "text": "The $37.9 million increase in cost of revenue in 2019 as compared to 2018 was the result of a $32.8 million, or 32%, increase in cost of hardware and other revenue and a $5.1 million, or 11%, increase in cost of SaaS and license revenue.",
+      "locations": [
+        {
+          "table": 97,
+          "paragraph": 5,
+          "sentence": 1,
+          "uid": "b55c3ab4-f7af-49e9-bcd0-0cb2a4e76ddd"
+        }
+      ],
+      "sha256": "71930fc08e7e2b1326489a6676223d2247480bc9be38ea67fe96fc14e4b26205",
+      "reference": null,
+      "note": "Multiple cost changes without period totals.",
+      "initial": "excluded"
+    },
+    {
+      "text": "Cash and cash equivalents at our foreign subsidiaries at December 31, 2019 totaled $291.8 as compared to $339.0 at December 31, 2018, a decrease of 13.9%.",
+      "locations": [
+        {
+          "table": 1184,
+          "paragraph": 16,
+          "sentence": 1,
+          "uid": "40905c10-1eab-42b0-8d1d-95e0a405a305"
+        }
+      ],
+      "sha256": "7a26177ea59e485e30a237463875dd51194e1c1c3451556a1c0eb3e3be11e19f",
+      "reference": {
+        "old": {
+          "quote": "$339.0",
+          "year": "2018",
+          "value": "339",
+          "step": "0.1"
+        },
+        "now": {
+          "quote": "$291.8",
+          "year": "2019",
+          "value": "291.8",
+          "step": "0.1"
+        },
+        "claimed": "-13.9%",
+        "direction": -1,
+        "expected": "-13.9%",
+        "status": "skipped"
+      },
+      "note": "Foreign subsidiary cash balances are given at both year ends.",
+      "initial": "unrecognized"
+    },
+    {
+      "text": "Foodservice operating profit for fiscal 2019 was $117.7 million, a decrease of $4.1 million, or 3%, compared to fiscal 2018.",
+      "locations": [
+        {
+          "table": 194,
+          "paragraph": 5,
+          "sentence": 1,
+          "uid": "99f612a7-52c2-40d9-bf32-d4ac2ec84822"
+        }
+      ],
+      "sha256": "811358293b95e01956bddc5a438d5c002e3f3f62c5e6e222dd3d704e16631d29",
+      "reference": null,
+      "note": "Only current profit and the decrease are given.",
+      "initial": "excluded"
+    },
+    {
+      "text": "Refrigerated & Frozen net sales for fiscal 2018 were $2.75 billion, an increase of $100.3 million, or 4%, compared to fiscal 2017.",
+      "locations": [
+        {
+          "table": 51,
+          "paragraph": 5,
+          "sentence": 1,
+          "uid": "375892e6-4429-4273-8079-ccbb11750047"
+        }
+      ],
+      "sha256": "88eeb2dfe5d1d203f321730597b43ee34d8933ffcb27146daa716eee70c3e938",
+      "reference": null,
+      "note": "Prior sales are absent.",
+      "initial": "excluded"
+    },
+    {
+      "text": "Interest and other expense, net, increased $24.0 million during fiscal 2018, as compared to fiscal 2017, primarily related to increases in impairment losses on certain of our privately-held strategic investments and interest expense resulting from our June 2017 issuance of $500.0 million aggregate principal amount of 3.5% notes due June 15, 2027.",
+      "locations": [
+        {
+          "table": 1551,
+          "paragraph": 4,
+          "sentence": 1,
+          "uid": "a974e3b3-5160-4699-a64f-92ba6c398f49"
+        }
+      ],
+      "sha256": "8a8b1c0132fae4421f731cd2ad61380b3280cfaab9aa83e6df7a2196c2f2189c",
+      "reference": null,
+      "note": "The percentage describes a bond coupon.",
+      "initial": "excluded"
+    },
+    {
+      "text": "Our increased total debt at December 31, 2019 compared to December 31, 2018 was due primarily to the issuance of $500.0 of 2.35% senior unsecured notes and $700.0 of 2.95% senior unsecured notes, partially offset by the pay-down of revolving debt borrowings of $865.0.",
+      "locations": [
+        {
+          "table": 1184,
+          "paragraph": 8,
+          "sentence": 2,
+          "uid": "51def78b-23c6-4ad3-930a-fbb9d1d3d161"
+        }
+      ],
+      "sha256": "8b17a94c1c1eb6d8f533bf7ed8305ddb921e42592d7e08f9f47e73d87977c65d",
+      "reference": null,
+      "note": "The percentages are note coupons and debt totals are absent.",
+      "initial": "excluded"
+    },
+    {
+      "text": "In fiscal year 2018, our revenue decreased by $128.4 million, or 18.4%, to $570.4 million from $698.8 million for fiscal year 2017.",
+      "locations": [
+        {
+          "table": 950,
+          "paragraph": 4,
+          "sentence": 2,
+          "uid": "53ba1bcb-b663-4335-b5bf-add934f2e278"
+        }
+      ],
+      "sha256": "93a16a22587b5e98b6fb9a8603f3f8de3a662f8c0c78f5e794e59fc4a6c148a3",
+      "reference": {
+        "old": {
+          "quote": "$698.8 million",
+          "year": "2017",
+          "value": "698800000",
+          "step": "100000"
+        },
+        "now": {
+          "quote": "$570.4 million",
+          "year": "2018",
+          "value": "570400000",
+          "step": "100000"
+        },
+        "claimed": "-18.4%",
+        "direction": -1,
+        "expected": "-18.4%",
+        "status": "pass"
+      },
+      "note": "Both fiscal year revenue amounts are explicit.",
+      "initial": "unrecognized"
+    },
+    {
+      "text": "Our operating income in fiscal year 2019 increased to $241.4 million, or 10.1 percent of net sales as compared with $189.3 million, or 8.8 percent of net sales in fiscal year 2018.",
+      "locations": [
+        {
+          "table": 1511,
+          "paragraph": 2,
+          "sentence": 1,
+          "uid": "7eaf5687-3d0b-4917-be3e-dc47cff384d7"
+        }
+      ],
+      "sha256": "95c05019fe60787e9ab8e71eea57461e6112ca83e70a1f4ebfaebdb32686befc",
+      "reference": null,
+      "note": "Percentages express shares of sales.",
+      "initial": "excluded"
+    },
+    {
+      "text": "Products gross profit decreased $2.8 million and gross profit margin decreased 4.6% to 21.7% primarily as a result of lower product revenue coupled with higher amortization of developed technology by $2.0 million related to the previously announced general availability of the latest version of our rGuest Buy and rGuest Stay software that were placed into service in the first and second quarters of fiscal 2017, and the second quarter of fiscal 2018.",
+      "locations": [
+        {
+          "table": 1175,
+          "paragraph": 3,
+          "sentence": 3,
+          "uid": "54a9d088-4662-4065-98b7-6db885571d51"
+        }
+      ],
+      "sha256": "960e72e5f4662cfc8a52a9126d915dab7faabad72f540dd68b8aa484c91d08e9",
+      "reference": null,
+      "note": "The percentage change describes margin. Gross profit totals are absent.",
+      "initial": "excluded"
+    },
+    {
+      "text": "Sales: CMS sales increased 23% to $207.0 million in fiscal 2018 compared to $168.9 million in 2017.",
+      "locations": [
+        {
+          "table": 2189,
+          "paragraph": 2,
+          "sentence": 1,
+          "uid": "450b775e-d10c-47c6-90d9-19782c62f65d"
+        }
+      ],
+      "sha256": "97ac5dae96aaa468323b9cafc57d07fa3eaaee840a7902630f4197f54b059aff",
+      "reference": {
+        "old": {
+          "quote": "$168.9 million",
+          "year": "2017",
+          "value": "168900000",
+          "step": "100000"
+        },
+        "now": {
+          "quote": "$207.0 million",
+          "year": "2018",
+          "value": "207000000",
+          "step": "100000"
+        },
+        "claimed": "23%",
+        "direction": 1,
+        "expected": "23%",
+        "status": "skipped"
+      },
+      "note": "Both CMS sales figures are given.",
+      "initial": "skipped"
+    },
+    {
+      "text": "Grocery & Snacks net sales for fiscal 2018 were $3.29 billion, an increase of $78.2 million, or 2%, compared to fiscal 2017.",
+      "locations": [
+        {
+          "table": 51,
+          "paragraph": 4,
+          "sentence": 1,
+          "uid": "2f1bb85b-90ec-492c-8c51-a5fd72e0b10d"
+        }
+      ],
+      "sha256": "97e8af45ddbc2c1f8b75670d065737524a196b4534d6bf7afc9b6c46fa4cee3b",
+      "reference": null,
+      "note": "Only current sales and a change are given.",
+      "initial": "excluded"
+    },
+    {
+      "text": "Net cash generated from financing activities in fiscal year 2018 was $77.4 million, compared to $5.9 million in fiscal year 2017, an increase of $71.5 million, or 1,205.7%, primarily due proceeds from issue of share capital of $16.6 million, proceeds from sale of shares of a subsidiary of $40.2 million and share application money of 18.0 million.",
+      "locations": [
+        {
+          "table": 2099,
+          "paragraph": 9,
+          "sentence": 1,
+          "uid": "62ed6cb2-3820-4028-8346-f4d79f795b41"
+        }
+      ],
+      "sha256": "9cd8125176d3c349e574fe95de74e813127c421ffa35167c49a04cd626999ce8",
+      "reference": {
+        "old": {
+          "quote": "$5.9 million",
+          "year": "2017",
+          "value": "5900000",
+          "step": "100000"
+        },
+        "now": {
+          "quote": "$77.4 million",
+          "year": "2018",
+          "value": "77400000",
+          "step": "100000"
+        },
+        "claimed": "1205.7%",
+        "direction": 1,
+        "expected": "1211.9%",
+        "status": "skipped"
+      },
+      "note": "Both financing cash flow figures are explicit. The printed percentage includes a thousands separator.",
+      "initial": "unrecognized"
+    },
+    {
+      "text": "International operating profit for fiscal 2019 was $94.5 million, an increase of $8.0 million, or 9%, compared to fiscal 2018.",
+      "locations": [
+        {
+          "table": 194,
+          "paragraph": 4,
+          "sentence": 1,
+          "uid": "b81b66f3-5e48-4f0b-99ef-b03d8bb6f0a1"
+        }
+      ],
+      "sha256": "9e1bf022d4c9475de35f1bcdc548707f2982f7e5fc1a3475cbc7ae201a949b80",
+      "reference": null,
+      "note": "Prior operating profit is absent.",
+      "initial": "excluded"
+    },
+    {
+      "text": "Selling, general and administrative (SG&A) expenses were $13.7 million in 2019, compared to $11.2 million in 2018, an increase of $2.5 million, or 22.4%.",
+      "locations": [
+        {
+          "table": 37,
+          "paragraph": 6,
+          "sentence": 1,
+          "uid": "40cef625-0806-4665-96f9-bb84640a232c"
+        }
+      ],
+      "sha256": "9f74250090404e1aa6ca0801d82f233b9209ae97aaec71e3ff37528ddab8895e",
+      "reference": {
+        "old": {
+          "quote": "$11.2 million",
+          "year": "2018",
+          "value": "11200000",
+          "step": "100000"
+        },
+        "now": {
+          "quote": "$13.7 million",
+          "year": "2019",
+          "value": "13700000",
+          "step": "100000"
+        },
+        "claimed": "22.4%",
+        "direction": 1,
+        "expected": "22.3%",
+        "status": "skipped"
+      },
+      "note": "SG&A expenses appear for both years.",
+      "initial": "unrecognized"
+    },
+    {
+      "text": "Adjusted operating profit increased by $15.8 million or 20.5 per cent to $92.9 million in 2019, compared with $77.1 million in 2018.",
+      "locations": [
+        {
+          "table": 2127,
+          "paragraph": 5,
+          "sentence": 1,
+          "uid": "b7743db6-36b2-48b1-8d7e-dc2daaaf7d30"
+        }
+      ],
+      "sha256": "a320277f8e87519098898a0e7183bd329a5865fd1713744e0b4e91eb47802071",
+      "reference": {
+        "old": {
+          "quote": "$77.1 million",
+          "year": "2018",
+          "value": "77100000",
+          "step": "100000"
+        },
+        "now": {
+          "quote": "$92.9 million",
+          "year": "2019",
+          "value": "92900000",
+          "step": "100000"
+        },
+        "claimed": "20.5%",
+        "direction": 1,
+        "expected": "20.5%",
+        "status": "skipped"
+      },
+      "note": "Both adjusted operating profit figures are given.",
+      "initial": "unrecognized"
+    },
+    {
+      "text": "Sales: CTS sales increased 16% to $670.7 million in 2018 compared to $578.6 million in 2017 and were higher in North America and the U.K., but were slightly lower in Australia.",
+      "locations": [
+        {
+          "table": 1656,
+          "paragraph": 2,
+          "sentence": 1,
+          "uid": "b083f75b-9026-4222-bdf9-b9b5d6794d4f"
+        }
+      ],
+      "sha256": "a69600c3511232a4b34bdce10d026ad8fa8dd05304d5d3d7066c030e674f7a86",
+      "reference": {
+        "old": {
+          "quote": "$578.6 million",
+          "year": "2017",
+          "value": "578600000",
+          "step": "100000"
+        },
+        "now": {
+          "quote": "$670.7 million",
+          "year": "2018",
+          "value": "670700000",
+          "step": "100000"
+        },
+        "claimed": "16%",
+        "direction": 1,
+        "expected": "16%",
+        "status": "pass"
+      },
+      "note": "Both CTS sales figures are given.",
+      "initial": "unrecognized"
+    },
+    {
+      "text": "As a result, cloud subscriptions revenue increased $23.7 million, or 103%, to $46.8 million in 2019 compared to 2018 as customers began to purchase.",
+      "locations": [
+        {
+          "table": 1207,
+          "paragraph": 3,
+          "sentence": 2,
+          "uid": "e25e4f4e-c063-4673-9c3f-aa121b05d5e3"
+        }
+      ],
+      "sha256": "aa6e993e45e83a2b48a51369befc36074db2e88f07bd6f9a51ef35e04cc62ff3",
+      "reference": null,
+      "note": "Prior cloud subscriptions revenue is missing.",
+      "initial": "excluded"
+    },
+    {
+      "text": "Refrigerated & Frozen operating profit for fiscal 2019 was $502.2 million, an increase of $22.8 million, or 5%, compared to fiscal 2018.",
+      "locations": [
+        {
+          "table": 194,
+          "paragraph": 3,
+          "sentence": 1,
+          "uid": "4cc9dd37-a1da-4ea5-846b-162872a67399"
+        }
+      ],
+      "sha256": "aa9737cb29cdc27db74016d6a3f05941d6bafc3f7e28688ba8950964fd2554c2",
+      "reference": null,
+      "note": "Prior operating profit is absent.",
+      "initial": "excluded"
+    },
+    {
+      "text": "Our operating income in fiscal year 2018 increased to $189.3 million, or 8.8 percent of net sales as compared with $121.5 million, or 6.8 percent in net sales in fiscal year 2017.",
+      "locations": [
+        {
+          "table": 255,
+          "paragraph": 2,
+          "sentence": 1,
+          "uid": "9ab0791c-30aa-4a63-8d02-208e3ed20fac"
+        }
+      ],
+      "sha256": "aaa3b27f391a5e080255f368dd7d59ade2671c2681fce69d3e3b339ea5db6b07",
+      "reference": null,
+      "note": "Both percentages describe shares of sales.",
+      "initial": "excluded"
+    },
+    {
+      "text": "Foodservice operating profit for fiscal 2018 was $121.8 million, an increase of $16.7 million, or 16%, compared to fiscal 2017.",
+      "locations": [
+        {
+          "table": 209,
+          "paragraph": 5,
+          "sentence": 1,
+          "uid": "13df9191-212f-48a3-8768-16b19f6537ae"
+        }
+      ],
+      "sha256": "abef53c32b40ae85cc1d9f2a03c62c5f88e6eb143db9ccb981cd10482ebb0277",
+      "reference": null,
+      "note": "The prior foodservice profit figure is missing.",
+      "initial": "excluded"
+    },
+    {
+      "text": "EBITDA was $39.5 million in 2018 compared to $38.4 million in 2017, an increase of $1.1 million, or 3%, with an EBITDA Margin of 25.6%, an increase of 30 basis points from the prior year.",
+      "locations": [
+        {
+          "table": 1821,
+          "paragraph": 6,
+          "sentence": 1,
+          "uid": "18a22f4d-b315-4e80-aaee-30be789f4db3"
+        }
+      ],
+      "sha256": "b03e8469cb80b04f482c7b94fc113ce05061e1c8c7352df4e32b1cf70cb35ab9",
+      "reference": {
+        "old": {
+          "quote": "$38.4 million",
+          "year": "2017",
+          "value": "38400000",
+          "step": "100000"
+        },
+        "now": {
+          "quote": "$39.5 million",
+          "year": "2018",
+          "value": "39500000",
+          "step": "100000"
+        },
+        "claimed": "3%",
+        "direction": 1,
+        "expected": "3%",
+        "status": "pass"
+      },
+      "note": "EBITDA is explicit for both years. Margin is a separate ratio.",
+      "initial": "unrecognized"
+    },
+    {
+      "text": "Cost of sales for the fiscal year ended June 1, 2019 was $1,138.3 million, a decrease of $3.6 million, or 0.3%, compared to $1,141.9 million for fiscal 2018.",
+      "locations": [
+        {
+          "table": 55,
+          "paragraph": 3,
+          "sentence": 1,
+          "uid": "72345c5e-6e82-4a15-ba12-3481e1f319cf"
+        }
+      ],
+      "sha256": "b0b130921a3378a3a6db3c31a46def5c58cdc5e433c92cfe4736b861fd173a35",
+      "reference": {
+        "old": {
+          "quote": "$1,141.9 million",
+          "year": "2018",
+          "value": "1141900000",
+          "step": "100000"
+        },
+        "now": {
+          "quote": "$1,138.3 million",
+          "year": "2019",
+          "value": "1138300000",
+          "step": "100000"
+        },
+        "claimed": "-0.3%",
+        "direction": -1,
+        "expected": "-0.3%",
+        "status": "pass"
+      },
+      "note": "The cost of sales is given for both years.",
+      "initial": "pass"
+    },
+    {
+      "text": "During 2019, TCE revenues increased by $8,426, or 2.6%, to $335,133 from $326,707 in 2018.",
+      "locations": [
+        {
+          "table": 313,
+          "paragraph": 2,
+          "sentence": 1,
+          "uid": "12c57182-f789-4c52-bd58-62c6cca45c1e"
+        }
+      ],
+      "sha256": "b10b8d080121b805316491c0d4fdc5023d5ffdbb47de493f8ef01f3cd8a0de07",
+      "reference": {
+        "old": {
+          "quote": "$326,707",
+          "year": "2018",
+          "value": "326707",
+          "step": "1"
+        },
+        "now": {
+          "quote": "$335,133",
+          "year": "2019",
+          "value": "335133",
+          "step": "1"
+        },
+        "claimed": "2.6%",
+        "direction": 1,
+        "expected": "2.6%",
+        "status": "pass"
+      },
+      "note": "TCE revenues are stated for both years.",
+      "initial": "unrecognized"
+    },
+    {
+      "text": "For the year ended December 31, 2019, Fios revenues totaled $10.4 billion and increased $92 million, or 0.9%, compared to 2018.",
+      "locations": [
+        {
+          "table": 1002,
+          "paragraph": 6,
+          "sentence": 1,
+          "uid": "4cec880a-811a-4962-ba6e-cddc534ac85c"
+        }
+      ],
+      "sha256": "ba45ff6a081958bcae9e65bcfad6deda770861e517d8a2a643c5474bd954e0de",
+      "reference": null,
+      "note": "Prior Fios revenue is missing.",
+      "initial": "excluded"
+    },
+    {
+      "text": "Other expenses decreased 27.6% from $8.4 million\nfor the thirteen weeks ended June 2, 2018 to $6.1 million for the same period of fiscal 2019 primarily due to a reduction\nin the liability for incurred but not reported insurance claims at June 1, 2019 as well as a reduction in legal expenses.",
+      "locations": [
+        {
+          "table": 623,
+          "paragraph": 4,
+          "sentence": 6,
+          "uid": "eaa1fea8-ad14-478f-84a0-28d3f68e046d"
+        }
+      ],
+      "sha256": "c4d91c4cb84e344c4946276023b530f7b9b680aec34281de8ccca5e8ccc21a1c",
+      "reference": {
+        "old": {
+          "quote": "$8.4 million",
+          "year": "2018",
+          "value": "8400000",
+          "step": "100000"
+        },
+        "now": {
+          "quote": "$6.1 million",
+          "year": "2019",
+          "value": "6100000",
+          "step": "100000"
+        },
+        "claimed": "-27.6%",
+        "direction": -1,
+        "expected": "-27.4%",
+        "status": "skipped"
+      },
+      "note": "Both thirteen-week expense figures are stated.",
+      "initial": "unrecognized"
+    },
+    {
+      "text": "Gross profit in fiscal year 2018 increased to $382.3 million, or 17.7 percent of net sales from $300.8 million, or 16.7 percent of net sales for fiscal year 2017.",
+      "locations": [
+        {
+          "table": 1569,
+          "paragraph": 2,
+          "sentence": 1,
+          "uid": "36e1927b-a465-4560-86e8-30135d55ee6c"
+        }
+      ],
+      "sha256": "c552837f605ae205a8ef269fda711361176d8e65d3481d328714a5d3853462b5",
+      "reference": null,
+      "note": "The percentages are gross profit margins.",
+      "initial": "excluded"
+    },
+    {
+      "text": "Revenues were $962.0 million in 2018 compared to $904.5 million in 2017, an increase of $57.5 million, or 6%.",
+      "locations": [
+        {
+          "table": 2178,
+          "paragraph": 6,
+          "sentence": 1,
+          "uid": "03ad8cc8-2297-42d9-b10b-c5eb0c785cf4"
+        }
+      ],
+      "sha256": "c5ddee910c3d877f4a2f8ed67f6a41072a703f2af62595cdd5294fc19fd56b52",
+      "reference": {
+        "old": {
+          "quote": "$904.5 million",
+          "year": "2017",
+          "value": "904500000",
+          "step": "100000"
+        },
+        "now": {
+          "quote": "$962.0 million",
+          "year": "2018",
+          "value": "962000000",
+          "step": "100000"
+        },
+        "claimed": "6%",
+        "direction": 1,
+        "expected": "6%",
+        "status": "pass"
+      },
+      "note": "Both revenue totals are explicit.",
+      "initial": "unrecognized"
+    },
+    {
+      "text": "The weighted average grant date fair value of our restricted stock awards at June 1, 2019, was\n$43.20, a 2.1% increase over the value of $42.30 at June 2, 2018.",
+      "locations": [
+        {
+          "table": 623,
+          "paragraph": 4,
+          "sentence": 5,
+          "uid": "eaa1fea8-ad14-478f-84a0-28d3f68e046d"
+        }
+      ],
+      "sha256": "c83ff282bee56b5938b739965670ce62e9f993dacae94618b47d930bbd3bd4ba",
+      "reference": {
+        "old": {
+          "quote": "$42.30",
+          "year": "2018",
+          "value": "42.3",
+          "step": "0.01"
+        },
+        "now": {
+          "quote": "$43.20",
+          "year": "2019",
+          "value": "43.2",
+          "step": "0.01"
+        },
+        "claimed": "2.1%",
+        "direction": 1,
+        "expected": "2.1%",
+        "status": "skipped"
+      },
+      "note": "Both dates have corresponding dollar fair values.",
+      "initial": "unrecognized"
+    },
+    {
+      "text": "Product revenues were $66.3 million for the year ended December 31, 2019, a decrease of 15.8% from $78.8 million recorded in 2018.",
+      "locations": [
+        {
+          "table": 1138,
+          "paragraph": 5,
+          "sentence": 1,
+          "uid": "69bacd27-f6a9-41ea-ba64-206b6e1b46b8"
+        }
+      ],
+      "sha256": "c882c03c0448ab7423dd0da9ba45007f0f11774d94832344840cbcc640d29265",
+      "reference": {
+        "old": {
+          "quote": "$78.8 million",
+          "year": "2018",
+          "value": "78800000",
+          "step": "100000"
+        },
+        "now": {
+          "quote": "$66.3 million",
+          "year": "2019",
+          "value": "66300000",
+          "step": "100000"
+        },
+        "claimed": "-15.8%",
+        "direction": -1,
+        "expected": "-15.9%",
+        "status": "skipped"
+      },
+      "note": "Both product revenue figures are explicit.",
+      "initial": "unrecognized"
+    },
+    {
+      "text": "Revenues from corporate customers increased 10.6% to $373.7 million for 2019 from $337.8 million for 2018 primarily due to an increase in our number of our corporate customers.",
+      "locations": [
+        {
+          "table": 144,
+          "paragraph": 8,
+          "sentence": 4,
+          "uid": "6d985719-7a86-408b-acea-d315038599ec"
+        }
+      ],
+      "sha256": "ca27059e02ca8cf30d8d1d09325f5588d81d1b76413a1ab6bc0ee94fc664a4d9",
+      "reference": {
+        "old": {
+          "quote": "$337.8 million",
+          "year": "2018",
+          "value": "337800000",
+          "step": "100000"
+        },
+        "now": {
+          "quote": "$373.7 million",
+          "year": "2019",
+          "value": "373700000",
+          "step": "100000"
+        },
+        "claimed": "10.6%",
+        "direction": 1,
+        "expected": "10.6%",
+        "status": "skipped"
+      },
+      "note": "Corporate customer revenues are given for both years.",
+      "initial": "unrecognized"
+    },
+    {
+      "text": "For the thirteen weeks ended June 1, 2019, compared to the thirteen weeks ended June 2, 2018, cost of sales decreased $34.1 million, or 11.3%, from $301.9 million in the fourth quarter of fiscal 2018, to $267.8 million in the fourth quarter of fiscal 2019.",
+      "locations": [
+        {
+          "table": 55,
+          "paragraph": 4,
+          "sentence": 1,
+          "uid": "add9ee74-44a7-4388-8860-e4a71ca996fb"
+        }
+      ],
+      "sha256": "ca2bbd72caac8af5cfa8489e78c847c726057f7a86985fbf32337f1f3b081b6a",
+      "reference": {
+        "old": {
+          "quote": "$301.9 million",
+          "year": "2018",
+          "value": "301900000",
+          "step": "100000"
+        },
+        "now": {
+          "quote": "$267.8 million",
+          "year": "2019",
+          "value": "267800000",
+          "step": "100000"
+        },
+        "claimed": "-11.3%",
+        "direction": -1,
+        "expected": "-11.3%",
+        "status": "pass"
+      },
+      "note": "Both fourth-quarter cost of sales figures are stated.",
+      "initial": "unrecognized"
+    },
+    {
+      "text": "Operating revenues decreased by 2.0% from NT$151,253 million in 2018 to NT$148,202 million (US$4,955 million) in\n2019, primarily due to decreased other operating revenues, decreased foundry wafer sale, and 2.5% depreciation of the NTD in 2019 from 2018.",
+      "locations": [
+        {
+          "table": 4,
+          "paragraph": 2,
+          "sentence": 2,
+          "uid": "e933c1b1-366d-4b80-9c86-574993a49291"
+        }
+      ],
+      "sha256": "cbbe07521ce6360b388ce598b0c1afd95bc4b5c0d3c403b0989cf047101ceb1a",
+      "reference": {
+        "old": {
+          "quote": "NT$151,253 million",
+          "year": "2018",
+          "value": "151253000000",
+          "step": "1000000"
+        },
+        "now": {
+          "quote": "NT$148,202 million",
+          "year": "2019",
+          "value": "148202000000",
+          "step": "1000000"
+        },
+        "claimed": "-2.0%",
+        "direction": -1,
+        "expected": "-2.0%",
+        "status": "pass"
+      },
+      "note": "Both operating revenues are given in NT dollars. Currency depreciation is separate.",
+      "initial": "unrecognized"
+    },
+    {
+      "text": "Voyage Expenses and Commissions: Voyage expenses and commissions increased by 16.7%, or $3.4 million, from $20.4 million during the year ended December 31, 2018 to $23.8 million during the year ended December 31, 2019.",
+      "locations": [
+        {
+          "table": 436,
+          "paragraph": 2,
+          "sentence": 1,
+          "uid": "f780cd3a-1e6b-4324-9dbd-00df79660f8b"
+        }
+      ],
+      "sha256": "cec5109723170b214d67d06dda0709a14a2dc0861b8dd31380a60efd9219419b",
+      "reference": {
+        "old": {
+          "quote": "$20.4 million",
+          "year": "2018",
+          "value": "20400000",
+          "step": "100000"
+        },
+        "now": {
+          "quote": "$23.8 million",
+          "year": "2019",
+          "value": "23800000",
+          "step": "100000"
+        },
+        "claimed": "16.7%",
+        "direction": 1,
+        "expected": "16.7%",
+        "status": "skipped"
+      },
+      "note": "Both voyage expense and commission figures are given.",
+      "initial": "unrecognized"
+    },
+    {
+      "text": "Total revenues for 2019 were $36.0 million, a decrease of $75.0 million, or 68%, versus 2018.",
+      "locations": [
+        {
+          "table": 1385,
+          "paragraph": 2,
+          "sentence": 1,
+          "uid": "3f526d2c-3eb8-4152-905c-33de22546b2c"
+        }
+      ],
+      "sha256": "d3472ee635ba483ce2bef6ada3672f6745bf7c071f07ff83add85d38e53a4591",
+      "reference": null,
+      "note": "Only current revenue and a decrease are given.",
+      "initial": "excluded"
+    },
+    {
+      "text": "Net cash generated from operating activities in fiscal year 2018, was $83.2 million, compared to $99.0 million in fiscal year 2017, a decrease of $15.8 million, or 15.9%, primarily due to decrease in working capital movement of $24.3 million mainly attributable to increase in trade receivables to $19.1 million and decrease in trade payables by $5.4 million.",
+      "locations": [
+        {
+          "table": 2099,
+          "paragraph": 7,
+          "sentence": 1,
+          "uid": "1dbd367c-4e74-4635-acf2-2c440f59f44b"
+        }
+      ],
+      "sha256": "d72f63e65ddde751a6e0ea2ad1dbb2b4b43ad8f1ca2650c7387c8385be479339",
+      "reference": {
+        "old": {
+          "quote": "$99.0 million",
+          "year": "2017",
+          "value": "99000000",
+          "step": "100000"
+        },
+        "now": {
+          "quote": "$83.2 million",
+          "year": "2018",
+          "value": "83200000",
+          "step": "100000"
+        },
+        "claimed": "-15.9%",
+        "direction": -1,
+        "expected": "-16.0%",
+        "status": "skipped"
+      },
+      "note": "Operating cash flow is stated for both fiscal years.",
+      "initial": "unrecognized"
+    },
+    {
+      "text": "Adjusted EBITDA: CMS Adjusted EBITDA increased 82% to $26.2 million in 2018 compared to $14.4 million in 2017.",
+      "locations": [
+        {
+          "table": 2189,
+          "paragraph": 5,
+          "sentence": 1,
+          "uid": "07483fb3-755d-48a2-8854-96d46c46f08b"
+        }
+      ],
+      "sha256": "dc67a3a275f08418ade36f3f36c3b78cb9f481740656e68e998d28d1ebaad8f8",
+      "reference": {
+        "old": {
+          "quote": "$14.4 million",
+          "year": "2017",
+          "value": "14400000",
+          "step": "100000"
+        },
+        "now": {
+          "quote": "$26.2 million",
+          "year": "2018",
+          "value": "26200000",
+          "step": "100000"
+        },
+        "claimed": "82%",
+        "direction": 1,
+        "expected": "82%",
+        "status": "skipped"
+      },
+      "note": "CMS adjusted EBITDA is stated for both years.",
+      "initial": "skipped"
+    },
+    {
+      "text": "Interest expense in 2019 decreased by $6.6 million due to the payoff of the 1.50% convertible notes due July 1, 2018 with a principal amount of $253.0 million (the “2018 Notes”) in the third quarter of 2018.",
+      "locations": [
+        {
+          "table": 88,
+          "paragraph": 3,
+          "sentence": 1,
+          "uid": "883beb2e-f63a-4f0c-bb0d-b2eb98a7c3b6"
+        }
+      ],
+      "sha256": "e09adf30e679f38e1611f24dcd64ab9f215f2c57ea8efd6278c361eeaa6bdc24",
+      "reference": null,
+      "note": "The percentage is a convertible note coupon.",
+      "initial": "excluded"
+    },
+    {
+      "text": "Grocery & Snacks operating profit for fiscal 2018 was $724.8 million, an increase of $69.4 million, or 11%, compared to fiscal 2017.",
+      "locations": [
+        {
+          "table": 209,
+          "paragraph": 2,
+          "sentence": 1,
+          "uid": "834dccf0-e19c-41f5-a95a-04547e31c34e"
+        }
+      ],
+      "sha256": "e5c7f5496b16e7bec1256422b42d053cf9b046198c741e1d801d8856e36542ba",
+      "reference": null,
+      "note": "Prior operating profit is absent.",
+      "initial": "excluded"
+    },
+    {
+      "text": "Research and development expenses increased $124.3 million, or 53.9%, for the year ended December 31, 2019 compared to the same period in 2018, due to an increase of $114.4 million in employee-related costs ($45.1 million of which related to stock-based compensation and related payroll taxes), a $7.4 million increase in computer hardware and software costs, and a $2.5 million increase in professional services fees, all as a result of growth in our research and development employee base and expanded development programs.",
+      "locations": [
+        {
+          "table": 1141,
+          "paragraph": 2,
+          "sentence": 1,
+          "uid": "654f2f59-0231-4ecf-aca3-093dd9862b43"
+        }
+      ],
+      "sha256": "eaddc8e0d0b4997a1470a618cf85240b84abcac01ffb0c99fdf3d11d798962d6",
+      "reference": null,
+      "note": "The amounts describe changes in expenses and their components.",
+      "initial": "excluded"
+    },
+    {
+      "text": "Operating Income: CGD operating income increased by 39% to $23.0 million in 2019 compared to $16.6 million in 2018.",
+      "locations": [
+        {
+          "table": 655,
+          "paragraph": 4,
+          "sentence": 1,
+          "uid": "a84e8bdf-8cdb-47af-b319-92c4b4de59da"
+        }
+      ],
+      "sha256": "edccbf9958c28c0119b2453dc9193b76b0cfafbdedc75827b211a4b019596384",
+      "reference": {
+        "old": {
+          "quote": "$16.6 million",
+          "year": "2018",
+          "value": "16600000",
+          "step": "100000"
+        },
+        "now": {
+          "quote": "$23.0 million",
+          "year": "2019",
+          "value": "23000000",
+          "step": "100000"
+        },
+        "claimed": "39%",
+        "direction": 1,
+        "expected": "39%",
+        "status": "skipped"
+      },
+      "note": "Both CGD operating income figures are given.",
+      "initial": "skipped"
+    },
+    {
+      "text": "Sales: CGD sales decreased 2% to $317.9 million in 2019 compared to $325.2 million in 2018.",
+      "locations": [
+        {
+          "table": 655,
+          "paragraph": 2,
+          "sentence": 1,
+          "uid": "0e6db7ce-cb2e-42df-b24b-d588ff9bf0f1"
+        }
+      ],
+      "sha256": "f15985898f461ef437b274fab53e30df5ad4951c725850821f66ffb90921ab0a",
+      "reference": {
+        "old": {
+          "quote": "$325.2 million",
+          "year": "2018",
+          "value": "325200000",
+          "step": "100000"
+        },
+        "now": {
+          "quote": "$317.9 million",
+          "year": "2019",
+          "value": "317900000",
+          "step": "100000"
+        },
+        "claimed": "-2%",
+        "direction": -1,
+        "expected": "-2%",
+        "status": "pass"
+      },
+      "note": "CGD sales are stated for both years.",
+      "initial": "pass"
+    },
+    {
+      "text": "International net sales for fiscal 2018 were $843.5 million, an increase of $27.5 million, or 3%, compared to fiscal 2017.",
+      "locations": [
+        {
+          "table": 51,
+          "paragraph": 6,
+          "sentence": 1,
+          "uid": "34e54f69-3e49-4b18-8034-7aab3f6eec04"
+        }
+      ],
+      "sha256": "f2931a60ce8092cf18e38c4d9d605ec2f53e3dfc5f18d2222895327315a8a0bc",
+      "reference": null,
+      "note": "The prior sales figure is missing.",
+      "initial": "excluded"
+    },
+    {
+      "text": "Contract revenues were $63.9 million for the year ended December 31, 2019, compared to $67.2 million reported for the year ended December 31, 2018, a decrease of 4.8%.",
+      "locations": [
+        {
+          "table": 1138,
+          "paragraph": 7,
+          "sentence": 1,
+          "uid": "3a97bdd0-3ccf-4ca7-87e4-3c16fd375132"
+        }
+      ],
+      "sha256": "f3108d4d6936e84a827ffbe989630e998ebeaba16a7dcc8dab8e37dce56c2003",
+      "reference": {
+        "old": {
+          "quote": "$67.2 million",
+          "year": "2018",
+          "value": "67200000",
+          "step": "100000"
+        },
+        "now": {
+          "quote": "$63.9 million",
+          "year": "2019",
+          "value": "63900000",
+          "step": "100000"
+        },
+        "claimed": "-4.8%",
+        "direction": -1,
+        "expected": "-4.9%",
+        "status": "skipped"
+      },
+      "note": "Contract revenue is explicit for each year.",
+      "initial": "unrecognized"
+    },
+    {
+      "text": "In fiscal year 2019, our revenue decreased by $70.7 million, or 12.4%, to $499.7 million from $570.4 million for fiscal year 2018.",
+      "locations": [
+        {
+          "table": 886,
+          "paragraph": 2,
+          "sentence": 2,
+          "uid": "442a633e-8fcf-4680-94a2-120a324f53df"
+        }
+      ],
+      "sha256": "f4e3224457c8c62ca5482593cdb475717856326560c67b15bbb76a6f5e6b659c",
+      "reference": {
+        "old": {
+          "quote": "$570.4 million",
+          "year": "2018",
+          "value": "570400000",
+          "step": "100000"
+        },
+        "now": {
+          "quote": "$499.7 million",
+          "year": "2019",
+          "value": "499700000",
+          "step": "100000"
+        },
+        "claimed": "-12.4%",
+        "direction": -1,
+        "expected": "-12.4%",
+        "status": "pass"
+      },
+      "note": "Both fiscal year revenue figures are stated.",
+      "initial": "unrecognized"
+    },
+    {
+      "text": "Revenues were $154.5 million in 2018 compared to $151.6 million in 2017, an increase of $2.9 million, or 2%.",
+      "locations": [
+        {
+          "table": 2178,
+          "paragraph": 8,
+          "sentence": 1,
+          "uid": "f714aa0f-9f58-4801-8aeb-14708dd7526e"
+        }
+      ],
+      "sha256": "f8306feed342dfdad6dd18429ef4c821d0a26ef4a5ecbc6033a77fd5e8a1a093",
+      "reference": {
+        "old": {
+          "quote": "$151.6 million",
+          "year": "2017",
+          "value": "151600000",
+          "step": "100000"
+        },
+        "now": {
+          "quote": "$154.5 million",
+          "year": "2018",
+          "value": "154500000",
+          "step": "100000"
+        },
+        "claimed": "2%",
+        "direction": 1,
+        "expected": "2%",
+        "status": "pass"
+      },
+      "note": "The sentence gives both revenue amounts.",
+      "initial": "unrecognized"
+    },
+    {
+      "text": "Operating costs decreased by 1.2% from NT$128,413 million in 2018 to NT$126,887 million (US$4,242 million) in 2019, primarily due to the decreased depreciation expense and other operating costs, which was partially offset by the increased direct material costs.",
+      "locations": [
+        {
+          "table": 4,
+          "paragraph": 3,
+          "sentence": 2,
+          "uid": "d3c42fab-7231-46b7-9501-c9c334f256cf"
+        }
+      ],
+      "sha256": "faa204469f639089cfd9808e925dbae92559bbacf8f72860320f4c70a3ce2e13",
+      "reference": {
+        "old": {
+          "quote": "NT$128,413 million",
+          "year": "2018",
+          "value": "128413000000",
+          "step": "1000000"
+        },
+        "now": {
+          "quote": "NT$126,887 million",
+          "year": "2019",
+          "value": "126887000000",
+          "step": "1000000"
+        },
+        "claimed": "-1.2%",
+        "direction": -1,
+        "expected": "-1.2%",
+        "status": "pass"
+      },
+      "note": "Both operating costs are given in NT dollars.",
+      "initial": "unrecognized"
+    },
+    {
+      "text": "Revenues: Revenues increased by 17.7%, or $93.1 million, from $525.2 million during the year ended December 31, 2017 to $618.3 million during the year ended December 31, 2018.",
+      "locations": [
+        {
+          "table": 440,
+          "paragraph": 3,
+          "sentence": 1,
+          "uid": "704056ec-aa32-4647-b713-fd7b2c04752e"
+        }
+      ],
+      "sha256": "fe31635d9de4fe788a2e8fbf4a335ff696bf34f9e70e3d4fe18b9ce2245b504e",
+      "reference": {
+        "old": {
+          "quote": "$525.2 million",
+          "year": "2017",
+          "value": "525200000",
+          "step": "100000"
+        },
+        "now": {
+          "quote": "$618.3 million",
+          "year": "2018",
+          "value": "618300000",
+          "step": "100000"
+        },
+        "claimed": "17.7%",
+        "direction": 1,
+        "expected": "17.7%",
+        "status": "pass"
+      },
+      "note": "Annual revenue is explicit for both years.",
+      "initial": "unrecognized"
+    },
+    {
+      "text": "Net cash used in investing activities in fiscal year 2018 was $185.4 million, compared to $175.2 million in fiscal year 2017, an increase of $10.2 million, or 5.8%, due to the change in mix of films released in fiscal year 2018.",
+      "locations": [
+        {
+          "table": 2099,
+          "paragraph": 8,
+          "sentence": 1,
+          "uid": "dbff1331-0329-4cd9-b436-f65c74450c25"
+        }
+      ],
+      "sha256": "fea9e82e8074c5460c62226da08bc0fd04a94d9bba50b7a604d9e3c893e34c96",
+      "reference": {
+        "old": {
+          "quote": "$175.2 million",
+          "year": "2017",
+          "value": "175200000",
+          "step": "100000"
+        },
+        "now": {
+          "quote": "$185.4 million",
+          "year": "2018",
+          "value": "185400000",
+          "step": "100000"
+        },
+        "claimed": "5.8%",
+        "direction": 1,
+        "expected": "5.8%",
+        "status": "skipped"
+      },
+      "note": "Both outflow amounts are positive magnitudes of cash used.",
+      "initial": "unrecognized"
+    },
+    {
+      "text": "Feed cost per dozen for the fourth quarter of fiscal 2019 was $0.411, compared to $0.416 for the same quarter of fiscal 2018, a decrease of 1.2%.",
+      "locations": [
+        {
+          "table": 55,
+          "paragraph": 4,
+          "sentence": 3,
+          "uid": "add9ee74-44a7-4388-8860-e4a71ca996fb"
+        }
+      ],
+      "sha256": "fec8c574ba0479d6d02d00a76c1b0566890078dcaa5207a9b8ed0e08b5f05cb1",
+      "reference": {
+        "old": {
+          "quote": "$0.416",
+          "year": "2018",
+          "value": "0.416",
+          "step": "0.001"
+        },
+        "now": {
+          "quote": "$0.411",
+          "year": "2019",
+          "value": "0.411",
+          "step": "0.001"
+        },
+        "claimed": "-1.2%",
+        "direction": -1,
+        "expected": "-1.2%",
+        "status": "skipped"
+      },
+      "note": "Both quarters report a dollar cost per dozen.",
+      "initial": "unrecognized"
+    },
+    {
+      "text": "According to WSTS (an industry research firm), worldwide semiconductor industry sales were $412.1 billion in 2019, a decrease of approximately 12.1% from $468.8 billion in 2018.",
+      "locations": [
+        {
+          "table": 462,
+          "paragraph": 2,
+          "sentence": 1,
+          "uid": "affceb51-56ef-43b9-8725-71b6881d72c9"
+        }
+      ],
+      "sha256": "ffc143b876d8b99cf649b364c4a16f7e56cef0437c9682aa728f7ba806c4c14d",
+      "reference": {
+        "old": {
+          "quote": "$468.8 billion",
+          "year": "2018",
+          "value": "468800000000",
+          "step": "100000000"
+        },
+        "now": {
+          "quote": "$412.1 billion",
+          "year": "2019",
+          "value": "412100000000",
+          "step": "100000000"
+        },
+        "claimed": "-12.1%",
+        "direction": -1,
+        "expected": "-12.1%",
+        "status": "pass"
+      },
+      "note": "The stated decline in industry sales is approximate.",
+      "initial": "unrecognized"
+    }
+  ]
+}

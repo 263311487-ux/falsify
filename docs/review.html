@@ -81,9 +81,16 @@ article{background:white;border-radius:13px;border:1px solid var(--rule);min-wid
 .metrics strong{font:600 clamp(24px,2.5vw,31px)/1.3 var(--mono);display:block;overflow-wrap:anywhere}
 .metrics>div:last-child strong{color:#95efd9}
 .period.annual{grid-template-columns:auto auto minmax(0,1fr)}
-.annual-table{display:flex;flex-wrap:wrap;gap:6px 26px;margin:10px 0}
-.annual-table span{font-size:14px;color:var(--muted);margin-right:8px}
-.annual-table strong{font:600 17px var(--mono)}
+.source-table{padding-top:16px;margin-top:12px;border-top:1px solid var(--rule)}
+.table-unit,.table-inputs label{font-size:14px;color:var(--muted)}
+.table-unit{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.table-unit select,.table-inputs input{background:white;color:var(--ink);padding:7px 9px;border:1px solid #b4c5db;border-radius:6px;font:500 15px system-ui;min-height:39px;max-width:100%}
+.table-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.table-inputs input{width:100%;margin-top:5px;font:600 16px var(--mono)}
+.table-verdict{padding:11px 13px;border-radius:6px;color:var(--amber);background:#fff6e7;font-size:15px;overflow-wrap:anywhere}
+.table-verdict[data-state=pass]{color:var(--ok);background:#e2f6ee;font-weight:600}
+.table-verdict[data-state=fail]{color:var(--red);background:#fff0ed;font-weight:600}
+.table-verdict[data-state=empty]{color:var(--muted);background:#f3f6fc;font-size:14px}
 .summary,.tip{overflow-wrap:anywhere}
 #results[data-state=incomplete] .summary h2:not(.alert){color:var(--amber)}
 .tip{padding-top:12px;line-height:1.7}
@@ -577,70 +584,84 @@ function matchesPeriod(period, source) {
 // direction and both years. Never treat a change amount as the old level.
 const moneyDigits = String.raw`(?:\d{1,30}|\d{1,3}(?:,\d{3}){1,9})(?:\.\d{1,12})?`;
 const money = String.raw`\$\s*${moneyDigits}(?: (?:thousand|million|billion))?(?: per (?:share|dozen|unit))?`;
-const percentage = String.raw`(?<pct>\d{1,30}(?:\.\d{1,6})?%)`;
-const calendarDate = '(?:January|February|March|April|May|June|July|August|September|October|November|December) (?:[12]?\\d|3[01]),';
+const percentage = String.raw`(?<pct>\d{1,30}(?:\.\d{1,6})?(?:\s*[%％]| per\s*cent))`;
+const months = 'January February March April May June July August September October November December'.split(' ');
+const calendarDate = '(?:'+months.join('|')+') (?:[012]?\\d|3[01]),';
 const yearOf = key => '(?<'+key+'Year>(?:19|20)\\d\\d)';
-const atYear = key => '(?:in|for|during) (?:the )?(?:fiscal )?(?:year )?(?:ended (?<'+key+'Date>'+calendarDate+') )?' + yearOf(key);
+const atYear = key => '(?<'+key+'Period>(?:in|for|during) (?:the )?(?:fiscal )?'+
+  '(?:year (?:ended (?<'+key+'Date>'+calendarDate+') )?)?)'+yearOf(key);
 const level = key => '(?<'+key+'>'+money+')';
 const dated = key => level(key)+' '+atYear(key);
+const previously = level('old')+' (?:reported |recorded )?'+atYear('old');
 const verb = '(?<verb>increased|decreased|rose|fell|grew|declined|dropped)';
 const change = verb+' (?:by )?'+percentage;
-const move = 'an? (?<move>increase|decrease) of (?<delta>'+money+'),? or '+percentage;
+const move = 'an? (?<move>increase|decrease) of (?:(?<delta>'+money+'),? or )?'+percentage;
+const byAmount = verb+' (?:by )?(?<delta>'+money+'),? or '+percentage+',?';
 const comparisonWord = '(?:from|compared (?:to|with))';
-const subject = '(?:net |total |gross |adjusted |operating |consolidated |annual |other |interest |international |domestic |service |product ){0,4}' +
+const subject = '(?:net |total |gross |adjusted |operating |consolidated |annual |other |interest |international |domestic |service |product |contract ){0,4}' +
   '(?:sales|revenues?|income|earnings|profits?|costs?|expenses?|EBITDA|cash flow|selling expenses|assets|liabilities|' +
   'cost of (?:sales|revenues?)|research and development expenses?|capital expenditures|cash and cash equivalents|' +
-  'general and administrative expenses|voyage revenues?|average selling price(?: of [a-z]+(?: [a-z]+)?)?)';
+  'general and administrative expenses|voyage revenues?|average selling price(?: of (?:shell eggs|eggs|wheat|oil))?|' +
+  'voyage expenses and commissions|selling, general and administrative \\(SG&A\\) expenses|SG&A expenses?|' +
+  'cash (?:generated |used )?(?:from|in) (?:investing|operating|financing) activities|' +
+  'revenues? from (?:our )?(?:corporate|net-centric|retail|business) customers)';
 const withTitle = '(?:'+subject+'[:]? )?(?:[A-Z]{2,6} )?'+subject;
 const annualTemplates = [
   change+' to '+dated('now')+' '+comparisonWord+' '+dated('old'),
   change+' from '+dated('old')+',? to '+dated('now'),
   change+' '+atYear('now')+' to '+level('now')+' '+comparisonWord+' '+dated('old'),
-  verb+' (?:by )?(?<delta>'+money+'),? or '+percentage+',? from '+dated('old')+',? to '+dated('now'),
+  byAmount+' from '+dated('old')+',? to '+dated('now'),
+  change+',? or (?<delta>'+money+'),? from '+dated('old')+',? to '+dated('now'),
+  'of '+dated('now')+' '+byAmount+' '+comparisonWord+' '+dated('old'),
+  '(?:was|were) '+dated('now')+',? '+comparisonWord+' '+previously+', '+move,
+  '(?:was|were) '+dated('now')+', '+move+',? '+comparisonWord+' '+previously,
+  atYear('now')+',? (?:was|were) '+level('now')+',? '+comparisonWord+' '+previously+', '+move,
   verb+' to '+dated('now')+' '+comparisonWord+' '+dated('old')+', '+move,
   atYear('now')+' (?:was|were) '+level('now')+',? '+change+' '+comparisonWord+' '+dated('old'),
   'of '+dated('now')+' '+change+' '+comparisonWord+' '+dated('old'),
   atYear('now')+' (?:was|were) '+level('now')+', '+move+',? '+comparisonWord+' '+
     '(?:(?<repeated>'+subject+') of )?'+dated('old'),
-  atYear('now')+' (?:was|were) '+level('now')+', an? (?<move>increase|decrease) of '+percentage+' '+
-    comparisonWord+' '+dated('old'),
   verb+' from '+dated('old')+' to '+dated('now')+', '+move,
-  verb+' (?:by )?(?<delta>'+money+'),? or '+percentage+' to '+dated('now')+' '+comparisonWord+
-    ' '+level('old')+' (?:during the same period in |in )'+yearOf('old'),
+  byAmount+' to '+dated('now')+',? '+comparisonWord+' '+level('old')+
+    ' (?<oldPeriod>during the same period in |in (?:fiscal )?|for (?:fiscal (?:year )?)?)'+yearOf('old'),
   verb+' (?:by )?'+percentage+' for the twelve months of '+yearOf('now')+
     ' compared to the same twelve months in '+yearOf('old')+' to '+level('now')+' from '+level('old')+',? respectively',
 ];
-const annualSubject = '(?<label>'+withTitle+'|the indicative rates presented by [a-z]+ [a-z]+)';
-const zhMoney = moneyDigits+'(?:万|亿)?(?:美元|元)';
+const annualSubject = '(?<label>'+withTitle+'|the indicative rates presented by Clarksons Shipping)';
+const zhMoney = moneyDigits+'\\s*(?:万|亿)?(?:美元|元)';
 const zhLabel = '(?:净销售额|销售额|净利润|利润|营业收入|营收|营业成本|收入|销售费用)';
-const zhVerb = '(?<verb>增长|上升|下降|减少|增加)了?';
-const zhDated = key => yearOf(key)+'年(?:的)?(?<'+key+'>'+zhMoney+')';
+const zhVerb = '(?:同比)?(?<verb>增长|上升|下降|减少|增加)了?';
+const zhDated = key => yearOf(key)+'\\s*年(?:的)?\\s*(?<'+key+'>'+zhMoney+')';
 const zhTemplates = [
-  yearOf('now')+'年(?<label>'+zhLabel+')(?:为|达)?(?<now>'+zhMoney+')[，,]?(?:比|较)'+zhDated('old')+zhVerb+percentage,
-  '(?<label>'+zhLabel+')从'+zhDated('old')+'(?:变为|增至|降至|到)'+zhDated('now')+'[，,]'+zhVerb+percentage,
+  yearOf('old')+'\\s*年\\s*(?<label>'+zhLabel+')\\s*(?:为|达)\\s*(?<old>'+zhMoney+')\\s*[，,]\\s*'+
+    yearOf('now')+'\\s*年\\s*(?<repeated>'+zhLabel+')?\\s*(?:为|达)\\s*(?<now>'+zhMoney+')\\s*[，,]\\s*'+zhVerb+'\\s*'+percentage,
+  yearOf('now')+'\\s*年\\s*(?<label>'+zhLabel+')\\s*(?:为|达)?\\s*(?<now>'+zhMoney+')\\s*[，,]?\\s*'+
+    '(?:比|较)\\s*'+zhDated('old')+'\\s*'+zhVerb+'\\s*'+percentage,
+  '(?<label>'+zhLabel+')\\s*从\\s*'+zhDated('old')+'\\s*(?:变为|增至|降至|到)\\s*'+zhDated('now')+
+    '\\s*[，,]\\s*'+zhVerb+'\\s*'+percentage,
 ];
-const annualPatterns = [...annualTemplates.map(t => annualSubject+' '+t),...zhTemplates].map(
+const yearFirst = atYear('now')+', (?:our )?'+annualSubject+' '+byAmount+' to '+level('now')+' '+comparisonWord+' '+dated('old');
+const annualPatterns = [...annualTemplates.map(t => annualSubject+' '+t),yearFirst,...zhTemplates].map(
   pattern => new RegExp('^'+pattern.replace(/ /g,'\\s+')+'$','id'));
 
 // Separate a limited explanation from the numeric assertion. The percentage
 // verdict does not verify the cause or any other amount in that explanation.
 function numericSentence(text) {
-  if (text.length > 512 || !/%/.test(text) || !/[$元]/.test(text)) return;
+  if (text.length > 512 || !/[%％]|per\s*cent/i.test(text) || !/[$元]/.test(text)) return;
   let body = text.trim().replace(/[.。]$/,'');
   const start = text.length-text.trimStart().length;
   const intro = /^as a result of (?:[ivx]+\) and [ivx]+\)|the above),?\s+/i.exec(body);
   if (intro) body = body.slice(intro[0].length);
   const tail = /,?\s+primarily (?:due to|reflecting)\s+([a-z ,'’()-]+(?:\$\d+(?:\.\d+)? (?:million|billion))?)$/i.exec(body);
-  if (tail && !/\b(?:excluding|except|only|estimated|projected|forecast|adjusted|restated|not|revised|unaudited)\b/i.test(tail[1]))
+  const qualification = /\b(?:exclu|inclu|except|only|estimat|project|forecast|adjust|restat|not\b|never|revis|unaudit|scope|provision|preliminar|fiscal|year|accounting|comparab|basis|assum|approxim|if\b|unless|subject to)/i;
+  if (tail && !qualification.test(tail[1]))
     body = body.slice(0,tail.index);
   const offset = start + (intro?.[0].length || 0);
   for (const pattern of annualPatterns) {
     const hit = pattern.exec(body);
     if (!hit) continue;
     const g = hit.groups;
-    if (g.oldYear >= g.nowYear || (g.oldDate && g.nowDate && g.oldDate !== g.nowDate)) return;
-    // A short uppercase segment name may precede the metric. Ignore case for
-    // the grammar, but don't accept "not", "maybe", etc. as segment names.
+    if (!comparableYears(g) || (body.includes('同比') && Number(g.nowYear)-Number(g.oldYear) !== 1)) return;
     if (!validLabel(g.label) || (g.repeated && !sameLabel(g.label,g.repeated))) return;
     const down = s => /^(?:decreas(?:e|ed)|fell|declined|dropped|下降|减少)$/i.test(s);
     if (g.verb && g.move && down(g.verb) !== down(g.move)) return;
@@ -655,19 +676,42 @@ function numericSentence(text) {
   }
 }
 
+function comparableYears(g) {
+  if (g.oldYear >= g.nowYear) return false;
+  if (!g.oldDate && !g.nowDate) return true;
+  function monthDay(date,year) {
+    const [name,day] = date.slice(0,-1).split(/\s+/);
+    const month = months.findIndex(m => m.toLowerCase() === name.toLowerCase());
+    const days = new Date(Date.UTC(Number(year),month+1,0)).getUTCDate();
+    return Number(day) >= 1 && Number(day) <= days ? month+'-'+Number(day) : null;
+  }
+  const old = g.oldDate && monthDay(g.oldDate,g.oldYear);
+  const now = g.nowDate && monthDay(g.nowDate,g.nowYear);
+  if (g.oldDate && g.nowDate) return !!old && old === now;
+  // An abbreviated prior period needs an explicit link to this fiscal year.
+  return !!now && (/\bsame\s+period\b/i.test(g.oldPeriod) ||
+    (/\bfiscal\b/i.test(g.nowPeriod) && /\bfiscal\b/i.test(g.oldPeriod)));
+}
+
+const metricPattern = new RegExp('^'+subject+'$','i');
+const segment = /^(?:CMS|CTS|CGD|MSA|TCE) /;
 function sameLabel(a,b) {
   const clean = s => s.toLowerCase().replace(/\s+/g,' ');
-  return clean(a) === clean(b) || clean(a) === clean(b)+' '+clean(b);
+  const name = clean(a), metric = clean(b);
+  return name === metric || name === metric+' '+metric;
 }
 function validLabel(label) {
-  if (/[\u3400-\u9fff]/.test(label) || /^the indicative rates presented by /i.test(label)) return true;
   const name = label.replace(/\s+/g,' ');
-  const title = name.split(': ');
-  if (title.length === 2) return sameLabel(title[1].replace(/^[A-Z]{2,6} /,''),title[0]) &&
-    !/\b(?:NO|NOT|MAY|IF|EX|NON|LESS)\b/.test(title[1]);
-  if (new RegExp('^'+subject+'$','i').test(name)) return true;
-  const words = name.split(' ');
-  return words.length % 2 === 0 && sameLabel(name,words.slice(words.length/2).join(' '));
+  if (/[\u3400-\u9fff]/.test(name) || /^the indicative rates presented by /i.test(name)) return true;
+  // Headings can repeat the metric with an optional known segment code.
+  // Free-form words here could consume a negation or a qualification.
+  if (metricPattern.test(name.replace(segment,''))) return true;
+  for (const space of name.matchAll(/ /g)) {
+    const heading = name.slice(0,space.index).replace(/:$/,'');
+    const metric = name.slice(space.index+1).replace(segment,'');
+    if (metricPattern.test(heading) && heading.toLowerCase() === metric.toLowerCase()) return true;
+  }
+  return false;
 }
 
 const magnitude = { thousand:3, million:6, billion:9, 万:4, 亿:8 };
@@ -684,8 +728,7 @@ function readLevel(quote) {
 // Each displayed level may be off by half its last displayed unit.
 // Represent twice each endpoint as an integer at a common decimal scale.
 // For positive old amounts the relative change is monotone in each input.
-function compareLevels(match) {
-  const a = readLevel(match.old.quote), b = readLevel(match.now.quote);
+function compareLevels(match, a = readLevel(match.old.quote), b = readLevel(match.now.quote)) {
   const delta = match.delta && readLevel(match.delta);
   if (!a.n || !b.n || a.unit !== b.unit || (delta && delta.unit !== a.unit)) return;
   const places = Math.max(0,-a.power,-b.power,delta ? -delta.power : 0);
@@ -697,7 +740,7 @@ function compareLevels(match) {
   }
   const old = level(a), now = level(b);
   const { sign,pct } = match;
-  const claim = pct.quote.slice(0,-1);
+  const claim = pct.quote.match(/^[\d.]+/)[0];
   const precision = claim.split('.')[1]?.length || 0;
   const amount = BigInt(claim.replace('.',''));
   const percent = n => decimal(n,precision)+'%';
@@ -726,7 +769,35 @@ function compareLevels(match) {
   const source = (span,x) => ({ ...span,value:x.value,step:x.step });
   return { old:source(match.old,old), now:source(match.now,now), status,
     claimed:percent(sign*amount), expected:percent(percentUnits(now.mid-old.mid,old.mid,precision)),
-    direction:Number(sign),low:format(low), high:format(high), ...(reason ? { reason } : {}) };
+    direction:Number(sign),low:format(low), high:format(high), ...(match.delta ? { delta:match.delta } : {}),
+    ...(reason ? { reason } : {}) };
+}
+
+// Optional table cross-check. A finer display must fit completely inside
+// the original rounding interval, including its own half-unit uncertainty.
+// This keeps a mistaken scale or a pair from a different row from silently
+// replacing the supplied amounts. It does not authenticate the table.
+const tableAmount = new RegExp('^'+moneyDigits+'$');
+function refineFinance(original, before, after, power) {
+  const skip = reason => ({status:'skipped',reason});
+  if (![0,3,4,6,8,9].includes(power) || [before,after].some(
+    v => typeof v !== 'string' || !tableAmount.test(v))) return skip('amount-format');
+  if (original.reason === 'change-conflict') return skip('change-conflict');
+  const levels = [before,after].map(readLevel);
+  if (levels.some(x => x.n === 0n)) return skip('amount-format');
+  for (const [i,side] of [original.old,original.now].entries()) {
+    const coarse = readLevel(side.quote);
+    const finer = levels[i];
+    finer.power += power;
+    if (finer.power >= coarse.power) return skip('not-finer');
+    const ratio = 10n ** BigInt(coarse.power-finer.power);
+    const offset = 2n*(finer.n-coarse.n*ratio);
+    if (offset-1n < -ratio || offset+1n > ratio) return skip('outside');
+    finer.unit = coarse.unit;
+  }
+  const match = { old:{year:original.old.year,quote:before},now:{year:original.now.year,quote:after},
+    pct:{quote:original.claimed.replace(/^-/,'')},sign:BigInt(original.direction),delta:original.delta };
+  return compareLevels(match,...levels);
 }
 
 function financeReview(text) {
@@ -744,8 +815,8 @@ function financeReview(text) {
 function financeExplanation(f,zh) {
   if (f.reason === 'change-conflict') return zh ? '原文增减额与两期金额冲突，请核对原表。' :
     'The stated amount of change conflicts with the two amounts. Check the original table.';
-  if (f.status === 'skipped') return zh ? '金额精度不足。请查阅原表中位数更多的金额，再核对增减幅度。' :
-    'The displayed amounts lack precision. Check the change using more precise figures from the table.';
+  if (f.status === 'skipped') return zh ? '正文金额经过舍入。请用原表中更精确的金额复核。' :
+    'The figures lack precision. Use the original table to check the change.';
   if (f.status === 'fail') return zh ? '即使考虑金额舍入，变化范围也不支持原文的方向或百分比。' :
     'Even allowing for rounding of both amounts, the direction or percentage conflicts with the figures.';
   return zh ? '考虑两期金额的舍入，整个区间都与原文的方向和百分比吻合。' :
@@ -866,7 +937,8 @@ function reviewReport(input) {
   const invalid = sources.find(r => r.reason);
   // A second population, qualification or unknown time period could change
   // the meaning of otherwise valid claims. Do not select a convenient pair.
-  const problem = invalid?.reason || (sources.length < 2 ? 'missing' :
+  const financial = !sources.length && /(?:\$\s*\d|元)/.test(data.text) && /(?:19|20)\d{2}/.test(data.text);
+  const problem = invalid?.reason || (financial ? 'annual' : sources.length < 2 ? 'missing' :
     !samePeriods(sources) ? 'periods' : sources[0].metric !== sources[1].metric ? 'metric' :
     sources[0].api !== sources[1].api ? 'metric' :
     sources[0].basis && sources[1].basis && sources[0].basis !== sources[1].basis ? 'basis' :
@@ -886,6 +958,7 @@ const notices = {
   'document-too-large':['Use at most 65,536 bytes.','文本不能超过 65,536 字节。'],
   'document-unreadable':['The report file could not be read.','无法读取报告文件。'],
   'too-many-clauses':['Use at most 100 clauses.','请把报告缩短至 100 个分句以内。'],
+  'annual':['Could not identify one comparable change. Check the years, metric, positive amounts, units and percent. Keep any qualifications.','未能识别一项可比的年度变化。请核对两期年份、同一指标的正数金额、单位和百分比，保留原文的限定条件。'],
   'missing':['Give a total and event count for each period.','请分别写出两期的总数和事件数。'],
   'periods':['Use two distinct periods of the same length and compare the later one to the earlier one.','请只保留同一时间单位的两期数据，按前期到本期比较。'],
   'invalid-counts':['A total must be positive and at least as large as its event count.','总数应大于零，且不能小于事件数。'],
@@ -978,6 +1051,7 @@ function renderReview(report, zh) {
   const line = item => (zh ? '第 ' + item.line + ' 行' : 'Line ' + item.line);
   const lines = ['falsify · ' + (zh ? '报告核对' : 'Report review') + ' · ' + state(report.status)];
   if (report.finance) {
+    lines[0] = 'falsify · ' + (zh ? '仅核对正文' : 'Text only') + ' · ' + state(report.status);
     for (const s of sources) lines.push([line(s),s.year,s.quote.replace(/\s+/g,' ')].join(' · '));
     lines.push(...financeLines(report.finance,zh));
     return lines.join('\n');
@@ -1016,12 +1090,24 @@ const labels = {
   title:['报告里的数字对吗？','Do the numbers in your report add up?'],
   intro:['粘贴两期数据和结论，核对数量、比率或财报金额的变化。','Paste a comparison to check a change in counts, rates or reported amounts.'],
   finance:['财报金额','Financials'], annual:['原文中的金额','Amounts in the text'],
-  precision:['需要更精确的金额','More precise amounts needed'], annualChange:['相对变化','Relative change'],
+  precision:['仅凭正文无法确认','Text alone is inconclusive'], finer:['表格金额精度仍不足','Table amounts still lack precision'], annualChange:['相对变化','Relative change'],
   stated:['原文声明','Stated change'],computed:['按显示金额复算','From displayed amounts'],
   financeHelp:['每次粘贴一句，写明同一指标的两个年份、金额、单位和增减百分比。','Paste one sentence naming the metric, both years, both amounts with units and the percentage change.'],
-  higherPrecision:['对照原表 · 单位为千美元','Check the source table · USD thousands'],
-  tableCheck:['用原表金额复算得到 15.21745%，保留一位小数为 15.2%，与正文吻合。','The table gives 15.21745% growth, which rounds to the stated 15.2%.'],
-  attribution:['中文节译自 Zhu 等（2021）TAT-QA 开发集第 255 表及正文，CC BY 4.0。切换 English 查看原句。','Source excerpt from Zhu et al. (2021), TAT-QA dev, table 255 and paragraph 3, CC BY 4.0.'],
+  higherPrecision:['用原表金额复核','Check with table amounts'],
+  resetTable:['恢复原表金额','Restore table amounts'],
+  tableRange:['按表格精度计算的范围','Range at table precision'],
+  financialMethod:['相对变化 =（本期金额 − 前期金额）÷ 前期金额。每个金额的舍入范围包括末位上下各半个单位。只有所有可能变化都符合声明的方向和精度，才判为吻合。所有变化都不符合时判为不符。部分符合时需要更精确的金额。补表时，两个金额都要比正文更精确，且各自的范围要完全落在正文范围内。请自行核对表格来源、币种和口径。改动正文会清空表格。','Subtract the old amount from the new one and divide by the old amount. Allow half a unit on either side of each last displayed digit. A match requires every possible change to round to the claim in the stated direction. A mismatch requires every change to miss. Otherwise more precision is needed. Each table amount must be more precise and its entire range must fit inside the corresponding range in the text. Check the source, currency and definitions yourself. Editing the text clears the table.'],
+  scale:['原表数量单位','Table scale'], amount:['输入金额','Amount'],
+  sourceTable:['原表复算','Published table'], entered:['按输入金额复算','Using your table'],
+  supply:['输入同一指标、同一币种的两期金额，保留原表小数位。','Enter both amounts for the same metric and currency. Keep the decimal places shown in the table.'],
+  'amount-format':['请输入正数，可使用英文千位逗号，不要加货币符号。','Enter positive numbers without currency symbols. Thousands separators are optional.'],
+  outside:['金额超出正文的舍入范围。请核对年份、单位和表格行。','Outside the rounding range. Check the years, scale and table row.'],
+  'not-finer':['请补充比正文更精确的两期金额。','Use more precise amounts for both periods.'],
+  'change-conflict':['增减额有冲突','Conflicting change amount'],
+  tableCheck:['正文把两期销售额都取了近似值。用原表的金额复算，增长率为 15.2%。','The text rounds both sales figures. The more precise amounts in the original table give 15.2%.'],
+  sourceTitle:['为什么正文算出 16.7%？','Why does the text give 16.7%?'],
+  sourceNote:['示例原表单位为千美元。','The example table reports USD thousands.'],
+  attribution:['示例节译自 Zhu 等（2021）TAT-QA 开发集第 255 表及第 3 段，CC BY 4.0。切换 English 查看原句。','Source excerpt from Zhu et al. (2021), TAT-QA dev, table 255 and paragraph 3, CC BY 4.0.'],
   examples:['试一份','Try'],
   refunds:['订单退款','Refunds'], failures:['请求失败','Failures'], signups:['访客注册','Signups'],
   custom:['我的报告','My report'], example:['示例原文','Example report'], clear:['清空','Clear'],
@@ -1030,7 +1116,7 @@ const labels = {
   copy:['复制核验摘要','Copy review'], copied:['已复制','Copied'], manual:['请选择下方文字复制','Select and copy the text below'],
   how:['怎么算？哪些写法还不能核验？','How does this work? What can it miss?'],
   method:['比率等于事件数除以总量。差额用本期减去前期，再除以前期值就是相对变化。两个百分率相减得到百分点变化。核对时使用原始计数，按声明精度舍入。可写“上周”和“本周”、“上月”和“本月”或“昨天”和“今天”。只有一期时会列出已识别的计数。请尽量写明两期指标，第二期省略的指标有时会按前文理解。点击行号核对原文。多个分组、预测或范围可能无法核验。','The rate is the event count divided by the total. Subtract the earlier value from the later one for the difference, then divide by the earlier value for relative change. Subtract the rates for the change in percentage points. Checks use the original counts and round to the precision claimed. Use last week and this week, last month and this month, or yesterday and today. A single period shows the counts we found. Name the metric in each period if possible. If omitted, the second metric may be inferred from the first. Select a line number to check the wording. Multiple groups, forecasts and ranges can be missed.'],
-  scope:['只核对原文内部算术。请另查数据来源、统计口径和因果证据。周报为模拟示例，财报示例摘自 TAT-QA。','Only the arithmetic within the report is checked. Verify the sources, population definitions and causal evidence separately. Weekly examples are synthetic. The financial example comes from TAT-QA.'],
+  scope:['只核对输入数字的算术关系。请另查数据来源、统计口径和因果证据。周报为模拟示例，财报示例摘自 TAT-QA。','Only the arithmetic of the supplied figures is checked. Verify the sources, population definitions and causal evidence separately. Weekly examples are synthetic. The financial example comes from TAT-QA.'],
   extracted:['从原文提取的两期计数','Counts from your text'],
   found:['已识别的计数','Recognized counts'],
   inherited:['本期指标承接前文，请核对原文。','This metric was carried over from the preceding text. Check the source wording.'],
@@ -1046,8 +1132,8 @@ const labels = {
 };
 const samples = JSON.parse(byId('samples').textContent);
 const tabs = [...document.querySelectorAll('.tabs button')];
-let lang = 0, active = 0, revision = 0, output = '';
 const annualTab = 3, own = 4;
+let lang = 0, active = location.hash === '#financials' ? annualTab : 0, revision = 0, output = '';
 const drafts = [null,null,null,null,''];
 const t = key => labels[key][lang];
 function el(parent, name, value, style) {
@@ -1067,6 +1153,75 @@ function jump(parent, source) {
     report.setSelectionRange(source.start,source.end);
     report.scrollIntoView({block:'nearest'});
   });
+}
+let tableDraft = null;
+function tableReview(body, f, zh) {
+  if (f.reason === 'change-conflict') return;
+  const sample = active === annualTab && drafts[active] == null;
+  const initial = sample ? ['1,200,181','1,382,818','3'] : ['','','0'];
+  const [before,after,scale] = tableDraft || initial;
+  const box = el(body,'div',null,'source-table');
+  el(box,'h3',t('higherPrecision'));
+  const unit = el(box,'label',t('scale'),'table-unit');
+  const menu = el(unit,'select');
+  menu.id = 'table-unit';
+  const names = zh ? ['原单位','千','万','百万','亿','十亿'] :
+    ['Units','Thousands','Ten thousands','Millions','Hundred millions','Billions'];
+  for (const [index,n] of [0,3,4,6,8,9].entries()) el(menu,'option',names[index]).value = String(n);
+  menu.value = scale;
+  const fields = el(box,'div',null,'table-inputs');
+  function field(side,value,id) {
+    const label = el(fields,'label',side.year);
+    const input = el(label,'input');
+    input.id = id;
+    input.autocomplete = 'off';
+    input.spellcheck = false;
+    input.inputMode = 'decimal';
+    input.value = value;
+    input.placeholder = t('amount');
+    return input;
+  }
+  const a = field(f.old,before,'table-old'), b = field(f.now,after,'table-now');
+  const note = el(box,'p',null,'table-verdict');
+  note.setAttribute('role','status');
+  const range = el(box,'p',null,'tip');
+  const reset = sample && el(box,'button',t('resetTable'),'jump');
+  if (reset) reset.addEventListener('click',() => {
+    [a.value,b.value,menu.value] = initial;
+    update(true);
+    a.focus();
+  });
+  const original = output;
+  function update(changed) {
+    if (changed) {
+      revision++;
+      tableDraft = [a.value,b.value,menu.value];
+      byId('feedback').textContent = '';
+      byId('plain').hidden = true;
+      byId('plain').value = '';
+    }
+    const first = a.value.trim(), last = b.value.trim();
+    const result = first && last && refineFinance(f,first,last,Number(menu.value));
+    const why = result?.reason === 'precision' ? 'finer' : result?.reason;
+    const usingExample = sample && initial.every((v,i) => v === [a.value,b.value,menu.value][i]);
+    const name = usingExample ? t('sourceTable') : t('entered');
+    const message = !result ? t('supply') : !result.expected ? t(why) :
+      name + ' · ' + result.expected + ' · ' + (why ? t(why) : t(result.status));
+    note.textContent = message;
+    note.dataset.state = result?.status || 'empty';
+    range.hidden = !result?.low || usingExample;
+    range.textContent = range.hidden ? '' : t('tableRange')+' '+result.low+(zh ? ' 至 ' : ' to ')+result.high;
+    if (reset) reset.hidden = usingExample;
+    output = original;
+    if (result) {
+      const values = result.expected ? [f.old.year+' '+first,f.now.year+' '+last,menu.selectedOptions[0].textContent] : [];
+      output += '\n'+[...values,message].join(' · ');
+      if (!range.hidden) output += '\n'+range.textContent;
+    }
+    if (sample) output += '\n'+t('attribution');
+  }
+  for (const field of [a,b,menu]) field.addEventListener('input',() => update(true));
+  update(false);
 }
 function showFinance(data,zh) {
   const f = data.finance;
@@ -1096,16 +1251,11 @@ function showFinance(data,zh) {
   const lines = financeLines(f,zh);
   el(box,'p',lines[2],'tip');
   el(box,'p',lines[4],'tip');
+  tableReview(body,f,zh);
   if (active === annualTab && drafts[active] == null) {
     const source = el(results,'section',null,'suggestion');
-    el(source,'h3',t('higherPrecision'));
-    const table = el(source,'div',null,'annual-table');
-    for (const [year,cell] of [['2018','1,200,181'],['2019','1,382,818']]) {
-      const row = el(table,'div');
-      el(row,'span',year);
-      el(row,'strong',cell);
-    }
-    el(source,'p',t('tableCheck'));
+    el(source,'h3',t('sourceTitle'));
+    el(source,'p',t('tableCheck')+(zh ? '' : ' ')+t('sourceNote'));
     el(source,'div',t('attribution'),'tip');
   }
 }
@@ -1152,12 +1302,15 @@ function render() {
   if (active !== own && output) output = byId('draft').textContent + '\n' + output;
   results.dataset.state = data.status;
   results.replaceChildren();
-  byId('help').textContent = t(data.finance || active === annualTab ? 'financeHelp' : 'help');
+  const isFinancial = data.finance || reason === 'annual' || (active === annualTab && !data.sources.length);
+  byId('help').textContent = t(isFinancial ? 'financeHelp' : 'help');
+  document.querySelector('[data-t="method"]').textContent = t(isFinancial ? 'financialMethod' : 'method');
   if (data.finance) {
     evidence.replaceChildren();
     showFinance(data,zh);
     return;
   }
+  tableDraft = null;
   showEvidence(data);
   const header = el(results,'div',null,'summary');
   const {passed,failed,skipped} = summary;
@@ -1189,6 +1342,7 @@ function render() {
   }
 }
 function selectTab(index) {
+  if (active !== index) tableDraft = null;
   active = index;
   report.value = drafts[index] ?? samples[index][lang];
   render();
@@ -1204,6 +1358,7 @@ function translate() {
   selectTab(active);
 }
 report.addEventListener('input',() => {
+  tableDraft = null;
   drafts[active] = report.value;
   render();
 });
@@ -1215,6 +1370,7 @@ tabs.forEach((button,i) => button.addEventListener('click',() => {
 byId('lang').addEventListener('click',() => { lang = 1-lang; translate(); });
 byId('clear').addEventListener('click',() => {
   if (active !== own && drafts[active] == null && !drafts[own]) active = own;
+  tableDraft = null;
   drafts[active] = '';
   selectTab(active);
   report.focus();

@@ -2,6 +2,8 @@
 
 [中文](#中文) · [Offline calculator](../change.html) · [Sample predictions](draft.txt) · [Corrections](revised.txt) · [84 source records](changes.json)
 
+For a sentence such as “Sales increased by 20% from $100.0 million in 2020 to $120.0 million in 2021,” use [the financial reviewer](sentences.md). It checks the range allowed by the displayed precision. The calculator below uses the exact values you enter.
+
 Tax fees went **from 28,000 to 11,000**. The example prediction says **+154.55%**. The calculation uses the earlier value as its base.
 
 | Direction | Calculation | Relative change |
@@ -70,6 +72,8 @@ The first two commands use the bundled [snapshot](changes.json). The third check
 Fengbin Zhu, Wenqiang Lei, Youcheng Huang, Chao Wang, Shuo Zhang, Jiancheng Lv, Fuli Feng and Tat-Seng Chua (2021). [TAT-QA, a question answering benchmark on a hybrid of tabular and textual content in finance](https://aclanthology.org/2021.acl-long.254/). [Pinned dataset and sample predictions](https://github.com/NExTplusplus/TAT-QA/tree/870accc41953dcde885aabeb963d94aabdc0fbc3). The [dataset license](https://github.com/NExTplusplus/TAT-QA/blob/870accc41953dcde885aabeb963d94aabdc0fbc3/README.md#license) is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The snapshot selects and joins questions, cell excerpts and predictions, adds coordinates and omits unrelated content. The text files and offline examples adapt three items into equations and provide recalculated values. The dataset retains its own license.
 
 ## 中文
+
+核对财报原句时，请看[财报金额核对](sentences.md#中文)。它会考虑两期金额的舍入范围。下面的计算器直接按输入值复算。
 
 税务服务费从 2018 年的 28,000 降到 2019 年的 11,000，相对变化为 **−60.71%**。示例预测的 **154.55%** 恰好是反向计算的结果。把[离线核对页](../change.html)保存到本机，打开后交换两期，看看为什么原数字会通过。对照原表确认年份后，再交换回来并点“修正声明”。
 

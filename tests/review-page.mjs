@@ -25,6 +25,8 @@ if (process.argv[2] === '--print') {
       const raw = JSON.parse(read('docs/finance/sentences.json'));
       assert.equal(pair[1],raw.rows.find(row => row.locations[0].table === 255).text);
       assert.equal(pair[1],read('docs/finance/sales.txt').trim());
+      const cells = [raw.tableCheck.old,raw.tableCheck.now].map(side => side.cell.slice(1));
+      assert.ok(page.includes("['"+cells.join("','")+"','3']"));
       for (const text of pair) {
         const { finance:f } = reviewReport(text);
         assert.equal(f.reason,'precision');

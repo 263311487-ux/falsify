@@ -26,6 +26,10 @@ Try **Failures** to see how requests can fall 50% and failures 25% while the fai
 
 In the [latest blind test](docs/review/README.md#coverage), it correctly judged 17 of 20 answerable claims, up from 12 on the same texts. It missed one error and two correct claims. All 10 ambiguous claims were deferred. The reports were synthetic. Check the highlighted text before using the result.
 
+## Why does a report say 15.2% when you get 16.7%?
+
+Choose **Financials** in the same offline reviewer. Net sales went from $1.2 billion to $1.4 billion. Those rounded figures give **16.7%**. The more precise figures from the table confirm **15.2%**. Try editing either amount or paste your own annual comparison. [See the original text, limits and first-run results](docs/finance/sentences.md).
+
 ## Were half the orders refunded?
 
 The report says **50%**. The order export has five rows. Only two orders were refunded, so the rate is **40%**.

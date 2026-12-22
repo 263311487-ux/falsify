@@ -9,6 +9,8 @@
 
 ## 0.10.0 (unreleased)
 
+- Check the direction and percentage in [annual financial sentences](docs/finance/sentences.md) with `--review`. Account for rounding of both amounts. The offline reviewer accepts more precise table cells and flags incompatible scales. Replay 101 original TAT-QA fragments across two splits and compare sentence and table calculations with exact fractions.
+
 - Paste a two-period report into the [offline reviewer](docs/review.html) or use `--review`. Compare totals, event counts, rates and percentage points from supported Chinese and English text. Show single-period counts, mark omitted subjects, explain rounding and decline conflicting baselines or population definitions. Trace each claim to its source and separate arithmetic mismatches from unsupported inferences. Publish [four synthetic collections](docs/review/README.md#coverage), including the original labels and a rounding correction, and 344 checks against Python fractions.
 
 - Check signed relative changes with `--change` and the [offline calculator](docs/change.html). Show percentage points and flag claims that match a reversed base. [Replay 84 annotated financial calculations](docs/finance/README.md) with TAT-QA source coordinates and scale checks.

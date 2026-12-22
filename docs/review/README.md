@@ -11,7 +11,7 @@ The number of refunds fell **20%**. The refund rate stayed at **1%** because bot
 | Last week | 10 | 1,000 | 1% |
 | This week | 8 | 800 | 1% |
 
-Save [review.html](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/evidence-gaps/docs/review.html) as a local file and open it. Choose **English**. Select a line number to highlight its source. Under **My report**, paste a short report with one metric and two periods. Editing recalculates locally. The examples are synthetic. Edited texts stay in memory while the page is open. The copy button includes excerpts. Read them before sharing.
+Save [review.html](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/evidence-gaps/docs/review.html) as a local file and open it. Choose **English**. Select a line number to highlight its source. Under **My report**, paste a short report with one metric and two periods. Editing recalculates locally. The weekly examples are synthetic. Choose **Financials** for a [real annual comparison](../finance/sentences.md) and enter more precise figures from the original table. Edited texts stay in memory while the page is open. The copy button includes excerpts. Read them before sharing.
 
 ## Use from a checkout
 
@@ -44,7 +44,7 @@ These are examples of the supported wording. The [extractor](../../bin/review-ex
 
 Use [`--scan`](../scan.md) to check percentages against separate counts or individual records. Use [`--change`](../finance/README.md) to test a single pair of values. This reviewer does not take `--lean` or `--evidence`. The skill, MCP configuration and existing commands do not need to change.
 
-## Results and limits
+## Results and limits for counts and rates
 
 - `sources` gives normalized event counts, totals, period names and displayed rates. `checks` stores one result for each claim, unrecognized passage or inference. Both contain original quotes, one-based line numbers and zero-based, end-exclusive UTF-16 offsets into the decoded text after removing a leading BOM. JSON includes source excerpts.
 - The page shows any recognized period even if the other one is missing. If a short parallel phrase relies on the preceding metric, `inherited: true` marks it for review. Check the original nouns, units and collection methods. Explicitly conflicting bases such as orders received and orders completed can block the comparison.
@@ -91,7 +91,7 @@ The [replay](../../tests/replay-review.mjs) verifies each collection's SHA-256 a
 
 两期的退款率分别是 **10/1000 = 1%** 和 **8/800 = 1%**。下降 20% 的是退款笔数。仅凭这两期数据无法认定产品质量改善，还需核对退款原因、订单构成和同期对照。
 
-保存[离线核对页](../review.html)后用浏览器打开。选“我的报告”并粘贴文字，点击行号可选中证据或原话。示例均为模拟周报。文字只在本机处理，复制摘要会带上原文片段。使用预览版源码时也可以运行下面的命令。
+保存[离线核对页](../review.html)后用浏览器打开。选“我的报告”并粘贴文字，点击行号可选中证据或原话。周报示例为模拟数据。“财报金额”提供[实际年报原句与原表](../finance/sentences.md#中文)，可以补入两期表格金额复核。文字只在本机处理，复制摘要会带上原文片段。使用预览版源码时也可以运行下面的命令。
 
 ```sh
 node bin/falsify-skill.mjs --review --file docs/review/refunds.txt

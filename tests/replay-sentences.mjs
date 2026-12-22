@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { refineFinance } from '../bin/finance-review.mjs';
 import { reviewReport } from '../bin/review.mjs';
 
 const snapshot = JSON.parse(readFileSync(new URL('../docs/finance/sentences.json', import.meta.url), 'utf8'));
@@ -49,6 +50,7 @@ if (args.length) {
   assert.deepEqual(rebuild(dev), { counts, rows:rows.map(({ text, locations }) => ({ text, locations })) });
   const source = dev[tableCheck.table-1].table;
   assert.equal(source.uid, tableCheck.uid);
+  assert.match(dev[tableCheck.table-1].paragraphs[6].text,/dollars in thousands/);
   const table = source.table;
   assert.equal(table[tableCheck.row-1][0], tableCheck.label);
   for (const { column, header, metric, cell } of [tableCheck.old, tableCheck.now]) {
@@ -114,6 +116,10 @@ assert.equal(tableResult, control.claimed);
 
 // No coordinates, annotations, rewritten equations or table data go to the engine.
 const reports = rows.map(({ text }) => reviewReport(text));
+const recheck = refineFinance(reports[rows.indexOf(controls[0])].finance,
+  tableCheck.old.cell.slice(1), tableCheck.now.cell.slice(1), 3);
+assert.equal(recheck.status,'pass');
+assert.equal(recheck.expected,tableResult);
 const results = reports.map((report, i) => {
   const { reference, locations, text, excluded } = rows[i];
   const { finance } = report;

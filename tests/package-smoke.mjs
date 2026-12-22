@@ -59,10 +59,14 @@ try {
   run(process.execPath,[join(installed,'tests/change.mjs')]);
   run(process.execPath,[join(installed,'tests/change-page.mjs')]);
   run(process.execPath,[join(installed,'tests/replay-finance.mjs')]);
-  for (const test of ['review.mjs','review-page.mjs','replay-review.mjs','finance-review.mjs','replay-sentences.mjs'])
+  for (const test of ['review.mjs','review-page.mjs','replay-review.mjs','finance-review.mjs','replay-sentences.mjs','replay-annual.mjs'])
     run(process.execPath,[join(installed,'tests',test)]);
   const reviewed = JSON.parse(run(executable,[...pre,'--review','--json',
     '--file',join(installed,'docs/review/requests.txt')]));
+  const annual = JSON.parse(run(executable,[...pre,'--review','--json',
+    '2024年营业收入为100.00万元，2025年为120.00万元，同比增长20％。']));
+  assert.equal(annual.finance.status,'pass');
+  assert.equal(annual.finance.expected,'20%');
   assert.equal(reviewed.summary.passed,3);
   assert.equal(reviewed.comparison.total,'-50%');
   const change = JSON.parse(run(executable,[...pre,'--change','--json','3.75% -> 4.00% = 6.67%']));
@@ -88,6 +92,8 @@ try {
   for (const file of ['docs/admissions/README.md','docs/admissions/draft.md','docs/admissions/revised.md',
     'docs/review/README.md','docs/review.html','tests/review-oracle.py',
     'docs/cases/raw-coverage.md','tests/replay-raw.mjs','tests/change-oracle.py',
+    'docs/finance/sentences.md','docs/finance/sales.txt','docs/finance/sentences.json','docs/finance/annual.json',
+    'bin/finance-review.mjs','tests/sentence-oracle.py','tests/table-oracle.py',
     'docs/finance/README.md','docs/finance/changes.json','docs/change.html',
     'docs/cases/percentages.md','docs/cases/percentages.json',
     'docs/admissions/wrong-total.csv','docs/admissions/departments.csv','tests/pool-oracle.py',

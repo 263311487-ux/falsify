@@ -164,19 +164,72 @@ async function test(browser, width) {
     assert.doesNotMatch(await evidence.innerText(), /carried over|70\/3500/);
     await page.click('#clear');
     await checkEmpty();
-    await page.locator('.tabs button').nth(3).click();
+    // The text verdict stays separate from the finer amounts in the table.
+    const old = evidence.locator('#table-old');
+    const now = evidence.locator('#table-now');
+    const unit = evidence.locator('#table-unit');
+    const verdict = evidence.locator('.table-verdict');
+    async function table(state, before, after, scale) {
+      await verify('incomplete');
+      assert.equal(await verdict.getAttribute('data-state'), state);
+      assert.deepEqual(await Promise.all([old.inputValue(), now.inputValue(), unit.inputValue()]),
+        [before, after, scale]);
+      for (const field of [old, now])
+        assert.ok(await field.evaluate(el => el.scrollWidth <= el.clientWidth), 'Clipped amount');
+      return verdict.innerText();
+    }
+    async function copied() {
+      await copy.click();
+      return page.evaluate(() => window.copied);
+    }
+
+    await page.locator('[data-t="finance"]').click();
     const financial = await verify('incomplete');
-    assert.match(financial,/15\.2%/);
-    assert.match(financial,/16\.7%/);
-    assert.match(financial,/1,200,181/);
-    assert.match(financial,/1,382,818/);
-    assert.match(financial,/precision/);
+    assert.match(financial, /Text alone is inconclusive/);
+    assert.match(financial, /15\.2%/);
+    assert.match(financial, /16\.7%/);
+    assert.match(await table('pass', '1,200,181', '1,382,818', '3'), /15\.2%.*Matches/);
+    assert.match(await copied(), /2018 1,200,181.*2019 1,382,818.*Thousands.*15\.2%.*Matches/);
     await evidence.locator('[data-jump]').first().click();
-    assert.equal(await report.evaluate(el => el.value.slice(el.selectionStart,el.selectionEnd)),'$1.2 billion');
+    assert.equal(await report.evaluate(el => el.value.slice(el.selectionStart, el.selectionEnd)), '$1.2 billion');
     await results.locator('[data-jump]').first().click();
-    assert.equal(await report.evaluate(el => el.value.slice(el.selectionStart,el.selectionEnd)),'15.2%');
+    assert.equal(await report.evaluate(el => el.value.slice(el.selectionStart, el.selectionEnd)), '15.2%');
+
+    await now.fill('1,400,000');
+    assert.match(await table('fail', '1,200,181', '1,400,000', '3'), /16\.6%.*Mismatch/);
+    const changed = await copied();
+    assert.match(changed, /1,400,000.*16\.6%.*Mismatch/);
+    assert.doesNotMatch(changed, /1,382,818|Published table|Matches/);
     await page.click('#lang');
-    assert.match(await verify('incomplete'),/千美元/);
+    assert.match(await table('fail', '1,200,181', '1,400,000', '3'), /16\.6%.*不符/);
+    assert.match(await copied(), /1,400,000.*千.*16\.6%.*不符/);
+    await unit.selectOption('0');
+    assert.match(await table('skipped', '1,200,181', '1,400,000', '0'), /超出.*舍入范围/);
+    const outside = await copied();
+    assert.match(outside, /超出.*舍入范围/);
+    assert.doesNotMatch(outside, /16\.6%|不符|吻合/);
+
+    await evidence.getByRole('button',{name:'恢复原表金额'}).click();
+    await table('pass', '1,200,181', '1,382,818', '3');
+    assert.doesNotMatch(await copied(),/1,400,000|16\.6%|超出/);
+    await unit.selectOption('9');
+    await old.fill('1.21');
+    await now.fill('1.39');
+    assert.match(await table('skipped','1.21','1.39','9'),/精度仍不足/);
+    assert.match(await copied(),/按表格精度计算的范围/);
+
+    // A new report must never inherit the example's table or copied verdict.
+    await report.fill('2025年营业收入为120万元，比2024年的100万元增长20%。');
+    await table('empty', '', '', '0');
+    assert.doesNotMatch(await copied(), /1,200,181|15\.2%|16\.6%|舍入范围。请核对/);
+    await old.fill('1,000,052');
+    await table('empty', '1,000,052', '', '0');
+    await now.fill('1,199,900');
+    assert.match(await table('pass', '1,000,052', '1,199,900', '0'), /20%.*吻合/);
+    assert.match(await copied(), /2024 1,000,052.*2025 1,199,900.*20%.*吻合/);
+    await now.fill('');
+    await table('empty', '1,000,052', '', '0');
+    assert.doesNotMatch(await copied(), /1,199,900|吻合/);
     await report.fill('2025年营业收入为120.00万元，比2024年的100.00万元增长20%。');
     assert.doesNotMatch(await verify('pass'),/千美元|1,200,181|15\.2%/);
     await report.fill('2025年营业收入为120.00万元，比2024年的100.00万元下降20%。');
@@ -185,6 +238,11 @@ async function test(browser, width) {
     assert.doesNotMatch(await page.evaluate(() => window.copied),/1,200,181|15\.2%/);
     await page.click('#clear');
     await checkEmpty();
+    assert.equal(await verdict.count(), 0);
+    await page.goto(pathToFileURL(join(__dirname, '../docs/review.html')).href + '#financials');
+    await page.reload();
+    assert.match(await verify('incomplete'), /仅凭正文无法确认/);
+    assert.match(await table('pass', '1,200,181', '1,382,818', '3'), /原表复算.*15\.2%.*吻合/);
     assert.deepEqual(problems, []);
   } finally { await page.close(); }
   console.log('PASS offline report review at width', width);
