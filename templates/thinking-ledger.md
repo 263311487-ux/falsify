@@ -31,6 +31,19 @@ What result would contradict the preferred explanation? Could selection, a commo
 
 A blocked test leaves the outcome unknown. Do not substitute the predicted result for an observation.
 
+### Could the test detect a decision-changing error? · 审查检验能力
+
+Name that error and how you know the expected answers independently. Use isolated copies. Label synthetic inputs and change one thing at a time, such as the hypothesis, a measurement or an inference.
+
+| Control | Expected before testing | Observed | Detection, miss, false alarm, correct acceptance or abstention |
+|---|---|---|---|
+| Known error | Flag | | |
+| Known valid case | Accept | | |
+| Ambiguous case, if relevant | Withhold judgment | | |
+
+- Which errors, boundary conditions and common assumptions remain untested?
+- If a control failed or could not run, which conclusions still have independent support?
+
 ## 5. Decision · 收束
 
 - Retain / revise / defer · 保留 / 修订 / 暂缓
@@ -38,3 +51,12 @@ A blocked test leaves the outcome unknown. Do not substitute the predicted resul
 - Which conclusions survive if the strongest evidence is removed?
 - What is still unknown? What is the smallest next check?
 - For a decision, compare future costs and benefits. Record reversibility, stopping rule and responsible party where relevant.
+
+### Retest a revision · 再次检验
+
+Keep the earlier claim, method and failure visible. Before checking the revision, record the new prediction and rejection rule. Keep unrun tests marked pending.
+
+| Evidence | Source and independence | Prediction | Observed result and decision |
+|---|---|---|---|
+| Replay of original failure | | | |
+| Fresh case held out from revision | | | |

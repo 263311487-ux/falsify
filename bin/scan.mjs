@@ -60,13 +60,20 @@ const inline = new RegExp('(?<![0-9.])(?<![0-9],)(?:' +
 // Only one standalone fraction can support a display. Detect another attached
 // count even with unsupported grouping, signs or an unfinished denominator.
 const secondFraction = /^\s*[(（]\s*[+−＋－-]?\s*[\d０-９][\d０-９,，.．'’\s]*(?:[a-z]{1,24}[ \t]*)?(?:[\/／]|\s(?:out\s+)?of\s+[\d０-９])/i;
-const continuedMath = /^\s*[=＝<>≤≥≈+＋−－×÷*\/／xX-]\s*(?:[+−＋－-]\s*)?(?:[(（]\s*)?[.．]?[\d０-９]/;
+// A numeric continuation changes the meaning of the expression. Ordinary
+// population labels ("of respondents") can still follow a percentage.
+const operator = /(?:[=＝<>≤≥≈+＋−－×✕✖⋅∗÷\/／x-]|\*{1,2}|of|times|multiplied\s+by|divided\s+by|plus|minus|乘以?|除以|加上?|减去?)/;
+const writtenNumber = /(?:[零〇一二三四五六七八九十百千万亿两]|(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|(?:thir|four|fif|six|seven|eigh|nine)teen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|half|double)\b)/;
+const operand = /(?:[+−＋－-]\s*)?(?:[(（]\s*(?:[+−＋－-]\s*)?)?(?:[$€£¥]\s*)?[.．]?/;
+const continuedMath = new RegExp('^\\s*'+operator.source+'\\s*'+operand.source+
+  '(?:[\\d０-９]|'+writtenNumber.source+')','i');
+const exponent = /^\s*(?:[\^＾⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]|(?:squared|cubed|raised\s+to|to\s+the\s+power)\b|的?\s*(?:平方|立方|[零一二三四五六七八九十\d０-９]+\s*次[方幂]))/i;
 
 function badPrefix(before, first) {
   if (/[\w.．%％０-９]$/.test(before)) return true;
   const left = before.trimEnd();
   // A sign separated by a space is only a bullet at the start of the line.
-  if (/[×÷]$|[\d０-９)）%％](?:[ \t]+[A-Za-z]{1,24})?\s*[xX*]$/.test(left)) return true;
+  if (/[×✕✖⋅∗÷^＾]$|[\d０-９)）%％](?:[ \t]+[A-Za-z]{1,24})?\s*(?:[xX]|\*{1,2})$/.test(left)) return true;
   if (/[\/／+\-−＋－]$/.test(left)) return !(first && /^[ \t]*[+-][ \t]+$/.test(before));
   // A space, a nonbreaking space or an apostrophe can group thousands.
   return /[0-9０-９](?:\s*[,，'’])?$/.test(left);
@@ -89,8 +96,10 @@ function* prose(line, text) {
       if (text[end] !== (bracket === '(' ? ')' : '）')) invalid = true;
       else end++;
     }
-    const tail = text.slice(end);
-    if (secondFraction.test(tail) || continuedMath.test(tail) ||
+    // Match through a closing emphasis marker when it also opened the claim.
+    const emphasis = before.match(/\*{1,2}$/)?.[0];
+    const tail = text.slice(emphasis && text.startsWith(emphasis,end) ? end+emphasis.length : end);
+    if (secondFraction.test(tail) || continuedMath.test(tail) || exponent.test(tail) ||
         /^[\d０-９%％/／]/.test(tail)) invalid = true;
     const row = { line, column: start+1, input: text.slice(start,end) };
     if (numerator) {

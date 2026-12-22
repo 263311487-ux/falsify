@@ -1,10 +1,28 @@
 # falsify · 先证伪，再相信
 
-用[一份 Markdown 技能](SKILL.md)让智能体主动寻找反例。用一条本地命令，核对它写进报告的数字。
+让智能体用[一份 Markdown 技能](SKILL.md)主动寻找反例，再检验自己的方法能否抓住已知错误。
 
 [English](README.md) · [安装给智能体](#安装给智能体) · [周报检查](docs/report.md#中文) · [调研依据](docs/research.md) · [评测说明](evals/README.md) · [更新记录](CHANGELOG.md)
 
-**报告检查在 0.10.0 预览版中。** GitHub 默认分支和 npm 正式版 0.9.2 提供教练提示。要用 `--review`、`--scan`、`--check`、`--change` 或 MCP，请[下载本分支](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)。也可以直接试用下面的离线页。
+**[下载 0.11.0 预览版](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)** 可使用自检、报告核对和 MCP。GitHub 默认分支和 npm 正式版 0.9.2 提供教练提示。
+
+## 一个不会算术的程序，能通过 falsify 的考试吗？
+
+**能。第一版 27 道题，它全答对了。** 它只看等号、“失败率”等线索。我们保留这个程序，给同一句话配上不同数据，让它有时成立、有时不成立。扩充到 48 道题后，它漏掉 9 条错误，又误报了 12 条正确结论。
+
+把[离线实验页](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/evidence-gaps/docs/audit.html)保存为 `audit.html` 并打开。试着把 **8/100** 放大成 **16/200**。两者都是 8%。只验算比例会放行，核对原始记录能发现样本量被替换。如果另一份材料也抄自报告，同一个错误又会通过。
+
+![只验算比例和核对报告副本都漏掉了被替换的计数，独立记录能发现这次错误](assets/audit-zh.png)
+
+也可以在解压后的源码目录用 Node.js 16+ 运行，无需安装依赖、上传数据或提供密钥。
+
+```sh
+node bin/falsify-skill.mjs --audit
+```
+
+falsify 会自动构造错误假设、错误数据和错误推理，连同正确样本、应暂缓的样本一起交给三个本地检查器。它也公开盲区。同一句错误的英文结论，把“下降 20%”换成“下降五分之一”，检查器就无法判断了。通过这些对照，不能推算一个理论为真的概率。
+
+[设计自己的实验或重跑失败案例](docs/audit/README.md#中文) · [记录假设、预测、反例、检验、自检、修订和复测](templates/thinking-ledger.md)
 
 ## 退款率真的下降了 20% 吗？
 
@@ -38,7 +56,7 @@ node bin/falsify-skill.mjs --review --file docs/review/refunds.txt
 
 ![报告写着退款率 50%，原始订单只有 2/5 退款，检查页显示 40% 并可跳回第 3、5 行](assets/scan-zh.png)
 
-想用命令行，解压后进入项目目录，用 Node.js 16+ 运行下面两条命令，无需安装依赖。第一条显示 `0.10.0`，第二条用五笔订单核对修订后的 40%，通过时返回 0。
+想用命令行，解压后进入项目目录，用 Node.js 16+ 运行下面两条命令，无需安装依赖。第一条显示 `0.11.0`，第二条用五笔订单核对修订后的 40%，通过时返回 0。
 
 ```sh
 node bin/falsify-skill.mjs --version
@@ -160,8 +178,8 @@ Depth（深度） · 建议先核验证据。若缺少关键条件，请先一�
 1. 事实 · 哪些有原始记录？哪些仍是假设或转述？
 2. 预测 · 在什么条件下应观察到什么？先写下拒绝条件。
 3. 反证 · 最强的其他解释是什么？哪项观测能区分两者？
-4. 验证 · 记录测试或来源、实际观测和局限。没做的测试标为未运行。
-5. 结论 · 依据证据选择保留、修订或暂缓判断。还缺什么证据？
+4. 验证 · 记录测试或来源和实际观测。能抓住已知错误、放过正确对照吗？
+5. 结论 · 依据证据选择保留、修订或暂缓判断。保留失败记录，用新证据复测。
 
 测试未运行。教练只提供核验提示，未查证事实或评分。
 ```
@@ -238,7 +256,7 @@ node bin/falsify-skill.mjs --lean "搜索渠道旧版转化率为1/4，新版为
 
 - `npm test` 运行命令行、规则、判分和配对测试。
 - `npm run eval:check` 离线校验 28 道协议遵从度题目，不产生模型得分。
-- `npm run eval:paired` 回放[15 道中英文配对题](evals/paired/README.md)，同时核对判断和证据编号。本轮未观察到增益。
+- `npm run eval:paired` 回放[15 道中英文配对题](evals/paired/README.md)，同时核对判断和证据编号。0.10.0 的那次试验未观察到增益。
 - `npm run test:package` 在临时目录打包、离线安装和复测。
 
 [历史报告](evals/provenance.json)的两轮记录各有 26/28 通过，衡量的是旧版本在当时评分规则下的表现。报告日期与文件名相差一天，原始回答和同期对照缺失。详见[已知限制](docs/failure-cases.md)和[作者选取的案例](evals/dogfood-external-20260827.md)。

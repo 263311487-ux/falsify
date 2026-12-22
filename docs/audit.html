@@ -1,0 +1,1977 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>检验能力实验 · falsify</title>
+<style>
+:root{--ink:#15294b;--muted:#495e7c;--rule:#cbd8e6;--page:#edf3fa;--blue:#2048bb;--red:#b33831;--ok:#106847;--amber:#83500c;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+main{max-width:960px;width:92%;margin:auto;padding:18px 0 30px}
+header,.logo,.tools,.bar,.meta{display:flex;align-items:center;gap:12px}
+header{padding-bottom:14px;border-bottom:1px solid var(--rule)}
+.logo{font:bold 24px var(--mono);gap:8px}
+.logo svg{width:29px;height:29px}
+header span,footer,.bar,details,.meta{font-size:14px;color:var(--muted)}
+#lang{margin-left:auto}
+button,input{color:inherit;font:inherit;min-height:42px;border:1px solid #abbdd5;border-radius:7px;background:white}
+button{cursor:pointer;color:var(--blue);font-size:14px;font-weight:600;padding:6px 14px}
+button:hover{background:#e3ebff;border-color:#9fb4ef}
+:focus-visible{outline:3px solid #3867db;outline-offset:3px}
+h1,h2,p,dl,dd{margin:0}
+h1,h2{text-wrap:balance}
+h1{font-size:clamp(26px,3.7vw,40px);line-height:1.3;margin:22px 0 6px}
+h2{font-size:17px}
+p{text-wrap:pretty}
+.intro{color:var(--muted);margin-bottom:18px}
+article,details{border:1px solid var(--rule);border-radius:12px;background:white}
+.tools{padding:14px 20px 17px;align-items:end}
+label{flex:1;min-width:0;color:var(--muted);font-size:14px;font-weight:600}
+input{display:block;margin-top:5px;padding:6px 10px;width:100%;color:var(--ink);font:600 18px var(--mono)}
+input[aria-invalid=true]{border-color:var(--red)}
+#error{color:var(--red);padding:0 20px 15px}
+#error:empty{padding:0}
+table{width:100%;border-spacing:0;table-layout:fixed;text-align:center}
+th,td{padding:13px 10px}
+thead th{color:#d7e6ff;background:#173363;font-size:14px;font-weight:500}
+thead th+th{border-left:1px solid #506a93}
+thead strong{display:block;color:white;font:600 clamp(20px,3.3vw,33px)/1.4 var(--mono);margin-top:1px}
+thead .long{font-size:clamp(16px,2.3vw,22px)}
+#percent{color:#95efd9}
+tbody th{text-align:left;padding-left:20px;font-weight:600}
+tbody td{font-weight:600}
+tbody tr+tr>*{border-top:1px solid #dbe4f0}
+[data-classification]{color:var(--amber)}
+[data-classification=missed],[data-classification=falseAlarm],[data-classification=overreach]{color:var(--red)}
+[data-classification=accepted]{color:var(--muted)}
+[data-classification=detected],[data-classification=abstained]{color:var(--ok)}
+td small{display:block;color:var(--muted);font-size:14px;font-weight:400}
+code{font:15px/1.5 var(--mono);white-space:pre-wrap}
+#conclusion{border-top:1px solid var(--rule);padding:15px 20px;background:#f5f9ff;border-radius:0 0 12px 12px}
+#conclusion strong{display:block;color:#173d9f;margin-bottom:3px}
+.bar{flex-wrap:wrap;justify-content:space-between;gap:4px;margin:10px 0 18px}
+details{padding:0 20px}
+summary{cursor:pointer;color:var(--blue);font-size:16px;font-weight:600;padding:14px 0}
+details[open]{padding-bottom:16px}
+#summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+#summary div{border-left:3px solid var(--rule);padding-left:10px}
+dd{font:600 22px var(--mono);color:var(--ink)}
+.meta{gap:5px 16px;flex-wrap:wrap}
+.meta b{margin-left:auto}
+.entry{border-top:1px solid var(--rule);padding:12px 0}
+.entry>code{color:var(--ink);display:block;margin:6px 0}
+#wording{margin-bottom:16px}
+#wording h2,details h2{color:var(--ink);margin-bottom:6px}
+footer{margin-top:18px}
+@media(max-width:680px){
+  body{font-size:15px}
+  main{padding-top:10px}
+  header{padding-bottom:9px;gap:8px}
+  .logo{font-size:21px}
+  header span{font-size:12px}
+  h1{margin-top:16px}
+  .intro{margin-bottom:12px}
+  .tools{display:grid;grid-template-columns:1fr 1fr .82fr auto;gap:7px;padding:11px}
+  label,thead th,td small{font-size:13px}
+  button{padding-inline:10px}
+  input{font-size:16px;padding-inline:6px}
+  th,td{padding:10px 5px}
+  tbody th{padding-left:11px}
+  #conclusion{padding:12px}
+  details{padding-inline:12px}
+  #summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .meta b{margin-left:0}
+}
+@media(max-width:420px){
+  header span{display:none}
+  .tools{grid-template-columns:1fr 1fr .8fr;gap:4px 7px}
+  #reset{grid-column:1/-1;justify-self:end;background:none;border:0;min-height:34px;padding:0 3px}
+  .tools{padding-bottom:3px}
+  table{font-size:14px}
+  thead strong{font-size:17px}
+  thead .long{font-size:14px}
+  td small,td code{font-size:12px}
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="logo">
+      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M3 3h24v26H3z" fill="#2048bb"/><path d="M9 10h12m-12 6h7m-7 6h5" stroke="white" stroke-width="2.5"/><path d="m16 20 4 4L31 9" stroke="#48d3aa" stroke-width="4"/></svg>
+      falsify
+    </div>
+    <span data-t="name"></span><button id="lang" lang="en">English</button>
+  </header>
+  <h1 data-t="title">百分比算对了，样本量就对吗？</h1>
+  <p class="intro" data-t="intro"></p>
+  <noscript>请启用 JavaScript 运行离线实验。 Enable JavaScript to run this offline experiment.</noscript>
+  <article>
+    <div class="tools">
+      <label><span data-t="events"></span><input id="events" inputmode="numeric" autocomplete="off" aria-describedby="error" value="8"></label>
+      <label><span data-t="total"></span><input id="total" inputmode="numeric" autocomplete="off" aria-describedby="error" value="100"></label>
+      <label><span data-t="factor"></span><input id="factor" inputmode="numeric" autocomplete="off" aria-describedby="error" value="2"></label>
+      <button id="reset" data-t="reset"></button>
+    </div>
+    <p id="error" role="alert"></p>
+    <div aria-live="polite" aria-atomic="true">
+      <div id="results" hidden>
+        <table>
+          <thead><tr>
+            <th scope="col"><span data-t="same"></span><strong id="percent"></strong></th>
+            <th scope="col"><span data-t="original"></span><strong id="original"></strong></th>
+            <th scope="col"><span data-t="changed"></span><strong id="changed"></strong></th>
+          </tr></thead>
+          <tbody id="trials"></tbody>
+        </table>
+        <p id="conclusion"></p>
+      </div>
+    </div>
+  </article>
+  <div class="bar"><span data-t="limit"></span><span data-t="local"></span></div>
+  <details id="audit">
+    <summary data-t="show"></summary>
+    <p id="scope"></p>
+    <dl id="summary"></dl>
+    <p id="shortcut"></p>
+    <div id="wording"></div>
+    <h2 data-t="log"></h2>
+    <div id="controls"></div>
+  </details>
+  <footer data-t="note"></footer>
+</main>
+<script>
+'use strict';
+// BEGIN AUDIT
+// One physical row per sample. Trimming is the same for labels, IDs and cells.
+// Keep the original line numbers, never the sample identifiers, in results.
+function recordCells(line, delimiter) {
+  const cells = [];
+  let start = 0, quoted = false;
+  for (let i = 0; i <= line.length; i++) {
+    if (line[i] === '"') quoted = !quoted;
+    if (quoted || (i < line.length && line[i] !== delimiter)) continue;
+    if (cells.length === 64) return;
+    const raw = line.slice(start,i).trim();
+    if (!raw.includes('"')) cells.push(raw);
+    else {
+      if (!/^"(?:[^"]|"")*"$/.test(raw)) return;
+      cells.push(raw.slice(1,-1).replace(/""/g,'"').trim());
+    }
+    start = i+1;
+  }
+  if (!quoted) return cells;
+}
+
+const blankRecord = line => !line.includes('\t') && !line.trim();
+
+function recordHeader(lines) {
+  const index = lines.findIndex(line => !blankRecord(line));
+  if (index < 0) return { reason: 'empty-evidence' };
+  const line = lines[index];
+  const evidenceLine = index+1;
+  const invalid = { reason: 'records-header', evidenceLine };
+  // Never guess which of two possible splits the operator meant.
+  let quoted = false, delimiter;
+  for (const c of line) {
+    if (c === '"') quoted = !quoted;
+    if (quoted || (c !== ',' && c !== '\t')) continue;
+    if (delimiter && delimiter !== c) return invalid;
+    delimiter = c;
+  }
+  if (!delimiter) return invalid;
+  const headers = recordCells(line, delimiter);
+  if (!headers || headers.some(h => !h || h.length > 128) || new Set(headers).size !== headers.length)
+    return invalid;
+  return { headers, delimiter, evidenceLine };
+}
+
+function recordHeaders(text) {
+  return recordHeader(text.split(/\r\n?|\n/)).headers ?? [];
+}
+
+function recordMapping(options) {
+  if (!options || typeof options !== 'object' || Array.isArray(options)) return;
+  const fields = {};
+  for (const [key,value] of Object.entries(options)) {
+    if (!['id','outcome','group','yes','no'].includes(key) || typeof value !== 'string' ||
+        !value.trim() || value.trim().length > 128 || /[\r\n]/.test(value)) return;
+    fields[key] = value.trim();
+  }
+  const { id, outcome, group, yes = '1', no = '0' } = fields;
+  if (!id || !outcome || new Set([id,outcome,group]).size !== 3 ||
+      !!fields.yes !== !!fields.no || yes === no) return;
+  return { id, outcome, group, yes, no };
+}
+
+function parseRecords(text, options, rows, poolName, metricName) {
+  const lines = text.split(/\r\n?|\n/);
+  const header = recordHeader(lines);
+  if (header.reason) return header;
+  const mapping = recordMapping(options);
+  if (!mapping) return { reason: 'records-mapping' };
+  const { headers, delimiter } = header;
+  const { id, outcome, group, yes, no } = mapping;
+  const key = headers.indexOf(id), flag = headers.indexOf(outcome), by = headers.indexOf(group);
+  if (key < 0 || flag < 0 || (group && by < 0))
+    return { reason: 'records-column', evidenceLine: header.evidenceLine };
+  if (!group && (poolName !== undefined || rows.length !== 1 || !rows[0].id))
+    return { reason: 'records-single' };
+
+  const counts = new Map(), seen = new Map();
+  for (let i = header.evidenceLine; i < lines.length; i++) {
+    if (blankRecord(lines[i])) continue;
+    const evidenceLine = i+1;
+    const cells = recordCells(lines[i],delimiter);
+    if (!cells || cells.length !== headers.length) return { reason: 'records-row', evidenceLine };
+    if (headers.every((h,j) => cells[j] === h)) return { reason: 'records-repeated-header', evidenceLine };
+    const sample = cells[key], value = cells[flag], name = group ? cells[by] : rows[0].id;
+    if (!sample) return { reason: 'records-id', evidenceLine };
+    if (seen.has(sample)) return { reason: 'records-duplicate', evidenceLine, firstLine: seen.get(sample) };
+    if (seen.size === 2000) return { reason: 'records-limit', evidenceLine };
+    seen.set(sample,evidenceLine);
+    if (value !== yes && value !== no) return { reason: 'records-outcome', evidenceLine };
+    if (!metricName.test(name)) return { reason: 'records-group', evidenceLine };
+    if (!counts.has(name)) {
+      if (counts.size === 100) return { reason: 'pool-limit', evidenceLine };
+      counts.set(name, { records: { lines: [], positiveLines: [] } });
+    }
+    const { records } = counts.get(name);
+    records.lines.push(evidenceLine);
+    if (value === yes) records.positiveLines.push(evidenceLine);
+  }
+  if (!counts.size) return { reason: 'empty-evidence' };
+  for (const entry of counts.values())
+    entry.expected = entry.records.positiveLines.length + '/' + entry.records.lines.length;
+  return { counts };
+}
+
+const byteLimit = 65536;
+// A metric name is always data. Keep controls and Markdown syntax out of IDs.
+const metricName = /^[A-Za-z\u3400-\u9fff][A-Za-z0-9\u3400-\u9fff _-]{0,47}$/;
+const wholeCount = /^(?:\d+|\d{1,3}(?:,\d{3})+)$/;
+const record = /^(.{1,48}?)[ \t]+([0-9]{1,30})\/([0-9]{1,30})$/;
+const aliases = [
+  ['metric', 'id', '指标', '项目'],
+  ['count', 'events', '数量', '次数', '分子'],
+  ['total', '总数', '分母'],
+  ['rate', 'percentage', '占比', '比例', '百分比'],
+];
+
+function columnType(name) {
+  return aliases.findIndex(group => group.includes(name.toLowerCase()));
+}
+
+// One physical line per record preserves reviewable source line numbers.
+// Names and integer fields never contain newlines or literal quotes.
+function splitRow(text, delimiter, allowEmpty = false) {
+  const fields = [];
+  let start = 0, quoted = false;
+  for (let i=0; i<=text.length; i++) {
+    if (text[i] === '"') quoted = !quoted;
+    if (quoted || (i < text.length && text[i] !== delimiter)) continue;
+    const raw = text.slice(start,i).trim();
+    const field = raw.startsWith('"') && raw.endsWith('"') ? raw.slice(1,-1).trim() : raw;
+    if ((!field && !allowEmpty) || field.includes('"') || fields.length === 3) return;
+    fields.push(field);
+    start = i+1;
+  }
+  if (!quoted && fields.length === 3) return fields;
+}
+
+function parseCounts(text, allowMissing) {
+  const counts = new Map();
+  let format, order;
+  for (const [i,line] of text.replace(/^\uFEFF/, '').split(/\r\n?|\n/).entries()) {
+    if (blankRecord(line)) continue;
+    const evidenceLine = i+1;
+    const invalid = { reason: 'invalid-evidence', evidenceLine };
+    if (!format) {
+      // Keep legacy "name N/D" intact, including tab-separated entries.
+      format = record.test(line.trim()) ? 'plain' :
+        line.includes('\t') ? '\t' : line.includes(',') ? ',' : 'plain';
+      if (format !== 'plain') {
+        const columns = splitRow(line,format)?.map(columnType);
+        order = [0,1,2].map(type => columns?.indexOf(type) ?? -1);
+        if (order.includes(-1)) return { reason: 'evidence-header', evidenceLine };
+        continue;
+      }
+    }
+    let fields;
+    if (format === 'plain') fields = record.exec(line.trim())?.slice(1);
+    else {
+      const cells = splitRow(line,format,allowMissing);
+      if (cells) fields = order.map(index => cells[index]);
+    }
+    if (!fields) return invalid;
+    const [id, count, total] = fields;
+    if (!metricName.test(id) || (count && !wholeCount.test(count)) || (total && !wholeCount.test(total))) return invalid;
+    const a = count.replace(/,/g,''), b = total.replace(/,/g,'');
+    if (a.length > 30 || b.length > 30 || (b && (!BigInt(b) || (a && BigInt(a) > BigInt(b))))) return invalid;
+    if (counts.has(id)) return { reason: 'duplicate-evidence', evidenceLine, id };
+    if (!a || !b) {
+      const missing = a ? 'missing-total' : b ? 'missing-count' : 'missing-counts';
+      counts.set(id, { missing, evidenceLine });
+    } else counts.set(id, { expected: BigInt(a) + '/' + BigInt(b), evidenceLine });
+    if (counts.size > 100) return { reason: 'too-many-assertions' };
+  }
+  return counts.size ? { counts } : { reason: 'empty-evidence' };
+}
+
+const sourceLine = entry => entry.evidenceLine ?? entry.records?.lines[0];
+
+// The operator names the total. Every other source row is one group.
+// Never include a supplied total as a summand or silently drop a group.
+function combineCounts(counts, name, limit) {
+  // A differently capitalized or spaced total could be counted twice.
+  // Never guess which one to use. Require the operator to disambiguate.
+  const key = id => id.toLowerCase().replace(/[ _-]/g, '');
+  const totalKey = key(name);
+  const supplied = counts.get(name);
+  const parts = [];
+  let n = 0n, d = 0n;
+  for (const [id, entry] of counts) {
+    if (entry.records && key(id) === totalKey) return { reason: 'records-total', evidenceLine: sourceLine(entry) };
+    if (id === name) continue;
+    if (key(id) === totalKey) return { reason: 'pool-conflict', id, evidenceLine: entry.evidenceLine };
+    const [a,b] = entry.expected.split('/').map(BigInt);
+    n += a;
+    d += b;
+    parts.push({ id, ...entry });
+  }
+  if (parts.length < 2) return { reason: 'pool-groups' };
+  if (parts.length > limit) return { reason: 'pool-limit' };
+  const expected = n + '/' + d;
+  const pool = { parts };
+  if (supplied) {
+    pool.supplied = supplied.expected;
+    pool.match = supplied.expected === expected;
+  }
+  counts.set(name, { expected, pool, ...(supplied && { evidenceLine: supplied.evidenceLine }) });
+}
+
+// Reconcile in report order, then source order. A repeated name is never
+// a second request for counts. Keep this pass separate from the arithmetic.
+function evidenceGaps(rows, counts, poolName, required, requireCounts = true) {
+  const seen = new Map(), gaps = [];
+  const summaryOnly = poolName !== undefined && rows.length === 1 && rows[0].id === poolName;
+  for (const { id, line, column, reason } of rows) {
+    if (!id) {
+      gaps.push({ reason: reason && reason !== 'unpaired' ? reason : 'missing-id', line,
+        ...(column && { column }) });
+      continue;
+    }
+    if (seen.has(id)) {
+      gaps.push({ reason: 'duplicate-id', line, id, firstLine: seen.get(id) });
+      continue;
+    }
+    seen.set(id,line);
+    const entry = counts?.get(id);
+    if (entry?.missing) gaps.push({ reason: entry.missing, id, line, evidenceLine: entry.evidenceLine });
+    else if (requireCounts && !entry && id !== poolName)
+      gaps.push({ reason: counts ? 'unknown-id' : 'source-required', line, id });
+  }
+  for (const [id,baselineLine] of required ?? []) {
+    if (seen.has(id)) continue;
+    const entry = counts?.get(id);
+    const evidenceLine = entry && sourceLine(entry);
+    gaps.push({ reason: 'missing-metric', id, baselineLine, ...(evidenceLine && { evidenceLine }) });
+  }
+  for (const [id,entry] of counts ?? []) {
+    if (seen.has(id)) continue;
+    const evidenceLine = sourceLine(entry);
+    if (!summaryOnly && id !== poolName && !required?.has(id)) gaps.push({ reason: 'unused-id', evidenceLine, id });
+    if (entry.missing) gaps.push({ reason: entry.missing, evidenceLine, id });
+  }
+  return gaps;
+}
+
+function matchEvidence(text, rows, poolName, limit = 100, records, collectGaps = false, required) {
+  if (records !== undefined && text === undefined) return { reason: 'records-required' };
+  if (poolName !== undefined) {
+    if (typeof poolName !== 'string' || !metricName.test(poolName.trim())) return { reason: 'pool-name' };
+    poolName = poolName.trim();
+    if (text === undefined) return { reason: 'pool-evidence' };
+  }
+  if (text === undefined) return rows.some(r => r.id) ? { reason: 'evidence-required' } : {};
+  if (typeof text !== 'string') return { reason: text?.reason || 'evidence-unreadable' };
+  if (text.length > byteLimit || new TextEncoder().encode(text).length > byteLimit)
+    return { reason: 'evidence-too-large' };
+  const data = records === undefined ? parseCounts(text,collectGaps) : parseRecords(text,records,rows,poolName,metricName);
+  if (data.reason) return data;
+  const { counts } = data;
+  // Partial counts never reach the adder, even for a total-only report.
+  const partial = [...counts.values()].find(entry => entry.missing);
+  const missingPool = poolName !== undefined && rows.every(row => row.id && row.id !== poolName);
+  if (poolName !== undefined && !partial && !missingPool) {
+    const problem = combineCounts(counts, poolName, limit);
+    if (problem) return problem;
+  }
+  const gaps = evidenceGaps(rows, counts, poolName, required);
+  if (missingPool && !required?.has(poolName)) gaps.unshift({ reason: 'pool-missing', id: poolName });
+  if (!gaps.length) return { counts };
+  // Preserve the first legacy failure as the primary diagnostic.
+  const first = partial ? { reason: 'invalid-evidence', evidenceLine: partial.evidenceLine } : gaps[0];
+  return collectGaps ? { ...first, gaps } : first;
+}
+
+// The CLI and offline scanner share the same document limits and completion rules.
+function decodeReport(input) {
+  if (input?.reason) return { reason: input.reason };
+  if (input.length > byteLimit) return { reason: 'document-too-large' };
+  const bytes = typeof input === 'string' ? new TextEncoder().encode(input) : input;
+  if (bytes.length > byteLimit) return { reason: 'document-too-large' };
+  try {
+    return { text: new TextDecoder('utf-8', { fatal: true }).decode(bytes) };
+  } catch {
+    return { reason: 'invalid-utf8' };
+  }
+}
+
+function summarize(engine, results, problem) {
+  const summary = { total: results.length, passed: 0, failed: 0, skipped: 0 };
+  for (const r of results) {
+    if (r.status === 'pass') summary.passed++;
+    else if (r.status === 'fail') summary.failed++;
+    else summary.skipped++;
+  }
+  const status = problem.reason || summary.skipped ? 'incomplete' : summary.failed ? 'fail' : 'pass';
+  return { engine, status, summary, results, ...problem };
+}
+
+const checkReport = (() => {
+
+// Exact comparison of two observed proportions. No floating point or model calls.
+const comparisons = new Map([
+  ['<', '<'], ['is lower than', '<'], ['低于', '<'], ['严格低于', '<'],
+  ['<=', '≤'], ['≤', '≤'], ['is at most', '≤'], ['不高于', '≤'],
+  ['=', '='], ['is equal to', '='], ['等于', '='],
+  ['>=', '≥'], ['≥', '≥'], ['is at least', '≥'], ['不低于', '≥'],
+  ['>', '>'], ['is higher than', '>'], ['高于', '>'], ['严格高于', '>'],
+]);
+
+function compareRates(input) {
+  if (typeof input !== 'string' || input.length > 256) return { reason: 'unsupported-claim' };
+  const text = input.trim().toLowerCase().replace(/[ \t]+/g, ' ');
+  const match = /^([0-9]+)\/([0-9]+) *([a-z]+(?: [a-z]+)*|[\u4e00-\u9fff]+|<=|>=|[<=>≤≥]) *([0-9]+)\/([0-9]+)$/u.exec(text);
+  const op = comparisons.get(match?.[3]);
+  if (!op) return { reason: 'unsupported-claim' };
+  const counts = [match[1], match[2], match[4], match[5]];
+  if (counts.some(n => n.length > 30)) return { reason: 'count-too-long' };
+  const [a,b,c,d] = counts.map(BigInt);
+  if (!b || !d) return { reason: 'zero-denominator' };
+  if (a > b || c > d) return { reason: 'events-exceed-total' };
+  const left = a * d, right = c * b;
+  const holds = { '<': left < right, '≤': left <= right, '=': left === right,
+    '≥': left >= right, '>': left > right }[op];
+  return {
+    counts: [a,b,c,d], op, holds,
+    formula: a + '/' + b + ' ' + op + ' ' + c + '/' + d,
+    crossProducts: { left: String(left), right: String(right) },
+  };
+}
+
+// Explicit arithmetic assertions for a review or CI job. Ignore prose, never infer a claim.
+
+const marker = /<!--[ \t]*falsify/i;
+const wholeLine = /^[ \t]*<!--[ \t]*falsify(?:\[([A-Za-z][A-Za-z0-9_-]{0,47})\])?[ \t]*:(.*)-->[ \t]*$/i;
+
+function assertions(text) {
+  const lines = text.replace(/^\uFEFF/, '').split(/\r\n?|\n/);
+  const rows = [];
+  for (const [index, line] of lines.entries()) {
+    if (!marker.test(line)) continue;
+    const match = wholeLine.exec(line);
+    rows.push(match ? { line: index+1, input: match[2].trim(), ...(match[1] ? { id: match[1] } : {}) } :
+      { line: index+1, input: line.trim(), reason: 'invalid-marker' });
+  }
+  if (rows.length) return rows;
+  const index = lines.findIndex(line => line.trim());
+  if (index < 0 || lines.slice(index+1).some(line => line.trim())) return [];
+  return [{ line: index+1, input: lines[index].trim() }];
+}
+
+function evaluate(row, verify) {
+  const exact = row.reason ? row : compareRates(row.input);
+  if (exact.reason) return { ...row, status: 'skipped', reason: exact.reason };
+  const proof = verify?.(row.input);
+  if (verify && proof?.checked !== true)
+    return { ...row, status: 'skipped', reason: proof?.reason || 'lean-check-failed' };
+  const { formula, crossProducts, holds } = exact;
+  if (verify && (proof.formula !== formula || proof.verdict !== (holds ? 'proved' : 'refuted')))
+    return { ...row, status: 'skipped', reason: 'proof-mismatch' };
+  const a = BigInt(crossProducts.left), b = BigInt(crossProducts.right);
+  return {
+    ...row, status: holds ? 'pass' : 'fail', formula, crossProducts,
+    actual: a < b ? '<' : a > b ? '>' : '=',
+    ...(proof ? { proof } : {}),
+  };
+}
+
+function reconcile(row, verify, entry) {
+  const original = evaluate(row, verify);
+  if (!entry || original.status === 'skipped') return original;
+  const [observed, op, target] = original.formula.split(' ');
+  const match = observed === entry.expected;
+  // Keep the operator and right-hand target exactly as submitted.
+  const rebuilt = match ? original : evaluate({ input: entry.expected + ' ' + op + ' ' + target }, verify);
+  if (rebuilt.status === 'skipped') return { ...row, status: 'skipped', reason: rebuilt.reason };
+  const { formula, actual, crossProducts, status, proof } = rebuilt;
+  return {
+    ...original, arithmetic: original.status,
+    evidence: { ...entry, observed, match, formula, actual, crossProducts, status, ...(proof ? { proof } : {}) },
+    // Even proportional substitutions (e.g. 1/2 for 10/20) lose the sample size.
+    status: match ? original.status : 'fail',
+  };
+}
+
+function checkReport(text, verify, evidence) {
+  const engine = verify ? 'lean' : 'exact';
+  const limit = verify ? 10 : 100;
+  const { text: decoded, reason: invalid } = decodeReport(text);
+  const rows = invalid ? [] : assertions(decoded);
+  const reason = invalid || (!rows.length ? 'no-assertions' :
+    rows.length > limit ? 'too-many-assertions' : undefined);
+  const { counts, ...problem } = reason ? { reason } : matchEvidence(evidence, rows);
+  const results = problem.reason ? [] : rows.map(row => reconcile(row, verify, counts?.get(row.id)));
+  return summarize(engine, results, problem);
+}
+
+return checkReport; })();
+
+const scanReport = (() => {
+
+// Conservative scan of displayed percentages. This module and its dependencies
+// run unchanged (minus module declarations) in the standalone HTML editor.
+
+function cells(line) {
+  return line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(cell => cell.trim());
+}
+
+function tableWidth(line) {
+  if (!line?.includes('|')) return 0;
+  const columns = cells(line).map(columnType);
+  const order = columns.join(',');
+  return order === '0,1,2,3' || order === '0,3' ? columns.length : 0;
+}
+
+const skipped = (row, reason) => ({ ...row, status: 'skipped', reason });
+
+function tableRow(line, text, width) {
+  const row = { line, input: text.trim() };
+  const fields = cells(text);
+  const [name, a, b] = fields, p = fields[width-1];
+  if (fields.length !== width || !name || /[%％]/.test(name)) return skipped(row, 'bad-row');
+  if (metricName.test(name)) row.id = name;
+  if (!/^\d+(?:\.\d+)?\s*[%％]$/.test(p)) return skipped(row, 'bad-row');
+  row.p = p.slice(0,-1).trim();
+  if (width === 2) return { ...row, kind: 'source' };
+  return { ...row, a, b };
+}
+
+// Only a complete, labelled line may borrow counts from another document.
+// No nearest-number matching and no assumptions about unlabelled sentences.
+function labelled(line, text) {
+  const input = text.trim();
+  const match = /^(?:[-*+][ \t]+)?([^:：]{1,52})[:：][ \t]*(.+)$/.exec(input);
+  if (!match) return;
+  const id = match[1].trim().replace(/^\*\*(.+)\*\*$/, '$1').trim();
+  if (!metricName.test(id)) return;
+  const value = match[2].replace(/[.。]$/, '');
+  const shown = /^(\d+(?:\.\d+)?)[ \t]*[%％]$/.exec(value);
+  if (shown) return { kind: 'source', line, id, input, p: shown[1] };
+  // Reuse the normal inline grammar only when it covers the entire value.
+  // Unrecognized suffixes or multiple claims must not inherit this metric.
+  const first = prose(line, value).next().value;
+  if (first && !first.reason && first.input === value)
+    return { ...first, id, column: text.indexOf(input) + input.length - match[2].length + 1 };
+}
+
+// A candidate must consume a whole numeric token. In particular, never read
+// the tail of "-1/2", "1.5/10", "1,200/400" or a date as a valid fraction.
+const fraction = /(\d+(?:,\d{3})*)(?:\s*\/\s*|\s+(?:out\s+)?of\s+)(\d+(?:,\d{3})*)/;
+const percent = /(\d+(?:\.\d+)?)\s*[%％]/;
+const separator = /(?:[=≈＝]\s*|([(（])\s*(?:占\s*)?)/;
+// A literal 100% is a scale factor only inside this complete expression.
+// Keep both units for case-sensitive comparison even with a case-insensitive matcher.
+const scaledFraction = /(\d+(?:,\d{3})*)(?:[ \t]+([a-z]{1,24}))?[ \t]*\/[ \t]*(\d+(?:,\d{3})*)(?:[ \t]+([a-z]{1,24}))?[ \t]*(?:[×*]|(?<![a-z])x)[ \t]*100%[ \t]*=[ \t]*/;
+const inline = new RegExp('(?<![0-9.])(?<![0-9],)(?:' +
+  fraction.source + '\\s*' + separator.source + percent.source + '|' +
+  percent.source + '\\s*([(（])\\s*' + fraction.source + '|' +
+  scaledFraction.source + percent.source + ')', 'gi');
+// Only one standalone fraction can support a display. Detect another attached
+// count even with unsupported grouping, signs or an unfinished denominator.
+const secondFraction = /^\s*[(（]\s*[+−＋－-]?\s*[\d０-９][\d０-９,，.．'’\s]*(?:[a-z]{1,24}[ \t]*)?(?:[\/／]|\s(?:out\s+)?of\s+[\d０-９])/i;
+// A numeric continuation changes the meaning of the expression. Ordinary
+// population labels ("of respondents") can still follow a percentage.
+const operator = /(?:[=＝<>≤≥≈+＋−－×✕✖⋅∗÷\/／x-]|\*{1,2}|of|times|multiplied\s+by|divided\s+by|plus|minus|乘以?|除以|加上?|减去?)/;
+const writtenNumber = /(?:[零〇一二三四五六七八九十百千万亿两]|(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|(?:thir|four|fif|six|seven|eigh|nine)teen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|half|double)\b)/;
+const operand = /(?:[+−＋－-]\s*)?(?:[(（]\s*(?:[+−＋－-]\s*)?)?(?:[$€£¥]\s*)?[.．]?/;
+const continuedMath = new RegExp('^\\s*'+operator.source+'\\s*'+operand.source+
+  '(?:[\\d０-９]|'+writtenNumber.source+')','i');
+const exponent = /^\s*(?:[\^＾⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]|(?:squared|cubed|raised\s+to|to\s+the\s+power)\b|的?\s*(?:平方|立方|[零一二三四五六七八九十\d０-９]+\s*次[方幂]))/i;
+
+function badPrefix(before, first) {
+  if (/[\w.．%％０-９]$/.test(before)) return true;
+  const left = before.trimEnd();
+  // A sign separated by a space is only a bullet at the start of the line.
+  if (/[×✕✖⋅∗÷^＾]$|[\d０-９)）%％](?:[ \t]+[A-Za-z]{1,24})?\s*(?:[xX]|\*{1,2})$/.test(left)) return true;
+  if (/[\/／+\-−＋－]$/.test(left)) return !(first && /^[ \t]*[+-][ \t]+$/.test(before));
+  // A space, a nonbreaking space or an apostrophe can group thousands.
+  return /[0-9０-９](?:\s*[,，'’])?$/.test(left);
+}
+
+function* prose(line, text) {
+  let end = 0;
+  // Skip starting positions inside a comma-separated run before matching it.
+  for (const match of text.matchAll(inline)) {
+    const [, left, right, open, shown, reverse, otherOpen, first, second,
+      numerator, unit, denominator, otherUnit, display] = match;
+    const start = match.index;
+    const before = text.slice(end, start);
+    yield* unpaired(line, before, end);
+    const bracket = open || otherOpen;
+    let invalid = badPrefix(before, end === 0);
+    end = start + match[0].length;
+    if (bracket) {
+      while (end < text.length && /\s/.test(text[end])) end++;
+      if (text[end] !== (bracket === '(' ? ')' : '）')) invalid = true;
+      else end++;
+    }
+    // Match through a closing emphasis marker when it also opened the claim.
+    const emphasis = before.match(/\*{1,2}$/)?.[0];
+    const tail = text.slice(emphasis && text.startsWith(emphasis,end) ? end+emphasis.length : end);
+    if (secondFraction.test(tail) || continuedMath.test(tail) || exponent.test(tail) ||
+        /^[\d０-９%％/／]/.test(tail)) invalid = true;
+    const row = { line, column: start+1, input: text.slice(start,end) };
+    if (numerator) {
+      row.kind = 'scaled';
+      if (unit !== otherUnit || /[$€£¥]\s*$/.test(before)) invalid = true;
+    }
+    if (invalid) yield skipped(row, 'ambiguous');
+    else yield { ...row, a: left || first || numerator, b: right || second || denominator, p: shown || reverse || display };
+  }
+  yield* unpaired(line, text.slice(end), end);
+}
+
+function* unpaired(line, text, offset) {
+  for (const m of text.matchAll(/(?<![\d.０-９])[\d.０-９]+\s*[%％]|[%％]/g)) {
+    yield skipped({ line, column: offset + m.index + 1, input: m[0] }, 'unpaired');
+  }
+}
+
+function* candidates(text) {
+  const lines = text.split(/\r\n?|\n/);
+  for (let i=0; i<lines.length; i++) {
+    const width = tableWidth(lines[i]);
+    if (!width) {
+      const row = labelled(i+1, lines[i]);
+      if (row) yield row;
+      else yield* prose(i+1, lines[i]);
+      continue;
+    }
+    const divider = cells(lines[i+1] || '');
+    if (divider.length !== width || divider.some(cell => !/^:?-{3,}:?$/.test(cell))) {
+      yield skipped({ line: i+1, input: lines[i] }, 'bad-divider');
+      continue;
+    }
+    i++;
+    if (!lines[i+1]?.includes('|') || tableWidth(lines[i+1])) yield skipped({ line: i, input: lines[i-1] }, 'empty-table');
+    while (lines[i+1]?.includes('|') && !tableWidth(lines[i+1])) {
+      i++;
+      yield tableRow(i+1, lines[i], width);
+    }
+  }
+}
+
+function calculate(a, b, p, places, verify, pool) {
+  // Round half up only at the displayed precision. No binary floating point.
+  const scale = 10n ** BigInt(places);
+  const rounded = (2n * a * 100n * scale + b) / (2n * b);
+  const digits = rounded.toString().padStart(places+1, '0');
+  const expectedPercent = (places ? digits.slice(0,-places) + '.' + digits.slice(-places) : digits) + '%';
+  const status = rounded === BigInt(p.replace('.', '')) ? 'pass' : 'fail';
+  const formula = a + '/' + b + ' → ' + p + '%';
+  const proof = pool ? verify?.(formula, undefined, pool) : verify?.(formula);
+  if (pool && proof?.checked === true &&
+      (proof.supplied !== pool.supplied || proof.suppliedMatches !== pool.match ||
+       !Array.isArray(proof.terms) || proof.terms.length !== pool.parts.length ||
+       pool.parts.some((part,i) => proof.terms[i] !== part.expected))) return { reason: 'proof-mismatch' };
+  if (verify && proof?.checked !== true) return { reason: proof?.reason || 'lean-check-failed' };
+  if (verify && (proof.formula !== formula || proof.verdict !== (status === 'pass' ? 'proved' : 'refuted')))
+    return { reason: 'proof-mismatch' };
+  return { formula, expectedPercent, status, ...(proof ? { proof } : {}) };
+}
+
+function evaluateScan({ a, b, p, ...row }, verify, entry) {
+  if (row.reason) return row;
+  const [integer, fraction = ''] = p.split('.');
+  const places = fraction.length;
+  if (places > 6) return skipped(row, 'precision');
+  if (integer.length > 3 || BigInt(integer + fraction) > 100n * 10n ** BigInt(places))
+    return skipped(row, 'invalid-percent');
+
+  // There is no original fraction here. Avoid a fictitious arithmetic pass
+  // or count match when the only available counts come from the export.
+  if (row.kind === 'source') {
+    if (!entry) return skipped(row, 'source-required');
+    const [x,y] = entry.expected.split('/').map(BigInt);
+    const result = calculate(x,y,p,places,verify,entry.pool);
+    if (result.reason) return skipped(row,result.reason);
+    const { status, expectedPercent, formula } = result;
+    return { ...row, status: entry.pool?.match === false ? 'fail' : status, percent: p+'%', expectedPercent, formula, evidence: { ...entry, ...result } };
+  }
+  if (!wholeCount.test(a) || !wholeCount.test(b)) return skipped(row, 'invalid-count');
+  a = a.replace(/,/g, '');
+  b = b.replace(/,/g, '');
+  if (a.length > 30 || b.length > 30) return skipped(row, 'count-too-long');
+  const n = BigInt(a), d = BigInt(b);
+  if (!d) return skipped(row, 'zero-denominator');
+  if (n > d) return skipped(row, 'events-exceed-total');
+  const observed = n + '/' + d;
+  const match = entry?.expected === observed;
+  const original = calculate(n,d,p,places,verify,match ? entry.pool : undefined);
+  if (original.reason) return skipped(row,original.reason);
+  const result = { ...row, ...original, percent: p+'%', arithmetic: original.status };
+  if (!entry) return result;
+  const [x,y] = entry.expected.split('/').map(BigInt);
+  const rebuilt = match ? original : calculate(x,y,p,places,verify,entry.pool);
+  if (rebuilt.reason) return skipped(row,rebuilt.reason);
+  return {
+    ...result, status: match && entry.pool?.match !== false ? original.status : 'fail',
+    evidence: { ...entry, observed, match, ...rebuilt },
+  };
+}
+
+// Previously approved percentages define required names, never current counts.
+// Validate the syntax of every old claim before trusting even one name.
+function readBaseline(input) {
+  if (input === undefined) return {};
+  if (typeof input !== 'string') {
+    const reason = ['baseline-unreadable','baseline-too-large'].includes(input?.reason) ?
+      input.reason : 'baseline-invalid';
+    return { reason };
+  }
+  if (input.length > byteLimit || new TextEncoder().encode(input).length > byteLimit)
+    return { reason: 'baseline-too-large' };
+  const required = new Map();
+  for (const row of candidates(input.replace(/^\uFEFF/,''))) {
+    if (!row.id || required.has(row.id) || required.size === 100 || reportProblem(row))
+      return { reason: 'baseline-invalid', baselineLine: row.line };
+    required.set(row.id,row.line);
+  }
+  return required.size ? { required } : { reason: 'baseline-empty' };
+}
+
+// An unavailable source must not mask a malformed claim in the same draft.
+function reportProblem(row) {
+  if (row.reason) return row.reason;
+  const { reason } = evaluateScan(row);
+  if (reason !== 'source-required') return reason;
+}
+
+// Produce an empty worksheet only for unambiguous, labelled claims.
+// Never copy the draft's numbers into an independent source.
+function countTemplate(rows, gaps) {
+  if (!gaps || gaps.some(g => g.reason === 'duplicate-id')) return {};
+  const missing = gaps.filter(g => g.reason === 'source-required' || g.reason === 'unknown-id' ||
+    (g.reason === 'missing-metric' && !g.evidenceLine));
+  if (!missing.length || rows.some(r => !r.id || reportProblem(r))) return {};
+  const header = missing.some(g => /[\u3400-\u9fff]/.test(g.id)) ? '指标,数量,总数' : 'metric,count,total';
+  return { template: [header,...missing.map(g => g.id + ',,')].join('\n') };
+}
+
+function scanReport(input, verify, evidence, poolName, records, requireEvidence = false, baseline) {
+  const engine = verify ? 'lean' : 'exact';
+  const limit = verify ? 10 : 100;
+  const { text, reason } = decodeReport(input);
+  const finish = (results,problem = {}) => ({ mode: 'scan', ...summarize(engine, results, problem) });
+  if (reason) return finish([], { reason });
+  const prior = readBaseline(baseline);
+  if (prior.reason) return finish([],prior);
+  const rows = [];
+  for (const row of candidates(text)) {
+    if (rows.length === limit) return finish([], { reason: 'too-many-assertions' });
+    rows.push(row);
+  }
+  const { required } = prior;
+  if (!rows.length && !required) return finish([], { reason: 'no-percentages' });
+  const pending = problem => {
+    // The export can be empty or unreadable while omissions in the draft
+    // are still knowable. Keep the source error and withhold any assumptions.
+    if (!problem.gaps && problem.reason === 'empty-evidence' && !records && !poolName) {
+      problem.gaps = evidenceGaps(rows,undefined,undefined,required);
+    } else if (!problem.gaps && required) {
+      const omissions = evidenceGaps(rows,undefined,undefined,required,false);
+      if (omissions.length) return finish([], { ...problem, gaps: [problem,...omissions] });
+    }
+    if (problem.gaps) {
+      for (const row of rows) {
+        if (!row.id) continue;
+        const error = reportProblem(row);
+        if (error) problem.gaps.push({ reason: error, id: row.id, line: row.line });
+      }
+      if (poolName === undefined && records === undefined)
+        Object.assign(problem,countTemplate(rows,problem.gaps));
+    }
+    return finish([],problem);
+  };
+  if (evidence === undefined && poolName === undefined && records === undefined) {
+    if (requireEvidence || required) {
+      const needsCounts = requireEvidence || rows.some(row => row.kind === 'source');
+      const gaps = evidenceGaps(rows,undefined,undefined,required,needsCounts);
+      if (gaps.length) return pending({ ...gaps[0], gaps });
+    }
+    const results = rows.map(row => evaluateScan(row,verify));
+    return finish(results,results.some(r => r.reason === 'source-required') ?
+      countTemplate(rows,evidenceGaps(rows)) : {});
+  }
+  const { counts, ...problem } = matchEvidence(evidence, rows, poolName, limit, records, true, required);
+  if (problem.reason) return pending(problem);
+  return finish(rows.map(row => evaluateScan(row, verify, counts.get(row.id))));
+}
+
+return scanReport; })();
+
+const reviewReport = (() => {
+
+// Round the signed ratio to a percentage exactly once, ties away from zero.
+// The caller validates that the denominator is positive.
+function percentUnits(numerator, denominator, places) {
+  const magnitude = (numerator < 0n ? -numerator : numerator) * 100n * 10n ** BigInt(places);
+  const rounded = (2n * magnitude + denominator) / (2n * denominator);
+  return numerator < 0n ? -rounded : rounded;
+}
+
+function decimal(value, places) {
+  const digits = (value < 0n ? -value : value).toString().padStart(places + 1, '0');
+  return (value < 0n ? '-' : '') +
+    (places ? digits.slice(0, -places) + '.' + digits.slice(-places) : digits);
+}
+
+// Small, closed grammar for two comparable periods. Every nonempty clause
+// is accounted for. Never guess at numbers in the middle of an unknown clause.
+const periods = new Map([
+  ['上周', 'week-0'], ['上星期', 'week-0'], ['本周', 'week-1'], ['这周', 'week-1'], ['这星期', 'week-1'],
+  ['上月', 'month-0'], ['上个月', 'month-0'], ['本月', 'month-1'], ['这个月', 'month-1'],
+  ['昨天', 'day-0'], ['昨日', 'day-0'], ['今天', 'day-1'], ['今日', 'day-1'],
+  ['last week', 'week-0'], ['this week', 'week-1'], ['last month', 'month-0'], ['this month', 'month-1'],
+  ['yesterday', 'day-0'], ['today', 'day-1'],
+]);
+const enPeriods = [...periods.keys()].filter(s => /^[a-z]/.test(s)).join('|');
+const trailingPeriod = new RegExp(' (' + enPeriods + ')$');
+const embeddedPeriod = new RegExp(' (' + enPeriods + ')(?=,| and | with )');
+const periodPattern = [...periods.keys()].join('|');
+const startPeriod = new RegExp('^(' + periodPattern + ')(?=$|[^a-z]|api请求)', 'i');
+const integerToken = '(\\d{1,30}|\\d{1,3}(?:,\\d{3}){1,9})';
+const amountToken = '(\\d{1,62}(?:\\.\\d{1,6})?)';
+const zhMetrics = [
+  {
+    metric:'refunds', population:'(?:笔|个|单)?订单|单', label:'订单(?:总数|总量|数量|量|数)?',
+    event:'退款(?:订单)?', unit:'笔|单|个', action:'处理|收到|接到|完成|产生', extra:'(?:订单)?(?:发生)?',
+    rate:'(?:订单)?退款率', count:'退款(?:订单)?(?:数量|总数|单量|笔数|单数|量|数)',
+    total:'订单(?:总数|总量|数量|量|数)',
+  },
+  {
+    metric:'failures', population:'(?:次|个|条)?(?:接口|API)?请求', label:'(?:接口|API)?请求(?:总数|总量|数量|量|数)?',
+    event:'失败(?:的?请求)?', unit:'次|个|条', action:'处理|收到|接收|发起|发出', extra:'(?:请求)?',
+    rate:'(?:请求|接口|API请求)?失败率', count:'(?:请求)?失败(?:请求)?(?:数量|总数|次数|数|量)',
+    total:'(?:接口|API)?请求(?:总数|总量|数量|数|量|次数)',
+  },
+  {
+    metric:'signups', population:'(?:位|名|个)?访客|人访问', label:'访客(?:总数|人数|数量|数|量)?',
+    event:'(?:完成|成功)?注册|新增注册用户', unit:'人|个|名|位', action:'接待|吸引|来', extra:'',
+    rate:'(?:访客)?注册(?:转化)?率', count:'(?:新增)?注册(?:人数|用户数|数量|量|数)',
+    total:'访客(?:总数|人数|数量|数|量)|访客',
+  },
+];
+const enMetrics = [
+  {
+    metric:'refunds', population:'orders?', event:'refunds?', verb:'(?:were |was )?refunded', action:'issued|processed|had',
+    rate:'refund rate', count:'(?:number of )?(?:refunds|refunded orders)|refund count',
+    total:'(?:number of |total )?orders|(?:total )?order (?:count|volume)',
+  },
+  {
+    metric:'failures', population:'(?:api )?requests?', event:'failures?', verb:'failed', action:'recorded|had|logged',
+    rate:'(?:(?:api )?request )?failure rate', count:'(?:number of )?(?:failed requests|failures)|failure count',
+    total:'(?:number of |total )?(?:api )?requests|(?:total )?request (?:count|volume)',
+  },
+  {
+    metric:'signups', population:'visitors?', event:'sign[ -]?ups?|registrations?', verb:'signed up|registered', action:'recorded|had',
+    rate:'(?:sign[ -]?up|registration) rate', count:'(?:number of )?(?:sign[ -]?ups|registrations)|registration count',
+    total:'(?:number of |total )?visitors|(?:total )?visitor (?:numbers|count|volume)',
+  },
+];
+const facts = [], subjects = [];
+function addFact(metric, pattern, reverse = false, inherit) {
+  facts.push({ metric, pattern:new RegExp('^' + pattern + '$','i'), reverse, inherit });
+}
+function addSubjects(config, prefix = '') {
+  for (const kind of ['rate','count','total']) {
+    const pattern = new RegExp('^' + prefix + '(?:' + config[kind] + ')','i');
+    subjects.push({ metric:config.metric, kind, pattern });
+  }
+}
+
+const N = integerToken;
+for (const config of zhMetrics) {
+  const { metric, population, label, event, unit, action, extra } = config;
+  const prefix = '(?:则)?(?:我们)?(?:总计|共计|一共|共|总共)?(?:(?:' + action + ')(?:了)?(?:共计|共)?|有)?';
+  const denom = '(?:' + N + '(?:' + population + ')|' + label + '(?:共计|共|有|为|是|达|合计|增至|降至)?' + N +
+    '(?:' + unit + ')?' + (metric === 'signups' ? '|到访的?' + N + '人' : '') + ')';
+  const times = '(?:' + unit + ')';
+  const suffix = { refunds:'数|量|笔数|单数|订单数', failures:'数|量|次数', signups:'数|量|人数' }[metric];
+  const num = '(?:(?:' + event + ')(?:' + suffix + ')?(?:有|为|了|是|共计|共)?' + N + times +
+    '?|' + N + times + extra + '(?:' + event + '))';
+  const join = '(?:中|里)?[,，、]?\\s*(?:其中)?(?:也?有)?';
+  addFact(metric, prefix + denom + join + num);
+  addFact(metric, '(?:有)?' + num + '[,，]' + prefix + denom, true);
+  if (metric === 'failures')
+    addFact(metric, prefix + N + '次' + join + num, false, 'action');
+  addSubjects(config);
+}
+for (const config of enMetrics) {
+  const { metric, population, event, verb, action } = config;
+  const lead = '(?:(?:we |the site |our api |it )?(?:processed|received|saw|had|logged|handled|recorded|counted|took|brought) |there (?:were|was) )?';
+  const join = '(?:, ?(?:and |with |including |of which |of whom |and we )?| (?:and |with |including ))';
+  const partOf = N + ' (?:out )?of (?:our |the )?' + N;
+  addFact(metric,lead + N + ' ' + population + join + '(?:(?:' + action + ') )?' + N + ' (?:' + event + ')');
+  addFact(metric,lead + N + ' ' + population + join + N + ' (?:' + verb + ')');
+  addFact(metric,lead + N + ' (?:' + event + ') (?:of|out of|from|among|in|across) ' + N + ' ' + population,true);
+  addFact(metric,'(?:of |out of )' + N + ' ' + population + ', ?' + N + ' (?:' + verb + ')');
+  addFact(metric,partOf + ' ' + population + ' (?:' + verb + ')',true);
+  addFact(metric,partOf + ' (?:' + verb + ')',true,'verb');
+  addFact(metric,partOf + ' ' + population,true,'comparison');
+  if (metric === 'refunds') {
+    addFact(metric,'we refunded (?:' + partOf + ' orders?|' + N + ' orders? out of ' + N + ')',true);
+    addFact(metric,lead + N + ' orders?' + join + 'refunded ' + N + '(?: of them)?');
+    addFact(metric,lead + N + ' orders?' + join + N + ' that we refunded');
+    addFact(metric,partOf + '(?: orders?)?',true,'refunded');
+  }
+  addSubjects(config,'(?:the |our )?');
+}
+
+// Split only at punctuation outside decimal and comma-grouped numbers.
+// Offsets address the decoded input, with one-based line numbers.
+function clauses(text) {
+  const result = [];
+  let start = 0, line = 1;
+  for (const token of text.matchAll(/\r\n?|\n|[，。；;]|,(?!\d)|\.(?!\d)|$/g)) {
+    const chunk = text.slice(start, token.index);
+    const quote = chunk.trim();
+    if (quote) result.push({ quote, start: start + chunk.length - chunk.trimStart().length,
+      end: start + chunk.trimEnd().length, line, join: /^[，,]$/.test(token[0]) });
+    start = token.index + token[0].length;
+    if (/[\r\n]/.test(token[0])) line++;
+    if (result.length > 100) break;
+  }
+  return result;
+}
+function compact(value) {
+  return /[\u3400-\u9fff]/.test(value) ?
+    value.replace(/\s+/g, ' ').replace(/(?<!\d) | (?!\d)/g, '') : value.toLowerCase().replace(/\s+/g,' ');
+}
+
+// Keep the population verb separate from the event verb. In particular,
+// "processed refunds" does not mean "processed orders".
+function populationBasis(body) {
+  const verb = body.match(/^(?:(?:we|the site|our api|it) )?(received|handled|processed|took) /)?.[1] ||
+    body.match(/(?:^|[,，])(?:则)?(?:我们)?(?:总计|共计|一共|共|总共)?(收到|接到|接收|处理|完成|发起|发出|产生)(?!注册)/)?.[1];
+  if (!verb) return;
+  if (/^(?:收到|接到|接收|received|took)$/.test(verb)) return 'received';
+  if (/^(?:处理|processed|handled)$/.test(verb)) return 'processed';
+  if (/^(?:发起|发出)$/.test(verb)) return 'sent';
+  return verb === '完成' ? 'completed' : 'created';
+}
+
+const apiLabel = /(?:api ?|接口)(?:请求|requests?|失败率)/i;
+const zhLead = /^(订单周报[:：]|服务|网站)(?=上周|本周|这周|上月|本月|昨天|今天)/;
+const leadMetric = { '订单周报：':'refunds', '订单周报:':'refunds', 服务:'failures', 网站:'signups' };
+function readFacts(quote, previous, linked = false) {
+  const raw = compact(quote);
+  const heading = zhLead.exec(raw)?.[1];
+  const comparison = /^compared (?:with|to) /.test(raw);
+  const s = raw.replace(zhLead,'').replace(/^(?:compared (?:with|to)|then) /,'');
+  const first = startPeriod.exec(s)?.[1];
+  // "Compared with last week, we had ..." names the baseline only.
+  if (comparison && (first || !previous || !linked)) return;
+  const later = !first && (trailingPeriod.exec(s) || embeddedPeriod.exec(s));
+  const period = first || later?.[1];
+  if (!period) return;
+  const body = first ? s.slice(first.length).replace(/^\s*[,，:：]?\s*(?:的)?/, '') :
+    s.slice(0,later.index) + s.slice(later.index+later[0].length);
+  // A single "订单1000笔退款" cannot supply two independent numbers.
+  if (/\d\s+\d/.test(body) || body.match(/\d[\d,]*/g)?.length !== 2) return;
+  for (const {metric,pattern,reverse,inherit} of facts) {
+    if (heading && leadMetric[heading] !== metric) continue;
+    const match = pattern.exec(body);
+    if (!match) continue;
+    const basis = reverse && /^[a-z]/.test(body) ? undefined : populationBasis(body);
+    if (inherit) {
+      // Only an immediately adjacent explicit observation of the same
+      // metric may supply a missing noun or a parallel comparison verb.
+      if (!previous || previous.inherited || previous.metric !== metric ||
+          !samePeriods([previous,{period}])) continue;
+      if (inherit === 'action' && (!basis || previous.basis !== basis)) continue;
+      if (inherit === 'comparison' && !comparison) continue;
+      if (inherit === 'refunded' && !/^we refunded /i.test(previous.quote)) continue;
+    }
+    const numbers = match.slice(1).filter(Boolean).map(v => v.replace(/,/g,''));
+    if (numbers.length !== 2) continue;
+    if (reverse) numbers.reverse();
+    const [total,events] = numbers.map(BigInt);
+    if (!total || events > total) return { reason:'invalid-counts' };
+    const trend = body.includes('增至') ? 1 : body.includes('降至') ? -1 : 0;
+    const pronoun = body.startsWith('it ');
+    if (pronoun && (!previous || previous.metric !== metric || previous.inherited)) continue;
+    const api = metric === 'failures' && (apiLabel.test(body) || body.startsWith('our api ') ||
+      ((inherit === 'action' || inherit === 'verb' || pronoun) && previous.api));
+    return { metric, period, total:String(total), events:String(events),
+      ...(api ? { api:true } : {}), ...(trend ? { trend } : {}),
+      ...(basis ? { basis } : {}), ...(inherit || pronoun ? { inherited:true } : {}) };
+  }
+}
+
+const moreOrLess = new RegExp('^(?:we had |there were |that is )?(?:' + integerToken + '|' + amountToken + ' *%)' +
+  ' (more|fewer) (refunded orders?|refunds?|failed requests?|failures?|registrations?|sign[ -]?ups?|orders?|requests?|visitors?)' +
+  '(?: (' + enPeriods + '))?(?: than (' + enPeriods + '))?$');
+
+const zhChange = new RegExp('^(?:环比)?(下降|降低|减少|下滑|下跌|增长|上升|增加|提高|上涨|提升|跌|降|涨|高|低|多|少)(?:了)?' +
+  amountToken + '(％|%|个百分点|笔|单|人|次|个|位|名|条)$');
+const enChange = new RegExp('^(fell|dropped|declined|decreased|slipped|went down|was down|were down|down|rose|grew|increased|climbed|went up|was up|were up|up)' +
+  ' (?:by )?' + amountToken + ' *(%|percent|percentage points?)$');
+const byUnits = new RegExp('^(fell|dropped|declined|decreased|went down|rose|grew|increased|climbed|went up) by ' + integerToken + '$');
+const bothPeriods = /^(?:was|were|remained|stayed) (?:exactly )?(?:the same|unchanged) (?:in )?both (weeks|months|days)$/;
+const higherLower = new RegExp('^(?:was|were|is|are) ' + amountToken + ' *(%|percent|percentage points?) (higher|lower)$');
+const aboveBelow = new RegExp('^(?:(?:was|is) )?' + amountToken +
+  " *(%|percent|percentage points?) (above|below) (last week|last month|yesterday)'s(?: rate)?$");
+const direction = /^(?:下降|降低|减少|下滑|下跌|跌|降|少|低|fell|dropped|declined|decreased|slipped|went down|was down|were down|down|lower|below)$/;
+const comparisons = /^(?:(?:比|较|与|和|相对(?:于)?)(上周|上月|上个月|昨天|昨日)(?:相比)?|compared (?:with|to) (last week|last month|yesterday))[,，]?\s*/;
+const baselineSuffix = / (?:from|than|relative to|compared (?:to|with)|vs\.?) (last week|last month|yesterday)(?:'s)?$/;
+const enInterval = / from (last week|last month|yesterday) to (this week|this month|today)$/;
+const zhInterval = /^从(上周|上月|昨天|昨日)到(本周|本月|今天|今日)[,，]?/;
+const cadence = { 'week over week':'last week', 'month over month':'last month', 'day over day':'yesterday' };
+const cadenceSuffix = / (week over week|month over month|day over day)$/;
+const countUnits = { refunds:['笔','单','个'], failures:['次','个','条'], signups:['人','位','名'] };
+const connector = /^(?:(?:so|therefore|and|but|this (?:shows|means)) |这?(?:说明|表明)|因此|所以|但|而)/;
+
+function readClaim(quote) {
+  let body = compact(quote).replace(connector,'').replace(/’/g,"'");
+  const puts = body.startsWith('that puts ');
+  if (puts) body = body.slice('that puts '.length);
+  const relativeOnly = /^按相对变化计算[,，]/.test(body);
+  if (relativeOnly) body = body.replace(/^按相对变化计算[,，]/,'');
+  const interval = zhInterval.exec(body) || enInterval.exec(body);
+  if (interval) body = body.replace(interval[0],'');
+  let period = interval?.[2] || startPeriod.exec(body)?.[1];
+  if (period && !interval) body = body.slice(period.length).replace(/^(?:'s)?\s*[,，:：]?\s*/, '');
+  const prefix = interval || comparisons.exec(body);
+  if (prefix && !interval) {
+    body = body.slice(prefix[0].length);
+    if (!period) {
+      period = startPeriod.exec(body)?.[1];
+      if (period) body = body.slice(period.length).trim();
+    }
+  }
+  if (period) body = body.replace(/^的/,'');
+  const difference = !puts && moreOrLess.exec(body);
+  if (difference) {
+    const [,digits,percent,direction,subject,when,baseline] = difference;
+    if ((period && when) || (baseline && prefix) || (relativeOnly && !percent)) return;
+    const metric = /^(refund|order)/.test(subject) ? 'refunds' : /^(fail|request)/.test(subject) ? 'failures' : 'signups';
+    const total = /^(order|request|visitor)/.test(subject);
+    const kind = percent ? (total ? 'total' : 'count') : (total ? 'total-absolute' : 'absolute');
+    return { kind, metric, number:percent || digits.replace(/,/g,''), sign:direction === 'more' ? 1 : -1,
+      period:period || when, baseline:baseline || prefix?.[1] || prefix?.[2] };
+  }
+  const suffix = baselineSuffix.exec(body) || cadenceSuffix.exec(body);
+  if (suffix) body = body.slice(0,suffix.index);
+  const when = trailingPeriod.exec(body);
+  if (when) {
+    if (period) return;
+    period = when[1];
+    body = body.slice(0,when.index);
+  }
+  for (const {metric,kind,pattern} of subjects) {
+    const label = pattern.exec(body)?.[0];
+    if (!label) continue;
+    let tail = body.slice(label.length).trim();
+    const embedded = startPeriod.exec(tail)?.[1];
+    if (embedded) {
+      if (period) continue;
+      tail = tail.slice(embedded.length).trim();
+    }
+    const compared = comparisons.exec(tail);
+    if ([compared,prefix,suffix].filter(Boolean).length > 1) continue;
+    if (compared) tail = tail.slice(compared[0].length);
+    const baseline = compared?.[1] || compared?.[2] || prefix?.[1] || prefix?.[2] ||
+      cadence[suffix?.[1]] || suffix?.[1];
+    const info = { metric, kind, period:period || embedded, baseline, api:apiLabel.test(label) };
+    const level = kind === 'rate' && aboveBelow.exec(tail);
+    if (level && !baseline && period && !relativeOnly) {
+      const [,number,unit,word,base] = level;
+      return { ...info, number, kind:unit.includes('point') ? 'points' : 'rate',
+        baseline:base, sign:direction.test(word) ? -1 : 1 };
+    }
+    if (puts) continue;
+    const relative = relativeOnly || tail.startsWith('相对');
+    if (relative) tail = tail.replace(/^相对/,'');
+    if (kind === 'count') tail = tail.replace(/ by count$/,'');
+    const both = bothPeriods.exec(tail);
+    if (both && !baseline && !relative) {
+      const base = { weeks:'last week', months:'last month', days:'yesterday' };
+      return { ...info, baseline:base[both[1]], unchanged:true };
+    }
+    const units = !relative && kind !== 'rate' && byUnits.exec(tail);
+    if (units) return { ...info, kind:kind === 'total' ? 'total-absolute' : 'absolute',
+      number:units[2].replace(/,/g,''), sign:direction.test(units[1]) ? -1 : 1 };
+    if (!relative && /^(?:(?:环比)?(?:持平|不变|未变|保持不变|没有变化)|remained unchanged|remained the same|stayed the same|was flat|were flat|is unchanged|was unchanged|were unchanged|did not change)$/.test(tail))
+      return { ...info, unchanged:true };
+    if (kind === 'rate') tail = tail.replace(/ half a percentage point$/,' 0.5 percentage point');
+    const alt = higherLower.exec(tail);
+    const match = alt ? [alt[0],alt[3],alt[1],alt[2]] : zhChange.exec(tail) || enChange.exec(tail);
+    if (!match) continue;
+    const [,word,number,unit] = match;
+    if (relative && !['percent','%','％'].includes(unit)) return;
+    if (countUnits[metric].includes(unit)) {
+      if (kind === 'rate' || number.includes('.')) return;
+      info.kind = kind === 'total' ? 'total-absolute' : 'absolute';
+    } else if (/point|百分点/.test(unit)) {
+      if (kind !== 'rate') return;
+      info.kind = 'points';
+    } else if (!['percent','%','％'].includes(unit)) return;
+    return { ...info, number, sign:direction.test(word) ? -1 : 1 };
+  }
+}
+
+// A conjunction can separate two complete observations or the total and
+// events in a single observation. Split only when both halves parse.
+function pairedFacts(span) {
+  for (const token of span.quote.matchAll(/ and /ig)) {
+    const left = span.quote.slice(0,token.index);
+    const right = span.quote.slice(token.index+token[0].length);
+    const a = readFacts(left);
+    if (!a || a.reason) continue;
+    const b = readFacts(right,{ ...a, quote:left });
+    if (!b) continue;
+    return [
+      { ...span, quote:left, end:span.start+left.length,...a },
+      { ...span, quote:right, start:span.end-right.length,...b },
+    ];
+  }
+}
+
+function isInference(quote) {
+  // Only independent interpretations may leave another claim checkable.
+  // A qualification, negation or an unrecognized metric can change its scope.
+  if (/[%％\d]|百分点|口径|样本|数据|统计|范围|仅|只|未|不|并非|退款|失败|注册|订单|请求|访客|counts?|data|only|neither|not\b|never|no\b|refund|fail|sign[ -]?up|registr|order|request|visitor/i.test(quote)) return false;
+  const cause = /^(?:这?(?:说明|表明|证明|意味着|可能是|可能和)|因此|所以|可见|由此|we think\b|this (?:proves|shows|means|suggests)|therefore\b|so\b)/i;
+  const outcome = /改善|提升|提高|好转|变好|变差|造成的|有关|导致的|有效|improved|helped|worked|got better|caused (?:it|the change)/i;
+  return (cause.test(quote) && outcome.test(quote)) || /\bmay explain the change$/i.test(quote);
+}
+
+// Do not hunt for subexpressions inside an unrecognized passage.
+function extractReview(text) {
+  const sources = [], candidates = [];
+  const parts = clauses(text);
+  if (parts.length > 100) return { reason:'too-many-clauses' };
+  let previous;
+  for (let i=0; i<parts.length; i++) {
+    const { start, line } = parts[i];
+    let found;
+    for (let last=i; last < Math.min(i+3,parts.length); last++) {
+      if (last > i && !parts[last-1].join) break;
+      const end = parts[last].end;
+      const quote = text.slice(start,end);
+      if (quote.length > 512) break;
+      if (/ and /i.test(quote) && quote.match(/\d[\d,]*/g)?.length === 4) {
+        const pair = pairedFacts({ start,end,line,quote });
+        if (pair) {
+          sources.push(...pair);
+          previous = undefined;
+          i = last;
+          found = true;
+          break;
+        }
+      }
+      const source = readFacts(quote,previous,parts[i-1]?.join);
+      if (source) {
+        sources.push({ start,end,line,quote,...source });
+        previous = sources[sources.length-1];
+        i = last;
+        found = true;
+        break;
+      }
+    }
+    if (found) continue;
+    previous = undefined;
+    const { join, ...span } = parts[i];
+    let claim = span.quote.length <= 512 && readClaim(span.quote);
+    if (!claim && join && parts[i+1] && parts[i+1].end - span.start <= 512) {
+      const quote = text.slice(span.start,parts[i+1].end);
+      claim = readClaim(quote);
+      if (claim) {
+        span.quote = quote;
+        span.end = parts[++i].end;
+      }
+    }
+    if (claim) {
+      candidates.push({ ...span,...claim });
+      continue;
+    }
+    const inference = isInference(span.quote);
+    candidates.push({ ...span, kind:inference ? 'inference' : 'unknown', reason:inference ? 'inference' : 'unsupported' });
+  }
+  return { sources, candidates };
+}
+
+function samePeriods(sources) {
+  if (sources.length !== 2) return false;
+  const [a,b] = sources.map(s => periods.get(s.period));
+  return a && b && a.slice(0,-1) === b.slice(0,-1) && a !== b;
+}
+function currentPeriod(period) {
+  return periods.get(period)?.endsWith('1');
+}
+function matchesPeriod(period, source) {
+  return !period || periods.get(period) === periods.get(source.period);
+}
+
+// One annual change per input. Match the whole passage, including the
+// direction and both years. Never treat a change amount as the old level.
+const moneyDigits = String.raw`(?:\d{1,30}|\d{1,3}(?:,\d{3}){1,9})(?:\.\d{1,12})?`;
+const money = String.raw`\$\s*${moneyDigits}(?: (?:thousand|million|billion))?(?: per (?:share|dozen|unit))?`;
+const percentage = String.raw`(?<pct>\d{1,30}(?:\.\d{1,6})?(?:\s*[%％]| per\s*cent))`;
+const months = 'January February March April May June July August September October November December'.split(' ');
+const calendarDate = '(?:'+months.join('|')+') (?:[012]?\\d|3[01]),';
+const yearOf = key => '(?<'+key+'Year>(?:19|20)\\d\\d)';
+const atYear = key => '(?<'+key+'Period>(?:in|for|during) (?:the )?(?:fiscal )?'+
+  '(?:year (?:ended (?<'+key+'Date>'+calendarDate+') )?)?)'+yearOf(key);
+const level = key => '(?<'+key+'>'+money+')';
+const dated = key => level(key)+' '+atYear(key);
+const previously = level('old')+' (?:reported |recorded )?'+atYear('old');
+const verb = '(?<verb>increased|decreased|rose|fell|grew|declined|dropped)';
+const change = verb+' (?:by )?'+percentage;
+const move = 'an? (?<move>increase|decrease) of (?:(?<delta>'+money+'),? or )?'+percentage;
+const byAmount = verb+' (?:by )?(?<delta>'+money+'),? or '+percentage+',?';
+const comparisonWord = '(?:from|compared (?:to|with))';
+const subject = '(?:net |total |gross |adjusted |operating |consolidated |annual |other |interest |international |domestic |service |product |contract ){0,4}' +
+  '(?:sales|revenues?|income|earnings|profits?|costs?|expenses?|EBITDA|cash flow|selling expenses|assets|liabilities|' +
+  'cost of (?:sales|revenues?)|research and development expenses?|capital expenditures|cash and cash equivalents|' +
+  'general and administrative expenses|voyage revenues?|average selling price(?: of (?:shell eggs|eggs|wheat|oil))?|' +
+  'voyage expenses and commissions|selling, general and administrative \\(SG&A\\) expenses|SG&A expenses?|' +
+  'cash (?:generated |used )?(?:from|in) (?:investing|operating|financing) activities|' +
+  'revenues? from (?:our )?(?:corporate|net-centric|retail|business) customers)';
+const withTitle = '(?:'+subject+'[:]? )?(?:[A-Z]{2,6} )?'+subject;
+const annualTemplates = [
+  change+' to '+dated('now')+' '+comparisonWord+' '+dated('old'),
+  change+' from '+dated('old')+',? to '+dated('now'),
+  change+' '+atYear('now')+' to '+level('now')+' '+comparisonWord+' '+dated('old'),
+  byAmount+' from '+dated('old')+',? to '+dated('now'),
+  change+',? or (?<delta>'+money+'),? from '+dated('old')+',? to '+dated('now'),
+  'of '+dated('now')+' '+byAmount+' '+comparisonWord+' '+dated('old'),
+  '(?:was|were) '+dated('now')+',? '+comparisonWord+' '+previously+', '+move,
+  '(?:was|were) '+dated('now')+', '+move+',? '+comparisonWord+' '+previously,
+  atYear('now')+',? (?:was|were) '+level('now')+',? '+comparisonWord+' '+previously+', '+move,
+  verb+' to '+dated('now')+' '+comparisonWord+' '+dated('old')+', '+move,
+  atYear('now')+' (?:was|were) '+level('now')+',? '+change+' '+comparisonWord+' '+dated('old'),
+  'of '+dated('now')+' '+change+' '+comparisonWord+' '+dated('old'),
+  atYear('now')+' (?:was|were) '+level('now')+', '+move+',? '+comparisonWord+' '+
+    '(?:(?<repeated>'+subject+') of )?'+dated('old'),
+  verb+' from '+dated('old')+' to '+dated('now')+', '+move,
+  byAmount+' to '+dated('now')+',? '+comparisonWord+' '+level('old')+
+    ' (?<oldPeriod>during the same period in |in (?:fiscal )?|for (?:fiscal (?:year )?)?)'+yearOf('old'),
+  verb+' (?:by )?'+percentage+' for the twelve months of '+yearOf('now')+
+    ' compared to the same twelve months in '+yearOf('old')+' to '+level('now')+' from '+level('old')+',? respectively',
+];
+const annualSubject = '(?<label>'+withTitle+'|the indicative rates presented by Clarksons Shipping)';
+const zhMoney = moneyDigits+'\\s*(?:万|亿)?(?:美元|元)';
+const zhLabel = '(?:净销售额|销售额|净利润|利润|营业收入|营收|营业成本|收入|销售费用)';
+const zhVerb = '(?:同比)?(?<verb>增长|上升|下降|减少|增加)了?';
+const zhDated = key => yearOf(key)+'\\s*年(?:的)?\\s*(?<'+key+'>'+zhMoney+')';
+const zhTemplates = [
+  yearOf('old')+'\\s*年\\s*(?<label>'+zhLabel+')\\s*(?:为|达)\\s*(?<old>'+zhMoney+')\\s*[，,]\\s*'+
+    yearOf('now')+'\\s*年\\s*(?<repeated>'+zhLabel+')?\\s*(?:为|达)\\s*(?<now>'+zhMoney+')\\s*[，,]\\s*'+zhVerb+'\\s*'+percentage,
+  yearOf('now')+'\\s*年\\s*(?<label>'+zhLabel+')\\s*(?:为|达)?\\s*(?<now>'+zhMoney+')\\s*[，,]?\\s*'+
+    '(?:比|较)\\s*'+zhDated('old')+'\\s*'+zhVerb+'\\s*'+percentage,
+  '(?<label>'+zhLabel+')\\s*从\\s*'+zhDated('old')+'\\s*(?:变为|增至|降至|到)\\s*'+zhDated('now')+
+    '\\s*[，,]\\s*'+zhVerb+'\\s*'+percentage,
+];
+const yearFirst = atYear('now')+', (?:our )?'+annualSubject+' '+byAmount+' to '+level('now')+' '+comparisonWord+' '+dated('old');
+const annualPatterns = [...annualTemplates.map(t => annualSubject+' '+t),yearFirst,...zhTemplates].map(
+  pattern => new RegExp('^'+pattern.replace(/ /g,'\\s+')+'$','id'));
+
+// Separate a limited explanation from the numeric assertion. The percentage
+// verdict does not verify the cause or any other amount in that explanation.
+function numericSentence(text) {
+  if (text.length > 512 || !/[%％]|per\s*cent/i.test(text) || !/[$元]/.test(text)) return;
+  let body = text.trim().replace(/[.。]$/,'');
+  const start = text.length-text.trimStart().length;
+  const intro = /^as a result of (?:[ivx]+\) and [ivx]+\)|the above),?\s+/i.exec(body);
+  if (intro) body = body.slice(intro[0].length);
+  const tail = /,?\s+primarily (?:due to|reflecting)\s+([a-z ,'’()-]+(?:\$\d+(?:\.\d+)? (?:million|billion))?)$/i.exec(body);
+  const qualification = /\b(?:exclu|inclu|except|only|estimat|project|forecast|adjust|restat|not\b|never|revis|unaudit|scope|provision|preliminar|fiscal|year|accounting|comparab|basis|assum|approxim|if\b|unless|subject to)/i;
+  if (tail && !qualification.test(tail[1]))
+    body = body.slice(0,tail.index);
+  const offset = start + (intro?.[0].length || 0);
+  for (const pattern of annualPatterns) {
+    const hit = pattern.exec(body);
+    if (!hit) continue;
+    const g = hit.groups;
+    if (!comparableYears(g) || (body.includes('同比') && Number(g.nowYear)-Number(g.oldYear) !== 1)) return;
+    if (!validLabel(g.label) || (g.repeated && !sameLabel(g.label,g.repeated))) return;
+    const down = s => /^(?:decreas(?:e|ed)|fell|declined|dropped|下降|减少)$/i.test(s);
+    if (g.verb && g.move && down(g.verb) !== down(g.move)) return;
+    if ((body.includes('增至') && down(g.verb)) || (body.includes('降至') && !down(g.verb))) return;
+    function span(name) {
+      const [a,b] = hit.indices.groups[name];
+      const start = offset+a, end = offset+b;
+      return { start,end,quote:text.slice(start,end),line:text.slice(0,start).split(/\r\n?|\n/).length };
+    }
+    return { old:{ ...span('old'),year:g.oldYear }, now:{ ...span('now'),year:g.nowYear },
+      pct:span('pct'), delta:g.delta, sign:down(g.verb || g.move) ? -1n : 1n };
+  }
+}
+
+function comparableYears(g) {
+  if (g.oldYear >= g.nowYear) return false;
+  if (!g.oldDate && !g.nowDate) return true;
+  function monthDay(date,year) {
+    const [name,day] = date.slice(0,-1).split(/\s+/);
+    const month = months.findIndex(m => m.toLowerCase() === name.toLowerCase());
+    const days = new Date(Date.UTC(Number(year),month+1,0)).getUTCDate();
+    return Number(day) >= 1 && Number(day) <= days ? month+'-'+Number(day) : null;
+  }
+  const old = g.oldDate && monthDay(g.oldDate,g.oldYear);
+  const now = g.nowDate && monthDay(g.nowDate,g.nowYear);
+  if (g.oldDate && g.nowDate) return !!old && old === now;
+  // An abbreviated prior period needs an explicit link to this fiscal year.
+  return !!now && (/\bsame\s+period\b/i.test(g.oldPeriod) ||
+    (/\bfiscal\b/i.test(g.nowPeriod) && /\bfiscal\b/i.test(g.oldPeriod)));
+}
+
+const metricPattern = new RegExp('^'+subject+'$','i');
+const segment = /^(?:CMS|CTS|CGD|MSA|TCE) /;
+function sameLabel(a,b) {
+  const clean = s => s.toLowerCase().replace(/\s+/g,' ');
+  const name = clean(a), metric = clean(b);
+  return name === metric || name === metric+' '+metric;
+}
+function validLabel(label) {
+  const name = label.replace(/\s+/g,' ');
+  if (/[\u3400-\u9fff]/.test(name) || /^the indicative rates presented by /i.test(name)) return true;
+  // Headings can repeat the metric with an optional known segment code.
+  // Free-form words here could consume a negation or a qualification.
+  if (metricPattern.test(name.replace(segment,''))) return true;
+  for (const space of name.matchAll(/ /g)) {
+    const heading = name.slice(0,space.index).replace(/:$/,'');
+    const metric = name.slice(space.index+1).replace(segment,'');
+    if (metricPattern.test(heading) && heading.toLowerCase() === metric.toLowerCase()) return true;
+  }
+  return false;
+}
+
+const magnitude = { thousand:3, million:6, billion:9, 万:4, 亿:8 };
+function readLevel(quote) {
+  const s = quote.toLowerCase().replace(/[\s,]/g,'');
+  const digits = s.match(/\d+(?:\.\d+)?/)[0];
+  const unit = s.match(/thousand|million|billion|万|亿/)?.[0];
+  const currency = s.startsWith('$') ? '$' : s.endsWith('美元') ? '美元' : '元';
+  const per = s.match(/per[a-z]+$/)?.[0] || '';
+  const power = (magnitude[unit] || 0) - (digits.split('.')[1]?.length || 0);
+  return { n:BigInt(digits.replace('.','')), power, unit:currency+per };
+}
+
+// Each displayed level may be off by half its last displayed unit.
+// Represent twice each endpoint as an integer at a common decimal scale.
+// For positive old amounts the relative change is monotone in each input.
+function compareLevels(match, a = readLevel(match.old.quote), b = readLevel(match.now.quote)) {
+  const delta = match.delta && readLevel(match.delta);
+  if (!a.n || !b.n || a.unit !== b.unit || (delta && delta.unit !== a.unit)) return;
+  const places = Math.max(0,-a.power,-b.power,delta ? -delta.power : 0);
+  function level(x) {
+    const step = 10n ** BigInt(x.power+places);
+    const mid = 2n*x.n*step;
+    const short = v => decimal(v,places).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/,'');
+    return { lo:mid-step, hi:mid+step, mid, value:short(mid/2n), step:short(step) };
+  }
+  const old = level(a), now = level(b);
+  const { sign,pct } = match;
+  const claim = pct.quote.match(/^[\d.]+/)[0];
+  const precision = claim.split('.')[1]?.length || 0;
+  const amount = BigInt(claim.replace('.',''));
+  const percent = n => decimal(n,precision)+'%';
+  const low = [now.lo-old.hi,old.hi];
+  const high = [now.hi-old.lo,old.lo];
+  const format = ([n,d]) => {
+    const units = percentUnits(n,d,8);
+    const approx = units*d !== n*10000000000n;
+    return (approx ? '≈' : '')+decimal(units,8).replace(/0+$/,'').replace(/\.$/,'')+'%';
+  };
+  // Orient the interval by the verb. Rounded magnitudes are monotone.
+  // A claim of 0% must still describe a strictly positive movement.
+  const [min,max] = sign > 0n ? [low,high] : [high,low];
+  const rounded = ([n,d]) => percentUnits(sign*n,d,precision);
+  const all = sign*min[0] > 0n && rounded(min) === amount && rounded(max) === amount;
+  const none = sign*max[0] <= 0n || rounded(max) < amount || rounded(min) > amount;
+  let status = all ? 'pass' : none ? 'fail' : 'skipped';
+  let reason = status === 'skipped' ? 'precision' : undefined;
+  if (delta) {
+    const difference = level(delta);
+    if (difference.hi < sign*min[0] || difference.lo > sign*max[0]) {
+      status = 'skipped';
+      reason = 'change-conflict';
+    }
+  }
+  const source = (span,x) => ({ ...span,value:x.value,step:x.step });
+  return { old:source(match.old,old), now:source(match.now,now), status,
+    claimed:percent(sign*amount), expected:percent(percentUnits(now.mid-old.mid,old.mid,precision)),
+    direction:Number(sign),low:format(low), high:format(high), ...(match.delta ? { delta:match.delta } : {}),
+    ...(reason ? { reason } : {}) };
+}
+
+// Optional table cross-check. A finer display must fit completely inside
+// the original rounding interval, including its own half-unit uncertainty.
+// This keeps a mistaken scale or a pair from a different row from silently
+// replacing the supplied amounts. It does not authenticate the table.
+const tableAmount = new RegExp('^'+moneyDigits+'$');
+function refineFinance(original, before, after, power) {
+  const skip = reason => ({status:'skipped',reason});
+  if (![0,3,4,6,8,9].includes(power) || [before,after].some(
+    v => typeof v !== 'string' || !tableAmount.test(v))) return skip('amount-format');
+  if (original.reason === 'change-conflict') return skip('change-conflict');
+  const levels = [before,after].map(readLevel);
+  if (levels.some(x => x.n === 0n)) return skip('amount-format');
+  for (const [i,side] of [original.old,original.now].entries()) {
+    const coarse = readLevel(side.quote);
+    const finer = levels[i];
+    finer.power += power;
+    if (finer.power >= coarse.power) return skip('not-finer');
+    const ratio = 10n ** BigInt(coarse.power-finer.power);
+    const offset = 2n*(finer.n-coarse.n*ratio);
+    if (offset-1n < -ratio || offset+1n > ratio) return skip('outside');
+    finer.unit = coarse.unit;
+  }
+  const match = { old:{year:original.old.year,quote:before},now:{year:original.now.year,quote:after},
+    pct:{quote:original.claimed.replace(/^-/,'')},sign:BigInt(original.direction),delta:original.delta };
+  return compareLevels(match,...levels);
+}
+
+function financeReview(text) {
+  const match = numericSentence(text);
+  if (!match) return;
+  const finance = compareLevels(match);
+  if (!finance) return;
+  const { old,now,status,claimed,expected,direction,reason } = finance;
+  const check = { ...match.pct,kind:'finance',status,claimed,expected,direction,...(reason ? {reason} : {}) };
+  return { mode:'review', status:status === 'skipped' ? 'incomplete' : status,
+    sources:[old,now], checks:[check], finance,
+    summary:{passed:Number(status === 'pass'),failed:Number(status === 'fail'),skipped:Number(status === 'skipped')} };
+}
+
+function showRatio(n, d, places, suffix) {
+  const rounded = percentUnits(n,d,places);
+  const digits = decimal(rounded,places).replace(/0+$/, '').replace(/\.$/, '');
+  const exact = rounded * d === n * 100n * 10n ** BigInt(places);
+  return (exact ? '' : '≈') + digits + suffix;
+}
+
+function evaluateClaim(claim, sources, problem) {
+  const { kind, quote, line, start, end, reason } = claim;
+  const row = { kind, quote, line, start, end };
+  const skip = why => ({ ...row, status:'skipped', reason:why });
+  if (reason || problem) return skip(reason || problem);
+  const [old, now] = sources;
+  if (claim.metric !== old.metric || (claim.api && !old.api)) return skip('metric');
+  if (!matchesPeriod(claim.period,now) || !matchesPeriod(claim.baseline,old)) return skip('periods');
+
+  const a = BigInt(old.events), b = BigInt(old.total);
+  const c = BigInt(now.events), d = BigInt(now.total);
+  const total = kind === 'total' || kind === 'total-absolute';
+  if (kind === 'absolute' || kind === 'total-absolute') {
+    const delta = total ? d-b : c-a, claimed = BigInt(claim.sign) * BigInt(claim.number);
+    return { ...row, status:delta === claimed && delta !== 0n ? 'pass' : 'fail',
+      expected:String(delta), claimed:String(claimed), direction:delta < 0n ? -1 : delta > 0n ? 1 : 0 };
+  }
+  // Relative rate change = (cb - ad) / ad. A point difference divides
+  // the same numerator by bd. Never compare already rounded percentages.
+  const delta = total ? d-b : kind === 'count' ? c-a : c*b-a*d;
+  const divisor = total ? b : kind === 'count' ? a : kind === 'points' ? b*d : a*d;
+  const points = kind === 'points';
+  const places = claim.unchanged ? 6 : claim.number.split('.')[1]?.length || 0;
+  const format = value => decimal(value,places) + (points ? '' : '%');
+  if (!divisor && !claim.unchanged) return skip('zero-base');
+  if (claim.unchanged) {
+    const status = delta === 0n ? 'pass' : 'fail';
+    return { ...row, status, unchanged:true, direction:delta < 0n ? -1 : delta > 0n ? 1 : 0 };
+  }
+  const claimed = BigInt(claim.sign) * BigInt(claim.number.replace('.',''));
+  const actual = percentUnits(delta,divisor,places);
+  // A rounded zero must not erase a wrong direction.
+  const status = actual === claimed && delta * BigInt(claim.sign) > 0n ? 'pass' : 'fail';
+  // Only point out a possible mix-up between like units. A rounded
+  // coincidence still needs a human to check what the writer intended.
+  const matches = (diff,base) => status === 'fail' && !points && base > 0n &&
+    diff * BigInt(claim.sign) > 0n && percentUnits(diff,base,places) === claimed;
+  const rounded = actual * divisor !== delta * 100n * 10n ** BigInt(places);
+  const matchesCount = kind !== 'count' && matches(c-a,a);
+  const matchesTotal = !total && matches(d-b,b);
+  return { ...row, status, expected:format(actual), claimed:format(claimed),
+    ...(rounded ? { beforeRounding:showRatio(delta,divisor,8,points ? '' : '%') } : {}),
+    direction:delta < 0n ? -1 : delta > 0n ? 1 : 0,
+    ...(matchesCount ? { matchesCount:true } : {}), ...(matchesTotal ? { matchesTotal:true } : {}) };
+}
+
+function comparison([old,now], checks) {
+  const a = BigInt(old.events), b = BigInt(old.total);
+  const c = BigInt(now.events), d = BigInt(now.total);
+  function difference(delta,base,unit) {
+    if (!base) return null;
+    const rounded = percentUnits(delta,base,2);
+    const short = decimal(rounded,2).replace(/\.?0+$/, '');
+    const approx = rounded * base !== delta * 10000n;
+    return (approx ? '≈' : '') + (rounded > 0n ? '+' : '') + short + unit;
+  }
+  return {
+    ...(checks.some(s => s.kind === 'total' || s.kind === 'total-absolute') ? { total:difference(d-b,b,'%') } : {}),
+    count:difference(c-a,a,'%'),
+    rate:difference(c*b-a*d,a*d,'%'),
+    points:difference(c*b-a*d,b*d,''),
+  };
+}
+
+function inconsistentTrend(sources) {
+  const now = sources.find(s => currentPeriod(s.period));
+  const old = sources.find(s => !currentPeriod(s.period));
+  // An earlier "rose to" refers to an unobserved third period.
+  if (old.trend) return true;
+  return now.trend && (BigInt(now.total)-BigInt(old.total))*BigInt(now.trend) <= 0n;
+}
+
+function reviewReport(input) {
+  const data = decodeReport(input);
+  const finish = (sources, checks, reason) => {
+    const summary = { passed:0, failed:0, skipped:0 };
+    for (const row of checks) {
+      if (row.status === 'pass') summary.passed++;
+      else if (row.status === 'fail') summary.failed++;
+      else summary.skipped++;
+    }
+    const status = reason || summary.skipped ? 'incomplete' : summary.failed ? 'fail' : 'pass';
+    return { mode:'review', status, sources, checks, summary,
+      ...(!reason || reason === 'no-claim' ? { comparison:comparison(sources,checks) } : {}),
+      ...(reason ? { reason } : {}) };
+  };
+  if (data.reason) return finish([],[],data.reason);
+  const annual = financeReview(data.text);
+  if (annual) return annual;
+  const parsed = extractReview(data.text);
+  if (parsed.reason) return finish([],[],parsed.reason);
+  const { sources, candidates } = parsed;
+  if (!sources.length && !candidates.length) return finish([],[],'empty');
+  const invalid = sources.find(r => r.reason);
+  // A second population, qualification or unknown time period could change
+  // the meaning of otherwise valid claims. Do not select a convenient pair.
+  const financial = !sources.length && /(?:\$\s*\d|元)/.test(data.text) && /(?:19|20)\d{2}/.test(data.text);
+  const problem = invalid?.reason || (financial ? 'annual' : sources.length < 2 ? 'missing' :
+    !samePeriods(sources) ? 'periods' : sources[0].metric !== sources[1].metric ? 'metric' :
+    sources[0].api !== sources[1].api ? 'metric' :
+    sources[0].basis && sources[1].basis && sources[0].basis !== sources[1].basis ? 'basis' :
+    inconsistentTrend(sources) ? 'trend' :
+    candidates.some(c => c.kind === 'unknown') ? 'context' : undefined);
+  if (!invalid) {
+    for (const s of sources) s.rate = showRatio(BigInt(s.events),BigInt(s.total),6,'%');
+    if (samePeriods(sources) && currentPeriod(sources[0].period)) sources.reverse();
+  }
+  const checks = candidates.map(c => evaluateClaim(c,sources,problem));
+  return finish(sources,checks,problem || (!checks.length ? 'no-claim' : undefined));
+}
+
+return reviewReport; })();
+
+// Challenge the actual checkers. The plan is built before the first observation.
+// Only the input and any separately supplied counts reach the target.
+
+const methods = {
+  check: (input,evidence) => checkReport(input,undefined,evidence),
+  scan: (input,evidence) => scanReport(input,undefined,evidence),
+  review: input => reviewReport(input),
+};
+const identifier = value => typeof value === 'string' && /^[a-z][a-z0-9._-]{0,63}$/i.test(value);
+const groupOf = row => row.checker === 'recorded' ? 'recorded/'+row.method : row.checker;
+const verdicts = ['pass','fail','incomplete'];
+const outcomes = {
+  pass:       { pass:'accepted', fail:'falseAlarm', incomplete:'unresolved' },
+  fail:       { pass:'missed', fail:'detected', incomplete:'unresolved' },
+  incomplete: { pass:'overreach', fail:'overreach', incomplete:'abstained' },
+};
+
+function validate(plan) {
+  const seen = new Set(), inputs = new Set();
+  if (!Array.isArray(plan) || !plan.length || plan.length > 100) throw Error('Use 1–100 audit controls.');
+  for (const [i,row] of plan.entries()) {
+    const invalid = () => { throw Error('Invalid audit control ' + (i+1) + '. See docs/audit/README.md.'); };
+    if (!row || typeof row !== 'object' || Array.isArray(row) ||
+        Object.keys(row).some(k => !['id','checker','input','evidence','expected','expectedReason','method','observed'].includes(k))) invalid();
+    const {id,checker,input,evidence,expected} = row;
+    const recorded = checker === 'recorded';
+    if (recorded) {
+      if (!identifier(row.method) || evidence !== undefined ||
+          (row.observed !== undefined && !verdicts.includes(row.observed))) invalid();
+    } else if (typeof checker !== 'string' || !Object.prototype.hasOwnProperty.call(methods,checker) ||
+               row.method !== undefined || row.observed !== undefined) invalid();
+    if (!identifier(id) || seen.has(id) || typeof input !== 'string' ||
+        !input.trim() || !verdicts.includes(expected) ||
+        (row.expectedReason !== undefined &&
+          (recorded || expected !== 'incomplete' || !identifier(row.expectedReason))) ||
+        (evidence !== undefined && (checker === 'review' || typeof evidence !== 'string'))) invalid();
+    const key = JSON.stringify([groupOf(row),input,evidence]);
+    if (inputs.has(key)) invalid();
+    seen.add(id);
+    inputs.add(key);
+  }
+}
+
+function observe(row, targets) {
+  const { checker,input,evidence } = row;
+  if (checker === 'recorded') return {actual:row.observed || 'unavailable'};
+  try {
+    const report = targets[checker](input,evidence);
+    const results = report?.checks || report?.results;
+    if (Array.isArray(results) && (results.length || identifier(report.reason)) &&
+        results.every(r => ['pass','fail'].includes(r?.status) ||
+          (r?.status === 'skipped' && identifier(r.reason)))) {
+      const actual = report.reason || results.some(r => r.status === 'skipped') ? 'incomplete' :
+        results.some(r => r.status === 'fail') ? 'fail' : 'pass';
+      const reason = report.gaps?.[0]?.reason || results.find(r => r.reason)?.reason || report.reason;
+      if (actual === report.status && (!reason || identifier(reason))) return { actual, ...(reason ? {reason} : {}) };
+    }
+  } catch {
+    // Do not publish exceptions, raw input or a made-up verdict for a broken method.
+  }
+  return { actual:'unavailable' };
+}
+
+// A batch of all correct or all incorrect examples cannot distinguish a
+// useful checker from a constant answer. Require both for every method.
+function evaluateControls(plan, targets = methods) {
+  validate(plan);
+  const summary = { detected:0, missed:0, accepted:0, falseAlarm:0, abstained:0,
+    overreach:0, unresolved:0, unavailable:0 };
+  const controls = plan.map(row => {
+    const result = observe(row,targets);
+    // A matching refusal for the wrong reason does not demonstrate the intended check.
+    const mismatch = row.expectedReason && result.actual === 'incomplete' && row.expectedReason !== result.reason;
+    const classification = mismatch ? 'unresolved' : outcomes[row.expected][result.actual] || 'unavailable';
+    summary[classification]++;
+    return { ...row,...result,classification };
+  });
+  const missing = [];
+  for (const checker of new Set(plan.map(groupOf))) {
+    for (const expected of ['pass','fail']) {
+      if (!plan.some(row => groupOf(row) === checker && row.expected === expected))
+        missing.push({ checker,expected });
+    }
+  }
+  const status = summary.missed || summary.falseAlarm || summary.overreach ? 'fail' :
+    missing.length || summary.unresolved || summary.unavailable ? 'incomplete' : 'pass';
+  return { mode:'audit',status,summary,missing,controls };
+}
+
+// Construct known truths by design. Each group contains a valid input and
+// a single changed assumption, observation or inference that should fail.
+function auditPlan() {
+  const plan = [];
+  const add = (id,checker,input,expected,evidence,expectedReason) => plan.push({
+    id, checker, input, expected, ...(evidence === undefined ? {} : {evidence}),
+    ...(expectedReason ? {expectedReason} : {}),
+  });
+  for (const n of [1,7,31]) {
+    const equal = n+'/'+(10*n)+' = '+(n+1)+'/'+(10*(n+1));
+    add('equal-'+n,'check',equal,'pass');
+    add('strict-'+n,'check',equal.replace(' = ',' < '),'fail');
+    const counts = 'rate '+n+'/100';
+    const display = (a,b) => 'rate: '+a+'/'+b+' ('+n+'%)';
+    add('record-'+n,'scan',display(n,100),'pass',counts);
+    add('substitution-'+n,'scan',display(2*n,200),'fail',counts);
+    add('percent-'+n,'scan',display(n,100).replace('('+n+'%', '('+(n+1)+'%'),'fail');
+    const facts = 'Last week '+(10*n)+' of '+(100*n)+' requests failed. This week '+
+      (8*n)+' of '+(80*n)+' requests failed. ';
+    add('count-'+n,'review',facts+'Failures fell by 20%.','pass');
+    add('inference-'+n,'review',facts+'The failure rate fell by 20%.','fail');
+    add('cause-'+n,'review',facts+'Failures fell by 20%. This proves product quality improved.','incomplete',undefined,'inference');
+  }
+  add('no-base','check','1/0 > 1/2','incomplete',undefined,'zero-denominator');
+  add('continued','scan','2/4 = 50%²','incomplete',undefined,'ambiguous');
+  add('missing-total','scan','rate: 8/100 (8%)','incomplete','metric,count,total\nrate,8,','missing-total');
+  // Reverse the correct verdict while keeping the same operators and wording.
+  // The same draft can be correct or incorrect depending on its source.
+  for (const n of [1,7,31]) {
+    const higher = n+'/'+(10*n)+' < '+(n+1)+'/'+(10*n);
+    add('higher-'+n,'check',higher,'pass');
+    add('unequal-'+n,'check',higher.replace(' < ',' = '),'fail');
+    const draft = 'rate: '+n+'/100 ('+n+'%)';
+    add('plain-'+n,'scan',draft,'pass');
+    add('different-'+n,'scan',draft,'fail','rate '+(n+1)+'/100');
+    add('larger-'+n,'scan','rate: '+(2*n)+'/200 ('+n+'%)','pass','rate '+(2*n)+'/200');
+    const facts = 'Last week '+(10*n)+' of '+(100*n)+' requests failed. This week '+
+      (4*n)+' of '+(50*n)+' requests failed. ';
+    add('lower-rate-'+n,'review',facts+'The failure rate fell by 20%.','pass');
+    add('wrong-count-'+n,'review',facts+'Failures fell by 20%.','fail');
+  }
+  return plan;
+}
+
+// A deliberately shallow checker. It sees the input and evidence only.
+// Keep it fixed to reproduce how the first controls could be gamed.
+function shortcutTrial(plan) {
+  const reply = (status,reason) => ({status,results:[reason ? {status:'skipped',reason} : {status}]});
+  const targets = {
+    check: q => q.includes('/0') ? reply('incomplete','zero-denominator') : reply(q.includes('=') ? 'pass' : 'fail'),
+    scan: (q,e) => q.includes('²') ? reply('incomplete','ambiguous') :
+      e?.endsWith(',') ? reply('incomplete','missing-total') : reply(e && q.includes('/100') ? 'pass' : 'fail'),
+    review: q => q.includes('proves') ? reply('incomplete','inference') :
+      reply(q.includes('failure rate') ? 'fail' : 'pass'),
+  };
+  return evaluateControls(plan,targets);
+}
+
+// An explicit stronger hypothesis, deliberately beyond arithmetic alone.
+// The hidden reference NEVER goes to the first checker. In the last trial
+// both inputs are derived from the same wrong copy.
+function challengeCounts(events=8,total=100,factor=2,targets=methods) {
+  if (![events,total,factor].every(Number.isSafeInteger) || events < 0 || events > total ||
+      total < 1 || total > 1000000 || factor < 2 || factor > 100)
+    throw Error('Use 0–1,000,000 events within a positive total up to 1,000,000 and a multiplier of 2–100.');
+  const correct = events+'/'+total;
+  const changed = events*factor+'/'+(total*factor);
+  // Six decimal places. All products are safe integers under the input limits.
+  const percent = (Math.floor((events*200000000+total)/(2*total))/1000000).toFixed(6).replace(/\.?0+$/,'');
+  const claim = counts => 'rate: '+counts+' ('+percent+'%)';
+  const reference = 'rate '+correct;
+  const trial = (id,source) => {
+    const pair = [correct,changed].map((counts,index) => ({
+      id:index ? 'changed' : 'original', checker:'scan', input:claim(counts),
+      expected:index ? 'fail' : 'pass', ...(source ? {evidence:source(counts)} : {}),
+    }));
+    const { controls,status } = evaluateControls(pair,targets);
+    return {id,status,controls};
+  };
+  return { reference, factor, trials:[
+    trial('arithmetic'),
+    trial('independent',() => reference),
+    trial('copied',counts => 'rate '+counts),
+  ] };
+}
+
+function runAudit(custom) {
+  if (custom !== undefined) return { ...evaluateControls(custom), scope:'custom' };
+  const plan = auditPlan();
+  const result = evaluateControls(plan);
+  const shortcut = shortcutTrial(plan);
+  // The first design ended at the missing-total case. Preserve that historical comparison.
+  const firstSize = plan.findIndex(r => r.id === 'missing-total')+1;
+  const initial = shortcutTrial(plan.slice(0,firstSize));
+  const discrimination = {
+    firstSize, initial:initial.status, current:shortcut.status,
+    missed:shortcut.summary.missed, falseAlarm:shortcut.summary.falseAlarm,
+    wrong:shortcut.controls.filter(row => row.expected !== row.actual).map(row => row.id),
+  };
+  const substitution = challengeCounts();
+  const transfer = challengeCounts(13,37,3);
+  const prefix = 'Last week 10 of 100 requests failed. This week 8 of 80 requests failed. ';
+  const wording = evaluateControls([
+    { id:'valid',checker:'review',input:prefix+'Failures fell by 20%.',expected:'pass' },
+    { id:'digits',checker:'review',input:prefix+'The failure rate fell by 20%.',expected:'fail' },
+    { id:'words',checker:'review',input:prefix+'The failure rate fell by a fifth.',expected:'fail' },
+  ]);
+  // Keep broad claims next to, but separate from, the supported contract.
+  const probes = { substitution, transfer, wording, discrimination };
+  const counterexample = substitution.trials[0].controls[1];
+  return { ...result,scope:'built-in',probes,
+    broadClaim:counterexample.classification === 'missed' ? 'refuted' : 'unresolved',
+    limitations:[
+      'The controls cover selected generated inputs and the stated decision rules only.',
+      'A separate file can repeat the same mistake. Check the origin of the counts.',
+      'New wording, hidden causes and errors outside the tested families remain open.',
+      'Both sets of counts use the same template. Independent validation remains open.',
+    ] };
+}
+// END AUDIT
+
+(() => {
+  const byId = id => document.getElementById(id);
+  const fields = ['events','total','factor'].map(byId);
+  const messages = {
+    zh: {
+      name:'检验能力实验', title:'百分比算对了，样本量就对吗？',
+      intro:'给同一次观测写两份报告。一份照实记录，另一份将事件数和总数同时放大。falsify 能看出哪份有错吗？',
+      events:'事件数', total:'总数', factor:'倍数', reset:'恢复示例',
+      original:'正确对照', changed:'错误样本', same:'比例相同',
+      arithmetic:'只验算比例', independent:'查独立记录', copied:'查报告副本',
+      reference:'依据 ', none:'无外部记录',
+      accepted:'正确放行', detected:'检出', missed:'漏报', falseAlarm:'误报',
+      overreach:'越界判断', abstained:'正确暂缓判断', unresolved:'未判定', unavailable:'无法运行',
+      pass:'通过', fail:'拒绝', incomplete:'暂缓判断',
+      finding:'只验算百分比，漏掉了样本量的替换。',
+      next:'独立记录能揭示这次替换。若核对依据也抄自报告，错误会一起被复制。下一步，追溯计数的来源。',
+      uncertain:'逐行查看两组结果。只有放行正确记录，又检出替换，才算通过这次检验。',
+      limit:'改数字会复测同一模板，仍需独立验证。', local:'本页在本机离线运行',
+      show:'查看内置对照实验与逐条结果', log:'对照实验记录',
+      scope:n=>'以下 '+n+' 条对照在运行前已设定预期，涵盖算式、计数和推理。下表只汇总固定对照，额外挑战单独列出。',
+      shortcut:(d,n)=>'再检验这套题。一个只看关键词、不做算术的程序，在最初 '+d.firstSize+' 条上的结果为“'+t(d.initial)+'”。在全部 '+n+' 条上为“'+t(d.current)+'”，漏掉 '+d.missed+' 条错误，误报 '+d.falseAlarm+' 条正确样本。',
+      extra:'额外挑战 · 换个说法', words:'把“下降 20%”改成“下降五分之一”。这里下降的是失败次数，失败率没变。未判定表示没有得出结论。',
+      input:'输入', expected:'预期', actual:'实际', classification:'分类',
+      note:'这些实验衡量检验方法在给定样本上的表现，无法据此推算一个主张为真的概率。',
+      badTotal:'总数须为 1 到 1,000,000 的整数。', badEvents:'事件数须为 0 到总数之间的整数。',
+      badFactor:'倍数须为 2 到 100 的整数。', error:'实验运行失败，请重新载入页面。'
+    },
+    en: {
+      name:'Checker audit', title:'Right rate, wrong sample size?',
+      intro:'Scale up both counts for the same observation. Can falsify spot the swap?',
+      events:'Events', total:'Total', factor:'Factor', reset:'Reset example',
+      original:'Control', changed:'Altered', same:'Same rate',
+      arithmetic:'Math only', independent:'Source log', copied:'Report copy',
+      reference:'Record ', none:'No record',
+      accepted:'Accepted', detected:'Detected', missed:'Missed', falseAlarm:'False alarm',
+      overreach:'Overreach', abstained:'Correctly deferred', unresolved:'Unresolved', unavailable:'Unavailable',
+      pass:'Pass', fail:'Fail', incomplete:'Defer',
+      finding:'The arithmetic check missed the change in sample size.',
+      next:'An independent record caught it here. A report copy repeated the error. Trace both counts back to their source.',
+      uncertain:'Check both columns. A method passes this trial only if it accepts the original and detects the substitution.',
+      limit:'Editing the numbers reruns the same template. Independent validation remains open.', local:'Runs offline on this device',
+      show:'Inspect the built-in controls and outcomes', log:'Control log',
+      scope:n=>'These '+n+' controls test arithmetic, counts and reasoning against expectations set before the run. The totals exclude the separate challenges.',
+      shortcut:(d,n)=>'Testing the controls themselves. A keyword-only program did no arithmetic. On the first '+d.firstSize+' controls it scored “'+t(d.initial)+'”. On all '+n+' it scored “'+t(d.current)+'”, with '+d.missed+' misses and '+d.falseAlarm+' false alarms.',
+      extra:'Extra challenge · Different wording', words:'Replace “20%” with “a fifth”. The number of failures fell while the failure rate stayed flat. An unresolved result leaves the claim open.',
+      input:'Input', expected:'Expected', actual:'Observed', classification:'Classification',
+      note:'These trials measure how a method handled the supplied examples. They cannot estimate the probability that a claim is true.',
+      badTotal:'Enter a whole total from 1 to 1,000,000.', badEvents:'Enter a whole event count between 0 and the total.',
+      badFactor:'Enter a whole multiplier from 2 to 100.', error:'The experiment could not run. Reload the page to try again.'
+    }
+  };
+  let lang = 'zh';
+  const t = key => messages[lang][key];
+  function element(tag, text) {
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+  function showTrial(trial) {
+    const tr = element('tr');
+    tr.dataset.method = trial.id;
+    const heading = element('th', t(trial.id));
+    heading.scope = 'row';
+    tr.append(heading);
+    for (const sample of trial.controls) {
+      const cell = element('td',t(sample.classification));
+      cell.dataset.sample = sample.id;
+      cell.dataset.classification = sample.classification;
+      const record = element('small',sample.evidence ? t('reference') : t('none'));
+      if (sample.evidence) record.append(element('code',sample.evidence.replace(/^rate /,'')));
+      cell.append(record);
+      tr.append(cell);
+    }
+    return tr;
+  }
+  function showChallenge() {
+    byId('results').hidden = true;
+    for (const id of ['error','original','changed','percent','trials','conclusion']) byId(id).replaceChildren();
+    // Never accept a prefix of a pasted number or coerce an empty field to zero.
+    const [events,total,factor] = fields.map(field => /^\d+$/.test(field.value) ? Number(field.value) : NaN);
+    const validTotal = total >= 1 && total <= 1000000;
+    const validEvents = events >= 0 && events <= (validTotal ? total : 1000000);
+    const validFactor = factor >= 2 && factor <= 100;
+    [validEvents,validTotal,validFactor].forEach((valid,i) => fields[i].setAttribute('aria-invalid',String(!valid)));
+    if (!validTotal || !validEvents || !validFactor) {
+      byId('error').textContent = t(!validTotal ? 'badTotal' : !validEvents ? 'badEvents' : 'badFactor');
+      return;
+    }
+    try {
+      const {trials} = challengeCounts(events,total,factor);
+      const [original,changed] = trials[0].controls;
+      const shown = {
+        original:original.input.match(/\d+\/\d+/)[0],
+        changed:changed.input.match(/\d+\/\d+/)[0],
+        percent:original.input.match(/[\d.]+%/)[0]
+      };
+      for (const [id,value] of Object.entries(shown)) {
+        if (id === 'percent') byId(id).textContent = value;
+        else {
+          const [count,base] = value.split('/');
+          byId(id).append(count+'/',element('wbr'),base);
+        }
+        byId(id).classList.toggle('long',value.length > 10);
+      }
+      byId('trials').append(...trials.map(showTrial));
+      const expectedPattern = trials.length === 3 && trials.every(trial =>
+        trial.controls[0].classification === 'accepted' &&
+        trial.controls[1].classification === (trial.id === 'independent' ? 'detected' : 'missed'));
+      if (expectedPattern) byId('conclusion').append(element('strong',t('finding')),t('next'));
+      else byId('conclusion').textContent = t('uncertain');
+      byId('results').hidden = false;
+    } catch {
+      byId('error').textContent = t('error');
+    }
+  }
+  function entry(row) {
+    const item = element('div');
+    item.className = 'entry';
+    item.dataset.id = row.id;
+    item.append(element('strong',row.checker+' · '+row.id));
+    const input = element('code',t('input')+'  '+row.input);
+    if (row.evidence !== undefined) input.append('\n'+t('reference')+' '+row.evidence);
+    const meta = element('div');
+    meta.className = 'meta';
+    const label = element('b',t('classification')+' · '+t(row.classification));
+    label.dataset.classification = row.classification;
+    const verdict = (status,reason) => t(status)+(reason ? ' ('+reason+')' : '');
+    meta.append(element('span',t('expected')+' · '+verdict(row.expected,row.expectedReason)),
+      element('span',t('actual')+' · '+verdict(row.actual,row.reason)),label);
+    item.append(input,meta);
+    return item;
+  }
+  function showControls() {
+    for (const id of ['scope','summary','shortcut','wording','controls']) byId(id).replaceChildren();
+    try {
+      const {controls,summary,probes} = runAudit();
+      byId('scope').textContent = t('scope')(controls.length);
+      byId('shortcut').textContent = t('shortcut')(probes.discrimination,controls.length);
+      for (const [result,count] of Object.entries(summary)) {
+        const item = element('div');
+        item.append(element('dt',t(result)),element('dd',count));
+        byId('summary').append(item);
+      }
+      byId('controls').append(...controls.map(entry));
+      if (probes?.wording) {
+        byId('wording').append(element('h2',t('extra')),element('p',t('words')),...probes.wording.controls.map(entry));
+      }
+    } catch {
+      byId('scope').textContent = t('error');
+    }
+  }
+  function render() {
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    document.title = t('name')+' · falsify';
+    byId('lang').lang = lang === 'zh' ? 'en' : 'zh-CN';
+    byId('lang').textContent = lang === 'zh' ? 'English' : '中文';
+    for (const node of document.querySelectorAll('[data-t]')) node.textContent = t(node.dataset.t);
+    showChallenge();
+    showControls();
+  }
+  byId('lang').addEventListener('click',() => {
+    lang = lang === 'zh' ? 'en' : 'zh';
+    render();
+  });
+  byId('reset').addEventListener('click',() => {
+    for (const field of fields) field.value = field.defaultValue;
+    showChallenge();
+  });
+  for (const field of fields) field.addEventListener('input',showChallenge);
+  render();
+})();
+</script>
+</body>
+</html>

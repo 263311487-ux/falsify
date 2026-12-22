@@ -1,0 +1,23 @@
+[
+  {
+    "id": "correct",
+    "checker": "scan",
+    "input": "rate: 8/100 (8%)",
+    "evidence": "rate 8/100",
+    "expected": "pass"
+  },
+  {
+    "id": "substitution",
+    "checker": "scan",
+    "input": "rate: 16/200 (8%)",
+    "evidence": "rate 8/100",
+    "expected": "fail"
+  },
+  {
+    "id": "power",
+    "checker": "scan",
+    "input": "2/4 = 50%²",
+    "expected": "incomplete",
+    "expectedReason": "ambiguous"
+  }
+]

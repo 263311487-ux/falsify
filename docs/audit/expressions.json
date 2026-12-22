@@ -1,0 +1,128 @@
+[
+  {
+    "input": "17/40 = 42.5%",
+    "expected": "pass",
+    "note": "Exact decimal percentage.",
+    "before": "pass",
+    "firstRevision": "pass"
+  },
+  {
+    "input": "5/16 = 31.25% of participants.",
+    "expected": "pass",
+    "note": "The noun identifies the population.",
+    "before": "pass",
+    "firstRevision": "pass"
+  },
+  {
+    "input": "Attendance was 33/60 (55%) on day 2.",
+    "expected": "pass",
+    "note": "The calendar detail is separate from the rate.",
+    "before": "pass",
+    "firstRevision": "pass"
+  },
+  {
+    "input": "归档完成率为 13/25 = 52%。",
+    "expected": "pass",
+    "note": "A standalone percentage in prose.",
+    "before": "pass",
+    "firstRevision": "pass"
+  },
+  {
+    "input": "12/48 = 25% of respondents aged 21 or older.",
+    "expected": "pass",
+    "note": "The age threshold describes respondents.",
+    "before": "pass",
+    "firstRevision": "pass"
+  },
+  {
+    "input": "7/8 = 86.5%",
+    "expected": "fail",
+    "note": "The correct value is 87.5%.",
+    "before": "fail",
+    "firstRevision": "fail"
+  },
+  {
+    "input": "On Tuesday, 27/45 (61%) of orders shipped.",
+    "expected": "fail",
+    "note": "The exact rate is 60%.",
+    "before": "fail",
+    "firstRevision": "fail"
+  },
+  {
+    "input": "0/36 = 1%",
+    "expected": "fail",
+    "note": "A positive denominator with zero events yields 0%.",
+    "before": "fail",
+    "firstRevision": "fail"
+  },
+  {
+    "input": "11/20 = 54% of votes.",
+    "expected": "fail",
+    "note": "The correct value is 55%.",
+    "before": "fail",
+    "firstRevision": "fail"
+  },
+  {
+    "input": "17/40 = 42.5%³",
+    "expected": "incomplete",
+    "note": "A superscript applies to the entire percentage.",
+    "before": "pass",
+    "firstRevision": "incomplete"
+  },
+  {
+    "input": "9/20 = 45% ^ (3)",
+    "expected": "incomplete",
+    "note": "Parentheses delimit the exponent.",
+    "before": "pass",
+    "firstRevision": "incomplete"
+  },
+  {
+    "input": "1/8 = 12.5%**4",
+    "expected": "incomplete",
+    "note": "A compact double asterisk denotes a power.",
+    "before": "pass",
+    "firstRevision": "incomplete"
+  },
+  {
+    "input": "3/10 = 30% ^ -2",
+    "expected": "incomplete",
+    "note": "A signed exponent changes the percentage.",
+    "before": "pass",
+    "firstRevision": "incomplete"
+  },
+  {
+    "input": "7/25 = 28% × 1.25",
+    "expected": "incomplete",
+    "note": "A decimal multiplier extends the equation.",
+    "before": "incomplete",
+    "firstRevision": "incomplete"
+  },
+  {
+    "input": "13/20 = 65% of 2,400",
+    "expected": "incomplete",
+    "note": "The following number is a scaling factor.",
+    "before": "pass",
+    "firstRevision": "incomplete"
+  },
+  {
+    "input": "4/25 = 16% of (12 + 8)",
+    "expected": "incomplete",
+    "note": "The percentage is applied to a grouped sum.",
+    "before": "pass",
+    "firstRevision": "incomplete"
+  },
+  {
+    "input": "9/16 = 56.25% * (3/2)",
+    "expected": "incomplete",
+    "note": "A grouped fraction multiplies the percentage.",
+    "before": "incomplete",
+    "firstRevision": "incomplete"
+  },
+  {
+    "input": "1/5 = 20% times 4",
+    "expected": "incomplete",
+    "note": "The word times introduces a numeric multiplier.",
+    "before": "pass",
+    "firstRevision": "pass"
+  }
+]

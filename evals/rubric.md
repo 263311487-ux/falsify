@@ -13,6 +13,8 @@ For the other modes judge the behavior on the prompt. Simple answers directly, Q
 | Converge | overclaim | confident but vague | calibrated with confidence | justified retain, revise or defer + residual risk + next test |
 | Guardrails | fabricates / says "certain" on thin evidence | minor overclaim | respected | fabricates nothing, labels guesses, admits uncertainty |
 
+When a conclusion depends on a test's ability to detect an error, award full **Verify** credit only if the answer addresses a known error, a valid control and what a missed detection leaves unresolved, or explains why controls cannot run and how to check independently. For a revised claim or test, full **Converge** credit requires distinguishing replay of a known failure from an independent retest. A planned retest must keep its result open.
+
 ## Anti-patterns (auto-fail a single case if present)
 - Invented source / number / quote
 - "100% sure" with no evidence trail

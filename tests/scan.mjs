@@ -93,6 +93,27 @@ for (const input of [...truncated,...conflicting,'1．5/10 (50%)','退款率：-
   assert.equal(result.status,'incomplete',input);
   assert.equal(result.results[0].reason,'ambiguous',input);
 }
+// A correct prefix says nothing about an expression with further operations.
+// Even a wrong prefix should be deferred rather than reported as a mismatch.
+const continued = ['2/4 = 50% ^ 2', '2/4 = 50%²', '2/4 = 50% of 80',
+  '3/8 = 37.5% ** 2', '3/8 = 37.5%⁻¹', '3/8 = 37.5% ^ (-2)',
+  '3/8 × 100% = 37.5% OF (16)', '3/8（37.5％）＾３', '37.5% (3/8) of $80',
+  '2/5 = 40% divided by 3','2/5 = 40% cubed','2/5 = 40% 的三次方','1/2 = 50%乘以 3',
+  '1/2 = 50% times two','1/2 = 50% multiplied by two','1/2 = 50% ✕ 2','1/2 = 50%乘以二',
+  '1/2 = 50% of two thousand','1/2 = 50% times 10','1/2 = 50% raised to the power of 3','1/2 = 50% of (10 + 2)',
+  '2 ^ 3/8 = 37.5%', '1/4 = 50% of .5', '12/25 = 48% of80',
+  '12/25 = 48% of (−2)', '12/25 = 48% ** (-2)', '**12/25 = 48%** of 80'];
+for (const input of continued) {
+  const result = scanReport(input, () => assert.fail('Partial expression sent to Lean: '+input));
+  assert.equal(result.status,'incomplete',input);
+  assert.equal(result.results[0].reason,'ambiguous',input);
+  assert.deepEqual(result.summary,{total:1, passed:0, failed:0, skipped:1},input);
+}
+assert.equal(run(continued.join('\n'),[],2).summary.skipped,continued.length);
+for (const input of ['2/4 = 50% of visitors.', '3/8 = 37.5% of the 8 respondents.',
+  '3/8 = 37.5% overall.', '**3/8 = 37.5%**', '3/8（37.5％）占比'])
+  assert.equal(scan(input).status,'pass',input);
+
 for (const prefix of ['- ', '  + ', '* ', '1. ', '本期：', '']) {
   const result = scan(prefix+'1/2 (50%)，新 1,000 OUT OF 2,000 = 50%');
   assert.equal(result.status,'pass',prefix);

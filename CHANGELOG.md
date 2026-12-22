@@ -7,7 +7,13 @@
 - **README / 元数据 / 落地页等用户可见面的实质更新算 bump（patch）**——用户看到的产物变了，就该有版本。
 - 保持时间倒序；`Distribution log` 是按轮次记录的透明档案。
 
-## 0.10.0 (unreleased)
+## 0.11.0 (unreleased)
+
+- Ask what error a test can detect before relying on its verdict. Update the [protocol](SKILL.md), coach, [evidence ledger](templates/thinking-ledger.md) and evaluation prompts. Preserve failed controls and distinguish replay from a fresh test. The earlier paired pilot replays against its archived 0.10.0 protocol.
+- Add [`--audit`](docs/audit/README.md) and a bilingual [offline experiment](docs/audit.html). Generate 48 controls, challenge the test with a keyword-only checker, vary evidence sources, and score local plans or recorded observations. Keep missed substitutions and unsupported wording visible.
+- Defer selected continuations after an inline percentage, including powers. Publish the inputs, outcomes and a replay of three scanner revisions across 51 synthetic cases.
+
+## 0.10.0 (previous preview, unreleased)
 
 - Check the direction and percentage in [annual financial sentences](docs/finance/sentences.md) with `--review`. Account for rounding of both amounts. The offline reviewer accepts more precise table cells and flags incompatible scales. Replay 101 original TAT-QA fragments across two splits and compare sentence and table calculations with exact fractions.
 

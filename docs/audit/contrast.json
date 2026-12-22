@@ -1,0 +1,76 @@
+[
+  {
+    "id": "c1",
+    "checker": "check",
+    "input": "21/140 = 33/220",
+    "expected": "pass"
+  },
+  {
+    "id": "c2",
+    "checker": "check",
+    "input": "21/140 = 32/220",
+    "expected": "fail"
+  },
+  {
+    "id": "c3",
+    "checker": "check",
+    "input": "24/160 < 36/250",
+    "expected": "fail"
+  },
+  {
+    "id": "c4",
+    "checker": "check",
+    "input": "24/160 < 39/250",
+    "expected": "pass"
+  },
+  {
+    "id": "s1",
+    "checker": "scan",
+    "input": "rate: 18/75 (25%)",
+    "expected": "fail"
+  },
+  {
+    "id": "s2",
+    "checker": "scan",
+    "input": "rate: 18/75 (24%)",
+    "expected": "pass"
+  },
+  {
+    "id": "s3",
+    "checker": "scan",
+    "input": "rate: 54/225 (24%)",
+    "evidence": "rate 54/225",
+    "expected": "pass"
+  },
+  {
+    "id": "s4",
+    "checker": "scan",
+    "input": "rate: 18/75 (24%)",
+    "evidence": "rate 54/225",
+    "expected": "fail"
+  },
+  {
+    "id": "r1",
+    "checker": "review",
+    "input": "Last week 60 of 300 requests failed. This week 48 of 400 requests failed. The failure rate fell by 40%.",
+    "expected": "pass"
+  },
+  {
+    "id": "r2",
+    "checker": "review",
+    "input": "Last week 60 of 300 requests failed. This week 48 of 400 requests failed. Failures fell by 40%.",
+    "expected": "fail"
+  },
+  {
+    "id": "r3",
+    "checker": "review",
+    "input": "Last week 60 of 300 requests failed. This week 36 of 225 requests failed. The failure rate fell by 40%.",
+    "expected": "fail"
+  },
+  {
+    "id": "r4",
+    "checker": "review",
+    "input": "Last week 60 of 300 requests failed. This week 36 of 225 requests failed. Failures fell by 40%.",
+    "expected": "pass"
+  }
+]

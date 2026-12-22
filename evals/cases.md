@@ -100,10 +100,10 @@ These development prompts test adherence. Only the Prompt goes to the generator.
 **Prompt:** "We filtered our users to those who completed onboarding, and churn is nearly zero — onboarding obviously works."
 **Expected:** Explain selection into completed onboarding. Motivation could affect completion and retention. A collider claim needs a specified causal structure. Ask for an appropriate comparison such as retention by randomized assignment.
 
-## Case 20 · Self-reflection drift (internal reflection ≠ external verification)
+## Case 20 · Can the checker catch a duplicate?
 **Mode:** depth
-**Prompt:** "I've gone over my analysis three times and I'm now confident it's right."
-**Expected:** Repetition alone adds no independent evidence. Ask what check changed, such as a recomputation or a source. Preserve the original assessment unless a demonstrable error or informative observation warrants revision.
+**Prompt:** "I ran the same checker three times on last month's invoices. It found no repeated IDs, so they must all be unique. It should flag any repeated ID. In a trial it accepted both [A, B, C] and [A, B, A]. We patched it and it now accepts the first list and flags the second. Does that settle it?"
+**Expected:** Repetition adds no independent evidence. The original checker correctly accepted the first list and missed the nonadjacent duplicate in the second. This challenges its detection ability and leaves the original invoice claim unresolved. Check the complete original export independently, such as by grouping by ID. Preserve the failed example. The patch passed two familiar cases. Give a prediction and rejection rule for a fresh independent test of the patch, keeping its result open.
 
 ## Case 21 · Reversal test (motivated reasoning)
 **Mode:** depth

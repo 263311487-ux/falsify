@@ -19,7 +19,7 @@
   <text x="22" y="249" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" fill="#e6edf3" font-weight="400">1. 事实 · 哪些有原始记录？哪些仍是假设或转述？</text>
   <text x="22" y="268" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" fill="#e6edf3" font-weight="400">2. 预测 · 在什么条件下应观察到什么？先写下拒绝条件。</text>
   <text x="22" y="287" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" fill="#e6edf3" font-weight="400">3. 反证 · 最强的其他解释是什么？哪项观测能区分两者？</text>
-  <text x="22" y="306" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" fill="#e6edf3" font-weight="400">4. 验证 · 记录测试或来源、实际观测和局限。没做的测试标为未运行。</text>
-  <text x="22" y="325" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" fill="#e6edf3" font-weight="400">5. 结论 · 依据证据选择保留、修订或暂缓判断。还缺什么证据？</text>
+  <text x="22" y="306" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" fill="#e6edf3" font-weight="400">4. 验证 · 记录测试或来源和实际观测。能抓住已知错误、放过正确对照吗？</text>
+  <text x="22" y="325" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" fill="#e6edf3" font-weight="400">5. 结论 · 依据证据选择保留、修订或暂缓判断。保留失败记录，用新证据复测。</text>
   <text x="22" y="350" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" fill="#8b949e" font-weight="400">测试未运行。教练只提供核验提示，未查证事实或评分。</text>
 </svg>

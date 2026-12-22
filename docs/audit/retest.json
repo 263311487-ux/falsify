@@ -1,0 +1,107 @@
+[
+  {
+    "input": "13/20 = 65%",
+    "expected": "pass",
+    "note": "Thirteen twentieths is sixty-five percent.",
+    "before": "pass",
+    "thirdRevision": "pass"
+  },
+  {
+    "input": "7/16 = 43.75%",
+    "expected": "pass",
+    "note": "Exact percentage with two decimal places.",
+    "before": "pass",
+    "thirdRevision": "pass"
+  },
+  {
+    "input": "18/150 = 12%",
+    "expected": "pass",
+    "note": "Reducing the fraction gives three twenty-fifths.",
+    "before": "pass",
+    "thirdRevision": "pass"
+  },
+  {
+    "input": "39/40 = 97.5%",
+    "expected": "pass",
+    "note": "One fortieth below a whole.",
+    "before": "pass",
+    "thirdRevision": "pass"
+  },
+  {
+    "input": "11/125 = 8.8%",
+    "expected": "pass",
+    "note": "Exact decimal percentage below ten percent.",
+    "before": "pass",
+    "thirdRevision": "pass"
+  },
+  {
+    "input": "19/25 = 79%",
+    "expected": "fail",
+    "note": "The correct value is 76%.",
+    "before": "fail",
+    "thirdRevision": "fail"
+  },
+  {
+    "input": "33/60 = 50%",
+    "expected": "fail",
+    "note": "The correct value is 55%.",
+    "before": "fail",
+    "thirdRevision": "fail"
+  },
+  {
+    "input": "17/80 = 12.25%",
+    "expected": "fail",
+    "note": "The correct value is 21.25%.",
+    "before": "fail",
+    "thirdRevision": "fail"
+  },
+  {
+    "input": "9/100 = 30% squared",
+    "expected": "incomplete",
+    "note": "The English power applies to the percentage.",
+    "before": "fail",
+    "thirdRevision": "incomplete"
+  },
+  {
+    "input": "1/125 = 20% raised to the third power",
+    "expected": "incomplete",
+    "note": "The English phrase supplies an exponent.",
+    "before": "fail",
+    "thirdRevision": "incomplete"
+  },
+  {
+    "input": "49/100 = 70%的平方",
+    "expected": "incomplete",
+    "note": "The Chinese suffix specifies a square.",
+    "before": "fail",
+    "thirdRevision": "incomplete"
+  },
+  {
+    "input": "8/125 = 40%的三次方",
+    "expected": "incomplete",
+    "note": "The Chinese suffix specifies a third power.",
+    "before": "fail",
+    "thirdRevision": "incomplete"
+  },
+  {
+    "input": "21/25 = 14% × 6",
+    "expected": "incomplete",
+    "note": "Multiplication by six continues the right-hand side.",
+    "before": "incomplete",
+    "thirdRevision": "incomplete"
+  },
+  {
+    "input": "13/100 = 91% ÷ 7",
+    "expected": "incomplete",
+    "note": "Division by seven continues the right-hand side.",
+    "before": "incomplete",
+    "thirdRevision": "incomplete"
+  },
+  {
+    "input": "81/625 = 60%^4",
+    "expected": "incomplete",
+    "note": "Caret notation raises the percentage to the fourth power.",
+    "before": "fail",
+    "thirdRevision": "incomplete"
+  }
+]

@@ -21,7 +21,7 @@ triggers:
   - phrase: "am I thinking about this right"
 license: MIT
 metadata:
-  version: "0.10.0"
+  version: "0.11.0"
 ---
 
 # Falsify — The Scientific Thinking Protocol
@@ -49,6 +49,8 @@ Choose by actual stakes, urgency and missing information. Keywords are hints. On
 Production sizing is high stakes even when phrased as a rough estimate. A production outage in progress is an incident. A historical outage review is a diagnosis. A request to "double-check" supplies no evidence that the first answer was wrong.
 
 ## The five stages
+
+For a testable claim, follow the loop within these stages. **Propose a hypothesis → predict → design a counterexample → test → audit the test → update → retest.**
 
 ### Stage 1 — Axiomatize · 公理化
 
@@ -94,6 +96,15 @@ For each decisive check, connect the claim to its source or command, conditions,
 
 A missing result from a broken test is no evidence of absence. A valid failed prediction challenges H together with its assumptions. Check the measurement and assumptions before rejecting H alone. For a probabilistic claim, a single surprising outcome rarely settles it.
 
+#### Could this check catch the error? · 审查检验能力
+
+Before relying on a clean result, name the error that would change the decision. For a consequential or unfamiliar test, challenge the method itself.
+
+- Set expected outcomes independently of the checker. Pair a known error it should flag with a valid case it should preserve. Include an ambiguous case when the method should withhold judgment.
+- On safe, isolated copies, generate plausible errors one at a time. Try a false hypothesis, a corrupted measurement or an invalid inference. Label synthetic cases. Never alter the original evidence.
+- Use the same check and decision rule. Record detections, misses, false alarms and abstentions separately. A skipped case cannot count as a detection. Name untested failure modes and shared assumptions.
+- A failed control undermines the check for that purpose. It leaves the underlying claim open unless independent evidence decides it. If controls are infeasible, explain the limit. Passing selected controls gives no probability that the claim is true.
+
 ### Stage 5 — Converge · 收束
 
 Choose the update warranted by the evidence. A review can end without changing an answer.
@@ -103,6 +114,12 @@ Choose the update warranted by the evidence. A review can end without changing a
 - **Defer** when the evidence cannot distinguish alternatives, the test failed or a critical premise is unknown. State what is still established and the smallest missing check. Do not turn an untested alternative into the new answer.
 
 Remove the strongest evidence mentally. If that changes the verdict, name the dependency. Separate uncertainty about the request from uncertainty about the result. For an irreversible choice, record consequences and a stopping rule. No fixed probability authorizes action.
+
+After revising a claim or method, keep the failure as a regression case. Make a fresh prediction and retest on independent evidence held out from the revision. Report the replay and fresh result separately. If no fresh test is available, mark it pending. Stop at the agreed decision boundary or when further checks cannot change the action.
+
+## Example · Silent alarm
+
+Suppose an alarm should fire at 80°C or above. In an isolated replay, 79°C should stay quiet and 80°C should trigger it. If both stay quiet, the alarm missed the boundary. Silence alone cannot tell us whether the equipment overheated. Check an independent temperature record. After repair, replay both readings and test a separate, unseen trace against a calibrated reference.
 
 ## Example · Cache diagnosis
 
@@ -115,7 +132,7 @@ For a Depth response, use the shortest form that preserves the evidence. Adapt i
 1. Claim and scope, observed facts, assumptions and reports.
 2. Prediction, competing explanation and rejection rule.
 3. Strongest counterexample or source of bias.
-4. Check status, source, result and limitation.
-5. Retain, revise or defer, with the remaining uncertainty and next check.
+4. Check status, source, result, controls and blind spots.
+5. Retain, revise or defer. Give the residual risk and fresh test result or next check.
 
 Never invent a result, source, number, quote or completed action. Use the user's language. When verification is blocked, say so plainly.

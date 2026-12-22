@@ -2,7 +2,7 @@
 
 ## Recorded smoke test · 2026-12-21
 
-Two separate fresh Codex agent contexts received the same 15 authored claims, three candidate records per claim, and the same answer instructions. Only the skill context was instructed to read and apply the current SKILL.md. The answer key was withheld from both. Each returned one batch. Responses were transcribed as JSON and scored against a key written before generation.
+Two separate fresh Codex agent contexts received the same 15 authored claims, three candidate records per claim, and the same answer instructions. Only the skill context was instructed to read and apply [the 0.10.0 protocol](pilot/protocol-0.10.0.txt). The answer key was withheld from both. Each returned one batch. Responses were transcribed as JSON and scored against a key written before generation.
 
 | Condition | Valid answers | Judgment and record both correct | Abstentions | Wrong judgment | Wrong record only |
 |---|---:|---:|---:|---:|---:|
@@ -23,6 +23,8 @@ node evals/paired.mjs --prompt baseline
 node evals/paired.mjs --prompt skill
 node evals/paired.mjs my-baseline.json my-skill.json
 ```
+
+The saved pilot uses an archived copy of the skill with the original input hash. Its results describe the earlier protocol. The `--prompt skill` command uses the current SKILL.md.
 
 The default replays saved answers and checks the SHA-256 of each [input](pilot/inputs.json), normalized to UTF-8 with LF endings. For fresh collection, supply each printed prompt verbatim to a separate clean context with identical model, budget, settings and tool access. The common input is identical and only the skill prompt prepends SKILL.md. Record the environment and all attempts, including failures. Save the two JSON arrays separately. Keep the [key](key.json) outside both contexts. Do not compare runs with different inputs as if matched.
 

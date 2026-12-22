@@ -1,10 +1,28 @@
 # falsify
 
-**Falsify before you believe.** Give your AI agent a [single Markdown skill](SKILL.md) for challenging claims. Check the numbers in its report with a local command.
+**Falsify before you believe.** Give your AI agent a [single Markdown skill](SKILL.md) for testing claims. Then test whether the checks can catch a known mistake.
 
 [简体中文](README.zh-CN.md) · [Install the skill](#install-the-skill) · [Report checks](docs/report.md) · [Research](docs/research.md) · [Evaluations](evals/README.md) · [Changelog](CHANGELOG.md)
 
-**Report checks are in the 0.10.0 preview.** The default GitHub branch and npm 0.9.2 offer the coach. For `--review`, `--scan`, `--check`, `--change` and MCP, [download this branch](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps) or try the offline editor below.
+**[Download the 0.11.0 preview](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)** for the audit, report checks and MCP. The default branch and npm 0.9.2 offer the coach.
+
+## Could a checker pass without doing any math?
+
+**Yes. Our first 27 controls let it through.** A program that looked for clues like `=` and “failure rate” got every verdict right. We kept the program and changed the test. Now the same phrase can be right or wrong depending on the numbers. Across 48 controls the shortcut misses 9 errors and rejects 12 valid claims.
+
+[Save the offline experiment](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/evidence-gaps/docs/audit.html) as `audit.html`, open it and choose **English**. Change **8/100** to **16/200** by doubling both counts. The rate stays at 8%. Only the check against the original log catches the substitution. A second file copied from the report repeats the error.
+
+![The same altered counts pass arithmetic and a copied record. An independent log exposes the swap.](assets/audit-en.png)
+
+Run from the unzipped directory with Node.js 16+. No dependencies, uploads or API key.
+
+```sh
+node bin/falsify-skill.mjs --audit
+```
+
+Falsify generates false hypotheses, altered data and faulty inferences alongside valid and ambiguous controls. It runs three local checkers and reports where they fail. One open problem is that “the failure rate fell by 20%” is caught here, while “by a fifth” goes unresolved. Passing selected controls gives no probability that a theory is true.
+
+[Design a test or replay the failures](docs/audit/README.md) · [Record a hypothesis, prediction, counterexample, test, controls, revision and retest](templates/thinking-ledger.md)
 
 ## Did the refund rate really fall by 20%?
 
@@ -38,7 +56,7 @@ The report says **50%**. The order export has five rows. Only two orders were re
 
 ![Five orders, two refunds. Select either highlighted source line to check the reported rate.](assets/scan-en.png)
 
-To try the CLI, unzip the preview and run these commands in the project directory with Node.js 16+. The first prints `0.10.0`. The second checks the corrected rate against all five orders and exits 0. No package installation is needed.
+To try the CLI, unzip the preview and run these commands in the project directory with Node.js 16+. The first prints `0.11.0`. The second checks the corrected rate against all five orders and exits 0. No package installation is needed.
 
 ```sh
 node bin/falsify-skill.mjs --version
@@ -160,8 +178,8 @@ Five checks
 1. Facts · Which claims have records? Which are assumptions or hearsay?
 2. Prediction · What should happen under which conditions? Set a rejection rule first.
 3. Challenge · What is the strongest alternative? Which observation would distinguish it?
-4. Verification · Record the test or source, observation and limits. Mark skipped tests as not run.
-5. Decision · Keep, revise or defer the claim based on evidence. What remains unknown?
+4. Verification · Record the test or source and result. Can it catch a known error and preserve a valid control?
+5. Decision · Keep, revise or defer the claim. Preserve failures and retest with fresh evidence.
 
 Tests not run. This coach provides prompts only. It has not checked facts or assigned a score.
 ```
@@ -244,7 +262,7 @@ npm run eval:paired
 npm run test:package
 ```
 
-- [Paired evidence tasks](evals/paired/README.md) score the judgment **and** the selected record. Replay saved responses offline or supply your own two batches. The pilot found no gain on these tasks.
+- [Paired evidence tasks](evals/paired/README.md) score the judgment **and** the selected record. Replay saved responses offline or supply your own two batches. The 0.10.0 pilot found no gain on these tasks.
 - [28 adherence cases](evals/cases.md) use a [mode-aware rubric](evals/rubric.md). The dry run validates inputs. Live generation and judging require a separate key and may cost money.
 - [Historical reports](evals/provenance.json) record 26/28 passes for each of two older runs. They measure adherence, lack matched controls and predate this version. The report dates disagree with their filenames. See [failures](docs/failure-cases.md) and [community cases](evals/dogfood-external-20260827.md).
 

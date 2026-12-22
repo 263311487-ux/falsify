@@ -36,12 +36,12 @@ const STAGES = {
     en: "Challenge · What is the strongest alternative? Which observation would distinguish it?",
   },
   verify: {
-    zh: "验证 · 记录测试或来源、实际观测和局限。没做的测试标为未运行。",
-    en: "Verification · Record the test or source, observation and limits. Mark skipped tests as not run.",
+    zh: "验证 · 记录测试或来源和实际观测。能抓住已知错误、放过正确对照吗？",
+    en: "Verification · Record the test or source and result. Can it catch a known error and preserve a valid control?",
   },
   converge: {
-    zh: "结论 · 依据证据选择保留、修订或暂缓判断。还缺什么证据？",
-    en: "Decision · Keep, revise or defer the claim based on evidence. What remains unknown?",
+    zh: "结论 · 依据证据选择保留、修订或暂缓判断。保留失败记录，用新证据复测。",
+    en: "Decision · Keep, revise or defer the claim. Preserve failures and retest with fresh evidence.",
   },
 };
 
@@ -144,6 +144,7 @@ async function interactive() {
 }
 
 const HELP = `Usage: falsify-skill [--json] [--no-color] [--] <claim>
+       falsify-skill --audit [--json] [--file PLAN.json]
        falsify-skill --review [--json] [--file PATH | <report>]
        falsify-skill --scan [--json] [--lean] [--file PATH | <report>]
        falsify-skill --change [--json] [--file PATH | <change>]
@@ -152,6 +153,11 @@ const HELP = `Usage: falsify-skill [--json] [--no-color] [--] <claim>
   Omit the text to read stdin. Use -- before text that looks like an option.
   With no mode, the coach suggests checks. It does not verify a claim.
 
+  --audit    Challenge the checkers with known errors and valid controls.
+             With --file or piped JSON, score a custom plan or recorded observations.
+             Empty stdin without --file runs the built-in controls.
+             Exit 0 for controls met, 1 for a contradiction, 2 for incomplete.
+             Extra probes are reported separately. See docs/audit/README.md.
   --review   Compare counts and rates or check one annual financial change.
              falsify-skill --review --file docs/review/refunds-en.txt
              See docs/review/README.md for supported English and Chinese.
@@ -166,7 +172,7 @@ const HELP = `Usage: falsify-skill [--json] [--no-color] [--] <claim>
   --change   Check relative changes, one per line. See docs/finance/README.md.
              falsify-skill --change "28,000 -> 11,000 = 154.55%"
              This example fails (exit 1). The change is -60.71%.
-  --file PATH  Read a local report for --scan, --change, --review or --check instead of stdin.
+  --file PATH  Read a local audit plan or report instead of stdin.
   --evidence FILE  Match named metrics to CSV, TSV or plain text counts.
   --baseline FILE  Require every named metric from a previous report in --scan. Previous values are ignored.
   --require-evidence  Require independent evidence for every --scan claim, even with counts in the report.
@@ -185,6 +191,17 @@ const HELP = `Usage: falsify-skill [--json] [--no-color] [--] <claim>
   For --scan, --change, --review and --check, exit codes are 0 passed, 1 failed, 2 incomplete.
   Invalid arguments exit 1 and write to stderr. Standalone --lean exits 0
   for both proved and refuted claims. Use --check to flag false comparisons.`;
+async function readStdin(byteLimit) {
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of process.stdin) {
+    chunks.push(chunk);
+    size += chunk.length;
+    if (size > byteLimit) break;
+  }
+  return Buffer.concat(chunks);
+}
+
 async function main() {
   const flags = new Set(), words = [];
   let literal = false, statement, evidencePath, reportPath, poolName, baselinePath;
@@ -249,27 +266,50 @@ async function main() {
     if (!literal && /^(?:-|[–—−－]{1,2})[A-Za-z]/.test(arg))
       throw new Error("Unknown option: " + arg + ". Use two hyphens for long options or -- before literal text.");
     if (!literal && arg.startsWith("--")) {
-      if (!["--help", "--version", "--json", "--install", "--demo", "--no-color", "--lean", "--check", "--scan", "--change", "--review"].includes(arg)) throw new Error("Unknown option: " + arg);
-      if ((arg === "--change" || arg === "--review") && flags.has(arg)) throw new Error("Use " + arg + " once");
+      if (!["--help", "--version", "--json", "--install", "--demo", "--no-color", "--lean", "--check", "--scan", "--change", "--review", "--audit"].includes(arg)) throw new Error("Unknown option: " + arg);
+      if ((arg === "--change" || arg === "--review" || arg === "--audit") && flags.has(arg)) throw new Error("Use " + arg + " once");
       flags.add(arg);
     } else words.push(arg);
   }
   const scan = flags.has("--scan");
   const change = flags.has("--change");
   const review = flags.has("--review");
-  const checking = scan || change || review || flags.has("--check");
-  if ([scan, change, review, flags.has("--check")].filter(Boolean).length > 1)
-    throw new Error("Choose only one of --scan, --check, --review or --change");
+  const audit = flags.has("--audit");
+  const checking = audit || scan || change || review || flags.has("--check");
+  if ([audit, scan, change, review, flags.has("--check")].filter(Boolean).length > 1)
+    throw new Error("Choose only one of --audit, --scan, --check, --review or --change");
   if ((change || review) && (flags.has("--lean") || evidencePath !== undefined))
     throw new Error((change ? "--change" : "--review") + " does not accept --lean or --evidence");
   if (flags.has("--help") || flags.has("--version")) {
     const help = flags.has("--help");
-    const allowed = help ? ["--help", "--scan", "--check", "--change", "--review", "--no-color"] : ["--version", "--no-color"];
+    const allowed = help ? ["--help", "--scan", "--check", "--change", "--review", "--audit", "--no-color"] : ["--version", "--no-color"];
     // Only bare flags can request information. Reject positional text, files
     // and all operations before printing anything or returning a successful exit.
     if (args.length !== flags.size || [...flags].some(flag => !allowed.includes(flag)))
-      throw new Error(help ? "Use --help alone or with --scan, --change, --review or --check" : "Use --version alone");
+      throw new Error(help ? "Use --help alone or with --audit, --scan, --change, --review or --check" : "Use --version alone");
     console.log(help ? HELP : JSON.parse(readFileSync(join(__dirname, "..", "package.json"), "utf8")).version);
+    return;
+  }
+  if (audit) {
+    const options = ["--audit", "--json", "--no-color"];
+    if (args.length !== flags.size + (reportPath === undefined ? 0 : 2) ||
+        [...flags].some(f => !options.includes(f)))
+      throw new Error("Use --audit [--json] [--file PLAN.json] without other inputs or modes");
+    const { runAudit, renderAudit } = await import("./audit.mjs");
+    const { byteLimit, readLocalFile } = await import("./evidence.mjs");
+    const raw = reportPath !== undefined ? readLocalFile(reportPath, "document") :
+      process.stdin.isTTY ? undefined : await readStdin(byteLimit);
+    let plan;
+    if (reportPath !== undefined || raw?.length) {
+      if (raw.reason || raw.length > byteLimit)
+        throw new Error("Cannot read the audit plan. Use local UTF-8 JSON up to 65,536 bytes.");
+      try {
+        plan = JSON.parse(new TextDecoder("utf-8", { fatal:true }).decode(raw));
+      } catch { throw new Error("Invalid UTF-8 or JSON in audit plan."); }
+    }
+    const report = runAudit(plan);
+    console.log(flags.has("--json") ? JSON.stringify(report,null,2) : renderAudit(report));
+    process.exitCode = { pass:0, fail:1, incomplete:2 }[report.status];
     return;
   }
   if (baselinePath !== undefined && !scan) throw new Error("--baseline requires --scan");
@@ -306,16 +346,7 @@ async function main() {
       scan ? await import("./scan.mjs") : await import("./report.mjs");
     let text = words.join(" ");
     if (reportPath !== undefined) text = readLocalFile(reportPath, 'document');
-    else if (!words.length && !process.stdin.isTTY) {
-      const chunks = [];
-      let size = 0;
-      for await (const chunk of process.stdin) {
-        chunks.push(chunk);
-        size += chunk.length;
-        if (size > byteLimit) break;
-      }
-      text = Buffer.concat(chunks);
-    }
+    else if (!words.length && !process.stdin.isTTY) text = await readStdin(byteLimit);
     const lean = flags.has("--lean") ? await import("./lean-rate.mjs") : undefined;
     const evidence = evidencePath === undefined ? undefined : readEvidence(evidencePath);
     const baseline = baselinePath === undefined ? undefined : readLocalFile(baselinePath, 'baseline');

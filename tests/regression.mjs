@@ -99,11 +99,15 @@ test('Depth prompts for sources and a decision without grading the user', () => 
   assert.equal(data.stagesApplicable, true);
   const en = run([claim], home).stdout;
   assert.match(en, /test or source/);
+  assert.match(en, /known error.*valid control/);
+  assert.match(en, /retest with fresh evidence/);
   assert.match(en, /Keep, revise or defer/);
   assert.match(en, /Tests not run/);
   assert.match(en, /Measurement cues · ms/);
   const zh = run(['接口延迟升到 200ms，显然是缓存失效了。'], home).stdout;
   assert.match(zh, /测试或来源/);
+  assert.match(zh, /已知错误.*正确对照/);
+  assert.match(zh, /用新证据复测/);
   assert.match(zh, /保留、修订或暂缓/);
   assert.match(zh, /测试未运行/);
   assert.doesNotMatch(en + zh, /5\/5|___%|✗/);

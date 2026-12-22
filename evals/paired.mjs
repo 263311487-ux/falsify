@@ -83,13 +83,17 @@ function main(args) {
   const outputs = demo ? ['baseline', 'skill'].map(arm => read('paired/pilot/' + arm + '.json'))
     : args.map(file => readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
   const inputs = ['../SKILL.md', 'paired/instructions.txt', 'paired/tasks.json', 'paired/key.json'];
-  const hashes = Object.fromEntries(inputs.map(file => [file, createHash('sha256').update(read(file)).digest('hex')]));
+  // The pilot answers belong to the exact skill supplied at generation time.
+  // A fresh prompt or a new response pair still uses the current protocol.
+  const skillFile = demo ? 'paired/pilot/protocol-0.10.0.txt' : '../SKILL.md';
+  const hashes = Object.fromEntries(inputs.map(file => [file, createHash('sha256')
+    .update(read(file === '../SKILL.md' ? skillFile : file)).digest('hex')]));
   if (demo) {
     const frozen = JSON.parse(read('paired/pilot/inputs.json'));
     if (inputs.some(file => hashes[file] !== frozen[file])) throw Error('Pilot inputs changed. Run a new pair.');
   }
   const result = score(...outputs.map(text => JSON.parse(text)));
-  console.log(JSON.stringify({ run: demo ? 'saved pilot replay' : 'user-supplied responses', hashes, ...result }, null, 2));
+  console.log(JSON.stringify({ run: demo ? 'saved pilot replay' : 'user-supplied responses', skillFile, hashes, ...result }, null, 2));
   if (!result.complete) process.exitCode = 2;
 }
 

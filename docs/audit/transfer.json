@@ -1,0 +1,128 @@
+[
+  {
+    "input": "3/8 = 37.5%",
+    "expected": "pass",
+    "note": "Exact decimal percentage.",
+    "before": "pass",
+    "secondRevision": "pass"
+  },
+  {
+    "input": "Attendance was 9/20 (45%).",
+    "expected": "pass",
+    "note": "Correct parenthesized share.",
+    "before": "pass",
+    "secondRevision": "pass"
+  },
+  {
+    "input": "合格率 3/5 = 60%。",
+    "expected": "pass",
+    "note": "Correct Chinese equality.",
+    "before": "pass",
+    "secondRevision": "pass"
+  },
+  {
+    "input": "通过率 7/10 (70%)。",
+    "expected": "pass",
+    "note": "Correct Chinese parenthesized share.",
+    "before": "pass",
+    "secondRevision": "pass"
+  },
+  {
+    "input": "2/5 = 50%",
+    "expected": "fail",
+    "note": "Incorrect whole percentage.",
+    "before": "fail",
+    "secondRevision": "fail"
+  },
+  {
+    "input": "Attendance was 7/8 (85%).",
+    "expected": "fail",
+    "note": "Incorrect parenthesized percentage.",
+    "before": "fail",
+    "secondRevision": "fail"
+  },
+  {
+    "input": "合格率 9/10 = 80%。",
+    "expected": "fail",
+    "note": "Incorrect Chinese equality.",
+    "before": "fail",
+    "secondRevision": "fail"
+  },
+  {
+    "input": "通过率 8/25 (30%)。",
+    "expected": "fail",
+    "note": "Incorrect Chinese parenthesized share.",
+    "before": "fail",
+    "secondRevision": "fail"
+  },
+  {
+    "input": "3/4 = 75% ^ 2",
+    "expected": "incomplete",
+    "note": "Caret with numeric exponent.",
+    "before": "pass",
+    "secondRevision": "incomplete"
+  },
+  {
+    "input": "2/5 = 40% ** 3",
+    "expected": "incomplete",
+    "note": "Double asterisk with numeric exponent.",
+    "before": "pass",
+    "secondRevision": "incomplete"
+  },
+  {
+    "input": "1/5 = 20% raised to the power of 3",
+    "expected": "incomplete",
+    "note": "English power phrase.",
+    "before": "pass",
+    "secondRevision": "pass"
+  },
+  {
+    "input": "3/5 = 60% 的平方",
+    "expected": "incomplete",
+    "note": "Chinese square phrase.",
+    "before": "pass",
+    "secondRevision": "pass"
+  },
+  {
+    "input": "3/4 = 75% × 2",
+    "expected": "incomplete",
+    "note": "Multiplication sign and factor.",
+    "before": "incomplete",
+    "secondRevision": "incomplete"
+  },
+  {
+    "input": "1/4 = 25% ÷ 5",
+    "expected": "incomplete",
+    "note": "Division sign and divisor.",
+    "before": "incomplete",
+    "secondRevision": "incomplete"
+  },
+  {
+    "input": "4/5 = 80% multiplied by 3",
+    "expected": "incomplete",
+    "note": "English multiplication phrase.",
+    "before": "pass",
+    "secondRevision": "incomplete"
+  },
+  {
+    "input": "1/2 = 50% divided by 2",
+    "expected": "incomplete",
+    "note": "English division phrase.",
+    "before": "pass",
+    "secondRevision": "incomplete"
+  },
+  {
+    "input": "9/10 = 90% 乘以 2",
+    "expected": "incomplete",
+    "note": "Chinese multiplication phrase.",
+    "before": "pass",
+    "secondRevision": "incomplete"
+  },
+  {
+    "input": "3/8 = 37.5% 除以 3",
+    "expected": "incomplete",
+    "note": "Chinese division phrase.",
+    "before": "pass",
+    "secondRevision": "incomplete"
+  }
+]

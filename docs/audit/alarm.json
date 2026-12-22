@@ -1,0 +1,41 @@
+[
+  {
+    "id": "before-low",
+    "checker": "recorded",
+    "method": "original",
+    "input": "79 C",
+    "expected": "pass",
+    "observed": "pass"
+  },
+  {
+    "id": "before-limit",
+    "checker": "recorded",
+    "method": "original",
+    "input": "80 C",
+    "expected": "fail",
+    "observed": "pass"
+  },
+  {
+    "id": "replay-low",
+    "checker": "recorded",
+    "method": "revised",
+    "input": "79 C",
+    "expected": "pass",
+    "observed": "pass"
+  },
+  {
+    "id": "replay-limit",
+    "checker": "recorded",
+    "method": "revised",
+    "input": "80 C",
+    "expected": "fail",
+    "observed": "fail"
+  },
+  {
+    "id": "fresh-trace",
+    "checker": "recorded",
+    "method": "revised",
+    "input": "independent trace at 81 C",
+    "expected": "fail"
+  }
+]

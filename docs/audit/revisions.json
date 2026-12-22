@@ -1,0 +1,53 @@
+{
+  "firstRevision": [
+    [
+      62,
+      63,
+      "// \"of\" followed by a quantity extends the calculation. Ordinary prose such\n// as \"of respondents\" and closing Markdown emphasis can still follow a rate.\nconst continuedMath = /^\\s*(?:[=＝<>≤≥≈+＋−－×÷\\/／x-]|\\*{1,2}|of)\\s*(?:[+−＋－-]\\s*)?(?:[(（]\\s*(?:[+−＋－-]\\s*)?)?(?:[$€£¥]\\s*)?[.．]?[\\d０-９]/i;\nconst exponent = /^\\s*[\\^＾⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]/;"
+    ],
+    [
+      68,
+      69,
+      "  if (/[×÷^＾]$|[\\d０-９)）%％](?:[ \\t]+[A-Za-z]{1,24})?\\s*(?:[xX]|\\*{1,2})$/.test(left)) return true;"
+    ],
+    [
+      91,
+      93,
+      "    // Match through a closing emphasis marker when it also opened the claim.\n    const emphasis = before.match(/\\*{1,2}$/)?.[0];\n    const tail = text.slice(emphasis && text.startsWith(emphasis,end) ? end+emphasis.length : end);\n    if (secondFraction.test(tail) || continuedMath.test(tail) || exponent.test(tail) ||"
+    ]
+  ],
+  "secondRevision": [
+    [
+      62,
+      63,
+      "// \"of\" followed by a quantity extends the calculation. Ordinary prose such\n// as \"of respondents\" and closing Markdown emphasis can still follow a rate.\nconst continuedMath = /^\\s*(?:[=＝<>≤≥≈+＋−－×÷\\/／x-]|\\*{1,2}|of|times|multiplied\\s+by|divided\\s+by|plus|minus|to\\s+the\\s+power\\s+of|乘以?|除以|加上?|减去?)\\s*(?:[+−＋－-]\\s*)?(?:[(（]\\s*(?:[+−＋－-]\\s*)?)?(?:[$€£¥]\\s*)?[.．]?[\\d０-９]/i;\nconst exponent = /^\\s*[\\^＾⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]/;"
+    ],
+    [
+      68,
+      69,
+      "  if (/[×÷^＾]$|[\\d０-９)）%％](?:[ \\t]+[A-Za-z]{1,24})?\\s*(?:[xX]|\\*{1,2})$/.test(left)) return true;"
+    ],
+    [
+      91,
+      93,
+      "    // Match through a closing emphasis marker when it also opened the claim.\n    const emphasis = before.match(/\\*{1,2}$/)?.[0];\n    const tail = text.slice(emphasis && text.startsWith(emphasis,end) ? end+emphasis.length : end);\n    if (secondFraction.test(tail) || continuedMath.test(tail) || exponent.test(tail) ||"
+    ]
+  ],
+  "thirdRevision": [
+    [
+      62,
+      63,
+      "// A numeric continuation changes the meaning of the expression. Ordinary\n// population labels (\"of respondents\") can still follow a percentage.\nconst operator = /(?:[=＝<>≤≥≈+＋−－×÷\\/／x-]|\\*{1,2}|of|times|multiplied\\s+by|divided\\s+by|plus|minus|乘以?|除以|加上?|减去?)/;\nconst operand = /(?:[+−＋－-]\\s*)?(?:[(（]\\s*(?:[+−＋－-]\\s*)?)?(?:[$€£¥]\\s*)?[.．]?[\\d０-９]/;\nconst continuedMath = new RegExp('^\\\\s*'+operator.source+'\\\\s*'+operand.source,'i');\nconst exponent = /^\\s*(?:[\\^＾⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]|(?:squared|cubed|raised\\s+to|to\\s+the\\s+power)\\b|的?\\s*(?:平方|立方|[零一二三四五六七八九十\\d０-９]+\\s*次[方幂]))/i;"
+    ],
+    [
+      68,
+      69,
+      "  if (/[×÷^＾]$|[\\d０-９)）%％](?:[ \\t]+[A-Za-z]{1,24})?\\s*(?:[xX]|\\*{1,2})$/.test(left)) return true;"
+    ],
+    [
+      91,
+      93,
+      "    // Match through a closing emphasis marker when it also opened the claim.\n    const emphasis = before.match(/\\*{1,2}$/)?.[0];\n    const tail = text.slice(emphasis && text.startsWith(emphasis,end) ? end+emphasis.length : end);\n    if (secondFraction.test(tail) || continuedMath.test(tail) || exponent.test(tail) ||"
+    ]
+  ]
+}

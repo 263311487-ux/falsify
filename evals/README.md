@@ -4,6 +4,8 @@ Historical reports are author-run development measurements of adherence, not acc
 
 ## Current checks
 
+Run `npm run eval:audit` for [48 generated controls](../docs/audit/README.md), the keyword-only checker, count substitutions and a wording challenge. The built-in exit code covers the 48 controls only. Run `node tests/audit.mjs` for the separate 12 contrast cases and 51 scanner regressions. With Git history, `node tests/replay-audit.mjs` reruns the original scanner and each revision on its own set. These are targeted synthetic inputs. The [saved paired pilot](paired/README.md) still refers to the exact 0.10.0 protocol.
+
 Run `npm run eval:review` for [four collections of 150 synthetic reports](../docs/review/README.md#coverage). Before viewing the last collection, the revised rules judged 17 of 20 answerable claims correctly and deferred all ten ambiguous claims. The previous preview judged 12 of the same 20 correctly. The replay now uses all four collections as regressions. It also reports the original label conflict for C40 alongside the documented rounding correction. `python tests/review-oracle.py` checks 344 claims in 86 reports against exact fractions.
 
 Run `npm run eval:sentences` for [101 original TAT-QA fragments](../docs/finance/sentences.md). Only text goes into the reviewer. On the second sample the first implementation identified 8 of 45 monetary comparisons and confirmed four. After inspecting misses the replay identifies 25, confirms ten and leaves 15 unresolved due to rounding. Twenty are missed. The other 38 fragments stay unchecked. No source example establishes a definite contradiction. Ten separately altered percentages are detected. See the [sampling and reproduction steps](../docs/finance/sentences.md#reproduce).
