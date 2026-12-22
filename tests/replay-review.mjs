@@ -8,6 +8,7 @@ const sources = {
   development:['holdout.json','39b4e98018097ace5bd30f1168431d9ce6107c5c57d57b94475bf1cf17954d77',36,24],
   blind:['blind.json','122d59476f1aee252277513157defed4ea9aeddfa33979d2722491cb84a87652',36,24],
   roundC:['round-c.json','50d2a4b123404e6638b124268412e8a30d419cd5276112288e117cbfd19dbcba',48,32],
+  roundD:['round-d.json','3bfed40e410bf55c13b7a13db682c77923b2c941499594e9d0d4dd28791007cb',30,20],
 };
 // Keep both the original score and the reviewed label. The product sees
 // only the text. The correction follows the existing integer rounding rule.

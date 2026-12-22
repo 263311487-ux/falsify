@@ -63,7 +63,8 @@ try {
     run(process.execPath,[join(installed,'tests',test)]);
   const reviewed = JSON.parse(run(executable,[...pre,'--review','--json',
     '--file',join(installed,'docs/review/requests.txt')]));
-  assert.equal(reviewed.summary.passed,2);
+  assert.equal(reviewed.summary.passed,3);
+  assert.equal(reviewed.comparison.total,'-50%');
   const change = JSON.parse(run(executable,[...pre,'--change','--json','3.75% -> 4.00% = 6.67%']));
   assert.equal(change.results[0].points,'0.25');
   const ready = JSON.parse(run(executable,[...pre,'--scan','--require-evidence','--json',

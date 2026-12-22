@@ -9,7 +9,7 @@
 
 ## 0.10.0 (unreleased)
 
-- Paste a two-period report into the [offline reviewer](docs/review.html) or use `--review`. Compare event counts, rates and percentage points from supported Chinese and English text. Trace each claim to its source and separate arithmetic mismatches from unsupported inferences. Publish [two synthetic coverage runs](docs/review/README.md#coverage) and 105 checks against Python fractions.
+- Paste a two-period report into the [offline reviewer](docs/review.html) or use `--review`. Compare totals, event counts, rates and percentage points from supported Chinese and English text. Show single-period counts, mark omitted subjects, explain rounding and decline conflicting baselines or population definitions. Trace each claim to its source and separate arithmetic mismatches from unsupported inferences. Publish [four synthetic collections](docs/review/README.md#coverage), including the original labels and a rounding correction, and 344 checks against Python fractions.
 
 - Check signed relative changes with `--change` and the [offline calculator](docs/change.html). Show percentage points and flag claims that match a reversed base. [Replay 84 annotated financial calculations](docs/finance/README.md) with TAT-QA source coordinates and scale checks.
 - Scan explicit counts multiplied by 100% with matching units. Keep conflicting units, attached counts and continued calculations incomplete. [Measure coverage on unedited GSM8K responses](docs/cases/raw-coverage.md) separately from prepared examples.

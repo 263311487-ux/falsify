@@ -4,7 +4,7 @@ Historical reports are author-run development measurements of adherence, not acc
 
 ## Current checks
 
-Run `npm run eval:review` for [two synthetic collections of 36 two-period reports](../docs/review/README.md#coverage). The revised rules checked 19 of 24 answerable claims in the development set. On the fresh set they checked 9 of 24, identifying six errors, agreeing with three claims and deferring 15. All 12 ambiguous cases in the fresh set were deferred. `python tests/review-oracle.py` checks calculation separately on 105 claims in supported prose.
+Run `npm run eval:review` for [four collections of 150 synthetic reports](../docs/review/README.md#coverage). Before viewing the last collection, the revised rules judged 17 of 20 answerable claims correctly and deferred all ten ambiguous claims. The previous preview judged 12 of the same 20 correctly. The replay now uses all four collections as regressions. It also reports the original label conflict for C40 alongside the documented rounding correction. `python tests/review-oracle.py` checks 344 claims in 86 reports against exact fractions.
 
 Run `npm run eval:finance` for [84 TAT-QA relative changes](../docs/finance/README.md). The annotations supply the operands and their direction. With unique same-row pairs and percentage predictions, 48 agree and 27 disagree. Another nine are unchecked. Of the 27 disagreements, 21 match the reverse calculation.
 

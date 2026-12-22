@@ -1,0 +1,152 @@
+[
+  {
+    "id": "D01",
+    "text": "上周有 3,200 笔订单，其中 96 笔退款。本周有 4,000 笔订单，其中 164 笔退款。退款率比上周上升了 1.1 个百分点。",
+    "expected": "pass"
+  },
+  {
+    "id": "D02",
+    "text": "昨天收到12,480次请求，失败89次。今天收到13,120次请求，失败62次。今天的失败次数比昨天少了17次。",
+    "expected": "fail"
+  },
+  {
+    "id": "D03",
+    "text": "上月访客 9,600 人，注册 720 人。本月有 816 人注册，访客数还没汇总。月报初稿写的是本月注册率比上月提高了 0.5 个百分点。",
+    "expected": "abstain"
+  },
+  {
+    "id": "D04",
+    "text": "本周订单量比上周增长了 13.13%。上周有 800 笔订单，退款 23 笔。本周有 905 笔订单，退款 30 笔。",
+    "expected": "pass"
+  },
+  {
+    "id": "D05",
+    "text": "昨天全天请求 26,000 次，其中失败 260 次。今天截至中午请求 14,000 次，其中失败 98 次。今天全天的失败率比昨天低了 0.3 个百分点。",
+    "expected": "abstain"
+  },
+  {
+    "id": "D06",
+    "text": "上周 2,500 名访客中有 200 人注册，本周 3,000 名访客中有 270 人注册。注册率比上周增长了 10%。",
+    "expected": "fail"
+  },
+  {
+    "id": "D07",
+    "text": "上月订单1,200笔，退款36笔。本月订单1,500笔，退款36笔。退款率与上月持平。",
+    "expected": "fail"
+  },
+  {
+    "id": "D08",
+    "text": "昨天共发出 8,400 次请求，失败 126 次。今天共发出 9,050 次请求，失败 102 次。失败次数比昨天减少了 19.0%。",
+    "expected": "pass"
+  },
+  {
+    "id": "D09",
+    "text": "上周全站访客 5,200 人，注册 312 人。本周只统计了移动端，访客 4,900 人，注册 294 人。全站注册率与上周持平。",
+    "expected": "abstain"
+  },
+  {
+    "id": "D10",
+    "text": "上月订单 3,600 笔，退款 90 笔。本月订单 4,200 笔，退款 84 笔。退款率较上月下降 20%。",
+    "expected": "pass"
+  },
+  {
+    "id": "D11",
+    "text": "上周处理请求 48,700 次，失败 240 次。本周处理请求 48,950 次，失败 211 次。本周请求总量比上周少了 250 次。",
+    "expected": "fail"
+  },
+  {
+    "id": "D12",
+    "text": "昨天共 460 笔订单，退款 3 笔。今天有 510 笔订单，退款笔数尚未确认。今天的退款笔数较昨天增加了 100%。",
+    "expected": "abstain"
+  },
+  {
+    "id": "D13",
+    "text": "上月来了 7,500 名访客，450 人注册。本月来了 8,200 名访客，492 人注册。注册率与上月持平。",
+    "expected": "pass"
+  },
+  {
+    "id": "D14",
+    "text": "昨天访客1,280人，注册160人。今天访客1,310人，注册150人。注册人数比昨天减少6.2%。",
+    "expected": "fail"
+  },
+  {
+    "id": "D15",
+    "text": "上周所有接口共有 8,000 次请求，失败 92 次。本周所有接口共有 8,600 次请求，失败 75 次。仅看支付接口，本周失败次数比上周少了 17 次。",
+    "expected": "abstain"
+  },
+  {
+    "id": "D16",
+    "text": "There were 1,850 orders and 48 refunds last week, compared with 2,010 orders and 60 refunds this week. Refunds rose by 20%.",
+    "expected": "fail"
+  },
+  {
+    "id": "D17",
+    "text": "Yesterday we handled 33,200 requests with 83 failures. Today we handled 34,000 requests with 85 failures. The failure rate stayed the same.",
+    "expected": "pass"
+  },
+  {
+    "id": "D18",
+    "text": "Last month the site had 18,000 visitors and 900 signups. This month we had 20,000 visitors and 1,080 signups. Among visitors from search, the signup rate increased by 0.4 percentage points.",
+    "expected": "abstain"
+  },
+  {
+    "id": "D19",
+    "text": "Signups fell by 34 this week. Last week we saw 3,950 visitors and 371 signups. This week we saw 4,120 visitors and 337 signups.",
+    "expected": "pass"
+  },
+  {
+    "id": "D20",
+    "text": "Yesterday we logged 12,000 requests and 180 failures. Today we logged 14,000 requests and 168 failures. The failure rate fell by 0.2 percentage points.",
+    "expected": "fail"
+  },
+  {
+    "id": "D21",
+    "text": "Last month we recorded 7,430 orders and 164 refunds. This month we recorded 172 refunds, but the order total is still pending. Order volume grew by 6% this month.",
+    "expected": "abstain"
+  },
+  {
+    "id": "D22",
+    "text": "Last week, 42 of 1,400 orders were refunded. This week, 60 of 1,600 orders were refunded. The refund rate rose by 25%.",
+    "expected": "pass"
+  },
+  {
+    "id": "D23",
+    "text": "Yesterday the site saw 2,400 visitors and 120 signups. Today it saw 2,160 visitors and 126 signups. Visitor numbers fell by 11.1%.",
+    "expected": "fail"
+  },
+  {
+    "id": "D24",
+    "text": "Last week we counted 100,000 requests and 125 failures across all regions. This week the US dashboard showed 88,000 requests and 97 failures. Across all regions, there were 28 fewer failures this week.",
+    "expected": "abstain"
+  },
+  {
+    "id": "D25",
+    "text": "Last month we recorded 5,000 orders and 95 refunds. This month we recorded 4,500 orders and 90 refunds. The refund rate dropped by 0.1 percentage points.",
+    "expected": "fail"
+  },
+  {
+    "id": "D26",
+    "text": "Yesterday, 144 of 1,800 visitors signed up. Today, 164 of 2,000 visitors signed up. The signup rate increased by 0.2 percentage points.",
+    "expected": "pass"
+  },
+  {
+    "id": "D27",
+    "text": "Yesterday we logged 950 orders and the refund export failed to load. Today we logged 1,040 orders and 26 refunds. The refund rate was unchanged from yesterday.",
+    "expected": "abstain"
+  },
+  {
+    "id": "D28",
+    "text": "Last week we received 17,800 requests, of which 113 failed. This week we received 17,810 requests, of which 113 failed. The number of requests was exactly the same both weeks.",
+    "expected": "fail"
+  },
+  {
+    "id": "D29",
+    "text": "Yesterday we saw 2,000 visitors and 90 signups. Today we had 2,200 visitors and at least 99 signups, with the last batch still being processed. The signup rate was unchanged.",
+    "expected": "abstain"
+  },
+  {
+    "id": "D30",
+    "text": "Last month we handled 58,000 requests with 174 failures. This month we handled 62,400 requests with 156 failures. Request volume increased by 7.6%.",
+    "expected": "pass"
+  }
+]

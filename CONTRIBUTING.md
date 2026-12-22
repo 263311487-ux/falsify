@@ -29,7 +29,7 @@ python3 .github/check_consistency.py   # version + copy consistency
 
 The preview uses Node.js 16+ and has no runtime dependencies. Use the version from the command above and the output of `git rev-parse --short HEAD` when reporting an issue. The checks above run without an API key. Live model evaluation with `evals/run_evals.mjs` requires `DEEPSEEK_API_KEY`.
 
-For two-period prose run `npm run eval:review`, `python tests/review-oracle.py` and, with Playwright and Chromium installed, `node tests/review-offline.cjs`. Inspect `node tests/review-page.mjs --print` in a separate file when refreshing the standalone page. Both published collections are now regression sets. Generate and freeze a fresh set before reporting another blind estimate.
+For two-period prose run `npm run eval:review`, `python tests/review-oracle.py` and, with Playwright and Chromium installed, `node tests/review-offline.cjs`. Inspect `node tests/review-page.mjs --print` in a separate file when refreshing the standalone page. All four published collections are now regression sets. Keep the original labels and document corrections in `docs/review/errata.json`. Generate and freeze a fresh set before reporting another blind estimate.
 
 For relative changes, run `python tests/change-oracle.py` and `npm run eval:finance`. To rebuild the selection from pinned sources see [the replay instructions](docs/finance/README.md#reproduce). Check the embedded arithmetic with `node tests/change-page.mjs`. The `--print` option prints a refreshed HTML file for review. With Playwright and Chromium installed, run `node tests/change-offline.cjs` for both languages at two widths.
 

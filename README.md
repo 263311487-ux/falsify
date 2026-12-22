@@ -22,7 +22,9 @@ Try the same example with Node.js 16+ from this checkout. It exits 2 because the
 node bin/falsify-skill.mjs --review --file docs/review/refunds-en.txt
 ```
 
-This preview recognizes selected Chinese and English wording for refunds, failed requests and signups. In a [blind run on synthetic reports](docs/review/README.md#coverage), it checked 9 of 24 answerable claims and deferred all 12 ambiguous ones. Inspect what it extracted.
+Try **Failures** to see how requests can fall 50% and failures 25% while the failure rate rises from 2% to 3%. The reviewer supports selected Chinese and English wording for orders, requests and visitors.
+
+In the [latest blind test](docs/review/README.md#coverage), it correctly judged 17 of 20 answerable claims, up from 12 on the same texts. It missed one error and two correct claims. All 10 ambiguous claims were deferred. The reports were synthetic. Check the highlighted text before using the result.
 
 ## Were half the orders refunded?
 

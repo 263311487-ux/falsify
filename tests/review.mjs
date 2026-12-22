@@ -25,7 +25,7 @@ for (const name of ['refunds', 'refunds-en']) {
 }
 deepEqual(reviewReport(sample('signups')).comparison, { count:'+80%', rate:'+50%', points:'+2' });
 const outcomes = text => reviewReport(text).checks.map(r => [r.kind,r.status,r.expected]);
-deepEqual(outcomes(sample('requests')),[['count','pass','-25%'],['points','pass','1']]);
+deepEqual(outcomes(sample('requests')),[['total','pass','-50%'],['count','pass','-25%'],['points','pass','1']]);
 deepEqual(outcomes(sample('signups')),[['rate','fail','50%'],['count','pass','80%']]);
 const input = '上周处理了1000笔订单，退款10笔。本周处理了800笔订单，退款8笔。';
 const v = s => reviewReport(input+s);
@@ -207,6 +207,30 @@ equal(reviewReport(traffic+"That puts this week's failure rate 60% below last we
 equal(reviewReport(traffic+"That puts this week's failure rate 60% below last month's rate.").status,'incomplete');
 equal(reviewReport(traffic+"This week's failure rate was 60% below last week's signup rate.").status,'incomplete');
 equal(reviewReport(traffic+"This week's failure rate was 60% below last week's rate from last week.").status,'incomplete');
+// Explicit units and periods are required for each comparison.
+for (const claim of ['Failures fell by 2 this week.', 'Requests rose by 100.', 'The number of requests grew by 100 this week.'])
+  equal(reviewReport(traffic+claim).status,'pass',claim);
+equal(reviewReport(traffic+'The number of requests was exactly the same both weeks.').status,'fail');
+equal(reviewReport(traffic+'The number of requests was the same both days.').status,'incomplete');
+equal(reviewReport(traffic+'The failure rate dropped by 6.').status,'incomplete');
+equal(reviewReport(traffic+'Failures dropped by 2.0.').status,'incomplete');
+equal(reviewReport(traffic+'Failures fell 2.').status,'incomplete');
+equal(reviewReport(traffic+'The number of requests increased by 100 last week.').status,'incomplete');
+equal(reviewReport(traffic+'Total requests were unchanged in both months.').status,'incomplete');
+equal(reviewReport(traffic+'The number of requests was exactly the same both weeks from last month.').status,'incomplete');
+equal(reviewReport('上月来了100名访客，注册10人。本月来了120名访客，注册12人。注册率持平。').status,'pass');
+equal(reviewReport('上月来了100名新访客，注册10人。本月来了120名访客，注册12人。注册率持平。').status,'incomplete');
+const api = 'Last week our API processed 1000 requests, 10 failed. ';
+equal(reviewReport(api+'This week the site processed 800 requests, 16 failed. The failure rate rose by 100%.').status,'incomplete');
+equal(reviewReport(api+'This week our API processed 800 requests, 16 failed. The API request failure rate rose by 100%.').status,'pass');
+const repeated = reviewReport(api+'This week it processed 800 requests, 16 failed. The API request failure rate rose by 100%.');
+equal(repeated.status,'pass');
+equal(repeated.sources[1].inherited,true);
+equal(reviewReport('上周 API 请求 1000 次，失败 10 次。本周 API 请求 800 次，失败 8 次。失败率持平。').status,'pass');
+equal(reviewReport('Last week, 10 of 1,000 orders were refunded. Compared with 8 of 800 orders this week, there were 20% fewer refunds.').status,'incomplete');
+equal(reviewReport('Last week, 10 of 1,000 orders were refunded, compared with 8 of 800 orders this week. There were 20% fewer refunds.').status,'pass');
+equal(reviewReport('上周收到1000笔订单，退款50笔。本周完成800笔订单，退款40笔。退款率持平。').reason,'basis');
+assert.match(renderReview(reviewReport(en+'The failure rate rose by 1 percentage point.'),false),/Calculated 1 percentage point\n/);
 const unicode = '\uFEFF上周处理了1000笔订单，退款10笔。\r\n本周处理了800笔订单，退款8笔。\r\n退款率下降20%。';
 const located = reviewReport(unicode);
 equal(located.status,'fail');
@@ -222,7 +246,7 @@ function run(args,exit,stdin='') {
   return proc;
 }
 deepEqual(JSON.parse(run(['--json'],2,sample('refunds')).stdout),reviewReport(sample('refunds')));
-equal(JSON.parse(run(['--file',path('docs/review/requests.txt'),'--json'],0).stdout).summary.passed,2);
+equal(JSON.parse(run(['--file',path('docs/review/requests.txt'),'--json'],0).stdout).summary.passed,3);
 assert.match(run([input+'退款率下降20%'],1).stdout,/10\/1000.*1%/);
 assert.match(run(['--help'],0).stdout,/--review/);
 equal(JSON.parse(run(['--json','--file',path('docs/review/absent')],2).stdout).reason,'document-unreadable');

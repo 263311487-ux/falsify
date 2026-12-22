@@ -153,10 +153,11 @@ export function reviewExplanation(row, zh, metric) {
     ['Decreased','Unchanged','Increased'][row.direction+1];
   if (row.kind === 'absolute') return (zh ? '事件数差额 ' : 'Change in event count ') + row.expected;
   if (row.kind === 'total-absolute') return (zh ? '总量差额 ' : 'Change in total ') + row.expected;
-  const unit = row.kind === 'points' ? (zh ? ' 个百分点' : ' percentage points') : '';
-  const detail = row.beforeRounding ? row.beforeRounding + unit +
+  const unit = value => row.kind !== 'points' ? '' : zh ? ' 个百分点' :
+    /^-?1(?:\.0+)?$/.test(value) ? ' percentage point' : ' percentage points';
+  const detail = row.beforeRounding ? row.beforeRounding + unit(row.beforeRounding) +
     (zh ? '，按原文精度舍入为 ' : ', which rounds to ') : '';
-  const base = (zh ? '复算为 ' : 'Calculated ') + detail + row.expected + unit;
+  const base = (zh ? '复算为 ' : 'Calculated ') + detail + row.expected + unit(row.expected);
   const hint = row.matchesCount && row.matchesTotal ?
     (zh ? '原文数字与事件数和总量的变化都吻合。' : 'The claim matches both the event count change and the total change.') :
     row.matchesCount ? (zh ? '原文数字与事件数变化吻合。' : 'The claim matches the change in event count.') :
@@ -179,7 +180,8 @@ export function describeReview(data, zh) {
     failures:['failures','失败次数','failure rate','失败率','Requests','请求量'],
     signups:['signups','注册人数','registration rate','注册率','Visitors','访客人数'],
   };
-  const [events,count,rate,share,population,total] = labels[old.metric];
+  const [events,count,rate,share,population,total] = old.api ?
+    ['API failures','API 请求失败次数','API failure rate','API 请求失败率','API requests','API 请求量'] : labels[old.metric];
   function note(change) {
     if (!change || !/^[+-]/.test(change)) return '';
     return zh ? '（' + (change.startsWith('-') ? '减少' : '增加') + change.slice(1) + '）' :

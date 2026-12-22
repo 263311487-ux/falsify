@@ -11,7 +11,7 @@ const enPeriods = [...periods.keys()].filter(s => /^[a-z]/.test(s)).join('|');
 const trailingPeriod = new RegExp(' (' + enPeriods + ')$');
 const embeddedPeriod = new RegExp(' (' + enPeriods + ')(?=,| and | with )');
 const periodPattern = [...periods.keys()].join('|');
-const startPeriod = new RegExp('^(' + periodPattern + ')(?=$|[^a-z])', 'i');
+const startPeriod = new RegExp('^(' + periodPattern + ')(?=$|[^a-z]|api请求)', 'i');
 const integerToken = '(\\d{1,30}|\\d{1,3}(?:,\\d{3}){1,9})';
 const amountToken = '(\\d{1,62}(?:\\.\\d{1,6})?)';
 const zhMetrics = [
@@ -29,7 +29,7 @@ const zhMetrics = [
   },
   {
     metric:'signups', population:'(?:位|名|个)?访客|人访问', label:'访客(?:总数|人数|数量|数|量)?',
-    event:'(?:完成|成功)?注册|新增注册用户', unit:'人|个|名|位', action:'接待|吸引', extra:'',
+    event:'(?:完成|成功)?注册|新增注册用户', unit:'人|个|名|位', action:'接待|吸引|来', extra:'',
     rate:'(?:访客)?注册(?:转化)?率', count:'(?:新增)?注册(?:人数|用户数|数量|量|数)',
     total:'访客(?:总数|人数|数量|数|量)|访客',
   },
@@ -136,14 +136,14 @@ function populationBasis(body) {
 const apiLabel = /(?:api ?|接口)(?:请求|requests?|失败率)/i;
 const zhLead = /^(订单周报[:：]|服务|网站)(?=上周|本周|这周|上月|本月|昨天|今天)/;
 const leadMetric = { '订单周报：':'refunds', '订单周报:':'refunds', 服务:'failures', 网站:'signups' };
-function readFacts(quote, previous) {
+function readFacts(quote, previous, linked = false) {
   const raw = compact(quote);
   const heading = zhLead.exec(raw)?.[1];
   const comparison = /^compared (?:with|to) /.test(raw);
   const s = raw.replace(zhLead,'').replace(/^(?:compared (?:with|to)|then) /,'');
   const first = startPeriod.exec(s)?.[1];
   // "Compared with last week, we had ..." names the baseline only.
-  if (comparison && (first || !previous)) return;
+  if (comparison && (first || !previous || !linked)) return;
   const later = !first && (trailingPeriod.exec(s) || embeddedPeriod.exec(s));
   const period = first || later?.[1];
   if (!period) return;
@@ -171,11 +171,13 @@ function readFacts(quote, previous) {
     const [total,events] = numbers.map(BigInt);
     if (!total || events > total) return { reason:'invalid-counts' };
     const trend = body.includes('增至') ? 1 : body.includes('降至') ? -1 : 0;
-    const api = metric === 'failures' && (apiLabel.test(body) ||
-      ((inherit === 'action' || inherit === 'verb') && previous.api));
+    const pronoun = body.startsWith('it ');
+    if (pronoun && (!previous || previous.metric !== metric || previous.inherited)) continue;
+    const api = metric === 'failures' && (apiLabel.test(body) || body.startsWith('our api ') ||
+      ((inherit === 'action' || inherit === 'verb' || pronoun) && previous.api));
     return { metric, period, total:String(total), events:String(events),
       ...(api ? { api:true } : {}), ...(trend ? { trend } : {}),
-      ...(basis ? { basis } : {}), ...(inherit ? { inherited:true } : {}) };
+      ...(basis ? { basis } : {}), ...(inherit || pronoun ? { inherited:true } : {}) };
   }
 }
 
@@ -187,6 +189,8 @@ const zhChange = new RegExp('^(?:环比)?(下降|降低|减少|下滑|下跌|增
   amountToken + '(％|%|个百分点|笔|单|人|次|个|位|名|条)$');
 const enChange = new RegExp('^(fell|dropped|declined|decreased|slipped|went down|was down|were down|down|rose|grew|increased|climbed|went up|was up|were up|up)' +
   ' (?:by )?' + amountToken + ' *(%|percent|percentage points?)$');
+const byUnits = new RegExp('^(fell|dropped|declined|decreased|went down|rose|grew|increased|climbed|went up) by ' + integerToken + '$');
+const bothPeriods = /^(?:was|were|remained|stayed) (?:exactly )?(?:the same|unchanged) (?:in )?both (weeks|months|days)$/;
 const higherLower = new RegExp('^(?:was|were|is|are) ' + amountToken + ' *(%|percent|percentage points?) (higher|lower)$');
 const aboveBelow = new RegExp('^(?:(?:was|is) )?' + amountToken +
   " *(%|percent|percentage points?) (above|below) (last week|last month|yesterday)'s(?: rate)?$");
@@ -262,6 +266,14 @@ function readClaim(quote) {
     const relative = relativeOnly || tail.startsWith('相对');
     if (relative) tail = tail.replace(/^相对/,'');
     if (kind === 'count') tail = tail.replace(/ by count$/,'');
+    const both = bothPeriods.exec(tail);
+    if (both && !baseline && !relative) {
+      const base = { weeks:'last week', months:'last month', days:'yesterday' };
+      return { ...info, baseline:base[both[1]], unchanged:true };
+    }
+    const units = !relative && kind !== 'rate' && byUnits.exec(tail);
+    if (units) return { ...info, kind:kind === 'total' ? 'total-absolute' : 'absolute',
+      number:units[2].replace(/,/g,''), sign:direction.test(units[1]) ? -1 : 1 };
     if (!relative && /^(?:(?:环比)?(?:持平|不变|未变|保持不变|没有变化)|remained unchanged|remained the same|stayed the same|was flat|were flat|is unchanged|was unchanged|were unchanged|did not change)$/.test(tail))
       return { ...info, unchanged:true };
     if (kind === 'rate') tail = tail.replace(/ half a percentage point$/,' 0.5 percentage point');
@@ -331,7 +343,7 @@ export function extractReview(text) {
           break;
         }
       }
-      const source = readFacts(quote,previous);
+      const source = readFacts(quote,previous,parts[i-1]?.join);
       if (source) {
         sources.push({ start,end,line,quote,...source });
         previous = sources[sources.length-1];
