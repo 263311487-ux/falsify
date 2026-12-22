@@ -22,7 +22,7 @@ function replay([file, digest]) {
   for (const { id, text, expected } of rows) {
     assert.ok(labels.includes(expected) && text.trim());
     const report = reviewReport(text);
-    const numeric = report.checks.filter(r => ['count','rate','points','absolute'].includes(r.kind));
+    const numeric = report.checks.filter(r => ['count','rate','points','absolute','total','total-absolute'].includes(r.kind));
     const result = numeric.length === 1 && numeric[0].status !== 'skipped' ? numeric[0].status : 'abstain';
     matrix[expected][result]++;
     reports[report.status]++;

@@ -15,20 +15,21 @@ function evaluateClaim(claim, sources, problem) {
   const skip = why => ({ ...row, status:'skipped', reason:why });
   if (reason || problem) return skip(reason || problem);
   const [old, now] = sources;
-  if (claim.metric !== old.metric) return skip('metric');
+  if (claim.metric !== old.metric || (claim.api && !old.api)) return skip('metric');
   if (!matchesPeriod(claim.period,now) || !matchesPeriod(claim.baseline,old)) return skip('periods');
 
   const a = BigInt(old.events), b = BigInt(old.total);
   const c = BigInt(now.events), d = BigInt(now.total);
-  if (kind === 'absolute') {
-    const delta = c-a, claimed = BigInt(claim.sign) * BigInt(claim.number);
+  const total = kind === 'total' || kind === 'total-absolute';
+  if (kind === 'absolute' || kind === 'total-absolute') {
+    const delta = total ? d-b : c-a, claimed = BigInt(claim.sign) * BigInt(claim.number);
     return { ...row, status:delta === claimed && delta !== 0n ? 'pass' : 'fail',
       expected:String(delta), claimed:String(claimed), direction:delta < 0n ? -1 : delta > 0n ? 1 : 0 };
   }
   // Relative rate change = (cb - ad) / ad. A point difference divides
   // the same numerator by bd. Never compare already rounded percentages.
-  const delta = kind === 'count' ? c-a : c*b-a*d;
-  const divisor = kind === 'count' ? a : kind === 'points' ? b*d : a*d;
+  const delta = total ? d-b : kind === 'count' ? c-a : c*b-a*d;
+  const divisor = total ? b : kind === 'count' ? a : kind === 'points' ? b*d : a*d;
   const points = kind === 'points';
   const places = claim.unchanged ? 6 : claim.number.split('.')[1]?.length || 0;
   const format = value => decimal(value,places) + (points ? '' : '%');
@@ -41,14 +42,18 @@ function evaluateClaim(claim, sources, problem) {
   const actual = percentUnits(delta,divisor,places);
   // A rounded zero must not erase a wrong direction.
   const status = actual === claimed && delta * BigInt(claim.sign) > 0n ? 'pass' : 'fail';
-  const matchesCount = status === 'fail' && kind === 'rate' &&
-    (c-a) * BigInt(claim.sign) > 0n && percentUnits(c-a,a,places) === claimed;
+  // Only point out a possible mix-up between like units. A rounded
+  // coincidence still needs a human to check what the writer intended.
+  const matches = (diff,base) => status === 'fail' && !points && base > 0n &&
+    diff * BigInt(claim.sign) > 0n && percentUnits(diff,base,places) === claimed;
+  const matchesCount = kind !== 'count' && matches(c-a,a);
+  const matchesTotal = !total && matches(d-b,b);
   return { ...row, status, expected:format(actual), claimed:format(claimed),
     direction:delta < 0n ? -1 : delta > 0n ? 1 : 0,
-    ...(matchesCount ? { matchesCount:true } : {}) };
+    ...(matchesCount ? { matchesCount:true } : {}), ...(matchesTotal ? { matchesTotal:true } : {}) };
 }
 
-function comparison([old,now]) {
+function comparison([old,now], checks) {
   const a = BigInt(old.events), b = BigInt(old.total);
   const c = BigInt(now.events), d = BigInt(now.total);
   function difference(delta,base,unit) {
@@ -59,10 +64,19 @@ function comparison([old,now]) {
     return (approx ? '≈' : '') + (rounded > 0n ? '+' : '') + short + unit;
   }
   return {
+    ...(checks.some(s => s.kind === 'total' || s.kind === 'total-absolute') ? { total:difference(d-b,b,'%') } : {}),
     count:difference(c-a,a,'%'),
     rate:difference(c*b-a*d,a*d,'%'),
     points:difference(c*b-a*d,b*d,''),
   };
+}
+
+function inconsistentTrend(sources) {
+  const now = sources.find(s => currentPeriod(s.period));
+  const old = sources.find(s => !currentPeriod(s.period));
+  // An earlier "rose to" refers to an unobserved third period.
+  if (old.trend) return true;
+  return now.trend && (BigInt(now.total)-BigInt(old.total))*BigInt(now.trend) <= 0n;
 }
 
 export function reviewReport(input) {
@@ -76,7 +90,7 @@ export function reviewReport(input) {
     }
     const status = reason || summary.skipped ? 'incomplete' : summary.failed ? 'fail' : 'pass';
     return { mode:'review', status, sources, checks, summary,
-      ...(!reason || reason === 'no-claim' ? { comparison:comparison(sources) } : {}),
+      ...(!reason || reason === 'no-claim' ? { comparison:comparison(sources,checks) } : {}),
       ...(reason ? { reason } : {}) };
   };
   if (data.reason) return finish([],[],data.reason);
@@ -89,7 +103,9 @@ export function reviewReport(input) {
   // the meaning of otherwise valid claims. Do not select a convenient pair.
   const problem = invalid?.reason || (sources.length < 2 ? 'missing' :
     !samePeriods(sources) ? 'periods' : sources[0].metric !== sources[1].metric ? 'metric' :
-    sources[0].basis && sources[1].basis && sources[0].basis !== sources[1].basis ? 'metric' :
+    sources[0].api !== sources[1].api ? 'metric' :
+    sources[0].basis && sources[1].basis && sources[0].basis !== sources[1].basis ? 'basis' :
+    inconsistentTrend(sources) ? 'trend' :
     candidates.some(c => c.kind === 'unknown') ? 'context' : undefined);
   if (!invalid) {
     for (const s of sources) s.rate = asRate(s);
@@ -109,7 +125,9 @@ const notices = {
   'periods':['Use two distinct periods of the same length and compare the later one to the earlier one.','请只保留同一时间单位的两期数据，按前期到本期比较。'],
   'invalid-counts':['A total must be positive and at least as large as its event count.','总数应大于零，且不能小于事件数。'],
   'metric':['Use the same metric in both periods and the claim.','两期数据和结论需要使用相同指标。'],
-  'no-claim':['Add a claim about the change in count, rate or percentage points.','请补一条有关数量、比率或百分点变化的结论。'],
+  'trend':['Check whether the direction of the total follows from the two counts.','请核对总量的“增至”或“降至”是否与两期计数一致。'],
+  'basis':['The totals use different definitions. Check which items were included in each period.','两期总量的口径不同。请核对每期统计的是收到、处理还是完成的数量。'],
+  'no-claim':['Add a claim about the total, event count, rate or percentage points.','请补一条有关总量、事件数、比率或百分点变化的结论。'],
   'unsupported':['This wording is outside the supported forms. Check it separately.','暂时无法识别这段写法，请单独核对。'],
   'context':['Unrecognized text could change the comparison. Isolate one metric and its claims.','其他文字可能影响比较口径，请单独摘出同一指标的两期数据和结论。'],
   'zero-base':['The initial value is zero. Compare rates in percentage points instead.','基期值为零，无法计算相对变化。可改用百分点比较两期比率。'],
@@ -131,16 +149,20 @@ export function reviewExplanation(row, zh, metric) {
   if (row.reason) return reviewNote(row.reason,zh,metric);
   if (row.unchanged) return zh ? ['实际下降','确实持平','实际上升'][row.direction+1] :
     ['Decreased','Unchanged','Increased'][row.direction+1];
-  if (row.kind === 'absolute') return (zh ? '数量变化 ' : 'Change in count ') + row.expected;
+  if (row.kind === 'absolute') return (zh ? '事件数差额 ' : 'Change in event count ') + row.expected;
+  if (row.kind === 'total-absolute') return (zh ? '总量差额 ' : 'Change in total ') + row.expected;
   const unit = row.kind === 'points' ? (zh ? ' 个百分点' : ' percentage points') : '';
   const base = (zh ? '复算为 ' : 'Calculated ') + row.expected + unit;
+  const hint = row.matchesCount && row.matchesTotal ?
+    (zh ? '原文数字与事件数和总量的变化都吻合。' : 'The claim matches both the event count change and the total change.') :
+    row.matchesCount ? (zh ? '原文数字与事件数变化吻合。' : 'The claim matches the change in event count.') :
+    row.matchesTotal ? (zh ? '原文数字与总量变化吻合。' : 'The claim matches the change in total.') : '';
   if (row.direction === 0) return base + (zh ? '，两期持平。' : '. The values are equal.') +
-    (row.matchesCount ? (zh ? '原文数字与数量变化吻合。' : ' The claim matches the change in count.') : '');
+    (hint ? (zh ? '' : ' ') + hint : '');
   if (/^0(?:\.0+)?%?$/.test(row.expected))
     return base + (zh ? (row.direction < 0 ? '，舍入前略有下降。' : '，舍入前略有上升。') :
       (row.direction < 0 ? '. A small decrease before rounding.' : '. A small increase before rounding.'));
-  if (!row.matchesCount) return base;
-  return base + (zh ? '。原文数字与数量变化吻合。' : '. The claim matches the change in count.');
+  return hint ? base + (zh ? '。' : '. ') + hint : base;
 }
 
 // A suggested description of the observed counts, never an edit to the report.
@@ -149,25 +171,36 @@ export function describeReview(data, zh) {
   if (!data.comparison || !data.checks.some(row => row.status !== 'skipped')) return '';
   const [old,now] = data.sources;
   const labels = {
-    refunds:['refunds','退款笔数','refund rate','退款率'],
-    failures:['failures','失败次数','failure rate','失败率'],
-    signups:['signups','注册人数','registration rate','注册率'],
+    refunds:['refunds','退款笔数','refund rate','退款率','Orders','订单量'],
+    failures:['failures','失败次数','failure rate','失败率','Requests','请求量'],
+    signups:['signups','注册人数','registration rate','注册率','Visitors','访客人数'],
   };
-  const [events, count, rate, share] = labels[old.metric];
+  const [events,count,rate,share,population,total] = labels[old.metric];
+  function note(change) {
+    if (!change || !/^[+-]/.test(change)) return '';
+    return zh ? '（' + (change.startsWith('-') ? '减少' : '增加') + change.slice(1) + '）' :
+      ' (' + (change.startsWith('-') ? 'down ' : 'up ') + change.slice(1) + ')';
+  }
+  let lead = '';
+  if (data.comparison.total) {
+    lead = (zh ? total + '从' + old.period + '的 ' + old.total + ' 变为' + now.period + '的 ' + now.total :
+      population + ' went from ' + old.total + ' ' + old.period + ' to ' + now.total + ' ' + now.period) +
+      note(data.comparison.total) + (zh ? '。' : '.');
+    if (!data.checks.some(s => s.status !== 'skipped' && !s.kind.startsWith('total'))) return lead;
+    if (!zh) lead += ' ';
+  }
   const equal = BigInt(old.events)*BigInt(now.total) === BigInt(now.events)*BigInt(old.total);
-  const change = data.comparison.count;
-  const note = !change || !/^[+-]/.test(change) ? '' : zh ?
-    '（' + (change.startsWith('-') ? '减少' : '增加') + change.slice(1) + '）' :
-    ' (' + (change.startsWith('-') ? 'down ' : 'up ') + change.slice(1) + ')';
+  const show = s => !equal && old.rate === now.rate ? s.events + '/' + s.total : s.rate;
+  const change = note(data.comparison.count);
   if (zh) {
-    const detail = equal ? '两期' + share + '均为 ' + old.rate : share + '从 ' + old.rate + ' 变为 ' + now.rate;
-    return count + '从' + old.period + '的 ' + old.events + ' 变为' + now.period + '的 ' + now.events + note + '。' + detail + '。';
+    const detail = equal ? '两期' + share + '均为 ' + old.rate : share + '从 ' + show(old) + ' 变为 ' + show(now);
+    return lead + count + '从' + old.period + '的 ' + old.events + ' 变为' + now.period + '的 ' + now.events + change + '。' + detail + '。';
   }
   const detail = equal ? 'The ' + rate + ' was ' + old.rate + ' in both periods.' :
-    'The ' + rate + ' changed from ' + old.rate + ' to ' + now.rate + '.';
+    'The ' + rate + ' changed from ' + show(old) + ' to ' + show(now) + '.';
   const name = s => s.events === '1' ? events.slice(0,-1) : events;
-  return 'We recorded ' + old.events + ' ' + name(old) + ' ' + old.period + ' and ' +
-    now.events + ' ' + name(now) + ' ' + now.period + note + '. ' + detail;
+  return lead + 'We recorded ' + old.events + ' ' + name(old) + ' ' + old.period + ' and ' +
+    now.events + ' ' + name(now) + ' ' + now.period + change + '. ' + detail;
 }
 
 export function renderReview(report, zh) {
@@ -176,13 +209,17 @@ export function renderReview(report, zh) {
   const line = item => (zh ? '第 ' + item.line + ' 行' : 'Line ' + item.line);
   const lines = ['falsify · ' + (zh ? '报告核对' : 'Report review') + ' · ' + state(report.status)];
   if (report.reason) lines.push(reviewNote(report.reason,zh));
-  for (const s of sources) if (s.rate)
-    lines.push([line(s),s.period,s.events + '/' + s.total,s.rate].join(' · '));
+  for (const s of sources) if (s.rate) {
+    const parts = [line(s),s.period,s.events + '/' + s.total,s.rate];
+    if (s.inherited) parts.push(zh ? '指标承接前文，请核对原文。' : 'Metric carried over. Check the source wording.');
+    lines.push(parts.join(' · '));
+  }
   if (report.comparison) {
-    const { count, rate, points } = report.comparison;
+    const { total, count, rate, points } = report.comparison;
+    if (total) lines.push((zh ? '总量变化 ' : 'Total change ') + total);
     const na = zh ? '基期为零' : 'zero base';
-    lines.push(zh ? '数量变化 ' + (count || na) + ' · 比率相对变化 ' + (rate || na) + ' · 相差 ' + points + ' 个百分点' :
-      'Count change ' + (count || na) + ' · Relative rate change ' + (rate || na) + ' · Difference ' + points + ' pp');
+    lines.push(zh ? '事件数变化 ' + (count || na) + ' · 比率相对变化 ' + (rate || na) + ' · 相差 ' + points + ' 个百分点' :
+      'Event count change ' + (count || na) + ' · Relative rate change ' + (rate || na) + ' · Difference ' + points + ' pp');
   }
   for (const row of checks) {
     const tag = row.kind === 'inference' ? (zh ? '证据不足' : 'Insufficient evidence') : state(row.status);

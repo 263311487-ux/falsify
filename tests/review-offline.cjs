@@ -15,6 +15,7 @@ async function test(browser, width) {
   });
   const report = page.locator('#report');
   const results = page.locator('#results');
+  const evidence = page.locator('#evidence');
   const copy = page.locator('#copy');
   const rateClaim = /退款率\s*下降了?\s*20\s*%/;
   const previous = /10\s*\/\s*1,?000|8\s*\/\s*800|(?:1|20)\s*%|退款率\s*下降/;
@@ -47,6 +48,8 @@ async function test(browser, width) {
     assert.doesNotMatch(empty, previous);
     assert.doesNotMatch(empty, /证据不足/);
     assert.equal(await page.locator('[data-jump]:visible').count(), 0);
+    assert.equal(await evidence.isVisible(), false);
+    assert.equal(await evidence.textContent(), '');
   }
 
   try {
@@ -100,6 +103,56 @@ async function test(browser, width) {
     await verify('pass');
     await page.click('#lang');
     await report.fill('');
+    await checkEmpty();
+
+    // The denominator falls while the event count and rate both rise.
+    const first = '上周处理了1200笔订单，退款12笔';
+    const periods = first + '。本周处理了900笔订单，退款18笔。';
+    await report.fill(periods + '订单量下降了25%。订单量减少了300笔。');
+    const totals = await verify('pass');
+    assert.match(totals, /总量变化 · 吻合/);
+    assert.match(totals, /总量差额 · 吻合/);
+    const figures = await evidence.innerText();
+    assert.match(figures, /总量变化\s*-25%/);
+    assert.match(figures, /事件数变化\s*\+50%/);
+    assert.match(figures, /比率相对变化\s*\+100%/);
+    await page.click('#lang');
+    const translated = await verify('pass');
+    assert.match(translated, /Total change · Matches/);
+    assert.match(translated, /Total difference · Matches/);
+    assert.match(await evidence.innerText(), /Total change\s*-25%/);
+    await report.fill(periods + '订单量增加了300笔。');
+    assert.match(await verify('fail'), /Total difference · Mismatch/);
+    await report.fill(periods + '退款数量增加了50%。');
+    await verify('pass');
+    assert.doesNotMatch(await evidence.innerText(), /Total change|-25%/);
+
+    // A single source is still useful. Drop the previous comparison and
+    // preserve the exact text span even when a report starts with whitespace.
+    await report.fill('\n  ' + first + '。');
+    await verify('incomplete');
+    assert.match(await evidence.innerText(), /Recognized counts/);
+    assert.match(await evidence.innerText(), /12\/1200\s*1%/);
+    assert.doesNotMatch(await evidence.innerText(), /18\/900|100%|50%/);
+    assert.equal(await evidence.locator('.metrics').count(), 0);
+    await evidence.locator('[data-jump]').click();
+    assert.equal(await report.evaluate(el => el.value.slice(el.selectionStart, el.selectionEnd)), first);
+    await copy.click();
+    assert.match(await page.evaluate(() => window.copied), /12\/1200/);
+    await page.click('#lang');
+    assert.match(await evidence.innerText(), /已识别的计数/);
+    await report.fill('上周共处理2000次请求，失败100次。本周处理3500次，失败70次。请求失败率下降了3个百分点。');
+    await verify('pass');
+    assert.match(await evidence.innerText(), /承接前文/);
+    await evidence.locator('[data-jump]').nth(1).click();
+    assert.equal(await report.evaluate(el => el.value.slice(el.selectionStart, el.selectionEnd)), '本周处理3500次，失败70次');
+    await page.click('#lang');
+    await verify('pass');
+    assert.match(await evidence.innerText(), /carried over/);
+    await report.fill('Last week 12 of 1,200 orders were refunded.');
+    await verify('incomplete');
+    assert.doesNotMatch(await evidence.innerText(), /carried over|70\/3500/);
+    await page.click('#clear');
     await checkEmpty();
     assert.deepEqual(problems, []);
   } finally { await page.close(); }

@@ -94,6 +94,80 @@ equal(reviewReport(en+'We had 3 fewer failures this week.').status,'fail');
 equal(reviewReport(en+'We had 2 fewer failures this week than last week.').status,'pass');
 equal(reviewReport(en+'We had 2 fewer failures last week.').status,'incomplete');
 equal(reviewReport(en+'The failure rate went up by 100% month over month.').status,'incomplete');
+// Totals and event counts can move in opposite directions.
+const traffic = 'Last week 10 of 100 requests failed. This week 8 of 200 requests failed. ';
+deepEqual(outcomes(traffic+'Total requests were up 100% from last week. Failed requests fell 20%. The failure rate was 60% lower this week. The failure rate fell by 6 percentage points. We had 2 fewer failures. We had 100 more requests.'), [
+  ['total','pass','100%'],['count','pass','-20%'],['rate','pass','-60%'],
+  ['points','pass','-6'],['absolute','pass','-2'],['total-absolute','pass','100'],
+]);
+equal(reviewReport(traffic+'The number of requests fell 20%.').status,'fail');
+equal(reviewReport(traffic+'The number of requests rose 100%.').comparison.total,'+100%');
+equal(reviewReport(traffic+'Requests were unchanged.').status,'fail');
+equal(reviewReport(traffic+'Failures rose by 100%.').checks[0].matchesTotal,true);
+equal(reviewReport(traffic+'The failure rate fell by 20%.').checks[0].matchesCount,true);
+equal(reviewReport(traffic+'Orders rose by 100%.').status,'incomplete');
+const totals = '上周100笔订单，退款0笔。本周150笔订单，退款3笔。';
+deepEqual(outcomes(totals+'订单总量增长50%。订单数增加50笔。退款率增长10%。'),
+  [['total','pass','50%'],['total-absolute','pass','50'],['rate','skipped',undefined]]);
+equal(reviewReport(totals+'订单量上升50个百分点。').status,'incomplete');
+equal(reviewReport(totals+'订单量多50人。').status,'incomplete');
+equal(reviewReport(totals+'订单总数减少50笔。').status,'fail');
+assert.match(renderReview(reviewReport(totals+'订单量增长50%。'),true),/订单.*100.*150/);
+equal(reviewReport('上月访客100人，注册0人。本月访客150人，注册0人。访客人数增加50人。').status,'pass');
+for (const text of [
+  traffic+'Compared with last month, we had 2 fewer failures this week than last week.',
+  traffic+'Compared with last week, we had 100 more requests this week than last week.',
+  traffic+'We had 100 more requests last month than last week.',
+  traffic+'Total requests increased by 100% last month.',
+  traffic+'Requests rose by 100 percentage points.',
+  traffic+'The number of requests that failed rose by 100%.',
+  traffic+'The number of requests did not rise by 100%.',
+  traffic+'Requests increased to 100%.',
+  traffic+'Requests rose by 100% on mobile.',
+  traffic+'Total API requests increased by 100%.',
+  traffic+'We think these counts are unreliable. The failure rate fell 60%.',
+  '上周100次请求，失败10次。本周200次API请求，失败8次。请求量增加100%。',
+  '上周订单量100笔，退款10笔。本周订单量降至200笔，退款8笔。订单量上升100%。',
+  '上周订单量增至100笔，退款10笔。本周订单量200笔，退款8笔。订单量上升100%。',
+  'Compared with last week, we had 200 orders and 8 refunds. This week we had 100 orders and 10 refunds. Orders fell by 50%.',
+  traffic+'We think these are simulated figures, the failure rate fell by 60%.',
+  'Last week we received 100 orders and had 10 refunds. This week we processed 80 orders and had 8 refunds. Refunds dropped by 20%.',
+  '上周收到订单1000笔，退款10笔。本周完成订单800笔，退款8笔。退款率持平。',
+  '上周收到1000笔订单，退款10笔。本周完成了共计800笔订单，退款8笔。退款率持平。',
+  '上周100次请求，失败10次。本周200次请求，失败8次。因此本周与上周的口径不同，失败率下降60%。',
+  '上周100笔订单，10笔订单发生退款。本周200笔订单，8笔订单发生退款。退款次数下降20%。',
+  '上周共处理2000次请求，失败100次。本周发起3500次，失败70次。请求失败率下降了3个百分点。',
+  '上周共处理2000次请求，失败100次。本月处理3500次，失败70次。请求失败率下降了3个百分点。',
+  '上周2000次请求，失败100次。本周处理3500次，失败70次。请求失败率下降了3个百分点。',
+  '上周共处理2000次请求，失败100次。本周处理3500笔，失败70次。请求失败率下降了3个百分点。',
+  'Last week 10 of 100 visitors registered. This week 8 of 200 failed. The failure rate fell 60%.',
+]) {
+  const data = reviewReport(text);
+  equal(data.status,'incomplete',text);
+  equal(data.summary.passed+data.summary.failed,0,text);
+}
+equal(reviewReport('Last week 100 API requests and 10 failures. This week 200 API requests and 8 failures. Total API requests increased by 100%.').status,'pass');
+equal(reviewReport('Last week we processed 100 orders and had 10 refunds. This week we received 8 refunds in 200 orders. Refunds dropped by 20%.').sources[1].basis,undefined);
+equal(v('这说明退款率不变。').status,'pass');
+const shorthand = '上周共处理2000次请求，失败100次。本周处理3500次，失败70次。请求失败率下降了3个百分点。';
+const brief = reviewReport(shorthand);
+equal(brief.status,'pass');
+equal(brief.sources[1].inherited,true);
+assert.match(renderReview(brief,true),/承接|沿用/);
+for (const text of [
+  'We recorded 25 failures across 500 requests last week and 30 failures across 600 requests this week. Requests grew 20%.',
+  'We refunded 10 orders out of 500 last week and 9 out of 600 this week. Refunds dropped 10%.',
+  'Last week, 20 out of 500 requests failed. This week, 15 out of 600 failed. Failures fell 25%.',
+  '服务上周收到5000次请求，失败50次；本周收到6000次请求，失败90次。请求量较上周增加了20%。',
+  '上周有80次请求失败，共发出1000次请求；本周有60次请求失败，共发出1200次请求。失败率下降了3个百分点。',
+  '上周到访的2400人中有120人注册，本周到访的2000人中有90人注册。注册人数环比减少25%。',
+]) {
+  const data = reviewReport(text);
+  equal(data.status,'pass',text);
+  for (const row of [...data.sources,...data.checks]) equal(text.slice(row.start,row.end),row.quote);
+}
+const smallRate = '上周1000000000次请求，失败1次。本周1000000000次请求，失败2次。失败率增长100%。';
+assert.doesNotMatch(renderReview(reviewReport(smallRate),true),/≈0% 变为 ≈0%/);
 const unicode = '\uFEFF上周处理了1000笔订单，退款10笔。\r\n本周处理了800笔订单，退款8笔。\r\n退款率下降20%。';
 const located = reviewReport(unicode);
 equal(located.status,'fail');

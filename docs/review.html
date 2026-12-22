@@ -190,60 +190,94 @@ const periods = new Map([
 ]);
 const enPeriods = [...periods.keys()].filter(s => /^[a-z]/.test(s)).join('|');
 const trailingPeriod = new RegExp(' (' + enPeriods + ')$');
-const embeddedPeriod = new RegExp(' (' + enPeriods + ')(?=,)');
+const embeddedPeriod = new RegExp(' (' + enPeriods + ')(?=,| and | with )');
 const periodPattern = [...periods.keys()].join('|');
 const startPeriod = new RegExp('^(' + periodPattern + ')(?=$|[^a-z])', 'i');
 const integerToken = '(\\d{1,30}|\\d{1,3}(?:,\\d{3}){1,9})';
 const amountToken = '(\\d{1,62}(?:\\.\\d{1,6})?)';
 const zhMetrics = [
-  ['refunds','(?:笔|个|单)?订单','订单(?:量|数|总数|总量|数量)?','退款(?:订单)?','笔|单|个','退款率|订单退款率','退款(?:订单)?(?:数量|总数|单量|量|数|笔数|单数|次数)'],
-  ['failures','(?:次|个|条)?(?:接口|API)?请求','(?:接口|API)?请求(?:量|数|总数|总量|数量)?','失败(?:的?请求)?','次|个|条','(?:请求|接口)?失败率','(?:请求)?失败(?:请求)?(?:数量|总数|次数|数|量)'],
-  ['signups','(?:(?:位|名|个)?访客|人访问)','访客(?:人数|数|量)?','(?:完成|成功)?注册','人|个|名|位','(?:访客)?注册(?:转化)?率','注册(?:人数|用户数|数量|量|数)'],
+  {
+    metric:'refunds', population:'(?:笔|个|单)?订单|单', label:'订单(?:总数|总量|数量|量|数)?',
+    event:'退款(?:订单)?', unit:'笔|单|个', action:'处理|收到|接到|完成|产生', extra:'(?:订单)?(?:发生)?',
+    rate:'(?:订单)?退款率', count:'退款(?:订单)?(?:数量|总数|单量|笔数|单数|量|数)',
+    total:'订单(?:总数|总量|数量|量|数)',
+  },
+  {
+    metric:'failures', population:'(?:次|个|条)?(?:接口|API)?请求', label:'(?:接口|API)?请求(?:总数|总量|数量|量|数)?',
+    event:'失败(?:的?请求)?', unit:'次|个|条', action:'处理|收到|接收|发起|发出', extra:'(?:请求)?',
+    rate:'(?:请求|接口|API请求)?失败率', count:'(?:请求)?失败(?:请求)?(?:数量|总数|次数|数|量)',
+    total:'(?:接口|API)?请求(?:总数|总量|数量|数|量|次数)',
+  },
+  {
+    metric:'signups', population:'(?:位|名|个)?访客|人访问', label:'访客(?:总数|人数|数量|数|量)?',
+    event:'(?:完成|成功)?注册|新增注册用户', unit:'人|个|名|位', action:'接待|吸引', extra:'',
+    rate:'(?:访客)?注册(?:转化)?率', count:'(?:新增)?注册(?:人数|用户数|数量|量|数)',
+    total:'访客(?:总数|人数|数量|数|量)|访客',
+  },
 ];
 const enMetrics = [
-  ['refunds','orders?','refunds?','(?:were |was )?refunded','refund rate','refunds|refund count|number of refunds'],
-  ['failures','(?:api )?requests?','failures?','failed','(?:request )?failure rate','failures|failed requests|failure count|number of (?:failed requests|failures)'],
-  ['signups','visitors?','(?:sign[ -]?ups?|registrations?)','(?:signed up|registered)','(?:sign[ -]?up|registration) rate','(?:sign[ -]?ups|registrations|number of registrations)'],
+  {
+    metric:'refunds', population:'orders?', event:'refunds?', verb:'(?:were |was )?refunded', action:'issued|processed|had',
+    rate:'refund rate', count:'(?:number of )?(?:refunds|refunded orders)|refund count',
+    total:'(?:number of |total )?orders|order (?:count|volume)',
+  },
+  {
+    metric:'failures', population:'(?:api )?requests?', event:'failures?', verb:'failed', action:'recorded|had|logged',
+    rate:'(?:(?:api )?request )?failure rate', count:'(?:number of )?(?:failed requests|failures)|failure count',
+    total:'(?:number of |total )?(?:api )?requests|request (?:count|volume)',
+  },
+  {
+    metric:'signups', population:'visitors?', event:'sign[ -]?ups?|registrations?', verb:'signed up|registered', action:'recorded|had',
+    rate:'(?:sign[ -]?up|registration) rate', count:'(?:number of )?(?:sign[ -]?ups|registrations)|registration count',
+    total:'(?:number of |total )?visitors|visitor (?:numbers|count)',
+  },
 ];
 const facts = [], subjects = [];
-function addFact(metric, pattern, reverse = false) {
-  facts.push({ metric, pattern: new RegExp('^' + pattern + '$','i'), reverse });
+function addFact(metric, pattern, reverse = false, inherit) {
+  facts.push({ metric, pattern:new RegExp('^' + pattern + '$','i'), reverse, inherit });
 }
-function addSubjects(metric, rate, count, prefix = '') {
-  for (const [kind, pattern] of [['rate',rate],['count',count]]) {
-    subjects.push({ metric, kind, pattern: new RegExp('^' + prefix + '(?:' + pattern + ')','i') });
+function addSubjects(config, prefix = '') {
+  for (const kind of ['rate','count','total']) {
+    const pattern = new RegExp('^' + prefix + '(?:' + config[kind] + ')','i');
+    subjects.push({ metric:config.metric, kind, pattern });
   }
 }
 
 const N = integerToken;
-for (const [metric, total, label, event, unit, rate, count] of zhMetrics) {
-  const action = { refunds:'处理|收到|完成|产生', failures:'处理|收到|接收|发起', signups:'接待|吸引' }[metric];
+for (const config of zhMetrics) {
+  const { metric, population, label, event, unit, action, extra } = config;
   const prefix = '(?:我们)?(?:总计|共计|一共|共|总共)?(?:(?:' + action + ')(?:了)?(?:共计|共)?|有)?';
-  const denom = '(?:' + N + total + '|' + label + '(?:共计|共|有|为|是|达|合计)?' + N +
-    (metric === 'signups' ? '(?:人|名|位|个)?' : '(?:' + unit + ')?') + ')';
+  const denom = '(?:' + N + '(?:' + population + ')|' + label + '(?:共计|共|有|为|是|达|合计|增至|降至)?' + N +
+    '(?:' + unit + ')?' + (metric === 'signups' ? '|到访的?' + N + '人' : '') + ')';
   const times = '(?:' + unit + ')';
-  const extra = { refunds:'(?:订单)?(?:发生)?', failures:'(?:请求)?', signups:'' }[metric];
   const suffix = { refunds:'数|量|笔数|单数|订单数', failures:'数|量|次数', signups:'数|量|人数' }[metric];
-  const num = '(?:' + event + '(?:' + suffix + ')?(?:有|为|了|是|共计|共)?' + N + times +
-    '?|' + N + times + extra + event + ')';
-  addFact(metric, prefix + denom + '(?:中|里)?[,，、]?\\s*(?:其中)?(?:有)?' + num);
-  addSubjects(metric,rate,count);
+  const num = '(?:(?:' + event + ')(?:' + suffix + ')?(?:有|为|了|是|共计|共)?' + N + times +
+    '?|' + N + times + extra + '(?:' + event + '))';
+  const join = '(?:中|里)?[,，、]?\\s*(?:其中)?(?:有)?';
+  addFact(metric, prefix + denom + join + num);
+  addFact(metric, '(?:有)?' + num + '[,，]' + prefix + denom, true);
+  if (metric === 'failures')
+    addFact(metric, prefix + N + '次' + join + num, false, 'action');
+  addSubjects(config);
 }
-for (const [metric,total,event,verb,rate,count] of enMetrics) {
-  const action = { refunds:'issued|processed|had', failures:'recorded|had', signups:'recorded|had' }[metric];
-  const lead = '(?:(?:we |the site )?(?:processed|received|saw|had|logged|handled|recorded) |there were )?';
-  const join = '(?:, ?(?:and |with |including |of which |and we )?| (?:and |with |including ))';
-  addFact(metric,lead + N + ' ' + total + join + '(?:(?:' + action + ') )?' + N + ' ' + event);
-  addFact(metric,lead + N + ' ' + total + join + N + ' ' + verb);
-  addFact(metric,lead + N + ' ' + event + ' (?:out )?of ' + N + ' ' + total,true);
-  addFact(metric,'(?:of |out of )' + N + ' ' + total + ', ?' + N + ' ' + verb);
-  addFact(metric,N + ' (?:out )?of (?:our |the )?' + N + ' ' + total + ' ' + verb,true);
-  addFact(metric,lead + N + ' ' + event + ' (?:out of|from|among|in|across) ' + N + ' ' + total,true);
+for (const config of enMetrics) {
+  const { metric, population, event, verb, action } = config;
+  const lead = '(?:(?:we |the site |our api |it )?(?:processed|received|saw|had|logged|handled|recorded|counted|took) |there (?:were|was) )?';
+  const join = '(?:, ?(?:and |with |including |of which |of whom |and we )?| (?:and |with |including ))';
+  const partOf = N + ' (?:out )?of (?:our |the )?' + N;
+  addFact(metric,lead + N + ' ' + population + join + '(?:(?:' + action + ') )?' + N + ' (?:' + event + ')');
+  addFact(metric,lead + N + ' ' + population + join + N + ' (?:' + verb + ')');
+  addFact(metric,lead + N + ' (?:' + event + ') (?:of|out of|from|among|in|across) ' + N + ' ' + population,true);
+  addFact(metric,'(?:of |out of )' + N + ' ' + population + ', ?' + N + ' (?:' + verb + ')');
+  addFact(metric,partOf + ' ' + population + ' (?:' + verb + ')',true);
+  addFact(metric,partOf + ' (?:' + verb + ')',true,'verb');
+  addFact(metric,partOf + ' ' + population,true,'comparison');
   if (metric === 'refunds') {
-    addFact(metric,'we refunded ' + N + ' (?:out )?of ' + N + ' orders?',true);
+    addFact(metric,'we refunded (?:' + partOf + ' orders?|' + N + ' orders? out of ' + N + ')',true);
     addFact(metric,lead + N + ' orders?' + join + 'refunded ' + N);
+    addFact(metric,partOf,true,'refunded');
   }
-  addSubjects(metric,rate,count,'(?:the |our )?');
+  addSubjects(config,'(?:the |our )?');
 }
 
 // Split only at punctuation outside decimal and comma-grouped numbers.
@@ -267,46 +301,80 @@ function compact(value) {
     value.replace(/\s+/g, ' ').replace(/(?<!\d) | (?!\d)/g, '') : value.toLowerCase().replace(/\s+/g,' ');
 }
 
-function readFacts(quote) {
-  const s = compact(quote);
+// Keep the population verb separate from the event verb. In particular,
+// "processed refunds" does not mean "processed orders".
+function populationBasis(body) {
+  const verb = body.match(/^(?:(?:we|the site|our api|it) )?(received|handled|processed|took) /)?.[1] ||
+    body.match(/(?:^|[,，])(?:我们)?(?:总计|共计|一共|共|总共)?(收到|接到|接收|处理|完成|发起|发出|产生)(?!注册)/)?.[1];
+  if (!verb) return;
+  if (/^(?:收到|接到|接收|received|took)$/.test(verb)) return 'received';
+  if (/^(?:处理|processed|handled)$/.test(verb)) return 'processed';
+  if (/^(?:发起|发出)$/.test(verb)) return 'sent';
+  return verb === '完成' ? 'completed' : 'created';
+}
+
+const apiLabel = /(?:api ?|接口)(?:请求|requests?|失败率)/i;
+const zhLead = /^(订单周报[:：]|服务|网站)(?=上周|本周|这周|上月|本月|昨天|今天)/;
+const leadMetric = { '订单周报：':'refunds', '订单周报:':'refunds', 服务:'failures', 网站:'signups' };
+function readFacts(quote, previous) {
+  const raw = compact(quote);
+  const heading = zhLead.exec(raw)?.[1];
+  const comparison = /^compared (?:with|to) /.test(raw);
+  const s = raw.replace(zhLead,'').replace(/^(?:compared (?:with|to)|then) /,'');
   const first = startPeriod.exec(s)?.[1];
+  // "Compared with last week, we had ..." names the baseline only.
+  if (comparison && (first || !previous)) return;
   const later = !first && (trailingPeriod.exec(s) || embeddedPeriod.exec(s));
   const period = first || later?.[1];
   if (!period) return;
   const body = first ? s.slice(first.length).replace(/^\s*[,，:：]?\s*(?:的)?/, '') :
-    (s.slice(0,later.index) + s.slice(later.index+later[0].length)).replace(/^compared (?:with|to) /,'');
+    s.slice(0,later.index) + s.slice(later.index+later[0].length);
   // A single "订单1000笔退款" cannot supply two independent numbers.
   if (/\d\s+\d/.test(body) || body.match(/\d[\d,]*/g)?.length !== 2) return;
-  for (const {metric,pattern,reverse} of facts) {
+  for (const {metric,pattern,reverse,inherit} of facts) {
+    if (heading && leadMetric[heading] !== metric) continue;
     const match = pattern.exec(body);
     if (!match) continue;
+    const basis = reverse && /^[a-z]/.test(body) ? undefined : populationBasis(body);
+    if (inherit) {
+      // Only an immediately adjacent explicit observation of the same
+      // metric may supply a missing noun or a parallel comparison verb.
+      if (!previous || previous.inherited || previous.metric !== metric ||
+          !samePeriods([previous,{period}])) continue;
+      if (inherit === 'action' && (!basis || previous.basis !== basis)) continue;
+      if (inherit === 'comparison' && !comparison) continue;
+      if (inherit === 'refunded' && !/^we refunded /i.test(previous.quote)) continue;
+    }
     const numbers = match.slice(1).filter(Boolean).map(v => v.replace(/,/g,''));
+    if (numbers.length !== 2) continue;
     if (reverse) numbers.reverse();
     const [total,events] = numbers.map(BigInt);
     if (!total || events > total) return { reason:'invalid-counts' };
-    const basis = /收到|接收|received/.test(body) ? 'received' :
-      /完成[了]?\d+.*订单/.test(body) ? 'completed' : undefined;
-    return { metric, period, total:String(total), events:String(events), ...(basis ? { basis } : {}) };
+    const trend = body.includes('增至') ? 1 : body.includes('降至') ? -1 : 0;
+    const api = metric === 'failures' && (apiLabel.test(body) ||
+      ((inherit === 'action' || inherit === 'verb') && previous.api));
+    return { metric, period, total:String(total), events:String(events),
+      ...(api ? { api:true } : {}), ...(trend ? { trend } : {}),
+      ...(basis ? { basis } : {}), ...(inherit ? { inherited:true } : {}) };
   }
 }
 
-// Only a full pair of event and population names can establish the
-// subject. A date at the end of an English clause still belongs to it.
 const moreOrLess = new RegExp('^(?:we had |there were |that is )?' + integerToken +
-  ' (more|fewer) (refunded orders?|refunds?|failed requests?|failures?|registrations?|signups?)' +
+  ' (more|fewer) (refunded orders?|refunds?|failed requests?|failures?|registrations?|sign[ -]?ups?|orders?|requests?|visitors?)' +
   '(?: (' + enPeriods + '))?(?: than (' + enPeriods + '))?$');
 
 const zhChange = new RegExp('^(?:环比)?(下降|降低|减少|下滑|下跌|增长|上升|增加|提高|上涨|提升|跌|降|涨|高|低|多|少)(?:了)?' +
-  amountToken + '(％|%|个百分点|笔|单|人|次|个)$');
-const enChange = new RegExp('^(fell|dropped|declined|decreased|went down|was down|down|rose|grew|increased|went up|was up|up)' +
+  amountToken + '(％|%|个百分点|笔|单|人|次|个|位|名|条)$');
+const enChange = new RegExp('^(fell|dropped|declined|decreased|slipped|went down|was down|were down|down|rose|grew|increased|climbed|went up|was up|were up|up)' +
   ' (?:by )?' + amountToken + ' *(%|percent|percentage points?)$');
-const direction = /^(?:下降|降低|减少|下滑|下跌|跌|降|少|低|fell|dropped|declined|decreased|went down|was down|down)$/;
-const comparisons = /^(?:(?:比|较|与|和)(上周|上月|上个月|昨天|昨日)(?:相比)?|compared (?:with|to) (last week|last month|yesterday))[,，]?\s*/;
-const baselineSuffix = / (?:from|relative to|compared (?:to|with)|vs\.?) (last week|last month|yesterday)$/;
+const higherLower = new RegExp('^(?:was|were|is|are) ' + amountToken + ' *(%|percent|percentage points?) (higher|lower)$');
+const direction = /^(?:下降|降低|减少|下滑|下跌|跌|降|少|低|fell|dropped|declined|decreased|slipped|went down|was down|were down|down|lower)$/;
+const comparisons = /^(?:(?:比|较|与|和|相对(?:于)?)(上周|上月|上个月|昨天|昨日)(?:相比)?|compared (?:with|to) (last week|last month|yesterday))[,，]?\s*/;
+const baselineSuffix = / (?:from|than|relative to|compared (?:to|with)|vs\.?) (last week|last month|yesterday)$/;
 const cadence = { 'week over week':'last week', 'month over month':'last month', 'day over day':'yesterday' };
 const cadenceSuffix = / (week over week|month over month|day over day)$/;
-const countUnits = { refunds:['笔','单','个'], failures:['次','个'], signups:['人'] };
-const connector = /^(?:(?:so|therefore|and|but) |因此|所以|但|而)/;
+const countUnits = { refunds:['笔','单','个'], failures:['次','个','条'], signups:['人','位','名'] };
+const connector = /^(?:(?:so|therefore|and|but|this (?:shows|means)) |这?(?:说明|表明)|因此|所以|但|而)/;
 
 function readClaim(quote) {
   let body = compact(quote).replace(connector,'');
@@ -324,13 +392,20 @@ function readClaim(quote) {
   const difference = moreOrLess.exec(body);
   if (difference) {
     const [,digits,direction,subject,when,baseline] = difference;
-    if (period && when) return;
-    const metric = subject.startsWith('refund') ? 'refunds' : subject.startsWith('fail') ? 'failures' : 'signups';
-    return { kind:'absolute', metric, number:digits.replace(/,/g,''), sign:direction === 'more' ? 1 : -1,
+    if ((period && when) || (baseline && prefix)) return;
+    const metric = /^(refund|order)/.test(subject) ? 'refunds' : /^(fail|request)/.test(subject) ? 'failures' : 'signups';
+    const kind = /^(order|request|visitor)/.test(subject) ? 'total-absolute' : 'absolute';
+    return { kind, metric, number:digits.replace(/,/g,''), sign:direction === 'more' ? 1 : -1,
       period:period || when, baseline:baseline || prefix?.[1] || prefix?.[2] };
   }
   const suffix = baselineSuffix.exec(body) || cadenceSuffix.exec(body);
   if (suffix) body = body.slice(0,suffix.index);
+  const when = trailingPeriod.exec(body);
+  if (when) {
+    if (period) return;
+    period = when[1];
+    body = body.slice(0,when.index);
+  }
   for (const {metric,kind,pattern} of subjects) {
     const label = pattern.exec(body)?.[0];
     if (!label) continue;
@@ -340,15 +415,16 @@ function readClaim(quote) {
     if (compared) tail = tail.slice(compared[0].length);
     const baseline = compared?.[1] || compared?.[2] || prefix?.[1] || prefix?.[2] ||
       cadence[suffix?.[1]] || suffix?.[1];
-    const info = { metric, kind, period, baseline };
-    if (/^(?:(?:环比)?(?:持平|不变|未变|保持不变|没有变化)|remained unchanged|remained the same|stayed the same|was flat|is unchanged|was unchanged|were unchanged|did not change)$/.test(tail))
+    const info = { metric, kind, period, baseline, api:apiLabel.test(label) };
+    if (/^(?:(?:环比)?(?:持平|不变|未变|保持不变|没有变化)|remained unchanged|remained the same|stayed the same|was flat|were flat|is unchanged|was unchanged|were unchanged|did not change)$/.test(tail))
       return { ...info, unchanged:true };
-    const match = zhChange.exec(tail) || enChange.exec(tail);
+    const alt = higherLower.exec(tail);
+    const match = alt ? [alt[0],alt[3],alt[1],alt[2]] : zhChange.exec(tail) || enChange.exec(tail);
     if (!match) continue;
     const [,word,number,unit] = match;
     if (countUnits[metric].includes(unit)) {
-      if (kind !== 'count' || number.includes('.')) return;
-      info.kind = 'absolute';
+      if (kind === 'rate' || number.includes('.')) return;
+      info.kind = kind === 'total' ? 'total-absolute' : 'absolute';
     } else if (/point|百分点/.test(unit)) {
       if (kind !== 'rate') return;
       info.kind = 'points';
@@ -357,11 +433,38 @@ function readClaim(quote) {
   }
 }
 
+// A conjunction can separate two complete observations or the total and
+// events in a single observation. Split only when both halves parse.
+function pairedFacts(span) {
+  for (const token of span.quote.matchAll(/ and /ig)) {
+    const left = span.quote.slice(0,token.index);
+    const right = span.quote.slice(token.index+token[0].length);
+    const a = readFacts(left);
+    if (!a || a.reason) continue;
+    const b = readFacts(right,{ ...a, quote:left });
+    if (!b) continue;
+    return [
+      { ...span, quote:left, end:span.start+left.length,...a },
+      { ...span, quote:right, start:span.end-right.length,...b },
+    ];
+  }
+}
+
+function isInference(quote) {
+  // Only independent interpretations may leave another claim checkable.
+  // A qualification, negation or an unrecognized metric can change its scope.
+  if (/[%％\d]|百分点|口径|样本|数据|统计|范围|仅|只|未|不|并非|退款|失败|注册|订单|请求|访客|counts?|data|only|neither|not\b|never|no\b|refund|fail|sign[ -]?up|registr|order|request|visitor/i.test(quote)) return false;
+  const cause = /^(?:这?(?:说明|表明|证明|意味着|可能是|可能和)|因此|所以|可见|由此|we think\b|this (?:proves|shows|means|suggests)|therefore\b|so\b)/i;
+  const outcome = /改善|提升|提高|好转|变好|变差|造成的|有关|导致的|有效|improved|helped|worked|got better|caused (?:it|the change)/i;
+  return (cause.test(quote) && outcome.test(quote)) || /\bmay explain the change$/i.test(quote);
+}
+
 // Do not hunt for subexpressions inside an unrecognized passage.
 function extractReview(text) {
   const sources = [], candidates = [];
   const parts = clauses(text);
   if (parts.length > 100) return { reason:'too-many-clauses' };
+  let previous;
   for (let i=0; i<parts.length; i++) {
     const { start, line } = parts[i];
     let found;
@@ -370,15 +473,27 @@ function extractReview(text) {
       const end = parts[last].end;
       const quote = text.slice(start,end);
       if (quote.length > 512) break;
-      const source = readFacts(quote);
+      if (/ and /i.test(quote) && quote.match(/\d[\d,]*/g)?.length === 4) {
+        const pair = pairedFacts({ start,end,line,quote });
+        if (pair) {
+          sources.push(...pair);
+          previous = undefined;
+          i = last;
+          found = true;
+          break;
+        }
+      }
+      const source = readFacts(quote,previous);
       if (source) {
         sources.push({ start,end,line,quote,...source });
+        previous = sources[sources.length-1];
         i = last;
         found = true;
         break;
       }
     }
     if (found) continue;
+    previous = undefined;
     const { join, ...span } = parts[i];
     let claim = span.quote.length <= 512 && readClaim(span.quote);
     if (!claim && join && parts[i+1] && parts[i+1].end - span.start <= 512) {
@@ -393,8 +508,7 @@ function extractReview(text) {
       candidates.push({ ...span,...claim });
       continue;
     }
-    const inference = !/[%％\d]|百分点/.test(span.quote) &&
-      /^(?:这?(?:说明|表明|证明|意味着|可能是|可能和)|因此|所以|可见|由此|we think\b|this (?:proves|shows|means|suggests)|therefore\b|so\b)|\bmay explain\b/i.test(span.quote);
+    const inference = isInference(span.quote);
     candidates.push({ ...span, kind:inference ? 'inference' : 'unknown', reason:inference ? 'inference' : 'unsupported' });
   }
   return { sources, candidates };
@@ -425,20 +539,21 @@ function evaluateClaim(claim, sources, problem) {
   const skip = why => ({ ...row, status:'skipped', reason:why });
   if (reason || problem) return skip(reason || problem);
   const [old, now] = sources;
-  if (claim.metric !== old.metric) return skip('metric');
+  if (claim.metric !== old.metric || (claim.api && !old.api)) return skip('metric');
   if (!matchesPeriod(claim.period,now) || !matchesPeriod(claim.baseline,old)) return skip('periods');
 
   const a = BigInt(old.events), b = BigInt(old.total);
   const c = BigInt(now.events), d = BigInt(now.total);
-  if (kind === 'absolute') {
-    const delta = c-a, claimed = BigInt(claim.sign) * BigInt(claim.number);
+  const total = kind === 'total' || kind === 'total-absolute';
+  if (kind === 'absolute' || kind === 'total-absolute') {
+    const delta = total ? d-b : c-a, claimed = BigInt(claim.sign) * BigInt(claim.number);
     return { ...row, status:delta === claimed && delta !== 0n ? 'pass' : 'fail',
       expected:String(delta), claimed:String(claimed), direction:delta < 0n ? -1 : delta > 0n ? 1 : 0 };
   }
   // Relative rate change = (cb - ad) / ad. A point difference divides
   // the same numerator by bd. Never compare already rounded percentages.
-  const delta = kind === 'count' ? c-a : c*b-a*d;
-  const divisor = kind === 'count' ? a : kind === 'points' ? b*d : a*d;
+  const delta = total ? d-b : kind === 'count' ? c-a : c*b-a*d;
+  const divisor = total ? b : kind === 'count' ? a : kind === 'points' ? b*d : a*d;
   const points = kind === 'points';
   const places = claim.unchanged ? 6 : claim.number.split('.')[1]?.length || 0;
   const format = value => decimal(value,places) + (points ? '' : '%');
@@ -451,14 +566,18 @@ function evaluateClaim(claim, sources, problem) {
   const actual = percentUnits(delta,divisor,places);
   // A rounded zero must not erase a wrong direction.
   const status = actual === claimed && delta * BigInt(claim.sign) > 0n ? 'pass' : 'fail';
-  const matchesCount = status === 'fail' && kind === 'rate' &&
-    (c-a) * BigInt(claim.sign) > 0n && percentUnits(c-a,a,places) === claimed;
+  // Only point out a possible mix-up between like units. A rounded
+  // coincidence still needs a human to check what the writer intended.
+  const matches = (diff,base) => status === 'fail' && !points && base > 0n &&
+    diff * BigInt(claim.sign) > 0n && percentUnits(diff,base,places) === claimed;
+  const matchesCount = kind !== 'count' && matches(c-a,a);
+  const matchesTotal = !total && matches(d-b,b);
   return { ...row, status, expected:format(actual), claimed:format(claimed),
     direction:delta < 0n ? -1 : delta > 0n ? 1 : 0,
-    ...(matchesCount ? { matchesCount:true } : {}) };
+    ...(matchesCount ? { matchesCount:true } : {}), ...(matchesTotal ? { matchesTotal:true } : {}) };
 }
 
-function comparison([old,now]) {
+function comparison([old,now], checks) {
   const a = BigInt(old.events), b = BigInt(old.total);
   const c = BigInt(now.events), d = BigInt(now.total);
   function difference(delta,base,unit) {
@@ -469,10 +588,19 @@ function comparison([old,now]) {
     return (approx ? '≈' : '') + (rounded > 0n ? '+' : '') + short + unit;
   }
   return {
+    ...(checks.some(s => s.kind === 'total' || s.kind === 'total-absolute') ? { total:difference(d-b,b,'%') } : {}),
     count:difference(c-a,a,'%'),
     rate:difference(c*b-a*d,a*d,'%'),
     points:difference(c*b-a*d,b*d,''),
   };
+}
+
+function inconsistentTrend(sources) {
+  const now = sources.find(s => currentPeriod(s.period));
+  const old = sources.find(s => !currentPeriod(s.period));
+  // An earlier "rose to" refers to an unobserved third period.
+  if (old.trend) return true;
+  return now.trend && (BigInt(now.total)-BigInt(old.total))*BigInt(now.trend) <= 0n;
 }
 
 function reviewReport(input) {
@@ -486,7 +614,7 @@ function reviewReport(input) {
     }
     const status = reason || summary.skipped ? 'incomplete' : summary.failed ? 'fail' : 'pass';
     return { mode:'review', status, sources, checks, summary,
-      ...(!reason || reason === 'no-claim' ? { comparison:comparison(sources) } : {}),
+      ...(!reason || reason === 'no-claim' ? { comparison:comparison(sources,checks) } : {}),
       ...(reason ? { reason } : {}) };
   };
   if (data.reason) return finish([],[],data.reason);
@@ -499,7 +627,9 @@ function reviewReport(input) {
   // the meaning of otherwise valid claims. Do not select a convenient pair.
   const problem = invalid?.reason || (sources.length < 2 ? 'missing' :
     !samePeriods(sources) ? 'periods' : sources[0].metric !== sources[1].metric ? 'metric' :
-    sources[0].basis && sources[1].basis && sources[0].basis !== sources[1].basis ? 'metric' :
+    sources[0].api !== sources[1].api ? 'metric' :
+    sources[0].basis && sources[1].basis && sources[0].basis !== sources[1].basis ? 'basis' :
+    inconsistentTrend(sources) ? 'trend' :
     candidates.some(c => c.kind === 'unknown') ? 'context' : undefined);
   if (!invalid) {
     for (const s of sources) s.rate = asRate(s);
@@ -519,7 +649,9 @@ const notices = {
   'periods':['Use two distinct periods of the same length and compare the later one to the earlier one.','请只保留同一时间单位的两期数据，按前期到本期比较。'],
   'invalid-counts':['A total must be positive and at least as large as its event count.','总数应大于零，且不能小于事件数。'],
   'metric':['Use the same metric in both periods and the claim.','两期数据和结论需要使用相同指标。'],
-  'no-claim':['Add a claim about the change in count, rate or percentage points.','请补一条有关数量、比率或百分点变化的结论。'],
+  'trend':['Check whether the direction of the total follows from the two counts.','请核对总量的“增至”或“降至”是否与两期计数一致。'],
+  'basis':['The totals use different definitions. Check which items were included in each period.','两期总量的口径不同。请核对每期统计的是收到、处理还是完成的数量。'],
+  'no-claim':['Add a claim about the total, event count, rate or percentage points.','请补一条有关总量、事件数、比率或百分点变化的结论。'],
   'unsupported':['This wording is outside the supported forms. Check it separately.','暂时无法识别这段写法，请单独核对。'],
   'context':['Unrecognized text could change the comparison. Isolate one metric and its claims.','其他文字可能影响比较口径，请单独摘出同一指标的两期数据和结论。'],
   'zero-base':['The initial value is zero. Compare rates in percentage points instead.','基期值为零，无法计算相对变化。可改用百分点比较两期比率。'],
@@ -541,16 +673,20 @@ function reviewExplanation(row, zh, metric) {
   if (row.reason) return reviewNote(row.reason,zh,metric);
   if (row.unchanged) return zh ? ['实际下降','确实持平','实际上升'][row.direction+1] :
     ['Decreased','Unchanged','Increased'][row.direction+1];
-  if (row.kind === 'absolute') return (zh ? '数量变化 ' : 'Change in count ') + row.expected;
+  if (row.kind === 'absolute') return (zh ? '事件数差额 ' : 'Change in event count ') + row.expected;
+  if (row.kind === 'total-absolute') return (zh ? '总量差额 ' : 'Change in total ') + row.expected;
   const unit = row.kind === 'points' ? (zh ? ' 个百分点' : ' percentage points') : '';
   const base = (zh ? '复算为 ' : 'Calculated ') + row.expected + unit;
+  const hint = row.matchesCount && row.matchesTotal ?
+    (zh ? '原文数字与事件数和总量的变化都吻合。' : 'The claim matches both the event count change and the total change.') :
+    row.matchesCount ? (zh ? '原文数字与事件数变化吻合。' : 'The claim matches the change in event count.') :
+    row.matchesTotal ? (zh ? '原文数字与总量变化吻合。' : 'The claim matches the change in total.') : '';
   if (row.direction === 0) return base + (zh ? '，两期持平。' : '. The values are equal.') +
-    (row.matchesCount ? (zh ? '原文数字与数量变化吻合。' : ' The claim matches the change in count.') : '');
+    (hint ? (zh ? '' : ' ') + hint : '');
   if (/^0(?:\.0+)?%?$/.test(row.expected))
     return base + (zh ? (row.direction < 0 ? '，舍入前略有下降。' : '，舍入前略有上升。') :
       (row.direction < 0 ? '. A small decrease before rounding.' : '. A small increase before rounding.'));
-  if (!row.matchesCount) return base;
-  return base + (zh ? '。原文数字与数量变化吻合。' : '. The claim matches the change in count.');
+  return hint ? base + (zh ? '。' : '. ') + hint : base;
 }
 
 // A suggested description of the observed counts, never an edit to the report.
@@ -559,25 +695,36 @@ function describeReview(data, zh) {
   if (!data.comparison || !data.checks.some(row => row.status !== 'skipped')) return '';
   const [old,now] = data.sources;
   const labels = {
-    refunds:['refunds','退款笔数','refund rate','退款率'],
-    failures:['failures','失败次数','failure rate','失败率'],
-    signups:['signups','注册人数','registration rate','注册率'],
+    refunds:['refunds','退款笔数','refund rate','退款率','Orders','订单量'],
+    failures:['failures','失败次数','failure rate','失败率','Requests','请求量'],
+    signups:['signups','注册人数','registration rate','注册率','Visitors','访客人数'],
   };
-  const [events, count, rate, share] = labels[old.metric];
+  const [events,count,rate,share,population,total] = labels[old.metric];
+  function note(change) {
+    if (!change || !/^[+-]/.test(change)) return '';
+    return zh ? '（' + (change.startsWith('-') ? '减少' : '增加') + change.slice(1) + '）' :
+      ' (' + (change.startsWith('-') ? 'down ' : 'up ') + change.slice(1) + ')';
+  }
+  let lead = '';
+  if (data.comparison.total) {
+    lead = (zh ? total + '从' + old.period + '的 ' + old.total + ' 变为' + now.period + '的 ' + now.total :
+      population + ' went from ' + old.total + ' ' + old.period + ' to ' + now.total + ' ' + now.period) +
+      note(data.comparison.total) + (zh ? '。' : '.');
+    if (!data.checks.some(s => s.status !== 'skipped' && !s.kind.startsWith('total'))) return lead;
+    if (!zh) lead += ' ';
+  }
   const equal = BigInt(old.events)*BigInt(now.total) === BigInt(now.events)*BigInt(old.total);
-  const change = data.comparison.count;
-  const note = !change || !/^[+-]/.test(change) ? '' : zh ?
-    '（' + (change.startsWith('-') ? '减少' : '增加') + change.slice(1) + '）' :
-    ' (' + (change.startsWith('-') ? 'down ' : 'up ') + change.slice(1) + ')';
+  const show = s => !equal && old.rate === now.rate ? s.events + '/' + s.total : s.rate;
+  const change = note(data.comparison.count);
   if (zh) {
-    const detail = equal ? '两期' + share + '均为 ' + old.rate : share + '从 ' + old.rate + ' 变为 ' + now.rate;
-    return count + '从' + old.period + '的 ' + old.events + ' 变为' + now.period + '的 ' + now.events + note + '。' + detail + '。';
+    const detail = equal ? '两期' + share + '均为 ' + old.rate : share + '从 ' + show(old) + ' 变为 ' + show(now);
+    return lead + count + '从' + old.period + '的 ' + old.events + ' 变为' + now.period + '的 ' + now.events + change + '。' + detail + '。';
   }
   const detail = equal ? 'The ' + rate + ' was ' + old.rate + ' in both periods.' :
-    'The ' + rate + ' changed from ' + old.rate + ' to ' + now.rate + '.';
+    'The ' + rate + ' changed from ' + show(old) + ' to ' + show(now) + '.';
   const name = s => s.events === '1' ? events.slice(0,-1) : events;
-  return 'We recorded ' + old.events + ' ' + name(old) + ' ' + old.period + ' and ' +
-    now.events + ' ' + name(now) + ' ' + now.period + note + '. ' + detail;
+  return lead + 'We recorded ' + old.events + ' ' + name(old) + ' ' + old.period + ' and ' +
+    now.events + ' ' + name(now) + ' ' + now.period + change + '. ' + detail;
 }
 
 function renderReview(report, zh) {
@@ -586,13 +733,17 @@ function renderReview(report, zh) {
   const line = item => (zh ? '第 ' + item.line + ' 行' : 'Line ' + item.line);
   const lines = ['falsify · ' + (zh ? '报告核对' : 'Report review') + ' · ' + state(report.status)];
   if (report.reason) lines.push(reviewNote(report.reason,zh));
-  for (const s of sources) if (s.rate)
-    lines.push([line(s),s.period,s.events + '/' + s.total,s.rate].join(' · '));
+  for (const s of sources) if (s.rate) {
+    const parts = [line(s),s.period,s.events + '/' + s.total,s.rate];
+    if (s.inherited) parts.push(zh ? '指标承接前文，请核对原文。' : 'Metric carried over. Check the source wording.');
+    lines.push(parts.join(' · '));
+  }
   if (report.comparison) {
-    const { count, rate, points } = report.comparison;
+    const { total, count, rate, points } = report.comparison;
+    if (total) lines.push((zh ? '总量变化 ' : 'Total change ') + total);
     const na = zh ? '基期为零' : 'zero base';
-    lines.push(zh ? '数量变化 ' + (count || na) + ' · 比率相对变化 ' + (rate || na) + ' · 相差 ' + points + ' 个百分点' :
-      'Count change ' + (count || na) + ' · Relative rate change ' + (rate || na) + ' · Difference ' + points + ' pp');
+    lines.push(zh ? '事件数变化 ' + (count || na) + ' · 比率相对变化 ' + (rate || na) + ' · 相差 ' + points + ' 个百分点' :
+      'Event count change ' + (count || na) + ' · Relative rate change ' + (rate || na) + ' · Difference ' + points + ' pp');
   }
   for (const row of checks) {
     const tag = row.kind === 'inference' ? (zh ? '证据不足' : 'Insufficient evidence') : state(row.status);
@@ -613,7 +764,7 @@ const copy = byId('copy'), report = byId('report'), results = byId('results'), e
 const labels = {
   local:['本机核算 · 内容不上传','Offline · Text stays on this device'],
   title:['周报里的数字对吗？','Do the numbers in your report add up?'],
-  intro:['粘贴两期数据和一段结论，看看数量和比率是否被混淆。','Paste two periods of counts and a claim to see if a drop in count was mistaken for a drop in rate.'],
+  intro:['粘贴两期数据和结论，核对总量、事件数和比率的变化。','Paste two periods of figures and a claim to check changes in totals, event counts and rates.'],
   examples:['试一份','Try'],
   refunds:['订单退款','Refunds'], failures:['请求失败','Failures'], signups:['访客注册','Signups'],
   custom:['我的报告','My report'], example:['示例原文','Example report'], clear:['清空','Clear'],
@@ -621,11 +772,14 @@ const labels = {
   suggested:['建议改写','Suggested wording'],
   copy:['复制核验摘要','Copy review'], copied:['已复制','Copied'], manual:['请选择下方文字复制','Select and copy the text below'],
   how:['怎么算？哪些写法还不能核验？','How does this work? What can it miss?'],
-  method:['每期比率等于事件数除以总数。相对变化等于两期之差除以前期值。百分点是两个百分率直接相减。用原始计数计算，按声明精度舍入。可写“上周”和“本周”、“上月”和“本月”或“昨天”和“今天”。每期都要写明指标，暂不支持跨句省略、多个分组、预测或范围。点击行号可选中原文。','Each rate is events divided by total. Relative change divides the difference by the earlier value. The difference in percentage points subtracts one unrounded percentage from the other. Only the final result is rounded to the precision claimed. Use last week and this week, last month and this month, or yesterday and today. Repeat the metric in both periods. Multiple groups, omitted subjects, forecasts and ranges can be missed. Select a line number to locate the source.'],
+  method:['比率等于事件数除以总量。差额用本期减去前期，再除以前期值就是相对变化。两个百分率相减得到百分点变化。核对时使用原始计数，按声明精度舍入。可写“上周”和“本周”、“上月”和“本月”或“昨天”和“今天”。只有一期时会列出已识别的计数。请尽量写明两期指标，第二期省略的指标有时会按前文理解。点击行号核对原文。多个分组、预测或范围可能无法核验。','The rate is the event count divided by the total. Subtract the earlier value from the later one for the difference, then divide by the earlier value for relative change. Subtract the rates for the change in percentage points. Checks use the original counts and round to the precision claimed. Use last week and this week, last month and this month, or yesterday and today. A single period shows the counts we found. Name the metric in each period if possible. If omitted, the second metric may be inferred from the first. Select a line number to check the wording. Multiple groups, forecasts and ranges can be missed.'],
   scope:['只核对原文内部算术。请另查数据来源、统计口径和因果证据。示例均为模拟周报。','Only the arithmetic within the report is checked. Verify the sources, population definitions and causal evidence separately. Examples are illustrative.'],
   extracted:['从原文提取的两期计数','Counts from your text'],
-  count:['数量变化','Count change'],rate:['比率相对变化','Relative rate change'],points:['百分点变化','Percentage points'],absolute:['数量差额','Change in count'],
-  same:['数量减少了，比率没有下降。','The count fell. The rate stayed the same.'],
+  found:['已识别的计数','Recognized counts'],
+  inherited:['本期指标承接前文，请核对原文。','This metric was carried over from the preceding text. Check the source wording.'],
+  count:['事件数变化','Event count change'],rate:['比率相对变化','Relative rate change'],points:['百分点变化','Percentage points'],absolute:['事件数差额','Event count difference'],
+  total:['总量变化','Total change'],'total-absolute':['总量差额','Total difference'],
+  same:['事件数减少了，比率保持不变。','The event count fell. The rate stayed the same.'],
   missing:['需要补充信息','More detail needed'], complete:['所列算式吻合','The calculations match'],
   skipped:['未核验','Unchecked'], pass:['吻合','Matches'], fail:['不符','Mismatch'],
   inference:['证据不足','Insufficient evidence'], unknown:['暂未识别','Unrecognized text'],
@@ -659,21 +813,28 @@ function jump(parent, source) {
 }
 function showEvidence(data) {
   evidence.replaceChildren();
-  evidence.hidden = !data.comparison;
-  if (!data.comparison) return;
+  const sources = data.sources.filter(item => item.rate);
+  evidence.hidden = !sources.length;
+  if (!sources.length) return;
   const body = el(evidence,'div',null,'evidence');
-  el(body,'h3',t('extracted'));
-  for (const item of data.sources) {
+  el(body,'h3',t(data.comparison ? 'extracted' : 'found'));
+  for (const item of sources) {
     const line = el(body,'div',null,'period');
     jump(line,item);
     el(line,'code',item.period+'  '+item.events+'/'+item.total);
     el(line,'strong',item.rate);
+    if (item.inherited) el(body,'p',t('inherited'),'description');
   }
+  if (!data.comparison) return;
   const metrics = el(body,'div',null,'metrics');
   for (const key of ['count','rate']) {
     const box = el(metrics,'div');
     el(box,'small',t(key));
     el(box,'strong',data.comparison[key] || t('zero'));
+  }
+  if (data.comparison.total != null) {
+    const total = el(body,'p',t('total')+' ','tip');
+    el(total,'strong',data.comparison.total);
   }
   el(body,'p',t('pointNote')+data.comparison.points+(lang ? ' pp' : ' 个百分点'),'tip');
 }
@@ -688,7 +849,7 @@ function render() {
   byId('feedback').textContent = '';
   byId('plain').hidden = true;
   byId('plain').value = '';
-  copy.disabled = empty || (!!reason && !checks.length);
+  copy.disabled = empty || (!!reason && !checks.length && !data.sources.some(item => item.rate));
   output = copy.disabled ? '' : renderReview(data,zh);
   if (active !== own && output) output = byId('draft').textContent + '\n' + output;
   results.dataset.state = data.status;
@@ -702,7 +863,7 @@ function render() {
   el(header,'h2',empty ? t('start') : title || t('missing'),failed ? 'alert' : '');
   if (empty) el(header,'p',t('limit'),'description');
   else if (reason) el(header,'p',reviewNote(reason,zh),'description');
-  else if (data.comparison.rate === '0%' && data.comparison.count?.startsWith('-'))
+  else if (data.comparison?.rate === '0%' && data.comparison.count?.startsWith('-'))
     el(header,'p',t('same'));
   else if (data.status === 'pass') el(header,'p',t('complete'),'description');
   for (const row of checks) {

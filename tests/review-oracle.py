@@ -12,15 +12,19 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def examples():
     # Old refunds, old orders, new refunds, new orders, decimal places
-    # (rate, count, points), and optional deliberately incorrect claims.
-    yield 10, 1000, 8, 800, (0, 0, 2), {"rate": -20, "points": -20}
-    yield 0, 240, 3, 300, (2, 1, 2), {}
-    yield 9, 300, 0, 240, (6, 0, 2), {}
-    yield 10, 1000, 8, 400, (1, 2, 3), {}
-    yield 8, 400, 10, 1000, (2, 1, 0), {"count": "reverse"}
+    # (rate, count, points, total), and optional deliberately incorrect claims.
+    yield 10, 1000, 8, 800, (0, 0, 2, 0), {"rate": -20, "points": -20}
+    # Zero prior refunds leave the change in total orders fully defined.
+    yield 0, 240, 3, 300, (2, 1, 2, 0), {}
+    yield 0, 240, 3, 300, (2, 1, 2, 0), {"total": "reverse"}
+    yield 9, 300, 0, 240, (6, 0, 2, 6), {}
+    yield 10, 1000, 8, 400, (1, 2, 3, 1), {}
+    # A 20% decrease describes refunds, not orders (down 60%).
+    yield 10, 1000, 8, 400, (1, 2, 3, 0), {"total": -20}
+    yield 8, 400, 10, 1000, (2, 1, 0, 2), {"count": "reverse"}
     # Both rates display as 1.00% at two places. Use the unrounded rates.
-    yield 1004, 100000, 996, 100000, (5, 3, 1), {"points": -1}
-    yield 996, 100000, 1004, 100000, (4, 4, 3), {"rate": "offset"}
+    yield 1004, 100000, 996, 100000, (5, 3, 1, 0), {"points": -1}
+    yield 996, 100000, 1004, 100000, (4, 4, 3, 0), {"rate": "offset"}
 
     rng = Random(1729)
     for places in range(7):
@@ -29,11 +33,16 @@ def examples():
         old = 2 * 10**29
         for sign in (-1, 1):
             new = old + sign * 3 * 10**(27 - places)
-            yield old, old * 3, new, old * 3, (places,) * 3, {}
-        for kind in ("rate", "points"):
+            yield old, old * 3, new, old * 3, (places,) * 4, {}
+            # Vary the denominator alone, first by half a last-place unit,
+            # then by a single order. Both signs round to zero in the latter.
+            yield 7, old, 7, old + sign * 10**(27 - places), (places,) * 4, {}
+            yield 7, old, 7, old + sign, (places,) * 4, {}
+            yield 7, old, 7, old + sign, (places,) * 4, {"total": "reverse"}
+        for kind in ("rate", "points", "total"):
             total, other = (rng.randint(1000, 1000000) for _ in range(2))
             a, b = rng.randint(1, total), rng.randint(1, other)
-            digits = places, (places + 2) % 7, (places + 4) % 7
+            digits = places, (places + 2) % 7, (places + 4) % 7, places
             # A deliberately wrong direction, or a one-unit discrepancy.
             yield a, total, b, other, digits, {kind: "reverse" if places % 2 else "offset"}
 
@@ -51,28 +60,40 @@ def report(a, total, b, other, digits, wrong):
         ("rate", (new / old - 1) * 100 if old else None),
         ("count", (Fraction(b, a) - 1) * 100 if a else None),
         ("points", (new - old) * 100),
+        ("total", (Fraction(other, total) - 1) * 100),
     ]
     text = f"上周处理了 {total} 笔订单，退款 {a} 笔。本周处理了 {other} 笔订单，退款 {b} 笔。"
     claims, expected = [], []
     for (kind, value), places in zip(changes, digits):
-        label = "退款量" if kind == "count" else "退款率"
+        label = {"count": "退款量", "total": "订单量"}.get(kind, "退款率")
         suffix = " 个百分点" if kind == "points" else "%"
+        if value == 0 and kind not in wrong:
+            claims.append(label + "持平")
+            expected.append((kind, "pass", None))
+            continue
         if value is None:
             shown = 10**places
+            down = False
             expected.append((kind, "skipped", None))
         else:
             units = int(abs(value) * 10**places + Fraction(1, 2))
             if value < 0:
                 units = -units
             shown = wrong.get(kind, units)
+            # A signed integer cannot distinguish an increase rounded to
+            # zero from a decrease rounded to zero. Preserve the verb too.
+            down = value < 0
             if shown == "reverse":
                 shown = -units
+                down = not down
             elif shown == "offset":
-                shown = units + (1 if units >= 0 else -1)
-            status = "pass" if shown == units else "fail"
+                shown = units + (-1 if down else 1)
+            elif shown:
+                down = shown < 0
+            status = "pass" if shown == units and value and down == (value < 0) else "fail"
             number = fixed(units, places) + ("" if kind == "points" else "%")
             expected.append((kind, status, number))
-        verb = "下降了" if shown < 0 else "上升了"
+        verb = "下降了" if down else "上升了"
         claims.append(f"{label}{verb} {fixed(abs(shown), places)}{suffix}")
     return text + "，".join(claims) + "。", expected
 
