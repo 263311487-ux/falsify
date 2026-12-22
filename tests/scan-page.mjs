@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 
 const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const page = read('docs/scan.html');
-const modules = ['bin/counts.mjs','bin/scan.mjs'].map(file => {
+const modules = ['bin/records.mjs','bin/counts.mjs','bin/scan.mjs'].map(file => {
   const code = read(file).split('export function renderScan(')[0]
     .replace(/^import .+?;\n|^export /gm, '').trim();
   assert.doesNotMatch(code, /<\/script/i);

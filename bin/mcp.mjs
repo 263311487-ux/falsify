@@ -8,15 +8,27 @@ const serverInfo = { name: 'falsify', version: '0.10.0' };
 const tool = {
   name: 'scan_report',
   description: 'Check displayed percentages against counts, rounded half up. ' +
-    'To recompute a total, set pool to its metric name and supply independent group counts in evidence. ' +
+    'For individual samples, map the evidence columns with records. To combine groups, set pool to the total metric name. ' +
     'Returns pass, fail or incomplete with line numbers. Only recognized arithmetic is checked. ' +
     'Inline text only, up to 65,536 UTF-8 bytes each for report and evidence. No file access, network, Lean or installation.',
   inputSchema: {
     type: 'object', required: ['report'], additionalProperties: false,
     properties: {
       report: { type: 'string', description: 'Report text, e.g. 7/20 (35%), or signup: 35% with evidence.' },
-      evidence: { type: 'string', description: 'Inline counts keyed by metric, e.g. metric,count,total\nsignup,7,20. Required with pool.' },
-      pool: { type: 'string', minLength: 1, description: 'Optional total metric in the report. Requires evidence with at least two disjoint groups. All other metrics count as groups. An optional total row must match both sums.' },
+      evidence: { type: 'string', description: 'Inline counts keyed by metric, e.g. metric,count,total\nsignup,7,20, or individual samples with records. Required with pool or records.' },
+      pool: { type: 'string', minLength: 1, description: 'Optional total metric in the report. Requires evidence with at least two disjoint groups. Only precomputed counts may include a total row, which must match both sums.' },
+      records: {
+        type: 'object', required: ['id', 'outcome'], additionalProperties: false,
+        description: 'Map CSV or TSV headers in evidence. Supply one sample per row and no totals. Without group, report one named metric and omit pool. Supply yes and no together for custom case-sensitive outcome values.',
+        properties: {
+          id: { type: 'string', minLength: 1, description: 'Header for sample IDs unique across all groups.' },
+          outcome: { type: 'string', minLength: 1, description: 'Header for the binary outcome.' },
+          group: { type: 'string', minLength: 1, description: 'Optional header for group names. Required when combining records with pool.' },
+          yes: { type: 'string', minLength: 1, description: 'Positive outcome value. Defaults to "1".' },
+          no: { type: 'string', minLength: 1, description: 'Negative outcome value. Defaults to "0".' },
+        },
+        dependentRequired: { yes: ['no'], no: ['yes'] },
+      },
     },
   },
 };
@@ -28,24 +40,38 @@ let version;
 let ready = false;
 
 // Only share normalized numeric facts, locations and scanner status codes.
-// In particular, neither raw lines nor user-controlled metric names go to the model.
+// Omit raw lines, metric names, sample IDs, column names and outcome labels.
 const fields = [
   'mode', 'kind', 'engine', 'status', 'summary', 'total', 'passed', 'failed', 'skipped', 'results',
   'reason', 'line', 'column', 'formula', 'arithmetic', 'percent', 'expectedPercent',
   'evidence', 'expected', 'observed', 'match', 'evidenceLine', 'pool', 'parts', 'supplied',
+  'records', 'lines', 'positiveLines', 'firstLine',
 ];
+
+const nonblank = value => typeof value === 'string' && value.trim().length > 0;
+const recordKeys = Object.keys(tool.inputSchema.properties.records.properties);
+function validRecords(value) {
+  return object(value) && nonblank(value.id) && nonblank(value.outcome) &&
+    (value.yes === undefined) === (value.no === undefined) &&
+    Object.entries(value).every(([key, field]) => recordKeys.includes(key) && nonblank(field));
+}
 
 function scan(args) {
   const zh = typeof args.report === 'string' && /[\u4e00-\u9fff]/.test(args.report);
   if (typeof args.report !== 'string' ||
       (args.evidence !== undefined && typeof args.evidence !== 'string') ||
-      (args.pool !== undefined && (typeof args.pool !== 'string' || !args.pool.trim())) ||
-      Object.keys(args).some(k => k !== 'report' && k !== 'evidence' && k !== 'pool')) {
-    const help = zh ? '请直接传入报告正文和可选的计数文本。若提供 pool，请填写非空的合计指标名。' :
-      'Supply report and optional evidence as inline strings. An optional pool must be a nonblank metric name.';
+      (args.pool !== undefined && !nonblank(args.pool)) ||
+      Object.keys(args).some(k => !Object.prototype.hasOwnProperty.call(tool.inputSchema.properties, k))) {
+    const help = zh ? '仅支持 report、evidence、pool 和 records。报告和证据请直接传文本。若提供 pool，请填写非空的合计指标名。' :
+      'Use only report, evidence, pool and records. Supply report and evidence as inline strings. An optional pool must be a nonblank metric name.';
     return { isError: true, content: [text(help)] };
   }
-  const json = JSON.stringify(scanReport(args.report, undefined, args.evidence, args.pool), fields);
+  if (args.records !== undefined && !validRecords(args.records)) {
+    const help = zh ? 'records 必须是对象，请提供 id 和 outcome 列名。可选填 group 列名，yes 和 no 须成对提供。各值均须为非空字符串。' :
+      'Supply records as an object with id and outcome headers, an optional group header, and both yes and no if customized. Use nonblank strings for all values.';
+    return { isError: true, content: [text(help)] };
+  }
+  const json = JSON.stringify(scanReport(args.report, undefined, args.evidence, args.pool, args.records), fields);
   const report = JSON.parse(json);
   const content = [text(renderScan(report, zh))];
   // Older MCP versions transport the same data in a text block.

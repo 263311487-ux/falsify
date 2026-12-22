@@ -44,6 +44,16 @@ The control group reached 1/3 ≈ 33.3%.
 - Tables with visible counts have four columns in order and a divider of at least three hyphens per column. Leading and trailing pipes are optional. English headers are case insensitive. The first column can be `Metric` or `ID`, the second `Count` or `Events`, followed by `Total` and `Rate` or `Percentage`. Put prose on a separate line. Nested Markdown, escaped pipes and formulas in cells are unsupported.
 - The scan reads raw lines, including examples and comments. Every unmatched `%` or `％` is treated conservatively as unchecked, including standalone percentages, unrecognized formats and literal percent signs. Text without a percent sign can go unnoticed. Remove unrelated examples from the report you ask the checker to review. A pass covers only recognized calculations. Check the narrative, coverage, definitions and source data separately.
 
+### Count individual records
+
+For one row per sample, choose **My report → Calculate rates from individual records** and select the ID and outcome columns. Use this command to check the [order list](records/orders.csv).
+
+```sh
+node bin/falsify-skill.mjs --scan "Refund rate: 40%" --evidence docs/records/orders.csv --records --id ID --outcome refunded
+```
+
+Each unique order contributes one to the denominator. Lines 3 and 5 also contribute to the numerator. A repeated ID or an unknown outcome stops the check. See [grouping, custom labels and limits](records/README.md) or use [MCP records](mcp.md#count-individual-samples). The three-column format below is for precomputed counts.
+
 ### Supply independent counts when available
 
 With an export from a reviewer, one **named metric per line** is enough. You can include the counts or show just the percentage. Each name must match exactly once, even if the source rows are in a different order.
@@ -127,6 +137,16 @@ node bin/falsify-skill.mjs --scan --file docs/weekly-revised.md --evidence docs/
 - 中文表头按顺序用“指标、数量、总数、占比”，各列也可用“项目、分子或次数、分母、比例或百分比”。表头下每列至少三个短横线。可直接参考[示例](weekly.md)。不支持单元格内的公式、嵌套 Markdown 和转义竖线。
 - 扫描按原文逐行处理，代码示例和注释也在范围内。孤立的百分号、未配对百分比、数据无效或没有结果时返回 2，即使其他行有错误也优先报未完成。参数错误返回 1。加 `--json` 查看逐项记录。文本中没有百分号的说法可能漏掉，正文含义、遗漏项和数据来源仍需另查。
 - 支持文件、直接传入的文本或管道输入。每份文件限 65,536 个 UTF-8 字节，每次最多 100 项。加 `--lean --json` 后每次最多 10 项，Lean 复核舍入区间。网页只做本地整数运算。
+
+### 从逐条记录核算百分比
+
+每行代表一个样本时，在“我的报告”中勾选“从逐条记录计算比例”，选择编号列和结果列。也可以用以下命令核对[订单明细](records/orders.csv)。
+
+```sh
+node bin/falsify-skill.mjs --scan "退款率：40%" --evidence docs/records/orders.csv --records --id ID --outcome refunded
+```
+
+每笔订单都计入分母，第 3 和第 5 行还计入分子。编号重复或结果无法识别时会暂停核验。[分组、取值和上限](records/README.md#中文) · [用 MCP 核对](mcp.md#中文)。下文的三列表格用于已汇总的计数。
 
 ### 核对只有百分比的报告
 

@@ -1,6 +1,10 @@
 # First success / 首次运行
 
-Open [scan.html](scan.html) locally. Choose English and select Recheck totals. Compare Turn off with Recheck total, then select Fix sample. Then choose My report. Open [the draft](admissions/draft.md) under Report and [the CSV](admissions/counts.csv) under Independent counts. Follow both line links for the flagged row. [See why 38.8% is correct](admissions/README.md) or [connect a writing agent](mcp.md).
+Open [scan.html](scan.html) locally. Select English. The raw records example flags a 50% refund rate. Select lines 3 and 5 to see the two refunded orders, then select Fix sample. [Check a CSV or TSV export](records/README.md).
+
+在本机打开[离线检查页](scan.html)，点第 3、5 行查看两笔退款。五笔中有两笔退款，实际为 40%。点“修正示例”复核。[试用自己的逐条记录](records/README.md#中文)。
+
+Select Recheck totals. Compare Turn off with Recheck total, then select Fix sample. Then choose My report. Open [the draft](admissions/draft.md) under Report and [the CSV](admissions/counts.csv) under Independent counts. Follow both line links for the flagged row. [See why 38.8% is correct](admissions/README.md) or [connect a writing agent](mcp.md).
 
 在本机打开[离线检查页](scan.html)，点“重算合计”，试着关闭和开启重算，点“修正示例”。再选“我的报告”。在“报告原文”打开[草稿](admissions/draft.md)，在“独立计数”打开[表格](admissions/counts.csv)，点击出错项的两个行号定位原文。[查看计算方法](admissions/README.md#中文说明)或[接入写作智能体](mcp.md#中文)。
 

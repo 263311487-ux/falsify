@@ -50,9 +50,16 @@ assert.deepEqual(pong, {});
 assert.deepEqual(listed.tools.map(t => t.name), ['scan_report']);
 const [{ inputSchema, annotations }] = listed.tools;
 assert.deepEqual(inputSchema.required, ['report']);
-assert.deepEqual(Object.keys(inputSchema.properties).sort(), ['evidence', 'pool', 'report']);
+assert.deepEqual(Object.keys(inputSchema.properties).sort(), ['evidence', 'pool', 'records', 'report']);
 assert.equal(inputSchema.properties.pool.type, 'string');
 assert.equal(inputSchema.properties.pool.minLength, 1);
+const recordSchema = inputSchema.properties.records;
+assert.equal(recordSchema.type, 'object');
+assert.equal(recordSchema.additionalProperties, false);
+assert.deepEqual(recordSchema.required, ['id', 'outcome']);
+assert.deepEqual(Object.keys(recordSchema.properties).sort(), ['group', 'id', 'no', 'outcome', 'yes']);
+assert.ok(Object.values(recordSchema.properties).every(p => p.type === 'string' && p.minLength === 1));
+assert.deepEqual(recordSchema.dependentRequired, { yes: ['no'], no: ['yes'] });
 assert.equal(inputSchema.additionalProperties, false);
 assert.equal(annotations.readOnlyHint, true);
 assert.equal(annotations.openWorldHint, false);
@@ -118,6 +125,71 @@ for (const version of [latest, '2024-11-05']) {
   assert.match(replies[3].result.content[0].text, /40\.0%/);
 }
 
+// Headers, event labels, IDs and group names all contain the forbidden marker
+// checked by session(). Only counts and source line numbers should survive.
+const columns = { id: 'PrivateLabelKey', outcome: 'PrivateLabelEvent' };
+const single = {
+  report: 'PrivateLabelRate: 66.7%', records: columns,
+  evidence: 'PrivateLabelKey\tPrivateLabelEvent\nPrivateLabel1\t1\nPrivateLabel2\t0\nPrivateLabel3\t1',
+};
+const records = { ...columns, group: 'PrivateLabelGroup', yes: 'PrivateLabelY', no: 'PrivateLabelN' };
+const samples = [
+  'PrivateLabelGroup,PrivateLabelKey,PrivateLabelEvent',
+  'PrivateLabelA,PrivateLabel1,PrivateLabelY',
+  'PrivateLabelB,PrivateLabel2,PrivateLabelN',
+  'PrivateLabelA,PrivateLabel3,PrivateLabelN',
+  'PrivateLabelB,PrivateLabel4,PrivateLabelY',
+  'PrivateLabelB,PrivateLabel5,PrivateLabelN',
+].join('\n');
+const grouped = { records, evidence: samples, report: 'PrivateLabelA: 50%\nPrivateLabelB: 33.3%' };
+const combined = { records, evidence: samples, report, pool };
+const groupRecords = [
+  { expected: '1/2', records: { lines: [2, 4], positiveLines: [2] } },
+  { expected: '1/3', records: { lines: [3, 5, 6], positiveLines: [5] } },
+];
+for (const version of [latest, '2025-06-18', '2025-03-26', '2024-11-05']) {
+  const [, ...replies] = session(initialize(version), ready,
+    call(1, single), call(2, grouped), call(3, combined),
+    call(4, { ...combined, report: grouped.report + '\n' + report }),
+    call(5, { ...single, report: 'PrivateLabelRate: 4/6 (66.7%)' }),
+    call(6, { ...combined, evidence: samples.replace('PrivateLabel2', 'PrivateLabel1') }),
+    call(7, { ...combined, evidence: samples.replace('PrivateLabelY', 'PrivateLabely') }),
+    call(8, { ...combined, evidence: samples.replace('PrivateLabel1', '') }),
+    call(9, { ...combined, evidence: samples.replace('PrivateLabelA', pool) }),
+    call(10, { ...single, pool }), call(11, { ...single, report: grouped.report }),
+    call(12, { report, records }), call(13, { ...grouped, report: 'PrivateLabelA: 50%' }),
+  );
+  assert.doesNotMatch(JSON.stringify(replies), /undefined/);
+  const rows = replies.map(({ result }) => {
+    assert.equal(result.isError, false);
+    return version < '2025-06-18' ? JSON.parse(result.content[1].text) : result.structuredContent;
+  });
+  assert.deepEqual(rows.slice(0,5).map(r => r.status), ['pass', 'pass', 'pass', 'pass', 'fail']);
+  assert.ok(rows.slice(5).every(r => r.status === 'incomplete' && r.reason));
+  const one = rows[0].results[0].evidence;
+  assert.equal(one.expected, '2/3');
+  assert.equal('evidenceLine' in one, false);
+  assert.deepEqual(one.records, { lines: [2, 3, 4], positiveLines: [2, 4] });
+  assert.deepEqual(rows[1].results.map(r => r.evidence.records), groupRecords.map(p => p.records));
+  assert.equal(rows[2].results[0].evidence.expected, '2/5');
+  assert.deepEqual(rows[2].results[0].evidence.pool.parts, groupRecords);
+  assert.deepEqual(rows[3].results[2].evidence.pool.parts, groupRecords);
+  assert.equal(rows[4].results[0].evidence.match, false);
+  assert.equal(rows[5].firstLine, 2);
+  assert.equal(rows[5].evidenceLine, 3);
+  assert.equal(rows[6].evidenceLine, 2);
+  assert.equal(rows[7].evidenceLine, 2);
+}
+
+const malformed = [null, [], 'PrivateLabel', {}, { id: columns.id }, { outcome: columns.outcome },
+  { ...columns, id: '  ' }, { ...columns, outcome: false }, { ...columns, group: 1 },
+  { ...columns, yes: records.yes }, { ...columns, no: records.no }, { ...records, no: '' },
+  { ...columns, PrivateLabelExtra: 'PrivateLabel' }];
+const [, ...rejected] = session(initialize(latest), ready,
+  ...malformed.map((value, i) => call(i+1, { ...single, report: '注册：40%', records: value })));
+assert.equal(rejected.length, malformed.length);
+assert.ok(rejected.every(({ result }) => result.isError && /非空字符串/.test(result.content[0].text)));
+
 // Negotiate old clients and fall back to the newest supported version.
 for (const version of ['2024-11-05', '2025-03-26', '2025-06-18', 'unknown']) {
   const [hello, scan, batch] = session(initialize(version), ready,
@@ -152,4 +224,4 @@ assert.deepEqual(invalid.map(r => r.error?.code ?? (r.result.isError ? 'tool' : 
   'tool', 'tool', 'tool', 'tool',
   -32700, -32700, -32600, -32600, 'recovered',
 ]);
-console.log('PASS stdio MCP versions, tool calls, evidence, pooled counts, privacy and frame recovery.');
+console.log('PASS stdio MCP versions, tool calls, counts, records, pooling, privacy and frame recovery.');

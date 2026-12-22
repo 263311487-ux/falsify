@@ -4,29 +4,31 @@
 
 [English](README.md) · [安装给智能体](#安装给智能体) · [周报检查](docs/report.md#中文) · [调研依据](docs/research.md) · [评测说明](evals/README.md) · [更新记录](CHANGELOG.md)
 
-## 报告和表格对上了，为什么还会错？
+## 一半的订单都退款了？
 
-报告写着 **50%**，表格合计是 **5/10**。再看两组明细，甲组 2 人中有 1 人，乙组 8 人中有 1 人。合起来应是 **2/10，也就是 20%**。
+报告写着 **50%**。翻开订单表，五笔订单里只有两笔退款。实际退款率是 **40%**。
 
-[保存离线检查页](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/pooled-totals/docs/scan.html)为 `scan.html`，用浏览器打开，点“重算合计”。试着关闭重算，看看逐行核对为什么会漏掉这个错误。再开启重算，点“修正示例”。
+[保存离线检查页](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/record-evidence/docs/scan.html)为 `scan.html`，在本机打开。点“命中行”里的 **3** 和 **5**，就能看到是哪两笔订单。再点“修正示例”复查。无需安装、上传数据或提供密钥。
 
-![两组明细合计为 2/10，导出表写成 5/10，检查页同时显示计算过程和来源行](assets/scan-zh.png)
+![报告写着退款率 50%，原始订单只有 2/5 退款，检查页显示 40% 并可跳回第 3、5 行](assets/scan-zh.png)
 
-### 用公开数据试一次
-
-我们用 1973 年加州大学伯克利分校六个研究生院系的真实数据编了一份草稿，在总计行故意写错了录取率，又做了一份[与错误草稿一致的模拟导出表](docs/admissions/wrong-total.csv)。[下载源码](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/pooled-totals)，解压后在项目目录用 Node.js 16+ 运行下面的命令。
+[下载本分支](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/record-evidence)，解压后在项目目录用 Node.js 16+ 运行同一项检查。
 
 ```sh
-node bin/falsify-skill.mjs --scan --file docs/admissions/draft.md --evidence docs/admissions/wrong-total.csv --pool overall
+node bin/falsify-skill.mjs --scan --file docs/records/refunds.md --evidence docs/records/orders.csv --records --id ID --outcome refunded
 ```
 
 ```text
-Line 11 · overall · FAIL · 38.1%  Pooled 1755/4526 → 38.8%
-  Group source lines 2, 3, 4, 5, 6, 7
-  Source line 8 · 1725/4526 · Total mismatch
+Line 1 · Refund rate · FAIL · 50% · 2/5 → 40%
+  Source lines (5) 2, 3, 4, 5, 6 · Positive lines (2) 3, 5
 ```
 
-去掉 `--pool overall`，七项都会通过。加上它，工具会把六个院系的录取数和申请数分别相加，查出表格少算了 30 份录取。仅在分组互斥、覆盖完整、统计口径一致时使用。[查看数据来源、计算过程和修订稿](docs/admissions/README.md#中文说明)。
+试着在网页里写“退款率：4/10（40%）”。算术正确，样本量却翻了一倍，仍会报错。订单编号重复或结果无法识别时，检查会暂停并标出问题行。[使用自己的 CSV 或 TSV](docs/records/README.md#中文)。
+
+### 用公开数据试两次
+
+- **哪些回答应算进分母？** 练习报告刻意漏掉 44 份回答中的 5 份，把 20.5% 抬高到了 23.1%。[逐条核对 OpenAI 的原始标签](docs/records/README.md#为什么保留全部-44-份回答)。
+- **报告和表格对上了，为什么还会错？** 一份模拟导出表和草稿都少算了 30 份录取。[用伯克利六个院系的计数重算合计](docs/admissions/README.md#中文说明)。
 
 [回放 44 份模型回答](docs/cases/percentages.md#中文) · [通过 MCP 接入写作智能体](docs/mcp.md#中文) · [复制核对步骤](templates/report-review.md#中文) · [检查自己的报告](docs/scan.md#中文)
 
@@ -50,8 +52,8 @@ node bin/falsify-skill.mjs --check "8/800 低于 10/1000"
 
 | 想做什么 | 从这里开始 |
 |---|---|
-| 编辑标记内的比较式 | [下载双语检查页](https://github.com/263311487-ux/falsify/raw/refs/heads/feature/pooled-totals/docs/report-demo.html)，保存后在浏览器打开，数据留在本机。 |
-| 合并前检查报告 | [下载本分支](https://github.com/263311487-ux/falsify/archive/refs/heads/feature/pooled-totals.zip)，解压后在源码目录用 Node.js 16+ 运行上面的命令。可以[在 Markdown 中标注比较式](docs/report.md#中文)并接入自动检查。 |
+| 编辑标记内的比较式 | [下载双语检查页](https://github.com/263311487-ux/falsify/raw/refs/heads/feature/record-evidence/docs/report-demo.html)，保存后在浏览器打开，数据留在本机。 |
+| 合并前检查报告 | [下载本分支](https://github.com/263311487-ux/falsify/archive/refs/heads/feature/record-evidence.zip)，解压后在源码目录用 Node.js 16+ 运行上面的命令。可以[在 Markdown 中标注比较式](docs/report.md#中文)并接入自动检查。 |
 | 质疑一个解释 | 把 [SKILL.md](SKILL.md) 交给智能体，问“哪一条观察最可能改变这次诊断？” |
 | 复核证明 | 配置 [Lean 4.24.0](docs/lean.md#中文说明) 后，在 `--check` 的命令上加 `--lean --json`。 |
 

@@ -24,7 +24,7 @@
   .intro { gap:14px; margin-bottom:20px }
   .intro p { margin-top:4px; color:var(--muted) }
   .help,summary,#feedback,.totals,.warning { font-size:14px; color:var(--muted) }
-  button,textarea,#pool { font:inherit; color:inherit; background:var(--bg); border:1px solid #51687c; border-radius:7px }
+  button,textarea,#pool,.fields input,.fields select { font:inherit; color:inherit; background:var(--bg); border:1px solid #51687c; border-radius:7px }
   button,summary { min-height:44px; padding:7px 13px; font-size:14px; cursor:pointer }
   button:hover { color:var(--pass); border-color:var(--pass) }
   button:disabled { cursor:default; color:var(--muted); opacity:.55 }
@@ -34,6 +34,24 @@
   :focus-visible { outline:3px solid var(--pass); outline-offset:3px }
   .tabs { gap:8px }
   #poolExample { border-color:var(--blue) }
+  #recordsExample { color:var(--pass); border-color:var(--pass) }
+  #recordsExample[aria-pressed=true] { background:#104036 }
+  #recordToggle { min-height:44px; display:flex; align-items:center; gap:8px; cursor:pointer; font-size:15px }
+  #useRecords { margin:0; width:18px; height:18px; accent-color:var(--pass) }
+  .fields { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:10px; margin:8px 0 12px }
+  .fields label { grid-column:span 2; min-width:0; color:var(--muted); font-size:14px }
+  .fields label:nth-last-child(-n+2) { grid-column:span 3 }
+  .fields select,.fields input { display:block; width:100%; min-height:44px; padding:6px; margin-top:4px; color:var(--ink); font-size:16px }
+  .records-active #evidence { height:188px }
+  .records-active #report { height:112px }
+  .record-lines { margin-top:10px; font-size:14px }
+  .line-list + .line-list { margin-top:6px }
+  .record-lines details { margin-top:6px }
+  .line-list { display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px }
+  .line-list .jump { min-width:38px; min-height:40px; padding:4px 6px; background:var(--surface) }
+  .line-list .positive { color:var(--pass) }
+  .record-lines summary { max-width:100%; padding:8px 0 }
+  #issue .jump { margin-right:12px }
   .pool-controls { border-top:1px solid var(--line); margin-top:16px; padding-top:14px }
   #pool { width:10em; max-width:100%; min-height:44px; padding:6px 10px; background:var(--surface) }
   #pool[aria-invalid=true] { border-color:var(--skip) }
@@ -93,14 +111,15 @@
     .workspace { padding:12px 0; margin:14px 0 20px }
     .intro { margin-bottom:12px }
   }
-  @media(max-width:600px) {
-    .tabs { display:grid; width:100%; gap:5px; grid-template-columns:repeat(6,1fr) }
-    .tabs button { grid-column:span 2; padding-inline:4px }
-    .tabs button:nth-child(-n+2) { grid-column:span 3 }
+  @media(max-width:740px) {
+    .tabs { display:grid; width:100%; gap:5px; grid-template-columns:repeat(3,minmax(0,1fr)) }
+    .tabs button { padding-inline:4px; height:100% }
   }
   @media(max-width:440px) {
     h2 { font-size:17px }
     #pool { flex:1; min-width:7em }
+    .fields label { grid-column:span 3 }
+    .fields label:nth-child(3) { grid-column:1/-1 }
     textarea { padding:10px; height:138px }
     .row,.result-head { gap:4px 10px }
     .commands { grid-template-columns:minmax(0,1fr); gap:0 }
@@ -116,6 +135,7 @@
   <div class="intro">
     <div><h1 data-t="title">报告百分比检查</h1><p data-t="lead"></p></div>
     <div class="tabs" role="group" id="choices">
+      <button id="recordsExample" data-t="recordsExample"></button>
       <button id="csvExample" data-t="csv"></button>
       <button id="poolExample" data-t="poolExample"></button>
       <button id="tableExample" data-t="table"></button>
@@ -150,11 +170,19 @@
             <button class="link" id="copyCounts" data-copy="evidence"></button>
           </div>
         </div>
+        <label id="recordToggle" hidden><input type="checkbox" id="useRecords" aria-controls="recordFields"><span data-t="recordMode"></span></label>
         <textarea id="evidence" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-describedby="evidenceHelp"></textarea>
+        <div id="recordFields" class="fields" hidden>
+          <label><span data-t="idColumn"></span><select id="recordId"></select></label>
+          <label><span data-t="outcome"></span><select id="outcome"></select></label>
+          <label><span data-t="group"></span><select id="group"></select></label>
+          <label><span data-t="yes"></span><input id="yes" value="1" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+          <label><span data-t="no"></span><input id="no" value="0" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        </div>
         <p id="evidenceHelp" class="help" data-t="countsHelp"></p>
         <p id="sampleWarning" class="warning" hidden data-t="demoWarning"></p>
       </div>
-      <div class="pool-controls">
+      <div id="poolControls" class="pool-controls">
         <div class="row">
           <label for="pool" data-t="poolLabel"></label>
           <input id="pool" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="poolHelp poolHint">
@@ -206,6 +234,109 @@
 </main>
 <script>
 // BEGIN SHARED SCAN
+// One physical row per sample. Trimming is the same for labels, IDs and cells.
+// Keep the original line numbers, never the sample identifiers, in results.
+function recordCells(line, delimiter) {
+  const cells = [];
+  let start = 0, quoted = false;
+  for (let i = 0; i <= line.length; i++) {
+    if (line[i] === '"') quoted = !quoted;
+    if (quoted || (i < line.length && line[i] !== delimiter)) continue;
+    if (cells.length === 64) return;
+    const raw = line.slice(start,i).trim();
+    if (!raw.includes('"')) cells.push(raw);
+    else {
+      if (!/^"(?:[^"]|"")*"$/.test(raw)) return;
+      cells.push(raw.slice(1,-1).replace(/""/g,'"').trim());
+    }
+    start = i+1;
+  }
+  if (!quoted) return cells;
+}
+
+const blankRecord = line => !line.includes('\t') && !line.trim();
+
+function recordHeader(lines) {
+  const index = lines.findIndex(line => !blankRecord(line));
+  if (index < 0) return { reason: 'empty-evidence' };
+  const line = lines[index];
+  const evidenceLine = index+1;
+  const invalid = { reason: 'records-header', evidenceLine };
+  // Never guess which of two possible splits the operator meant.
+  let quoted = false, delimiter;
+  for (const c of line) {
+    if (c === '"') quoted = !quoted;
+    if (quoted || (c !== ',' && c !== '\t')) continue;
+    if (delimiter && delimiter !== c) return invalid;
+    delimiter = c;
+  }
+  if (!delimiter) return invalid;
+  const headers = recordCells(line, delimiter);
+  if (!headers || headers.some(h => !h || h.length > 128) || new Set(headers).size !== headers.length)
+    return invalid;
+  return { headers, delimiter, evidenceLine };
+}
+
+function recordHeaders(text) {
+  return recordHeader(text.split(/\r\n?|\n/)).headers ?? [];
+}
+
+function recordMapping(options) {
+  if (!options || typeof options !== 'object' || Array.isArray(options)) return;
+  const fields = {};
+  for (const [key,value] of Object.entries(options)) {
+    if (!['id','outcome','group','yes','no'].includes(key) || typeof value !== 'string' ||
+        !value.trim() || value.trim().length > 128 || /[\r\n]/.test(value)) return;
+    fields[key] = value.trim();
+  }
+  const { id, outcome, group, yes = '1', no = '0' } = fields;
+  if (!id || !outcome || new Set([id,outcome,group]).size !== 3 ||
+      !!fields.yes !== !!fields.no || yes === no) return;
+  return { id, outcome, group, yes, no };
+}
+
+function parseRecords(text, options, rows, poolName, metricName) {
+  const lines = text.split(/\r\n?|\n/);
+  const header = recordHeader(lines);
+  if (header.reason) return header;
+  const mapping = recordMapping(options);
+  if (!mapping) return { reason: 'records-mapping' };
+  const { headers, delimiter } = header;
+  const { id, outcome, group, yes, no } = mapping;
+  const key = headers.indexOf(id), flag = headers.indexOf(outcome), by = headers.indexOf(group);
+  if (key < 0 || flag < 0 || (group && by < 0))
+    return { reason: 'records-column', evidenceLine: header.evidenceLine };
+  if (!group && (poolName !== undefined || rows.length !== 1 || !rows[0].id))
+    return { reason: 'records-single' };
+
+  const counts = new Map(), seen = new Map();
+  for (let i = header.evidenceLine; i < lines.length; i++) {
+    if (blankRecord(lines[i])) continue;
+    const evidenceLine = i+1;
+    const cells = recordCells(lines[i],delimiter);
+    if (!cells || cells.length !== headers.length) return { reason: 'records-row', evidenceLine };
+    if (headers.every((h,j) => cells[j] === h)) return { reason: 'records-repeated-header', evidenceLine };
+    const sample = cells[key], value = cells[flag], name = group ? cells[by] : rows[0].id;
+    if (!sample) return { reason: 'records-id', evidenceLine };
+    if (seen.has(sample)) return { reason: 'records-duplicate', evidenceLine, firstLine: seen.get(sample) };
+    if (seen.size === 2000) return { reason: 'records-limit', evidenceLine };
+    seen.set(sample,evidenceLine);
+    if (value !== yes && value !== no) return { reason: 'records-outcome', evidenceLine };
+    if (!metricName.test(name)) return { reason: 'records-group', evidenceLine };
+    if (!counts.has(name)) {
+      if (counts.size === 100) return { reason: 'pool-limit', evidenceLine };
+      counts.set(name, { records: { lines: [], positiveLines: [] } });
+    }
+    const { records } = counts.get(name);
+    records.lines.push(evidenceLine);
+    if (value === yes) records.positiveLines.push(evidenceLine);
+  }
+  if (!counts.size) return { reason: 'empty-evidence' };
+  for (const entry of counts.values())
+    entry.expected = entry.records.positiveLines.length + '/' + entry.records.lines.length;
+  return { counts };
+}
+
 const byteLimit = 65536;
 // A metric name is always data. Keep controls and Markdown syntax out of IDs.
 const metricName = /^[A-Za-z\u3400-\u9fff][A-Za-z0-9\u3400-\u9fff _-]{0,47}$/;
@@ -277,6 +408,8 @@ function parseCounts(text) {
 
 // The operator names the total. Every other source row is one group.
 // Never include a supplied total as a summand or silently drop a group.
+const sourceLine = entry => entry.evidenceLine ?? entry.records?.lines[0];
+
 function combineCounts(counts, rows, name, limit) {
   // A differently capitalized or spaced total could be counted twice.
   // Never guess which one to use. Require the operator to disambiguate.
@@ -286,6 +419,7 @@ function combineCounts(counts, rows, name, limit) {
   const parts = [];
   let n = 0n, d = 0n;
   for (const [id, entry] of counts) {
+    if (entry.records && key(id) === totalKey) return { reason: 'records-total', evidenceLine: sourceLine(entry) };
     if (id === name) continue;
     if (key(id) === totalKey) return { reason: 'pool-conflict', id, evidenceLine: entry.evidenceLine };
     const [a,b] = entry.expected.split('/').map(BigInt);
@@ -306,7 +440,8 @@ function combineCounts(counts, rows, name, limit) {
   if (rows.length === 1 && rows[0].id === name) return { counts };
 }
 
-function matchEvidence(text, rows, poolName, limit = 100) {
+function matchEvidence(text, rows, poolName, limit = 100, records) {
+  if (records !== undefined && text === undefined) return { reason: 'records-required' };
   if (poolName !== undefined) {
     if (typeof poolName !== 'string' || !metricName.test(poolName.trim())) return { reason: 'pool-name' };
     poolName = poolName.trim();
@@ -316,7 +451,7 @@ function matchEvidence(text, rows, poolName, limit = 100) {
   if (typeof text !== 'string') return { reason: text?.reason || 'evidence-unreadable' };
   if (text.length > byteLimit || new TextEncoder().encode(text).length > byteLimit)
     return { reason: 'evidence-too-large' };
-  const data = parseCounts(text);
+  const data = records === undefined ? parseCounts(text) : parseRecords(text,records,rows,poolName,metricName);
   if (data.reason) return data;
   const { counts } = data;
   if (poolName !== undefined) {
@@ -332,7 +467,7 @@ function matchEvidence(text, rows, poolName, limit = 100) {
     used.add(id);
   }
   for (const [id,entry] of counts) {
-    if (!used.has(id)) return { reason: 'unused-id', evidenceLine: entry.evidenceLine, id };
+    if (!used.has(id)) return { reason: 'unused-id', evidenceLine: sourceLine(entry), id };
   }
   return { counts };
 }
@@ -388,7 +523,7 @@ const errors = {
   'lean-unavailable': ['Set FALSIFY_LEAN to a trusted Lean executable.', '请用 FALSIFY_LEAN 指向可信的 Lean 程序。'],
 };
 
-// Conservative scan of displayed percentages. This module and counts.mjs also
+// Conservative scan of displayed percentages. This module and its dependencies
 // run unchanged (minus module declarations) in the standalone HTML editor.
 
 function cells(line) {
@@ -559,7 +694,7 @@ function evaluateScan({ a, b, p, ...row }, verify, entry) {
   };
 }
 
-function scanReport(input, verify, evidence, poolName) {
+function scanReport(input, verify, evidence, poolName, records) {
   const engine = verify ? 'lean' : 'exact';
   const limit = verify ? 10 : 100;
   const { text, reason } = decodeReport(input);
@@ -571,13 +706,26 @@ function scanReport(input, verify, evidence, poolName) {
     rows.push(row);
   }
   if (!rows.length) return finish([], { reason: 'no-percentages' });
-  if (evidence === undefined && poolName === undefined) return finish(rows.map(row => evaluateScan(row,verify)));
-  const { counts, ...problem } = matchEvidence(evidence, rows, poolName, limit);
+  if (evidence === undefined && poolName === undefined && records === undefined) return finish(rows.map(row => evaluateScan(row,verify)));
+  const { counts, ...problem } = matchEvidence(evidence, rows, poolName, limit, records);
   if (problem.reason) return finish([], problem);
   return finish(rows.map(row => evaluateScan(row, verify, counts.get(row.id))));
 }
 
 const scanErrors = {
+  'records-header': ['Use 2–64 distinct headers (1–128 characters). Quote commas or tabs inside a header.', '请提供 2 至 64 个不重复的列名，每个 1 至 128 个字符。含逗号或制表符的列名请加双引号。'],
+  'records-repeated-header': ['Repeated header. Keep just one header row.', '表头重复，请只保留一行表头。'],
+  'records-mapping': ['Select distinct ID, outcome and optional group columns. Use two distinct nonblank outcomes.', '请分别选择编号、结果和可选的分组列。两种结果取值须非空且不同。'],
+  'records-column': ['A selected column is missing. Check spelling and case.', '未找到所选列，请核对表头和大小写。'],
+  'records-single': ['Without a group column, report one named percentage and omit the pool.', '未选分组列时，请只填写一个有名称的百分比，并留空合计名。'],
+  'records-row': ['Check quotes and column count. Use one physical line per record.', '请核对引号和列数，每条记录须占一行。'],
+  'records-id': ['Missing sample ID.', '记录缺少编号。'],
+  'records-duplicate': ['Duplicate sample ID.', '记录编号重复。'],
+  'records-outcome': ['Missing or unrecognized outcome. Check both allowed values.', '结果为空或无法识别，请核对两种允许的取值。'],
+  'records-group': ['Use a valid metric name for every group.', '每条记录的分组须为有效指标名。'],
+  'records-total': ['Use a total name distinct from every group. Supply individual records only.', '合计名须与全部分组名明确区分。请仅提供逐条记录。'],
+  'records-limit': ['Limit 2,000 data rows.', '最多 2,000 条明细。'],
+  'records-required': ['Supply individual records as CSV or TSV.', '请提供 CSV 或 TSV 明细。'],
   'pool-name': ['Use a valid metric name for the combined total.', '请填写有效的合计指标名。'],
   'pool-evidence': ['Supply independent group counts to recompute the total.', '请提供各组的独立计数以重算合计。'],
   'pool-missing': ['Include the named total in the report.', '报告中缺少指定的合计指标。'],
@@ -609,13 +757,27 @@ function scanReason(code, zh) {
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  let lang = 0, active = 'csvExample';
+  let lang = 0, active = 'recordsExample';
   const words = {
     title:['报告百分比检查','Check report percentages'],
     local:['本地计算 · 不上传','Local only · No uploads'],
-    lead:['粘贴报告里的百分比，再从 Excel 粘贴计数，或打开 CSV、TSV 文件。','Paste the percentages from a report. Add counts from Excel or open a CSV or TSV file.'],
+    lead:['粘贴报告，用原始记录或汇总表核对百分比。','Check percentages against individual records or a summary table.'],
     choices:['选择示例或自己的报告','Choose a sample or your own report'],
     csv:['CSV 示例','CSV sample'],table:['表格示例','Table sample'], prose:['正文示例','Text sample'], blank:['我的报告','My report'],
+    recordsExample:['逐条记录','Raw records'],recordMode:['从逐条记录计算比例','Calculate rates from individual records'],
+    raw:['原始记录','Source records'],idColumn:['唯一编号列','Unique ID'],outcome:['结果列','Outcome'],group:['分组列（可选）','Group (optional)'],
+    yes:['命中值','Positive value'],no:['未命中值','Negative value'],none:['不分组','No grouping'],choose:['选择列','Select column'],
+    recordsHint:['每行一条记录，保留 CSV 或 TSV 表头。编号须唯一，结果须为指定的两个值之一。不分组时，报告只写一个有名称的百分比。','Keep the CSV or TSV headers. Each record needs a unique ID and one of the two outcome values. Without groups, report one named percentage.'],
+    rawHelp:['每行写一个有名称的百分比。点击结果中的行号，查看对应的报告或记录。','Use one named percentage per line. Select a line number to inspect the report or the record.'],
+    rawPool:['只合并互斥且口径一致的分组，至少两组。确保记录覆盖全部样本。','Combine at least two disjoint groups. Check that all samples are present and use the same definitions.'],
+    missingColumn:['缺少列','Missing column'],
+    needGroup:['已指定合计名。请选择分组列，或清空合计名。','A total is set. Select a group column or clear the total name.'],
+    rawPair:['将报告存为 report.md，逐条记录存为 counts.txt，在仓库根目录运行命令。','Save the report as report.md and the records as counts.txt, then run the command from the repository root.'],
+    recordGroups:['按组名核对报告。若要重算合计，报告可只写合计，或列出全部分组和合计。不要在逐条记录中添加汇总行。','Report each group by name. To recheck a total, report the total alone or all groups plus their total. Leave summary rows out of the raw records.'],
+    recordCoverage:['按唯一编号计数。命中记录数除以全部记录数，得到报告应显示的比例。','Each ID counts once. The expected rate is the share of records with the positive outcome.'],
+    hitLines:['命中行','Positive rows'],allLines:['全部记录行','All record rows'],firstLine:['首次出现','First occurrence'],
+    recordRequired:['请先粘贴或打开带表头的 CSV 或 TSV 记录。','Paste or open a CSV or TSV file with headers.'],
+    recordCommand:['请先选好各列并检查结果取值。为保证命令可安全复制，仅支持中英文、数字、空格、下划线和连字符。','Check column names and outcome values. Copyable commands support letters, Chinese characters, digits, spaces, underscores and hyphens.'],
     poolExample:['重算合计','Recheck totals'],poolLabel:['合计指标名','Total metric name'],
     poolOff:['留空关闭','Blank for off'],disablePool:['关闭重算','Turn off'],enablePool:['开启重算','Recheck total'],
     poolHelp:['仅当各组互斥、覆盖全部样本且口径一致时使用。独立计数至少列两组，合计行可省略。报告可只写合计，或列出全部分组和合计。','Use only for non-overlapping groups that cover the whole sample and use the same definitions. Supply counts for at least two groups. The source total is optional. Report the total alone or all groups and their total.'],
@@ -663,12 +825,13 @@ function scanReason(code, zh) {
     unavailable:['检查引擎未载入，无法给出结果。','The checker is unavailable. No results were produced.']
   };
   const t = key => words[key][lang];
-  const report = $('report'), counts = $('evidence'), pool = $('pool');
+  const report = $('report'), counts = $('evidence'), pool = $('pool'), useRecords = $('useRecords');
   const examples = {
     csvExample:[
       '注册率：30%\n激活率：10%\n复核通过率：92.9%',
       'signup: 30%\nactivated: 10%\nretained: 92.9%'
     ],
+    recordsExample:['退款率：50%','Refund rate: 50%'],
     poolExample:[
       '甲：50%\n乙：12.5%\n合计：50%',
       'A: 50%\nB: 12.5%\nTotal: 50%'
@@ -688,27 +851,77 @@ function scanReason(code, zh) {
     'metric,count,total\nsignup,7,20\nactivated,60,150\nretained,26,28'
   ];
   const exampleCounts = 'blue 60/150\nsignup 7/20\ncheck 26/28';
+  const recordCounts = ['订单编号,已退款','ID,refunded'].map(header => header+'\nA01,0\nA02,1\nA03,0\nA04,1\nA05,0');
   const poolCounts = ['指标,数量,总数\n甲,1,2\n乙,1,8\n合计,5,10','metric,count,total\nA,1,2\nB,1,8\nTotal,5,10'];
   const poolName = () => lang ? 'Total' : '合计';
   const drafts = new Map();
   const sample = () => examples[active][lang];
-  const reference = () => active === 'poolExample' ? poolCounts[lang] : active === 'csvExample' ? csvCounts[lang] : active === 'tableExample' ? exampleCounts : '';
+  const reference = () => active === 'recordsExample' ? recordCounts[lang] : active === 'poolExample' ? poolCounts[lang] : active === 'csvExample' ? csvCounts[lang] : active === 'tableExample' ? exampleCounts : '';
   const fixedReference = () => active === 'poolExample' ? reference().replace(',5,10',',2,10') : reference();
   const corrected = () => {
+    if (active === 'recordsExample') return sample().replace('50%','40%');
     if (active === 'poolExample') return sample().replace(/50%$/,'20%');
     const text = sample().replace('30%','35%');
     return active === 'csvExample' ? text.replace('10%','40%') : text.replace('15 | 150 | 10%','60 | 150 | 40%');
   };
   const sampleState = () => {
     if (active === 'newReport' || (pool.value && (active !== 'poolExample' || pool.value !== poolName()))) return null;
+    if (active === 'recordsExample' && (typeof recordHeaders !== 'function' || !useRecords.checked || $('yes').value !== '1' || $('no').value !== '0' ||
+        $('group').value || $('recordId').value !== recordHeaders(reference())[0] || $('outcome').value !== recordHeaders(reference())[1])) return null;
     if (report.value === sample() && counts.value === reference()) return 'original';
     return report.value === corrected() && counts.value === fixedReference() ? 'corrected' : null;
   };
+  let columns = null, selectedColumns = {};
+  function recordOptions() {
+    if (!useRecords.checked) return undefined;
+    const headers = typeof recordHeaders === 'function' ? recordHeaders(counts.value) : [];
+    if (!columns || columns.length !== headers.length || headers.some((field,i) => field !== columns[i])) {
+      columns = headers;
+      for (const [key,index] of [['recordId',0],['outcome',1],['group',-1]]) {
+        const field = $(key);
+        field.replaceChildren();
+        const demo = active === 'recordsExample' && counts.value === reference();
+        if (!demo || key === 'group' || headers.length < 2) field.add(new Option(t(key === 'group' ? 'none' : 'choose'),''));
+        for (const header of headers) field.add(new Option(header,header));
+        const preferred = selectedColumns[key];
+        // Never switch a grouped check to one overall rate on a new export.
+        if (preferred && !headers.includes(preferred)) {
+          const missing = new Option(t('missingColumn')+' · '+preferred,preferred);
+          missing.disabled = true;
+          field.add(missing);
+        }
+        field.value = preferred || (demo ? headers[index] || '' : '');
+      }
+    }
+    return {
+      id:$('recordId').value,outcome:$('outcome').value,
+      ...($('group').value ? {group:$('group').value} : {}),
+      yes:$('yes').value,no:$('no').value
+    };
+  }
+  function recordFlags(options) {
+    if (typeof recordMapping !== 'function' || !recordMapping(options)) return '';
+    const flags = ['--records'];
+    for (const [key,value] of Object.entries(options)) {
+      if (!/^[a-zA-Z0-9\u3400-\u9fff_][a-zA-Z0-9\u3400-\u9fff_ -]*$/.test(value) || value !== value.trim()) return '';
+      flags.push('--'+key,value.includes(' ') ? '"'+value+'"' : value);
+    }
+    return flags.join(' ');
+  }
+  function setRecordFields(draft) {
+    useRecords.checked = draft?.enabled ?? (active === 'recordsExample');
+    selectedColumns = draft?.columns || {};
+    $('yes').value = draft?.yes ?? '1';
+    $('no').value = draft?.no ?? '0';
+    columns = null;
+    for (const key of ['recordId','outcome','group']) $(key).replaceChildren();
+  }
   function loadDraft() {
     const draft = drafts.get(active);
     report.value = draft?.report ?? (draft?.fixed ? corrected() : sample());
     counts.value = draft?.counts ?? (draft?.fixed ? fixedReference() : reference());
     pool.value = draft?.pool ?? (active === 'poolExample' && !draft?.off ? poolName() : '');
+    setRecordFields(draft);
     update();
   }
   function jump(target,line) {
@@ -737,7 +950,7 @@ function scanReason(code, zh) {
     node.className = 'link jump';
     node.dataset.target = target;
     node.dataset.line = line;
-    node.textContent = (target === 'evidence' ? t('source')+' ' : '')+(lang ? 'Line '+line : '第 '+line+' 行');
+    node.textContent = (target === 'evidence' ? t(useRecords.checked ? 'raw' : 'source')+' ' : '')+(lang ? 'Line '+line : '第 '+line+' 行');
     node.addEventListener('click',() => jump(target,line));
     return node;
   }
@@ -751,6 +964,24 @@ function scanReason(code, zh) {
   function detail(parent,state,message) {
     add(parent,'p',message,'detail').dataset.state = state;
   }
+  function showRecords(parent,records) {
+    const box = add(parent,'div',undefined,'record-lines');
+    for (const [key,lines] of [['hitLines',records.positiveLines],['allLines',records.lines]]) {
+      const heading = t(key)+' ('+lines.length+')';
+      const group = lines.length > 8 ? add(box,'details') : box;
+      if (group !== box) add(group,'summary',heading);
+      const list = add(group,'div',undefined,'line-list');
+      if (group === box) add(list,'span',heading);
+      for (const line of lines.slice(0,50)) {
+        const button = link('evidence',line);
+        button.setAttribute('aria-label',t(key)+' · '+button.textContent);
+        button.textContent = line;
+        if (key === 'hitLines') button.classList.add('positive');
+        list.append(button);
+      }
+      if (lines.length > 50) add(list,'span',lang ? 'First 50 shown' : '仅显示前 50 行','help');
+    }
+  }
   function showPool(li,e) {
     const {parts,supplied,match} = e.pool;
     const box = add(li,'div',undefined,'breakdown');
@@ -759,7 +990,8 @@ function scanReason(code, zh) {
     for (const part of parts) {
       const row = add(list,'div',undefined,'row');
       add(row,'span',part.id+' · '+part.expected);
-      row.append(link('evidence',part.evidenceLine));
+      if (part.records) showRecords(list,part.records);
+      else if (part.evidenceLine) row.append(link('evidence',part.evidenceLine));
     }
     const totals = parts.length > 4 ? t('sum') : [0,1].map(i =>
       '('+parts.map(part => part.expected.split('/')[i]).join(' + ')+')').join(' / ');
@@ -784,9 +1016,10 @@ function scanReason(code, zh) {
       const e = item.evidence;
       const math = add(li,'div',undefined,'source-math');
       const label = add(math,'div');
-      add(label,'span',t('reported')+' '+item.percent+'  →  '+t(e.pool ? 'recomputed' : 'source')+' '+e.expected+' ≈ ');
+      add(label,'span',t('reported')+' '+item.percent+'  →  '+t(e.pool ? 'recomputed' : e.records ? 'raw' : 'source')+' '+e.expected+' ≈ ');
       add(label,'b',e.expectedPercent ?? item.expectedPercent);
       if (e.pool) showPool(li,e);
+      else if (e.records) showRecords(li,e.records);
       else if (e.evidenceLine) math.append(link('evidence',e.evidenceLine));
       return li;
     }
@@ -806,13 +1039,14 @@ function scanReason(code, zh) {
       if (!same && e.expectedPercent) note += ' · '+t('sourceRate')+' '+e.expectedPercent;
       detail(li,same ? 'pass' : 'fail',note);
       if (e.pool) showPool(li,e);
+      else if (e.records) showRecords(li,e.records);
       else if (e.evidenceLine) li.append(link('evidence',e.evidenceLine));
     }
     return li;
   }
   let issuesOnly = false;
   function render(output) {
-    const {status,summary,results,reason,id,line,evidenceLine} = output;
+    const {status,summary,results,reason,id,line,evidenceLine,firstLine} = output;
     $('status').dataset.state = status;
     $('status').textContent = t(status);
     $('quick').dataset.state = status;
@@ -838,6 +1072,11 @@ function scanReason(code, zh) {
       add(issue,'p',(id ? id+' · ' : '')+message);
       if (line) issue.append(link('report',line));
       if (evidenceLine) issue.append(link('evidence',evidenceLine));
+      if (firstLine) {
+        const first = link('evidence',firstLine);
+        first.textContent = t('firstLine')+' · '+first.textContent;
+        issue.append(first);
+      }
     }
   }
   let importIssue;
@@ -850,7 +1089,7 @@ function scanReason(code, zh) {
     if (active !== 'newReport') {
       $('newReport').click();
       // Never silently pair a sample-tab import with a saved user draft.
-      if (report.value || counts.value || pool.value) return showImportIssue('draftKept',field);
+      if (report.value || counts.value || pool.value || useRecords.checked) return showImportIssue('draftKept',field);
     }
     field.value = text;
     issuesOnly = false;
@@ -861,6 +1100,18 @@ function scanReason(code, zh) {
   function update() {
     const text = report.value, evidence = counts.value;
     const hasCounts = Boolean(evidence.trim());
+    const records = recordOptions();
+    const needGroup = records && !records.group && !!pool.value.trim();
+    $('recordToggle').hidden = active !== 'newReport' && active !== 'recordsExample';
+    $('recordFields').hidden = !records;
+    $('poolControls').hidden = !!records && !records.group && !pool.value;
+    document.body.classList.toggle('records-active',!!records);
+    $('reportHelp').textContent = t(records ? 'rawHelp' : 'reportHelp');
+    $('poolHelp').textContent = t(records ? 'rawPool' : 'poolHelp');
+    const evidenceLabel = t(records ? 'raw' : 'evidence');
+    document.querySelector('label[for=evidence]').textContent = evidenceLabel;
+    $('openCounts').setAttribute('aria-label',t('open')+' · '+evidenceLabel);
+    counts.placeholder = records ? recordCounts[lang] : csvCounts[lang];
     const name = pool.value.trim();
     const invalidName = !!name && !metricName.test(name);
     const demo = active === 'poolExample';
@@ -876,16 +1127,18 @@ function scanReason(code, zh) {
     $('clearCounts').hidden = $('copyCounts').hidden = !evidence;
     $('reset').hidden = active === 'newReport' || (pristine && (!demo || !!name));
     $('fix').hidden = active === 'newReport' || !pristine;
-    const demoCounts = evidence === exampleCounts || csvCounts.includes(evidence) || poolCounts.includes(evidence);
+    const demoCounts = evidence === exampleCounts || csvCounts.includes(evidence) || poolCounts.includes(evidence) || recordCounts.includes(evidence);
     const demoReport = active !== 'newReport' && (text === sample() || text === corrected());
     $('sampleWarning').hidden = active === 'newReport' || !hasCounts || !text || !!sampleState() || !(demoCounts || demoReport);
-    $('evidenceHelp').textContent = t(name ? 'poolCountsHelp' : 'countsHelp');
-    const missingCounts = name && !hasCounts;
-    $('command').textContent = invalidName || missingCounts ? '' : 'node bin/falsify-skill.mjs --scan --file report.md'+
-      (hasCounts ? ' --evidence counts.txt' : '')+(name ? ' --pool "'+name+'"' : '');
-    $('copyCommand').disabled = invalidName || !!missingCounts;
-    $('cliHelp').textContent = t(invalidName ? 'poolInvalid' : missingCounts ? 'requiredCounts' : hasCounts ? 'pair' : 'solo');
-    $('coverage').textContent = t(name ? 'poolCoverage' : hasCounts ? 'withCounts' : 'arithmeticOnly');
+    $('evidenceHelp').textContent = t(records ? records.group ? 'recordGroups' : 'recordsHint' : name ? 'poolCountsHelp' : 'countsHelp');
+    const flags = records && !document.querySelector('#recordFields option:checked:disabled') ? recordFlags(records) : '';
+    const problem = invalidName ? 'poolInvalid' : records && !hasCounts ? 'recordRequired' :
+      needGroup ? 'needGroup' : records && !flags ? 'recordCommand' : name && !hasCounts ? 'requiredCounts' : null;
+    $('command').textContent = problem ? '' : 'node bin/falsify-skill.mjs --scan --file report.md'+
+      (hasCounts ? ' --evidence counts.txt' : '')+(flags ? ' '+flags : '')+(name ? ' --pool "'+name+'"' : '');
+    $('copyCommand').disabled = !!problem;
+    $('cliHelp').textContent = t(problem || (records ? 'rawPair' : hasCounts ? 'pair' : 'solo'));
+    $('coverage').textContent = t(records ? 'recordCoverage' : name ? 'poolCoverage' : hasCounts ? 'withCounts' : 'arithmeticOnly');
     $('resume').hidden = !importIssue;
     if (importIssue) {
       render({status:'incomplete',reason:'import',summary:{total:0,passed:0,failed:0,skipped:0},results:[]});
@@ -899,7 +1152,7 @@ function scanReason(code, zh) {
       render({status:'incomplete',reason:'unavailable',summary:{total:0,passed:0,failed:0,skipped:0},results:[]});
       return;
     }
-    render(scanReport(text, undefined, hasCounts ? evidence : undefined, name || undefined));
+    render(scanReport(text, undefined, hasCounts ? evidence : undefined, name || undefined,records));
   }
   function localize() {
     document.documentElement.lang = lang ? 'en' : 'zh-CN';
@@ -922,7 +1175,8 @@ function scanReason(code, zh) {
     if (id !== active) {
       const state = sampleState();
       if (state) drafts.set(active,{fixed:state === 'corrected',off:!pool.value});
-      else drafts.set(active,{report:report.value,counts:counts.value,pool:pool.value});
+      else drafts.set(active,{report:report.value,counts:counts.value,pool:pool.value,
+        enabled:useRecords.checked,columns:{recordId:$('recordId').value,outcome:$('outcome').value,group:$('group').value},yes:$('yes').value,no:$('no').value});
       importIssue = undefined;
       issuesOnly = false;
       active = id;
@@ -937,6 +1191,11 @@ function scanReason(code, zh) {
       report.value = state === 'original' ? sample() : corrected();
       counts.value = state === 'original' ? reference() : fixedReference();
       if (pool.value) pool.value = poolName();
+      if (active === 'recordsExample') setRecordFields();
+    }
+    if (!state && useRecords.checked) {
+      selectedColumns = {recordId:$('recordId').value,outcome:$('outcome').value,group:$('group').value};
+      columns = null;
     }
     localize();
     update();
@@ -980,6 +1239,12 @@ function scanReason(code, zh) {
     pool.focus();
   });
   pool.addEventListener('input',update);
+  useRecords.addEventListener('change',update);
+  for (const key of ['yes','no']) $(key).addEventListener('input',update);
+  for (const key of ['recordId','outcome','group']) $(key).addEventListener('change',() => {
+    selectedColumns[key] = $(key).value;
+    update();
+  });
   for (const [name,field] of [['Report',report], ['Counts',counts]]) {
     const picker = $('pick'+name);
     $('open'+name).addEventListener('click',() => picker.click());

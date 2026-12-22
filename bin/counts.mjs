@@ -1,3 +1,5 @@
+import { parseRecords } from './records.mjs';
+
 export const byteLimit = 65536;
 // A metric name is always data. Keep controls and Markdown syntax out of IDs.
 export const metricName = /^[A-Za-z\u3400-\u9fff][A-Za-z0-9\u3400-\u9fff _-]{0,47}$/;
@@ -69,6 +71,8 @@ function parseCounts(text) {
 
 // The operator names the total. Every other source row is one group.
 // Never include a supplied total as a summand or silently drop a group.
+const sourceLine = entry => entry.evidenceLine ?? entry.records?.lines[0];
+
 function combineCounts(counts, rows, name, limit) {
   // A differently capitalized or spaced total could be counted twice.
   // Never guess which one to use. Require the operator to disambiguate.
@@ -78,6 +82,7 @@ function combineCounts(counts, rows, name, limit) {
   const parts = [];
   let n = 0n, d = 0n;
   for (const [id, entry] of counts) {
+    if (entry.records && key(id) === totalKey) return { reason: 'records-total', evidenceLine: sourceLine(entry) };
     if (id === name) continue;
     if (key(id) === totalKey) return { reason: 'pool-conflict', id, evidenceLine: entry.evidenceLine };
     const [a,b] = entry.expected.split('/').map(BigInt);
@@ -98,7 +103,8 @@ function combineCounts(counts, rows, name, limit) {
   if (rows.length === 1 && rows[0].id === name) return { counts };
 }
 
-export function matchEvidence(text, rows, poolName, limit = 100) {
+export function matchEvidence(text, rows, poolName, limit = 100, records) {
+  if (records !== undefined && text === undefined) return { reason: 'records-required' };
   if (poolName !== undefined) {
     if (typeof poolName !== 'string' || !metricName.test(poolName.trim())) return { reason: 'pool-name' };
     poolName = poolName.trim();
@@ -108,7 +114,7 @@ export function matchEvidence(text, rows, poolName, limit = 100) {
   if (typeof text !== 'string') return { reason: text?.reason || 'evidence-unreadable' };
   if (text.length > byteLimit || new TextEncoder().encode(text).length > byteLimit)
     return { reason: 'evidence-too-large' };
-  const data = parseCounts(text);
+  const data = records === undefined ? parseCounts(text) : parseRecords(text,records,rows,poolName,metricName);
   if (data.reason) return data;
   const { counts } = data;
   if (poolName !== undefined) {
@@ -124,7 +130,7 @@ export function matchEvidence(text, rows, poolName, limit = 100) {
     used.add(id);
   }
   for (const [id,entry] of counts) {
-    if (!used.has(id)) return { reason: 'unused-id', evidenceLine: entry.evidenceLine, id };
+    if (!used.has(id)) return { reason: 'unused-id', evidenceLine: sourceLine(entry), id };
   }
   return { counts };
 }

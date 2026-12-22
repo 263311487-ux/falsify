@@ -4,6 +4,8 @@ Historical reports are author-run development measurements of adherence, not acc
 
 ## Current checks
 
+Run `node tests/records-sample.mjs` to [rebuild a CSV from the same 44 original labels](../docs/records/README.md) and catch the deliberate exclusion of five answers in a practice report. Run `python tests/records-oracle.py` for 211 independent CSV, TSV, grouping, rounding and limit checks. This example reuses the answers below. Count them once.
+
 Run `npm run eval:percentages` to [replay all four answers to each of 11 selected questions](../docs/cases/percentages.md). With manually derived counts, 9 passed, 30 failed and 5 were outside the supported range or precision. Two of the questions use group sums. The separate `python tests/pool-oracle.py` cross-checks 800 reports against Python fractions, including proportional count substitutions and missing totals.
 
 Run `python tests/source-oracle.py` to verify the [admissions example](../docs/admissions/README.md) and 600 generated rows across 24 CSV/TSV variants. This checks column order, quoting, two languages and rounding boundaries with Python fractions and Decimal. An optional pinned R source file lets you verify the six departmental counts too. Run `node tests/mcp.mjs` for [MCP](../docs/mcp.md) transport and result checks. These tests measure arithmetic and tool behavior, independent of any language model.

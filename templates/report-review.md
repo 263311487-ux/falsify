@@ -6,7 +6,9 @@ Give this prompt to an agent with the development checkout or the optional local
 >
 > Run `node bin/falsify-skill.mjs --scan --file report.md --evidence counts.csv --json` from the checkout. Omit `--evidence counts.csv` if no export exists. If using MCP, call `scan_report` with the authorized report text in `report` and optional export text in `evidence`. Send text directly. Do not send file paths.
 >
-> For one combined rate, first confirm that groups are disjoint, complete and use the same definition. If they are, supply just those groups and the optional total in the export. Use `--pool overall` or set MCP `pool` to the report’s exact total metric name. The report may give the total alone or all groups and the total. Review both column sums and any discrepancy with the export. If the assumptions are uncertain, leave pooling off and disclose the gap.
+> For individual samples, confirm the unit, scope and positive outcome. Keep one row per unique ID and exclude summaries. Map the actual headers with `--records --id ID --outcome refunded` or MCP `records`. Set both outcome labels if they differ from 1 and 0. Use `--group` for grouped rates. Report missing values or repeated IDs for review. Never silently discard rows.
+>
+> For one combined rate from precomputed counts, first confirm that groups are disjoint, complete and use the same definition. If they are, supply just those groups and the optional total in the export. Use `--pool overall` or set MCP `pool` to the report’s exact total metric name. The report may give the total alone or all groups and the total. Review both column sums and any discrepancy with the export. If the assumptions are uncertain, leave pooling off and disclose the gap.
 >
 > Read `status` and every flagged or unchecked result. For each discrepancy, cite the report line, source line if available, counts, displayed value and expected percentage. Verify the denominator, scope and total against the original data. Correct the draft, recheck its conclusions and rerun. Only `pass` clears the recognized calculations. Disclose anything unresolved, missing or unchecked. If the tool did not run, say so.
 
@@ -18,6 +20,8 @@ Give this prompt to an agent with the development checkout or the optional local
 >
 > 在项目目录运行 `node bin/falsify-skill.mjs --scan --file report.md --evidence counts.csv --json`。没有独立计数时，去掉 `--evidence counts.csv`。如使用 MCP，调用 `scan_report`，将获准提供的正文放入 `report`，可选的计数表内容放入 `evidence`。直接传文本，无需传文件路径。
 >
-> 要重算一个合计比例，先确认分组不重叠、覆盖完整、统计口径一致。只提供相关分组及可选的合计行。在命令里加 `--pool 合计`，或在 MCP 中将 `pool` 填成报告里的合计指标名。报告可只写合计，也可同时列出全部分组和合计。核对分子和分母的加总结果，标出与导出表的差异。假设无法确认时，关闭重算并说明缺口。
+> 若原表每行一个样本，先确认统计单位、范围和命中条件。每个编号只应出现一次，表中不含汇总行。用 `--records --id 编号 --outcome 已退款` 或 MCP 的 `records` 指定实际列名。结果值不是 1 和 0 时，同时指定两种取值。按组统计时加 `--group`。发现空值或重复编号时标出问题行，不能擅自删行。
+>
+> 从汇总表重算一个合计比例时，先确认分组不重叠、覆盖完整、统计口径一致。只提供相关分组及可选的合计行。在命令里加 `--pool 合计`，或在 MCP 中将 `pool` 填成报告里的合计指标名。报告可只写合计，也可同时列出全部分组和合计。核对分子和分母的加总结果，标出与导出表的差异。假设无法确认时，关闭重算并说明缺口。
 >
 > 查看 `status` 和所有错误、未核验项。逐项列出报告行号、可用的计数行号、原始计数、报告值和重算值。回到原数据确认分母、统计范围和总计，修改草稿后复核结论并重跑。只有 `pass` 表示识别到的计算全部通过。交付时列明未解决、遗漏或未经核验的内容。无法运行工具时如实说明。

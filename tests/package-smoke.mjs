@@ -51,6 +51,11 @@ try {
   run(process.execPath,[join(installed,'tests/mcp.mjs')]);
   run(process.execPath,[join(installed,'tests/pool.mjs')]);
   run(process.execPath,[join(installed,'tests/replay-percentages.mjs')]);
+  run(process.execPath,[join(installed,'tests/records.mjs')]);
+  run(process.execPath,[join(installed,'tests/records-sample.mjs')]);
+  const refunds = JSON.parse(run(executable,[...pre,'--scan','Refund rate: 40%','--json',
+    '--evidence',join(installed,'docs/records/orders.csv'),'--records','--id','ID','--outcome','refunded']));
+  assert.deepEqual(refunds.results[0].evidence.records.positiveLines,[3,5]);
   const pooled = JSON.parse(run(executable,[...pre,'--scan','--pool','overall','overall: 38.8%',
     '--evidence',join(installed,'docs/admissions/departments.csv'),'--json']));
   assert.equal(pooled.results[0].evidence.expected,'1755/4526');
@@ -65,6 +70,7 @@ try {
   for (const file of ['docs/admissions/README.md','docs/admissions/draft.md','docs/admissions/revised.md',
     'docs/cases/percentages.md','docs/cases/percentages.json',
     'docs/admissions/wrong-total.csv','docs/admissions/departments.csv','tests/pool-oracle.py',
+    'docs/records/README.md','tests/records-oracle.py','bin/records.mjs',
     'docs/admissions/counts.csv','docs/mcp.md','bin/mcp.mjs','tests/source-oracle.py',
     'docs/scan.md','docs/scan.html','tests/scan-oracle.py','docs/case-lab.html', 'docs/cases/GSM8K-LICENSE.txt', 'docs/cases/README.md',
     'docs/report-demo.html','docs/report.md','docs/example-report.md','bin/WeightBounds.lean','tests/weights-oracle.py','docs/mix-lab.html','docs/weights.md',

@@ -9,6 +9,8 @@
 
 ## 0.10.0 (unreleased)
 
+- Count [individual CSV or TSV records](docs/records/README.md) with `--scan --records`, the offline editor or MCP. Trace counts to source lines, reject duplicate IDs and unknown outcomes, and optionally pool groups. Check the resulting sums and rounding with Lean. Add 211 Python cross-checks and a denominator example using 44 original answer labels.
+
 - Recompute a named total from independent group counts with `--scan --pool NAME`, the offline editor or MCP. Verify group sums, optional exported totals and displayed rounding with Lean. Add a filter for failed and unchecked rows, [a deliberately inconsistent export](docs/admissions/README.md), 800 independent checks and [a replay of 44 saved model answers](docs/cases/percentages.md).
 
 - Match named percentages and two-column tables to CSV, TSV or plain counts. Paste spreadsheet rows into the offline editor and jump to both lines. Try the [Berkeley admissions example](docs/admissions/README.md) or [connect a local, read-only MCP tool](docs/mcp.md). CSV and TSV also work with named `--check` markers.

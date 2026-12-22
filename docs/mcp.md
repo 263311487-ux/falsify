@@ -35,7 +35,7 @@ On macOS or Linux, example paths are `/usr/local/bin/node` and `/home/alex/falsi
 
 ## Call the tool
 
-Pass these **arguments** to `scan_report`. All arguments are strings. In JSON, use `\n` for a line break and `\t` for a tab.
+Pass these **arguments** to `scan_report`. In JSON, use `\n` for a line break and `\t` for a tab.
 
 ```json
 {
@@ -47,9 +47,10 @@ Pass these **arguments** to `scan_report`. All arguments are strings. In JSON, u
 The result has `status: "fail"`. In `results[0]`, `line` is 1, `evidence.evidenceLine` is 2 and `evidence.expectedPercent` is `"35%"`. Change the report to `signup: 35%` and it passes. Line numbers start at one, including blank lines and the source header.
 
 - **`report`** is required. If the counts are already present, use `{"report":"Signups reached 7/20 (35%)."}`. The scanner rounds half up at the displayed precision, from zero to six decimal places.
-- **`evidence`** is optional unless you use `pool`. Supply CSV, TSV or one `name N/D` per line. By default, report and source metrics must match one to one by exact name. If the report gives counts, the scanner checks both raw counts against the source.
+- **`evidence`** is optional unless you use `pool` or `records`. Supply CSV, TSV or one `name N/D` per line. By default, report and source metrics must match one to one by exact name. If the report gives counts, the scanner checks both raw counts against the source.
 - **`pool`** optionally names the total metric to recompute from independent group counts. See [Check a combined percentage](#check-a-combined-percentage).
-- `report` and `evidence` each accept up to 65,536 UTF-8 bytes. A report can contain up to 100 items, including unchecked items. Only these three arguments are accepted. Paths and URLs are treated as literal text.
+- **`records`** is an optional object that maps CSV or TSV columns for [counting individual samples](#count-individual-samples).
+- `report` and `evidence` each accept up to 65,536 UTF-8 bytes. A report can contain up to 100 items, including unchecked items. Only these four arguments are accepted. Paths and URLs are treated as literal text.
 
 | Scan status | How to act |
 |---|---|
@@ -77,9 +78,38 @@ In `results[0].evidence`, `expected` is `"8/20"` and `expectedPercent` is `"40%"
 
 If you append `overall,2,5` to the source, the rate still equals 40% but both counts differ from the sums. The result is `fail`, with `pool.supplied` set to `"2/5"`, `pool.match` set to `false` and `evidenceLine` set to 4. These three fields appear only when the source includes the total. Use `overall,8,20` to pass. Omitting `evidence` when using `pool` yields `incomplete`.
 
+### Count individual samples
+
+Use `records` when each data row in `evidence` represents one sample. Set `id` and `outcome` to the corresponding column headers. Each sample ID must be unique across the entire table. Exclude subtotals and totals.
+
+```json
+{
+  "report": "signup: 66.7%",
+  "evidence": "visit,joined\nv1,1\nv2,0\nv3,1",
+  "records": { "id": "visit", "outcome": "joined" }
+}
+```
+
+Two of three visits resulted in signups. In `results[0].evidence`, `expected` is `"2/3"`, `records.lines` lists all sample lines `[2, 3, 4]` and `records.positiveLines` lists the signups `[2, 4]`. The count spans multiple lines, so there is no single `evidenceLine`. Without `group`, report exactly one named percentage and omit `pool`.
+
+Outcomes default to the strings `"1"` and `"0"`. For custom values, supply both `yes` and `no`. Values are case-sensitive. With `group`, match every group to a report metric by name. Add `pool` to report the total alone or alongside all groups.
+
+```json
+{
+  "report": "overall: 40%",
+  "evidence": "visit,region,joined\nv1,east,Y\nv2,west,N\nv3,east,N\nv4,west,Y\nv5,west,N",
+  "records": { "id": "visit", "outcome": "joined", "group": "region", "yes": "Y", "no": "N" },
+  "pool": "overall"
+}
+```
+
+The two groups contribute `1/2` and `1/3`, giving `2/5` overall. Each entry in `evidence.pool.parts` includes its own `records` line lists. A missing ID, duplicate ID or unknown outcome makes the scan `incomplete`. For a duplicate, `evidenceLine` identifies the repeated row and `firstLine` points to its first occurrence, even across groups.
+
+Keep the file within 2,000 samples, 64 columns and 100 groups. Use one physical line per sample. Double quotes may enclose fields, with `""` for a literal quote. Headers and configured outcome values must be nonempty and at most 128 UTF-16 code units after trimming. No group may use the total name, including variants that differ only in case, spaces, underscores or hyphens.
+
 ## Privacy and protocol
 
-The server runs exact integer arithmetic locally. It has no network, file-reading tool, Lean backend or installation action. It omits report excerpts, metric names and raw `input` fields from its replies. Counts, percentages, formulas and line numbers **are returned**. The client receives the original arguments and may log or send them to a model. Share only authorized data. For a local review outside an agent, use the [offline editor](scan.html).
+The server runs exact integer arithmetic locally. It has no network, file-reading tool, Lean backend or installation action. It omits report excerpts, metric names, sample IDs, column names, outcome labels and raw `input` fields from its replies. Counts, percentages, formulas and line numbers **are returned**. Anyone with the source can use `positiveLines` to identify positive outcomes. The client receives the original arguments and may log or send them to a model. Share only authorized data. For a local review outside an agent, use the [offline editor](scan.html).
 
 The server advertises only the [tools capability](https://modelcontextprotocol.io/specification/2025-11-25/server/tools). The client handles initialization and sends one UTF-8 JSON-RPC message per line, up to 1 MiB per incoming line. The first result block, `content[0].text`, is a readable summary.
 
@@ -133,7 +163,7 @@ Codex 的个人配置默认位于 `~/.codex/config.toml`，Windows 下为 `%USER
 
 ### 核对报告
 
-报告正文用 `report` 传入，独立计数用 `evidence` 传入。所有参数都直接传文本。JSON 中的 `\n` 表示换行，`\t` 表示制表符。
+报告正文用 `report` 传入，独立计数或逐条记录用 `evidence` 传入。JSON 中的 `\n` 表示换行，`\t` 表示制表符。
 
 ```json
 {
@@ -146,8 +176,8 @@ Codex 的个人配置默认位于 `~/.codex/config.toml`，Windows 下为 `%USER
 
 - 报告已写明计数时，可直接传 `{"report":"注册 7/20（35%）。"}`。按显示的 0 至 6 位小数四舍五入。
 - 独立计数支持 CSV、TSV 或每行一个“名称 N/D”。默认要求报告和来源中的指标名称一一对应，区分大小写。若报告也提供了计数，会核对原始分子和分母。
-- 可用 `pool` 指定需要重算的合计指标。此时必须提供 `evidence`，否则会返回 `incomplete`。
-- `report` 和 `evidence` 各自最多 65,536 个 UTF-8 字节。每份报告最多 100 项，包含未核验项。只接受这三个参数，路径和网址会按普通文本处理。
+- 可用 `pool` 指定需要重算的合计指标，或用 `records` 对象指定逐条记录的列名。使用其中任一参数时都须提供 `evidence`，否则返回 `incomplete`。
+- `report` 和 `evidence` 各自最多 65,536 个 UTF-8 字节。每份报告最多 100 项，包含未核验项。只接受这四个参数，路径和网址会按普通文本处理。
 
 `pass` 表示至少识别一项且全部通过。`fail` 表示百分比或原始计数不符。`incomplete` 表示没有可查项或核验不完整，请查看报告或行内的 `reason`，其他行仍可能有错。三种状态都属于正常工具返回，`isError` 均为 `false`。自动流程应明确检查 `status === "pass"`。工具无法判断是否漏写了指标、正文是否准确或数据是否真实。
 
@@ -169,9 +199,38 @@ Codex 的个人配置默认位于 `~/.codex/config.toml`，Windows 下为 `%USER
 
 如果在独立计数末尾追加一行 `合计,2,5`，比例仍是 40%，但原始计数与求和结果不符，返回 `fail`。此时 `pool.supplied` 为 `"2/5"`，`pool.match` 为 `false`，合计的 `evidenceLine` 为 4。只有来源提供合计时才有这三个字段。改成 `合计,8,20` 即可通过。
 
+### 从逐条记录计数
+
+若 `evidence` 的 CSV 或 TSV 每行代表一个样本，可在 `records` 对象中用 `id` 和 `outcome` 分别指定编号列和结果列的表头。编号必须全表唯一，表中不能包含小计或合计行。
+
+```json
+{
+  "report": "注册：66.7%",
+  "evidence": "访问编号,是否注册\nv1,1\nv2,0\nv3,1",
+  "records": { "id": "访问编号", "outcome": "是否注册" }
+}
+```
+
+三次访问中有两次注册。在 `results[0].evidence` 中，`expected` 为 `"2/3"`，`records.lines` 列出全部样本行 `[2, 3, 4]`，`records.positiveLines` 列出注册行 `[2, 4]`。计数来自多条记录，因此没有单独的 `evidenceLine`。不填 `group` 时，报告只能包含一个有名称的百分比，且不能使用 `pool`。
+
+结果值默认为字符串 `"1"` 和 `"0"`。自定义时须同时提供 `yes` 和 `no`，区分大小写。用 `group` 指定分组列后，报告需逐一列出各组的比例，名称要与组名一致。加上 `pool` 后，可只写合计，也可写合计和全部分组。
+
+```json
+{
+  "report": "合计：40%",
+  "evidence": "访问编号,地区,是否注册\nv1,东区,是\nv2,西区,否\nv3,东区,否\nv4,西区,是\nv5,西区,否",
+  "records": { "id": "访问编号", "outcome": "是否注册", "group": "地区", "yes": "是", "no": "否" },
+  "pool": "合计"
+}
+```
+
+两组分别为 `1/2` 和 `1/3`，合计 `2/5`。`evidence.pool.parts` 的每一项都用 `records` 保留本组的样本行号和注册行号。编号缺失、编号重复或结果值无法识别时，返回 `incomplete`。即使编号跨组重复，也会用 `evidenceLine` 标出重复行，`firstLine` 标出首次出现的行。
+
+每份表格最多 2,000 条样本、64 列、100 组。每条样本占一行，字段可用双引号包裹，内部的双引号写成 `""`。列名和配置的结果值去掉首尾空白后须非空，最多 128 个 UTF-16 代码单元。组名不能与合计指标名相同，也不能仅有大小写、空格、下划线或短横线的差异。
+
 ### 隐私、协议与测试
 
-服务只提供这一项只读工具，不联网、不按参数读取文件、不调用 Lean，也不安装软件。回复省略报告原文、指标名和原始 `input` 字段，**仍会返回计数、百分比、算式和行号**。客户端能看到完整参数，也可能将其记录或发送给模型。请只提供获准使用的数据。需要在智能体之外核对时，可使用[离线页面](scan.html)。
+服务只提供这一项只读工具，不联网、不按参数读取文件、不调用 Lean，也不安装软件。回复省略报告原文、指标名、样本编号、列名、结果标签和原始 `input` 字段，**仍会返回计数、百分比、算式和行号**。持有原表的人可通过 `positiveLines` 查出哪些样本符合条件。客户端能看到完整参数，也可能将其记录或发送给模型。请只提供获准使用的数据。需要在智能体之外核对时，可使用[离线页面](scan.html)。
 
 每行一条 UTF-8 JSON-RPC 消息，输入每行最多 1 MiB。各版本的 `content[0].text` 都是可读摘要。`2025-11-25` 和 `2025-06-18` 可读取 `result.structuredContent`，`2025-03-26` 和 `2024-11-05` 可将 `result.content[1].text` 解析为 JSON。仅 `2025-03-26` 接受批量消息，每批最多 100 条。
 

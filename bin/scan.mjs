@@ -1,4 +1,4 @@
-// Conservative scan of displayed percentages. This module and counts.mjs also
+// Conservative scan of displayed percentages. This module and its dependencies
 // run unchanged (minus module declarations) in the standalone HTML editor.
 import { errors, decodeReport, matchEvidence, summarize, metricName, wholeCount, columnType } from './counts.mjs';
 
@@ -170,7 +170,7 @@ function evaluateScan({ a, b, p, ...row }, verify, entry) {
   };
 }
 
-export function scanReport(input, verify, evidence, poolName) {
+export function scanReport(input, verify, evidence, poolName, records) {
   const engine = verify ? 'lean' : 'exact';
   const limit = verify ? 10 : 100;
   const { text, reason } = decodeReport(input);
@@ -182,13 +182,26 @@ export function scanReport(input, verify, evidence, poolName) {
     rows.push(row);
   }
   if (!rows.length) return finish([], { reason: 'no-percentages' });
-  if (evidence === undefined && poolName === undefined) return finish(rows.map(row => evaluateScan(row,verify)));
-  const { counts, ...problem } = matchEvidence(evidence, rows, poolName, limit);
+  if (evidence === undefined && poolName === undefined && records === undefined) return finish(rows.map(row => evaluateScan(row,verify)));
+  const { counts, ...problem } = matchEvidence(evidence, rows, poolName, limit, records);
   if (problem.reason) return finish([], problem);
   return finish(rows.map(row => evaluateScan(row, verify, counts.get(row.id))));
 }
 
 const scanErrors = {
+  'records-header': ['Use 2–64 distinct headers (1–128 characters). Quote commas or tabs inside a header.', '请提供 2 至 64 个不重复的列名，每个 1 至 128 个字符。含逗号或制表符的列名请加双引号。'],
+  'records-repeated-header': ['Repeated header. Keep just one header row.', '表头重复，请只保留一行表头。'],
+  'records-mapping': ['Select distinct ID, outcome and optional group columns. Use two distinct nonblank outcomes.', '请分别选择编号、结果和可选的分组列。两种结果取值须非空且不同。'],
+  'records-column': ['A selected column is missing. Check spelling and case.', '未找到所选列，请核对表头和大小写。'],
+  'records-single': ['Without a group column, report one named percentage and omit the pool.', '未选分组列时，请只填写一个有名称的百分比，并留空合计名。'],
+  'records-row': ['Check quotes and column count. Use one physical line per record.', '请核对引号和列数，每条记录须占一行。'],
+  'records-id': ['Missing sample ID.', '记录缺少编号。'],
+  'records-duplicate': ['Duplicate sample ID.', '记录编号重复。'],
+  'records-outcome': ['Missing or unrecognized outcome. Check both allowed values.', '结果为空或无法识别，请核对两种允许的取值。'],
+  'records-group': ['Use a valid metric name for every group.', '每条记录的分组须为有效指标名。'],
+  'records-total': ['Use a total name distinct from every group. Supply individual records only.', '合计名须与全部分组名明确区分。请仅提供逐条记录。'],
+  'records-limit': ['Limit 2,000 data rows.', '最多 2,000 条明细。'],
+  'records-required': ['Supply individual records as CSV or TSV.', '请提供 CSV 或 TSV 明细。'],
   'pool-name': ['Use a valid metric name for the combined total.', '请填写有效的合计指标名。'],
   'pool-evidence': ['Supply independent group counts to recompute the total.', '请提供各组的独立计数以重算合计。'],
   'pool-missing': ['Include the named total in the report.', '报告中缺少指定的合计指标。'],
@@ -218,10 +231,15 @@ export function scanReason(code, zh) {
 export function renderScan(report, zh) {
   const label = state => zh ? { pass:'通过', fail:'需核对', skipped:'未核验', incomplete:'未完成' }[state] :
     state.toUpperCase();
-  const { status, engine, results, summary, reason, id, line, evidenceLine } = report;
+  const { status, engine, results, summary, reason, id, line, evidenceLine, firstLine } = report;
+  const list = numbers => numbers.slice(0,8).join(', ') + (numbers.length > 8 ? ' …' : '') || '–';
+  const sources = ({ lines, positiveLines }) =>
+    (zh ? '明细行' : 'Source lines') + ' (' + lines.length + ') ' + list(lines) + ' · ' +
+    (zh ? '命中行' : 'Positive lines') + ' (' + positiveLines.length + ') ' + list(positiveLines);
   const at = n => zh ? '第 ' + n + ' 行' : 'Line ' + n;
   const lines = ['falsify · ' + (engine === 'lean' ? 'Lean 4' : zh ? '百分比' : 'Percentages') + ' · ' + label(status)];
   if (reason) lines.push([id, line && at(line), evidenceLine && (zh ? '计数行 ' : 'Evidence line ') + evidenceLine,
+    firstLine && (zh ? '首次出现于第 ' + firstLine + ' 行' : 'First seen on line ' + firstLine),
     scanReason(reason,zh)].filter(Boolean).join(' · '));
   for (const row of results) {
     // Only print normalized terms or validated IDs to the terminal.
@@ -233,7 +251,11 @@ export function renderScan(report, zh) {
       const pool = e.pool;
       lines.push(prefix + (row.kind === 'source' ? row.percent : row.formula) +
         (zh ? '  分组重算 ' : '  Pooled ') + e.expected + ' → ' + e.expectedPercent);
-      lines.push((zh ? '  分组来源行 ' : '  Group source lines ') +
+      if (pool.parts[0].records) {
+        for (const part of pool.parts) {
+          lines.push('  ' + [part.id,part.expected,sources(part.records)].filter(Boolean).join(' · '));
+        }
+      } else lines.push((zh ? '  分组来源行 ' : '  Group source lines ') +
         pool.parts.map(part => part.evidenceLine).join(', '));
       if (e.match === false) lines.push((zh ? '  报告计数不符' : '  Report count mismatch') +
         ' · ' + e.observed + ' → ' + e.expected);
@@ -243,12 +265,14 @@ export function renderScan(report, zh) {
       continue;
     }
     if (row.kind === 'source') {
-      lines.push(prefix + row.percent + (zh ? '  来自计数行 ' : '  Source line ') + e.evidenceLine +
-        ' · ' + e.expected + ' → ' + e.expectedPercent);
+      const source = e.records ? '' : (zh ? '  来自计数行 ' : '  Source line ') + e.evidenceLine;
+      lines.push(prefix + row.percent + source + ' · ' + e.expected + ' → ' + e.expectedPercent);
+      if (e.records) lines.push('  ' + sources(e.records));
       continue;
     }
     lines.push(prefix + row.formula + (row.arithmetic === 'fail' ?
       (zh ? '  应为 ' : '  Expected ') + row.expectedPercent : ''));
+    if (e?.records) lines.push('  ' + sources(e.records));
     if (row.evidence && !row.evidence.match) {
       lines.push('  ' + (zh ? '原始计数不符' : 'Count mismatch') + ' · ' + e.observed + ' → ' + e.expected +
         (zh ? '  按原始计数应为 ' : '  From source ') + e.expectedPercent);
