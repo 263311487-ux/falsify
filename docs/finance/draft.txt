@@ -1,0 +1,3 @@
+Tax fees: 28,000 -> 11,000 = 154.55%
+Acquisition and integration costs: 8 -> 17 = -52.94%
+Domestic discount rate: 3.75% -> 4.00% = 0.021%

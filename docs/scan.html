@@ -656,19 +656,23 @@ function labelled(line, text) {
 const fraction = /(\d+(?:,\d{3})*)(?:\s*\/\s*|\s+(?:out\s+)?of\s+)(\d+(?:,\d{3})*)/;
 const percent = /(\d+(?:\.\d+)?)\s*[%％]/;
 const separator = /(?:[=≈＝]\s*|([(（])\s*(?:占\s*)?)/;
+// A literal 100% is a scale factor only inside this complete expression.
+// Keep both units for case-sensitive comparison even with a case-insensitive matcher.
+const scaledFraction = /(\d+(?:,\d{3})*)(?:[ \t]+([a-z]{1,24}))?[ \t]*\/[ \t]*(\d+(?:,\d{3})*)(?:[ \t]+([a-z]{1,24}))?[ \t]*(?:[×*]|(?<![a-z])x)[ \t]*100%[ \t]*=[ \t]*/;
 const inline = new RegExp('(?<![0-9.])(?<![0-9],)(?:' +
   fraction.source + '\\s*' + separator.source + percent.source + '|' +
-  percent.source + '\\s*([(（])\\s*' + fraction.source + ')', 'gi');
+  percent.source + '\\s*([(（])\\s*' + fraction.source + '|' +
+  scaledFraction.source + percent.source + ')', 'gi');
 // Only one standalone fraction can support a display. Detect another attached
 // count even with unsupported grouping, signs or an unfinished denominator.
-const secondFraction = /^\s*[(（]\s*[+−＋－-]?\s*[\d０-９][\d０-９,，.．'’\s]*(?:[\/／]|\s(?:out\s+)?of\s+[\d０-９])/i;
-const continuedMath = /^\s*[=＝<>≤≥≈+＋−－×÷*\/／-]\s*[+−＋－-]?\s*[\d０-９]/;
+const secondFraction = /^\s*[(（]\s*[+−＋－-]?\s*[\d０-９][\d０-９,，.．'’\s]*(?:[a-z]{1,24}[ \t]*)?(?:[\/／]|\s(?:out\s+)?of\s+[\d０-９])/i;
+const continuedMath = /^\s*[=＝<>≤≥≈+＋−－×÷*\/／xX-]\s*(?:[+−＋－-]\s*)?(?:[(（]\s*)?[.．]?[\d０-９]/;
 
 function badPrefix(before, first) {
   if (/[\w.．%％０-９]$/.test(before)) return true;
   const left = before.trimEnd();
   // A sign separated by a space is only a bullet at the start of the line.
-  if (/[×÷]$|[\d０-９)）]\s*\*$/.test(left)) return true;
+  if (/[×÷]$|[\d０-９)）%％](?:[ \t]+[A-Za-z]{1,24})?\s*[xX*]$/.test(left)) return true;
   if (/[\/／+\-−＋－]$/.test(left)) return !(first && /^[ \t]*[+-][ \t]+$/.test(before));
   // A space, a nonbreaking space or an apostrophe can group thousands.
   return /[0-9０-９](?:\s*[,，'’])?$/.test(left);
@@ -678,7 +682,8 @@ function* prose(line, text) {
   let end = 0;
   // Skip starting positions inside a comma-separated run before matching it.
   for (const match of text.matchAll(inline)) {
-    const [, left, right, open, shown, reverse, otherOpen, first, second] = match;
+    const [, left, right, open, shown, reverse, otherOpen, first, second,
+      numerator, unit, denominator, otherUnit, display] = match;
     const start = match.index;
     const before = text.slice(end, start);
     yield* unpaired(line, before, end);
@@ -694,8 +699,12 @@ function* prose(line, text) {
     if (secondFraction.test(tail) || continuedMath.test(tail) ||
         /^[\d０-９%％/／]/.test(tail)) invalid = true;
     const row = { line, column: start+1, input: text.slice(start,end) };
+    if (numerator) {
+      row.kind = 'scaled';
+      if (unit !== otherUnit || /[$€£¥]\s*$/.test(before)) invalid = true;
+    }
     if (invalid) yield skipped(row, 'ambiguous');
-    else yield { ...row, a: left || first, b: right || second, p: shown || reverse };
+    else yield { ...row, a: left || first || numerator, b: right || second || denominator, p: shown || reverse || display };
   }
   yield* unpaired(line, text.slice(end), end);
 }

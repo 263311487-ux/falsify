@@ -4,7 +4,7 @@
 
 [简体中文](README.zh-CN.md) · [Install the skill](#install-the-skill) · [Report checks](docs/report.md) · [Research](docs/research.md) · [Evaluations](evals/README.md) · [Changelog](CHANGELOG.md)
 
-**Report checks are in the 0.10.0 preview.** The default GitHub branch and npm 0.9.2 offer the coach. For `--scan`, `--check` and MCP, [download this branch](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps) or try the offline editor below.
+**Report checks are in the 0.10.0 preview.** The default GitHub branch and npm 0.9.2 offer the coach. For `--scan`, `--check`, `--change` and MCP, [download this branch](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps) or try the offline editor below.
 
 ## Were half the orders refunded?
 
@@ -34,6 +34,16 @@ Line 1 · Refund rate · FAIL · 50% · 2/5 → 40%
 
 Try `Refund rate: 4/10 (40%)`. The arithmetic checks out. The report still fails because it doubled the sample size. A duplicate order ID or an unknown outcome stops the check and identifies the affected lines. [Use your own CSV or TSV](docs/records/README.md).
 
+### Did tax fees rise by 154.55%?
+
+The table shows **28,000 in 2018** and **11,000 in 2019**. Fees fell **60.71%**. The example prediction matches only when you swap the years. [Open the offline calculator](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/evidence-gaps/docs/change.html) by saving it as `change.html`. Choose **English → Swap periods** to see how the wrong base changes the result.
+
+```sh
+node bin/falsify-skill.mjs --change "28,000 -> 11,000 = 154.55%"
+```
+
+This exits 1. In a [replay of 84 annotated TAT-QA examples](docs/finance/README.md), 75 could be checked and 27 disagreed. **21 of those 27** matched the reverse calculation. The tool flags that pattern. A reviewer still needs to confirm the dates and units.
+
 ### What if the report and export both omit refunds?
 
 Choose **English → Missing metric → Check current files only** in the offline editor. All three rates in the [draft](docs/gaps/draft.md) match the [export](docs/gaps/extract.csv). Choose **Compare with last week**. [Line 5 of the previous report](docs/gaps/previous.md) reveals that both files dropped refunds. Choose **Complete with sample data** to see this week's rate of **1/20 (5%)**. Last week's rate was 9%.
@@ -52,6 +62,10 @@ node bin/falsify-skill.mjs --scan --require-evidence --file docs/gaps/draft.md -
 - **Can a report and spreadsheet agree and both be wrong?** A simulated export agrees with a draft but misses 30 admissions. [Recompute the total from six UC Berkeley departments](docs/admissions/README.md).
 
 [Replay 44 saved model answers](docs/cases/percentages.md) · [Connect an agent over MCP](docs/mcp.md) · [Copy a review prompt](templates/report-review.md) · [Check your own report](docs/scan.md)
+
+## Can it check an answer as written?
+
+Try `node bin/falsify-skill.mjs --scan "4 cars / 20 cars * 100% = 25%"`. It reports **20%**. This expression comes directly from a saved model response. Of [351 GSM8K responses containing a percent sign](docs/cases/raw-coverage.md), only **5** had every percentage checked. The separate 44-answer replay supplies hand-derived counts and adds a percent sign to each final number.
 
 ## What if the arithmetic is correct?
 

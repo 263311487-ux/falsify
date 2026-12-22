@@ -56,6 +56,11 @@ try {
   run(process.execPath,[join(installed,'tests/records.mjs')]);
   run(process.execPath,[join(installed,'tests/records-sample.mjs')]);
   run(process.execPath,[join(installed,'tests/gaps.mjs')]);
+  run(process.execPath,[join(installed,'tests/change.mjs')]);
+  run(process.execPath,[join(installed,'tests/change-page.mjs')]);
+  run(process.execPath,[join(installed,'tests/replay-finance.mjs')]);
+  const change = JSON.parse(run(executable,[...pre,'--change','--json','3.75% -> 4.00% = 6.67%']));
+  assert.equal(change.results[0].points,'0.25');
   const ready = JSON.parse(run(executable,[...pre,'--scan','--require-evidence','--json',
     '--file',join(installed,'docs/gaps/reviewed.md'),'--evidence',join(installed,'docs/gaps/complete.csv'),
     '--baseline',join(installed,'docs/gaps/previous.md')]));
@@ -75,6 +80,8 @@ try {
   const report = JSON.parse(run(executable,[...pre,'--check','--json','8/800 = 10/1000']));
   assert.equal(report.status, 'pass');
   for (const file of ['docs/admissions/README.md','docs/admissions/draft.md','docs/admissions/revised.md',
+    'docs/cases/raw-coverage.md','tests/replay-raw.mjs','tests/change-oracle.py',
+    'docs/finance/README.md','docs/finance/changes.json','docs/change.html',
     'docs/cases/percentages.md','docs/cases/percentages.json',
     'docs/admissions/wrong-total.csv','docs/admissions/departments.csv','tests/pool-oracle.py',
     'docs/records/README.md','tests/records-oracle.py','bin/records.mjs',

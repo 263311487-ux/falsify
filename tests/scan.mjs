@@ -23,6 +23,36 @@ function run(input, options, code, useLean = false) {
   return report;
 }
 
+const scaled = '4 cars / 20 cars * 100% = 25%';
+const checked = scan('The proportion is ' + scaled);
+assert.equal(checked.status,'fail');
+assert.equal(checked.results.length,1);
+assert.deepEqual([checked.results[0].input,checked.results[0].kind,checked.results[0].expectedPercent],
+  [scaled,'scaled','20%']);
+for (const input of ['7/20 x 100% = 35%.','4 cars / 20 cars × 100% = 20%',
+  '1/32*100%=3.13%', '1,000/2,000 × 100% = 50%','25/75 x 100% = 33%'])
+  assert.equal(scan(input).status,'pass',input);
+assert.equal(scan('Cars: '+scaled, 'Cars 4/20').results[0].evidence.match, true);
+assert.equal(scan('Cars: '+scaled, 'Cars 5/20').results[0].evidence.match, false);
+const partial = scan('Multiply by 100% to get ' + scaled);
+assert.equal(partial.status,'incomplete');
+assert.deepEqual(partial.summary,{total:2, passed:0, failed:1, skipped:1});
+for (const input of ['90 minutes / 100 hours * 100% = 90%', '1/3 hours * 100% = 33%',
+  '3 hours / 4 * 100% = 75%', '1 s / 2 S * 100% = 50%', '1e2/4 x 100% = 50%',
+  '1/2 x 100 = 50%', '1/2 x 10% = 50%', '1/2 x 100% = 50% + 1',
+  '1/2 x 100% = 50% (1/3)', '1/2 x 100% = 50% (1 car / 3 cars)',
+  '1/2 x 100% = 50% (1,000 cars / 3,000 cars)', '1/2 x 100% = 50%（1 car ／ 3 cars）',
+  '1/2 x 100% = 50% (1 car out of 3 cars)', '1/2 x 100% = 50% + (1/3)',
+  '1/2 x 100% = 50% x -2', '1/2 x 100% = 50% × .5', '1 m / 2 mx 100% = 50%',
+  '2 cars * 1/2 x 100% = 50%', '2 cars x 1/2 x 100% = 50%',
+  '1/2 x 100% = 50% x 2', '3 x 1/2 x 100% = 50%', '$1/2 x 100% = 50%',
+  '1 234/400 x 100% = 59%', '2/3/4 x 100% = 75%', '-1/2 × 100% = 50%',
+  '2/0 x 100% = 50%', '2/1 x 100% = 50%', '1.1/2 x 100% = 50%']) {
+  const out = scanReport(input, () => assert.fail('Invalid scaled calculation sent to Lean: ' + input));
+  assert.equal(out.status, 'incomplete', input);
+}
+
+assert.equal(scan('1/2 = 50% x 1/2 x 100% = 50%').status, 'incomplete');
 const good = '1/2 (50%)';
 const mixed = scan('\uFEFF# 周报\r\n旧 1/2 (50%)，新 1/3 = 35%。\r26 out of 28 (92.9%)');
 assert.equal(mixed.status,'fail');
@@ -135,6 +165,8 @@ for (const input of ['1/0 → 0%', '1/2 → 101%', '1/2 → 50%\n#eval 2', '1/2 
   assert.equal(verifyDisplay(input, () => { throw Error('unexpected Lean'); }).checked,false);
 }
 if (real) {
+  const proof = run(scaled,['--lean'],1,true).results[0].proof;
+  assert.equal(proof.verdict,'refuted');
   const replay = run('',[...args,'--lean'],1,true);
   const verdicts = replay.results.map(r => [r.proof.verdict,r.evidence.proof.verdict]);
   assert.deepEqual(verdicts,[['refuted','refuted'],['proved','refuted'],['proved','proved']]);

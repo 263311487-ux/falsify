@@ -1,6 +1,6 @@
 # Checking 44 saved percentage answers against counts
 
-[中文](#中文) · [Selected questions and answers](percentages.json) · [Replay code](../../tests/replay-percentages.mjs) · [Source license](GSM8K-LICENSE.txt)
+[中文](#中文) · [Original response coverage](raw-coverage.md) · [Selected questions and answers](percentages.json) · [Replay code](../../tests/replay-percentages.mjs) · [Source license](GSM8K-LICENSE.txt)
 
 What happens if a reviewer has the counts and an agent provides only the percentage? We replayed all four saved answers for each of 11 questions from OpenAI's [GSM8K examples](https://github.com/openai/grade-school-math/blob/3101c7d5072418e28b9008a6636bde82a006892c/grade_school_math/data/example_model_solutions.jsonl). The counts below were reconstructed by hand from the questions. The scanner gets only the numeric answer and these counts.
 
@@ -52,4 +52,4 @@ node bin/falsify-skill.mjs --scan "spotted: 15%" --evidence docs/cases/litters.c
 
 原标注正确的 9 份全部通过。35 份错误回答中，30 份被判为错误，5 份未核验。其中 220%、110%、250% 超过支持的范围，另两项超过六位小数。未核验项单列，不能计入查出的错误。运行 `npm run eval:percentages` 可离线重放。也可使用上面的第二条命令，核对原始文件摘要并重新筛选。
 
-这项测试只衡量给定计数后能否检查最终百分比。题目理解、计数提取和模型推理能力的变化都没有测量。同题的四份回答共享输入，且与[算式回放](README.md#中文)部分重叠，样本量不能相加。
+这项测试只衡量给定计数后能否检查最终百分比。题目理解、计数提取和模型推理能力的变化都没有测量。同题的四份回答共享输入，且与[算式回放](README.md#中文)有 13 份重叠，样本量不能相加。另见[不做任何改写的原文回放](raw-coverage.md#中文)。

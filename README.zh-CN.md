@@ -4,7 +4,7 @@
 
 [English](README.md) · [安装给智能体](#安装给智能体) · [周报检查](docs/report.md#中文) · [调研依据](docs/research.md) · [评测说明](evals/README.md) · [更新记录](CHANGELOG.md)
 
-**报告检查在 0.10.0 预览版中。** GitHub 默认分支和 npm 正式版 0.9.2 提供教练提示。要用 `--scan`、`--check` 或 MCP，请[下载本分支](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)。也可以直接试用下面的离线页。
+**报告检查在 0.10.0 预览版中。** GitHub 默认分支和 npm 正式版 0.9.2 提供教练提示。要用 `--scan`、`--check`、`--change` 或 MCP，请[下载本分支](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)。也可以直接试用下面的离线页。
 
 ## 一半的订单都退款了？
 
@@ -46,12 +46,26 @@ node bin/falsify-skill.mjs --scan --require-evidence --file docs/gaps/draft.md -
 
 [查看修订稿、缺数示例和 4,096 对材料的测试结果](docs/gaps/README.md#中文)。
 
+### 税费真涨了 154.55%？
+
+原表里，税务服务费从 2018 年的 **28,000** 降到 2019 年的 **11,000**，实际下降 **60.71%**。把[离线核对页](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/evidence-gaps/docs/change.html)保存为 `change.html`，打开后点“交换两期”，就能看到示例预测的 154.55% 是怎样算出来的。
+
+```sh
+node bin/falsify-skill.mjs --change "税费：28,000 -> 11,000 = 154.55%"
+```
+
+这条命令会提示反向计算吻合并返回 1。[回放 84 道 TAT-QA 财报题](docs/finance/README.md#中文)，按标注定位后能核验 75 道。27 道数字不符，其中 **21 道**与反向计算吻合。仍需人工确认日期和单位。
+
 ### 用公开数据试两次
 
 - **哪些回答应算进分母？** 练习报告刻意漏掉 44 份回答中的 5 份，把 20.5% 抬高到了 23.1%。[逐条核对 OpenAI 的原始标签](docs/records/README.md#为什么保留全部-44-份回答)。
 - **报告和表格对上了，为什么还会错？** 一份模拟导出表和草稿都少算了 30 份录取。[用伯克利六个院系的计数重算合计](docs/admissions/README.md#中文说明)。
 
 [回放 44 份模型回答](docs/cases/percentages.md#中文) · [通过 MCP 接入写作智能体](docs/mcp.md#中文) · [复制核对步骤](templates/report-review.md#中文) · [检查自己的报告](docs/scan.md#中文)
+
+## 能直接检查模型回答原文吗？
+
+运行 `node bin/falsify-skill.mjs --scan "4 cars / 20 cars * 100% = 25%"`，会指出正确占比是 **20%**。这条算式来自模型原文。[351 份含百分号的 GSM8K 原文](docs/cases/raw-coverage.md#中文)中，只有 **5 份**核完了全部百分比。另一个 44 份回答的回放给最终数字补了百分号，并提供了人工整理的计数。
 
 ## 算式没错，45 个深蓝色线轴去哪了？
 

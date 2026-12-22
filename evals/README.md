@@ -4,6 +4,10 @@ Historical reports are author-run development measurements of adherence, not acc
 
 ## Current checks
 
+Run `npm run eval:finance` for [84 TAT-QA relative changes](../docs/finance/README.md). The annotations supply the operands and their direction. With unique same-row pairs and percentage predictions, 48 agree and 27 disagree. Another nine are unchecked. Of the 27 disagreements, 21 match the reverse calculation.
+
+Run `npm run eval:raw -- example_model_solutions.jsonl` with [the pinned file](../docs/cases/raw-coverage.md). Among 351 saved responses containing a percent sign, only five have a complete arithmetic review. The 44-answer and 20-equation replays below prepare their inputs and share 13 responses.
+
 Run `python tests/gaps-oracle.py` for 330 coverage and blank-template checks. Run `python tests/gaps-admissions.py` to [enumerate 4,096 pairs of report and source subsets](../docs/gaps/README.md#how-much-can-the-reference-catch). Holding the overall row fixed, direct matching passes 64 pairs, pooling passes two and requiring the complete reference passes only the complete pair. These 12,288 scans describe controlled omissions from one historical table.
 
 Run `node tests/records-sample.mjs` to [rebuild a CSV from the same 44 original labels](../docs/records/README.md) and catch the deliberate exclusion of five answers in a practice report. Run `python tests/records-oracle.py` for 211 independent CSV, TSV, grouping, rounding and limit checks. This example reuses the answers below. Count them once.

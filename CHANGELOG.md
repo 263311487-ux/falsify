@@ -9,6 +9,9 @@
 
 ## 0.10.0 (unreleased)
 
+- Check signed relative changes with `--change` and the [offline calculator](docs/change.html). Show percentage points and flag claims that match a reversed base. [Replay 84 annotated financial calculations](docs/finance/README.md) with TAT-QA source coordinates and scale checks.
+- Scan explicit counts multiplied by 100% with matching units. Keep conflicting units, attached counts and continued calculations incomplete. [Measure coverage on unedited GSM8K responses](docs/cases/raw-coverage.md) separately from prepared examples.
+
 - Keep failed imports attached to each field and draft in the [offline editor](docs/scan.html). Pause checks and command copying during a failed or pending read. Ignore superseded reads and label sample results.
 - Stop partial matches inside grouped numbers and flag conflicting fractions or extra arithmetic. Treat rows of empty TSV cells consistently in scans and marked comparisons. Reject mistyped single-dash flags. Add `--version` and CLI help aliases.
 

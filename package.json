@@ -67,12 +67,14 @@
     "url": "https://github.com/263311487-ux/falsify/issues"
   },
   "scripts": {
-    "test": "node tests/regression.mjs && node tests/deterministic-eval.mjs && node tests/adherence.mjs && node tests/paired.mjs && node tests/lean-rate.mjs && node tests/claim-alignment.mjs && node tests/cohorts.mjs && node tests/decomposition.mjs && node tests/threshold.mjs && node tests/weights.mjs && node tests/report.mjs && node tests/evidence.mjs && node tests/replay-cases.mjs && node tests/scan.mjs && node tests/scan-page.mjs && node tests/source.mjs && node tests/mcp.mjs && node tests/pool.mjs && node tests/records.mjs && node tests/records-sample.mjs && node tests/gaps.mjs",
+    "test": "node tests/regression.mjs && node tests/deterministic-eval.mjs && node tests/adherence.mjs && node tests/paired.mjs && node tests/lean-rate.mjs && node tests/claim-alignment.mjs && node tests/cohorts.mjs && node tests/decomposition.mjs && node tests/threshold.mjs && node tests/weights.mjs && node tests/report.mjs && node tests/evidence.mjs && node tests/replay-cases.mjs && node tests/scan.mjs && node tests/scan-page.mjs && node tests/source.mjs && node tests/mcp.mjs && node tests/pool.mjs && node tests/records.mjs && node tests/records-sample.mjs && node tests/gaps.mjs && node tests/change.mjs && node tests/change-page.mjs && node tests/replay-finance.mjs",
     "test:package": "node tests/package-smoke.mjs",
     "eval:deterministic": "node tests/deterministic-eval.mjs",
     "eval:paired": "node evals/paired.mjs",
     "eval:check": "node evals/run_evals.mjs --dry-run",
     "test:lean": "node tests/lean-rate.mjs --real && node tests/claim-alignment.mjs --real && node tests/cohorts.mjs --real && node tests/decomposition.mjs --real && node tests/threshold.mjs --real && node tests/weights.mjs --real && node tests/report.mjs --real && node tests/evidence.mjs --real && node tests/scan.mjs --real && node tests/source.mjs --real && node tests/pool.mjs --real && node tests/records.mjs --real && node tests/gaps.mjs --real",
+    "eval:finance": "node tests/replay-finance.mjs",
+    "eval:raw": "node tests/replay-raw.mjs",
     "eval:cases": "node tests/replay-cases.mjs",
     "eval:percentages": "node tests/replay-percentages.mjs",
     "eval:rates": "node evals/rates.mjs",

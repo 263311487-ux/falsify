@@ -29,6 +29,8 @@ python3 .github/check_consistency.py   # version + copy consistency
 
 The preview uses Node.js 16+ and has no runtime dependencies. Use the version from the command above and the output of `git rev-parse --short HEAD` when reporting an issue. The checks above run without an API key. Live model evaluation with `evals/run_evals.mjs` requires `DEEPSEEK_API_KEY`.
 
+For relative changes, run `python tests/change-oracle.py` and `npm run eval:finance`. To rebuild the selection from pinned sources see [the replay instructions](docs/finance/README.md#reproduce). Check the embedded arithmetic with `node tests/change-page.mjs`. The `--print` option prints a refreshed HTML file for review. With Playwright and Chromium installed, run `node tests/change-offline.cjs` for both languages at two widths.
+
 For editor changes, run `node tests/editor-offline.cjs` when Playwright and its Chromium browser are available locally. The optional test opens the local HTML file offline at mobile and desktop widths. It exercises failed and overlapping imports, switching drafts and recovery. `npm test` also checks that the editor embeds the same scanner as the CLI. To refresh that copy after a scanner change, inspect the output of `node tests/scan-page.mjs --print` in a separate file before replacing the page.
 
 ## Pull request checklist

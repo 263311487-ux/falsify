@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>财报增减率核对 · falsify</title>
+<style>
+  :root {
+    --bg:#09131e; --paper:#132539; --ink:#eff6ff; --dim:#afc3d7; --line:#354e65;
+    --mint:#79ebcd; --blue:#95d9ff; --mono:ui-monospace,Consolas,"Liberation Mono",monospace;
+  }
+  * { box-sizing:border-box }
+  [hidden] { display:none !important }
+  body {
+    margin:0; color:var(--ink); background:var(--bg);
+    font:16px/1.55 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    font-variant-numeric:tabular-nums;
+  }
+  main { width:min(1000px,92%); margin:auto; padding:clamp(14px,3vw,32px) 0 }
+  h1,h2,p { margin:0 }
+  h1 { font-size:clamp(29px,4.4vw,46px); line-height:1.22; letter-spacing:-.025em; margin:24px 0 7px }
+  h2 { font-size:17px }
+  .row { display:flex; align-items:center; justify-content:space-between; gap:12px }
+  .small,footer { font-size:14px; color:var(--dim) }
+  header b { color:var(--mint); font:700 20px var(--mono) }
+  header span { border-left:1px solid var(--line); padding-left:12px }
+  #intro { color:var(--dim) }
+  button,input {
+    border:1px solid #587189; background:transparent; color:inherit;
+    min-height:44px; border-radius:7px; font:inherit;
+  }
+  button { padding:7px 14px; font-size:14px; font-weight:600; cursor:pointer }
+  button:hover { border-color:var(--mint); color:var(--mint) }
+  :focus-visible { outline:3px solid var(--blue); outline-offset:3px }
+  .examples { justify-content:flex-start; margin-top:26px; gap:18px }
+  .samples { display:flex; gap:6px }
+  .samples button { border:0; border-bottom:3px solid transparent; border-radius:0; color:var(--dim) }
+  .samples button:hover { color:var(--ink) }
+  .samples button[aria-pressed=true] { color:var(--mint); border-bottom-color:currentColor }
+  .sheet { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); background:var(--paper); border-radius:12px }
+  .sheet > section { min-width:0; padding:clamp(22px,3vw,34px) }
+  .periods { display:grid; grid-template-columns:1fr auto 1fr; align-items:end; gap:10px }
+  label { min-width:0; font-weight:600; font-size:15px }
+  input {
+    display:block; margin-top:6px; width:100%; min-height:56px; padding:8px 12px;
+    color:var(--ink); background:var(--bg); font:600 clamp(20px,2.3vw,26px) var(--mono);
+  }
+  #old { color:var(--blue) }
+  #swap { display:grid; place-items:center; padding:0; width:44px; margin-bottom:6px; color:var(--blue); border-color:var(--line) }
+  #swap:hover { border-color:currentColor }
+  .claim { display:block; margin:20px 0 10px }
+  #hint { max-width:46ch }
+  #reference { margin-top:14px; padding-top:12px; border-top:1px solid var(--line) }
+  #reference b { display:block; color:var(--mint); font-weight:600; margin-bottom:3px }
+  #reference span { font:15px/1.4 var(--mono); color:var(--ink) }
+  .result { background:#e7f2fa; border-radius:0 12px 12px 0; color:#132a41; --accent:#754807 }
+  [data-state=fail] { --accent:#ad3724 }
+  [data-state=pass] { --accent:#006450 }
+  #status { display:flex; align-items:center; gap:7px; color:var(--accent); font-size:15px }
+  #status::before {
+    display:grid; place-items:center; width:20px; height:20px; border:2px solid currentColor;
+    border-radius:50%; font:700 16px/1 "Segoe UI",sans-serif; content:"?"
+  }
+  [data-state=fail] #status::before { content:"×" }
+  [data-state=pass] #status::before { content:"✓" }
+  #expected {
+    display:block; font:700 clamp(42px,5.7vw,66px)/1.15 var(--mono); margin:12px 0;
+    letter-spacing:-.055em; overflow-wrap:anywhere;
+  }
+  #expected.long { font-size:clamp(22px,2.9vw,32px); letter-spacing:-.02em }
+  .formula { display:flex; align-items:center; gap:14px; font:600 16px/1.5 var(--mono); color:#30475e }
+  .fraction { min-width:0; text-align:center; overflow-wrap:anywhere }
+  .fraction > span { display:block; padding:2px 6px }
+  #base { border-top:1.5px solid #385169; color:#065c96 }
+  .formula > span { white-space:nowrap }
+  #points { overflow-wrap:anywhere; font-weight:700; margin-top:8px }
+  #note { margin-top:14px; color:#2b4259; font-size:15px }
+  #fix { margin-top:14px; background:#133d58; border-color:#133d58; color:white }
+  #fix:hover { background:#075e7a }
+  #fix:focus-visible { outline-color:#075e7a }
+  #replay { margin-top:24px }
+  #replay p { margin-top:4px }
+  .command { margin-top:10px }
+  code {
+    flex:1; min-width:0; user-select:all; overflow-wrap:anywhere; color:var(--blue);
+    background:var(--paper); font:15px/1.55 var(--mono); padding:11px 14px; border-radius:7px
+  }
+  #feedback { color:var(--mint) }
+  footer { border-top:1px solid var(--line); margin-top:22px; padding-top:14px; font-size:13px; overflow-wrap:anywhere }
+  @media(max-width:770px) {
+    main { max-width:560px }
+    h1 { margin-top:16px }
+    #intro { font-size:15px }
+    .examples { margin-top:16px }
+    .sheet { grid-template-columns:minmax(0,1fr) }
+    .sheet > section { padding:19px }
+    .result { border-radius:0 0 12px 12px }
+    .claim { margin-top:14px }
+    input { min-height:48px }
+    #swap { margin-bottom:2px }
+    #expected { margin-block:8px }
+    .command { align-items:stretch; flex-direction:column; gap:8px }
+  }
+  @media(max-width:500px) {
+    .examples { display:block }
+    .samples { gap:2px; justify-content:space-between }
+    .samples button { flex:auto; padding:5px 4px; font-size:13px }
+    .sheet > section { padding:16px }
+    input { font-size:18px; padding-inline:7px }
+    .periods { gap:6px }
+    .formula { font-size:14px; gap:8px }
+    .result .row { flex-wrap:wrap; gap:4px 12px }
+    #hint { font-size:13px }
+    code { font-size:14px }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="row">
+    <div class="row"><b>falsify</b><span class="small" data-t="offline"></span></div>
+    <button id="lang" lang="en">English</button>
+  </header>
+  <h1 data-t="title">财报增减率核对</h1>
+  <p id="intro" data-t="intro"></p>
+  <noscript>请启用 JavaScript 进行本地核算。 Enable JavaScript for the local check.</noscript>
+  <div class="row examples" role="group" aria-labelledby="examples">
+    <span class="small" id="examples" data-t="examples"></span>
+    <div class="samples">
+      <button data-t="tax"></button>
+      <button data-t="cost"></button>
+      <button data-t="rate"></button>
+    </div>
+  </div>
+  <div class="sheet">
+    <section>
+      <div class="periods">
+        <label><span data-t="old"></span><input id="old" autocomplete="off" spellcheck="false" aria-describedby="hint"></label>
+        <button id="swap">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 8h17m-4-4 4 4-4 4M21 16H4m4-4-4 4 4 4"/>
+          </svg>
+        </button>
+        <label><span data-t="new"></span><input id="new" autocomplete="off" spellcheck="false" aria-describedby="hint"></label>
+      </div>
+      <label class="claim"><span data-t="claim"></span><input id="claim" autocomplete="off" spellcheck="false" aria-describedby="hint"></label>
+      <p class="small" id="hint" data-t="hint"></p>
+      <p class="small" id="reference" hidden><b id="coordinate"></b><span id="order"></span></p>
+    </section>
+    <section id="result" class="result">
+      <div role="status" aria-atomic="true">
+        <div class="row">
+          <h2 data-t="result"></h2>
+          <strong id="status"></strong>
+        </div>
+        <div id="calculation" hidden>
+          <strong id="expected"></strong>
+          <div class="formula">
+            <div class="fraction"><span id="difference"></span><span id="base"></span></div>
+            <span>× 100%</span>
+          </div>
+          <p id="points" hidden></p>
+        </div>
+        <p id="note"></p>
+      </div>
+      <button id="fix" data-t="fix" hidden></button>
+    </section>
+  </div>
+  <section id="replay" hidden>
+    <h2 data-t="replay"></h2>
+    <p class="small" data-t="cli"></p>
+    <div class="row command">
+      <code id="command" tabindex="0"></code>
+      <button id="copy" data-t="copy"></button>
+    </div>
+    <p class="small" id="feedback" role="status"></p>
+  </section>
+  <footer data-t="source"></footer>
+</main>
+<script>
+'use strict'
+// BEGIN CHANGE CORE
+// Both periods use the same decimal scale. No intermediate rounding.
+const amount = String.raw`((?:\d{1,30}|\d{1,3}(?:,\d{3}){1,9})(?:\.\d{1,12})?)(%?)`;
+const equation = new RegExp('^' + amount + '[ \\t]*(?:->|→)[ \\t]*' + amount +
+  '[ \\t]*=[ \\t]*([+-]?\\d{1,44}(?:\\.\\d{1,12})?)%$');
+
+function decimal(value, places) {
+  const digits = (value < 0n ? -value : value).toString().padStart(places + 1, '0');
+  return (value < 0n ? '-' : '') +
+    (places ? digits.slice(0, -places) + '.' + digits.slice(-places) : digits);
+}
+
+function relative(before, after, places) {
+  const numerator = (after - before) * 100n * 10n ** BigInt(places);
+  const magnitude = numerator < 0n ? -numerator : numerator;
+  // Round the magnitude once, with ties away from zero.
+  const rounded = (2n * magnitude + before) / (2n * before);
+  return numerator < 0n ? -rounded : rounded;
+}
+
+function checkChange(input) {
+  const match = equation.exec(input);
+  if (!match) return { status: 'skipped', reason: 'change-format' };
+  const [, first, unit, last, otherUnit, claim] = match;
+  if (unit !== otherUnit) return { status: 'skipped', reason: 'change-units' };
+  const precision = value => value.split('.')[1]?.length || 0;
+  const scale = Math.max(precision(first), precision(last));
+  const fixed = value => BigInt(value.replace(/[,.]/g, '')) * 10n ** BigInt(scale - precision(value));
+  const before = fixed(first), after = fixed(last);
+  if (!before) return { status: 'skipped', reason: 'zero-base' };
+  const places = precision(claim);
+  const shown = BigInt(claim.replace('.', ''));
+  const calculated = relative(before, after, places);
+  const row = { status: calculated === shown ? 'pass' : 'fail', before: first + unit,
+    after: last + unit, claimed: claim + '%', expected: decimal(calculated, places) + '%' };
+  if (unit) row.points = decimal(after - before, scale).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
+  if (row.status === 'fail' && after > 0n && relative(after, before, places) === shown)
+    row.reversed = true;
+  return row;
+}
+// END CHANGE CORE
+
+;(() => {
+  const text = {
+    offline: ['本地核算', 'Offline'],
+    title: ['财报增减率核对', 'Check a percentage change'],
+    intro: [
+      '以旧值为基数，核对报告里的增减率。只检查输入的算术，原始数据和期间顺序需另行确认。',
+      'Use the old value as the base. This checks the arithmetic only. Verify the source figures and dates separately.'
+    ],
+    examples: ['财报示例', 'Examples'],
+    tax: ['税务服务费', 'Tax fees'],
+    cost: ['收购与整合成本', 'Acquisition costs'],
+    rate: ['贴现率', 'Discount rate'],
+    old: ['旧值', 'Old value'],
+    new: ['新值', 'New value'],
+    swap: ['交换两期', 'Swap periods'],
+    claim: ['报告声称的增减率', 'Reported change'],
+    hint: [
+      '两期用相同单位。比较两个比率时，两项都带 %。声明须以 % 结尾，结果按声明的小数位数四舍五入。',
+      'Use the same units for both periods. For rates, include % on both values. End the claim with %. The result rounds to the decimal places in the claim.'
+    ],
+    result: ['相对变化', 'Relative change'],
+    pass: ['吻合', 'Matches'],
+    fail: ['不吻合', 'Mismatch'],
+    skipped: ['未核算', 'Unchecked'],
+    points: ['个百分点', 'percentage points'],
+    reversed: [
+      '这条声明与交换两期后的结果吻合。请先确认哪一期是基期。',
+      'The claim matches when the periods are swapped. Check which period should be the base.'
+    ],
+    swapped: [
+      '算式吻合，但两期与示例原表相反。请核对报告要比较的年份。',
+      'The arithmetic matches, but the years are reversed from the example. Check which year the report uses as its base.'
+    ],
+    accurate: ['按当前精度，声明与复算结果一致。', 'The claim matches at the precision shown.'],
+    mismatch: ['按旧值计算，声明与复算结果不同。', 'The claim differs from the change measured against the old value.'],
+    rateNote: [
+      '百分点差额是两个比率直接相减。相对变化还要除以旧比率。',
+      'Subtract the two rates for the difference in percentage points. Divide that difference by the old rate to get the relative change.'
+    ],
+    missing: ['请填入旧值、新值和报告声称的增减率。', 'Enter both values and the reported percentage change.'],
+    'zero-base': ['旧值为 0，无法计算相对变化。请核对基期数值。', 'A zero base makes relative change undefined. Check the old value.'],
+    'change-units': ['两期单位不一致。请给两项都加上 %，或都去掉 %。', 'Use % on both values or on neither.'],
+    'change-format': [
+      '旧值须大于 0，新值不能为负。整数部分最多 30 位，声明最多 44 位。每项最多 12 位小数，千位用英文逗号分组，声明以 % 结尾。',
+      'Use a positive old value and a nonnegative new value. Allow up to 30 integer digits per value, 44 for the claim and 12 decimal places each. Check comma grouping and end the claim with %.'
+    ],
+    fix: ['修正声明', 'Correct claim'],
+    replay: ['在命令行复核', 'Check in the terminal'],
+    cli: [
+      '在预览版项目根目录运行，需要 Node.js 16 或更高版本。',
+      'Run from the preview project root with Node.js 16 or later.'
+    ],
+    copy: ['复制命令', 'Copy command'],
+    copied: ['命令已复制。', 'Command copied.'],
+    manual: ['已选中命令，请手动复制。', 'The command is selected. Copy it manually.'],
+    source: [
+      '示例改编自 Zhu 等人（2021）的 TAT-QA 开发集和示例预测，涵盖 2018 与 2019 两期。CC BY 4.0 · github.com/NExTplusplus/TAT-QA · creativecommons.org/licenses/by/4.0/',
+      'Examples adapted from TAT-QA (Zhu et al., 2021), development tables and sample predictions for 2018 and 2019. CC BY 4.0 · github.com/NExTplusplus/TAT-QA · creativecommons.org/licenses/by/4.0/'
+    ]
+  }
+  const presets = [
+    ['28,000', '11,000', '154.55%'],
+    ['8', '17', '-52.94%'],
+    ['3.75%', '4.00%', '0.021%']
+  ]
+  const coordinates = [[82, 5], [70, 5], [3, 4]]
+  let example
+  const el = id => document.getElementById(id)
+  const [old, current, claim] = ['old', 'new', 'claim'].map(el)
+  const buttons = document.querySelectorAll('.samples button')
+  let lang = 0
+  const t = key => text[key][lang]
+  let revision = 0
+
+  function render() {
+    revision++
+    el('feedback').textContent = ''
+    const fields = [old, current, claim].map(field => field.value.trim())
+    const [a, b, c] = fields
+    const line = a + ' -> ' + b + ' = ' + c
+    // Keep each input in its own slot, including when copying a command.
+    const result = fields.every(value => /^[0-9.,%+-]+$/.test(value))
+      ? checkChange(line)
+      : {status:'skipped', reason:'change-format'}
+    const {status, expected, points, reversed, reason} = result
+    const valid = status !== 'skipped'
+    buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === example)))
+    const reference = el('reference')
+    reference.hidden = example == null
+    const swapped = example != null && a === presets[example][1]
+    if (!reference.hidden) {
+      const [table, row] = coordinates[example]
+      const [base, next] = presets[example]
+      el('coordinate').textContent = lang ? 'TAT-QA · Table ' + table + ', row ' + row : '示例原表 · TAT-QA 第 ' + table + ' 表第 ' + row + ' 行'
+      el('order').textContent = '2018 · ' + base + ' → 2019 · ' + next
+    }
+    el('result').dataset.state = status
+    el('status').textContent = t(status)
+    el('calculation').hidden = !valid
+    el('expected').textContent = valid ? expected : ''
+    el('expected').classList.toggle('long', valid && expected.length > 9)
+    el('difference').textContent = valid ? b + ' − ' + a : ''
+    el('base').textContent = valid ? a : ''
+    const hasPoints = valid && points != null
+    el('points').hidden = !hasPoints
+    el('points').textContent = hasPoints ? points + ' ' + t('points') : ''
+    let note
+    if (!valid) note = fields.includes('') ? 'missing' : reason
+    else if (status === 'pass') note = swapped ? 'swapped' : 'accurate'
+    else if (reversed) note = 'reversed'
+    else note = hasPoints ? 'rateNote' : 'mismatch'
+    el('note').textContent = t(note)
+    el('fix').hidden = status !== 'fail'
+    el('replay').hidden = !valid
+    el('command').textContent = valid ? 'node bin/falsify-skill.mjs --change "' + line + '"' : ''
+  }
+
+  function translate() {
+    document.documentElement.lang = lang ? 'en' : 'zh-CN'
+    document.title = t('title') + ' · falsify'
+    document.querySelectorAll('[data-t]').forEach(node => {
+      node.textContent = t(node.dataset.t)
+    })
+    el('lang').textContent = lang ? '中文' : 'English'
+    el('lang').lang = lang ? 'zh-CN' : 'en'
+    el('swap').title = t('swap')
+    el('swap').setAttribute('aria-label', t('swap'))
+    render()
+  }
+
+  function loadExample(i) {
+    [old.value, current.value, claim.value] = presets[i]
+    example = i
+    translate()
+  }
+  buttons.forEach((button, i) => button.addEventListener('click', () => loadExample(i)))
+  document.addEventListener('input', event => {
+    if (event.target === old || event.target === current) example = null
+    render()
+  })
+  el('lang').addEventListener('click', () => {
+    lang = 1 - lang
+    translate()
+  })
+  el('swap').addEventListener('click', () => {
+    [old.value, current.value] = [current.value, old.value]
+    render()
+  })
+  el('fix').addEventListener('click', () => {
+    claim.value = el('expected').textContent
+    render()
+    claim.focus()
+  })
+  el('copy').addEventListener('click', async () => {
+    const version = revision
+    const command = el('command')
+    try {
+      await navigator.clipboard.writeText(command.textContent)
+      if (version === revision) el('feedback').textContent = t('copied')
+    } catch {
+      if (version !== revision) return
+      const range = document.createRange()
+      range.selectNodeContents(command)
+      const selection = window.getSelection()
+      selection.removeAllRanges()
+      selection.addRange(range)
+      el('feedback').textContent = t('manual')
+    }
+  })
+  loadExample(0)
+})()
+</script>
+</body>
+</html>
