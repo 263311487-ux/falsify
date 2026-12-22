@@ -1,0 +1,426 @@
+{
+  "source": "TAT-QA development set, Fengbin Zhu et al. (2021)",
+  "commit": "870accc41953dcde885aabeb963d94aabdc0fbc3",
+  "url": "https://github.com/NExTplusplus/TAT-QA/blob/870accc41953dcde885aabeb963d94aabdc0fbc3/dataset_raw/tatqa_dataset_dev.json",
+  "sha256": "8da095a819af6db3c14877c6df2d4d29960e41d1a63dd1fa853507bd2a616af5",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "notes": [
+    "Verbatim fragments selected from paragraphs, deduplicated by exact text. Locations are one-based, including table headers. The uid identifies the paragraph.",
+    "Manual annotations use the displayed values in base units. Step is the last displayed unit after scaling. Expected uses those values and rounds to the claim's precision.",
+    "Confirmed means that every value in both closed half-step intervals yields the stated percentage at that precision. Seven fragments lack a relative change with two stated levels.",
+    "The higher-precision table excerpt is checked separately and never supplied to the prose reviewer."
+  ],
+  "counts": {
+    "tables": 278,
+    "paragraphs": 1356,
+    "fragments": 2768,
+    "percent": 185,
+    "twoYears": 67,
+    "change": 34,
+    "candidates": 19
+  },
+  "rows": [
+    {
+      "text": "Net sales of $1.2 billion for fiscal year 2018 increased 58.5% from $757.3 million for fiscal year 2017.",
+      "locations": [
+        {
+          "table": 19,
+          "paragraph": 2,
+          "sentence": 1,
+          "uid": "b9e1cdca-4618-47b8-9045-d5369e27fe9c"
+        }
+      ],
+      "reference": {
+        "old": {
+          "year": "2017",
+          "value": "757300000",
+          "step": "100000"
+        },
+        "now": {
+          "year": "2018",
+          "value": "1200000000",
+          "step": "100000000"
+        },
+        "claimed": "58.5%",
+        "expected": "58.5%",
+        "confirmed": false
+      }
+    },
+    {
+      "text": "BCE capital expenditures of $1,153 million in Q4 2019 increased by $179 million over Q4 2018 and corresponded to a capital intensity ratio of 18.3% compared to 15.7% last year.",
+      "locations": [
+        {
+          "table": 32,
+          "paragraph": 11,
+          "sentence": 1,
+          "uid": "6a8f44be-db5c-4f56-921a-1c441e7ece23"
+        }
+      ],
+      "reference": null,
+      "excluded": "The percentages are capital intensity ratios."
+    },
+    {
+      "text": "• a decrease of $17.7 million due to mark-to-market changes for derivative instruments, resulting in the recognition of unrealized losses in 2019 compared to unrealized gains in 2018; • a decrease of $10.8 million due to the Bahrain Spirit floating storage unit chartered-in by the Bahrain LNG Joint Venture from Teekay LNG commencing in September 2018 not earning any sub-charter income in 2019; and • a decrease of $5.7 million due to a gain on the sale of Teekay LNG's interest in its 50%-owned joint venture with Exmar NV (or the Excelsior Joint Venture) recorded in 2018.",
+      "locations": [
+        {
+          "table": 84,
+          "paragraph": 16,
+          "sentence": 1,
+          "uid": "a34c2dff-5d3d-4802-99ad-83a17caf97f3"
+        }
+      ],
+      "reference": null,
+      "excluded": "The percentage describes an ownership stake."
+    },
+    {
+      "text": "As a result of the favorable pricing environment and high demand, such allowance charges decreased to $28.9\nmillion, or 3.9% of gross sales to distributor customers, for the fiscal year ended March 31, 2019 compared to $30.5 million, or 4.6% of gross sales to distributor\ncustomers, for the fiscal year ended March 31, 2018.",
+      "locations": [
+        {
+          "table": 92,
+          "paragraph": 7,
+          "sentence": 5,
+          "uid": "17069d11-7d1d-4230-902d-5f5be913108a"
+        }
+      ],
+      "reference": null,
+      "excluded": "The percentages are shares of gross sales."
+    },
+    {
+      "text": "NET SALES\nNet sales for the fiscal year ended June 1, 2019 were $1,361.2 million, a decrease of $141.7 million, or 9.4%, from\nnet sales of $1,502.9 million for fiscal 2018.",
+      "locations": [
+        {
+          "table": 105,
+          "paragraph": 4,
+          "sentence": 1,
+          "uid": "b38a9af0-28ea-400c-a4b9-b1f65e13cdc6"
+        }
+      ],
+      "reference": {
+        "old": {
+          "year": "2018",
+          "value": "1502900000",
+          "step": "100000"
+        },
+        "now": {
+          "year": "2019",
+          "value": "1361200000",
+          "step": "100000"
+        },
+        "claimed": "-9.4%",
+        "expected": "-9.4%",
+        "confirmed": true
+      }
+    },
+    {
+      "text": "Total dozens sold in fiscal 2019 were 1,038.9 million, an increase of 1.2 million dozen, or 0.1%, compared to 1,037.7 million sold in fiscal 2018 resulting in an increase in net sales of $1.7 million for fiscal 2019 compared with the prior year.",
+      "locations": [
+        {
+          "table": 105,
+          "paragraph": 5,
+          "sentence": 2,
+          "uid": "1c552e13-f5c9-4b7e-897e-77bd0cff46b6"
+        }
+      ],
+      "reference": {
+        "old": {
+          "year": "2018",
+          "value": "1037700000",
+          "step": "100000"
+        },
+        "now": {
+          "year": "2019",
+          "value": "1038900000",
+          "step": "100000"
+        },
+        "claimed": "0.1%",
+        "expected": "0.1%",
+        "confirmed": true
+      }
+    },
+    {
+      "text": "Net average selling price of shell eggs decreased from $1.397 per dozen for fiscal 2018 to $1.265 per dozen for fiscal 2019, a decrease of $0.132 per dozen, or 9.4%, primarily reflecting an abundance of eggs in the market.",
+      "locations": [
+        {
+          "table": 105,
+          "paragraph": 6,
+          "sentence": 1,
+          "uid": "2bfc4031-8b76-4d84-b1b2-392852fee0ff"
+        }
+      ],
+      "reference": {
+        "old": {
+          "year": "2018",
+          "value": "1.397",
+          "step": "0.001"
+        },
+        "now": {
+          "year": "2019",
+          "value": "1.265",
+          "step": "0.001"
+        },
+        "claimed": "-9.4%",
+        "expected": "-9.4%",
+        "confirmed": false
+      }
+    },
+    {
+      "text": "The indicative rates presented by Clarksons Shipping increased by 91.7% for the twelve months of 2019 compared to the same twelve months in 2018 to $31,560 from $16,466, respectively.",
+      "locations": [
+        {
+          "table": 111,
+          "paragraph": 7,
+          "sentence": 2,
+          "uid": "e81c9b16-c38e-4da2-930f-575379013d33"
+        }
+      ],
+      "reference": {
+        "old": {
+          "year": "2018",
+          "value": "16466",
+          "step": "1"
+        },
+        "now": {
+          "year": "2019",
+          "value": "31560",
+          "step": "1"
+        },
+        "claimed": "91.7%",
+        "expected": "91.7%",
+        "confirmed": true
+      }
+    },
+    {
+      "text": "As a result of i) and ii) net voyage revenues increased by 41.5% from $124.0 million for the year ended December 31, 2018, to $175.5 million for the year ended December 31, 2019.",
+      "locations": [
+        {
+          "table": 111,
+          "paragraph": 8,
+          "sentence": 1,
+          "uid": "5c1056c8-2ed8-480a-a4e7-c8d6c88c46a4"
+        }
+      ],
+      "reference": {
+        "old": {
+          "year": "2018",
+          "value": "124000000",
+          "step": "100000"
+        },
+        "now": {
+          "year": "2019",
+          "value": "175500000",
+          "step": "100000"
+        },
+        "claimed": "41.5%",
+        "expected": "41.5%",
+        "confirmed": false
+      }
+    },
+    {
+      "text": "Sales: CMS sales increased 59% to $328.8 million in fiscal 2019 compared to $207.0 million in 2018.",
+      "locations": [
+        {
+          "table": 167,
+          "paragraph": 2,
+          "sentence": 1,
+          "uid": "6f84215b-47f6-4ef1-a991-730fe06680b6"
+        }
+      ],
+      "reference": {
+        "old": {
+          "year": "2018",
+          "value": "207000000",
+          "step": "100000"
+        },
+        "now": {
+          "year": "2019",
+          "value": "328800000",
+          "step": "100000"
+        },
+        "claimed": "59%",
+        "expected": "59%",
+        "confirmed": true
+      }
+    },
+    {
+      "text": "Adjusted EBITDA: CMS Adjusted EBITDA increased 31% to $34.4 million in 2019 compared to $26.2 million in 2018.",
+      "locations": [
+        {
+          "table": 167,
+          "paragraph": 5,
+          "sentence": 1,
+          "uid": "4fe5c4b5-4e60-41ac-80c2-43092650e5ff"
+        }
+      ],
+      "reference": {
+        "old": {
+          "year": "2018",
+          "value": "26200000",
+          "step": "100000"
+        },
+        "now": {
+          "year": "2019",
+          "value": "34400000",
+          "step": "100000"
+        },
+        "claimed": "31%",
+        "expected": "31%",
+        "confirmed": false
+      }
+    },
+    {
+      "text": "Refrigerated & Frozen net sales for fiscal 2019 were $2.80 billion, an increase of $51.0 million, or 2%, compared to fiscal 2018.",
+      "locations": [
+        {
+          "table": 170,
+          "paragraph": 5,
+          "sentence": 1,
+          "uid": "86876f8f-0b58-4b45-8632-fb6c7b1f4198"
+        }
+      ],
+      "reference": null,
+      "excluded": "The earlier sales total is missing. The second amount is an increase."
+    },
+    {
+      "text": "International net sales for fiscal 2019 were $793.4 million, a decrease of $50.1 million, or 6%, compared to fiscal 2018.",
+      "locations": [
+        {
+          "table": 170,
+          "paragraph": 6,
+          "sentence": 1,
+          "uid": "3f63ce86-38d3-4c32-93a4-01cdebe0e728"
+        },
+        {
+          "table": 170,
+          "paragraph": 6,
+          "sentence": 8,
+          "uid": "3f63ce86-38d3-4c32-93a4-01cdebe0e728"
+        }
+      ],
+      "reference": null,
+      "excluded": "The earlier sales total is missing. The second amount is a decrease."
+    },
+    {
+      "text": "Foodservice net sales for fiscal 2019 were $934.2 million, a decrease of $120.6 million, or 11%, compared to fiscal 2018.",
+      "locations": [
+        {
+          "table": 170,
+          "paragraph": 7,
+          "sentence": 1,
+          "uid": "ec648f94-d91c-412c-87d8-e4429a0e81b6"
+        }
+      ],
+      "reference": null,
+      "excluded": "The earlier sales total is missing. The second amount is a decrease."
+    },
+    {
+      "text": "The increase is mainly attributable to an increase of $244.2 million in proceeds from our borrowings, a decrease in bank loan and bond repayments of $165.3 million, an increase of $69.2 million in proceeds from the issuance of the Partnership’s Series B and Series C Preference Units in 2018 as compared to the issuance of 5,750,000 of its 8.625% Series A Cumulative Redeemable Perpetual Fixed to Floating Rate Preference Units (the ‘‘Partnership’s Series A Preference Units’’) in 2017 and an increase of\n$20.6 million from payments during 2017 for CCS termination.",
+      "locations": [
+        {
+          "table": 186,
+          "paragraph": 8,
+          "sentence": 2,
+          "uid": "c4808b43-ac0b-4b56-9acb-11b5f4bf74c7"
+        }
+      ],
+      "reference": null,
+      "excluded": "The percentage is a preference unit rate."
+    },
+    {
+      "text": "Selling Expenses Selling expenses decreased by $2,415 or 17.9% to $11,062 during the year ended December 31, 2019 from $13,477 during the same period in 2018.",
+      "locations": [
+        {
+          "table": 254,
+          "paragraph": 7,
+          "sentence": 1,
+          "uid": "b7881772-d979-4d45-9b91-d641a73bfe95"
+        }
+      ],
+      "reference": {
+        "old": {
+          "year": "2018",
+          "value": "13477",
+          "step": "1"
+        },
+        "now": {
+          "year": "2019",
+          "value": "11062",
+          "step": "1"
+        },
+        "claimed": "-17.9%",
+        "expected": "-17.9%",
+        "confirmed": true
+      }
+    },
+    {
+      "text": "General and Administrative Expenses General and administrative expenses decreased $788 or 5.8% to $12,828 during the year ended December 31, 2019 from $13,616 during the same period in 2018.",
+      "locations": [
+        {
+          "table": 254,
+          "paragraph": 8,
+          "sentence": 1,
+          "uid": "1f0d22d7-d3cf-4a83-a2d2-fbbc4fdba1a3"
+        }
+      ],
+      "reference": {
+        "old": {
+          "year": "2018",
+          "value": "13616",
+          "step": "1"
+        },
+        "now": {
+          "year": "2019",
+          "value": "12828",
+          "step": "1"
+        },
+        "claimed": "-5.8%",
+        "expected": "-5.8%",
+        "confirmed": true
+      }
+    },
+    {
+      "text": "Net sales of $1.4 billion in fiscal year 2019 increased 15.2% from $1.2 billion in fiscal year 2018 primarily due to an increased in Solid Capacitor net sales $164.6 million.",
+      "locations": [
+        {
+          "table": 255,
+          "paragraph": 3,
+          "sentence": 1,
+          "uid": "95c93ebc-9c4c-4658-80d2-41d7060dcded"
+        }
+      ],
+      "reference": {
+        "old": {
+          "year": "2018",
+          "value": "1200000000",
+          "step": "100000000"
+        },
+        "now": {
+          "year": "2019",
+          "value": "1400000000",
+          "step": "100000000"
+        },
+        "claimed": "15.2%",
+        "expected": "16.7%",
+        "confirmed": false
+      }
+    }
+  ],
+  "tableCheck": {
+    "table": 255,
+    "uid": "483ae181-20b3-49f4-9d7b-6d75e8356250",
+    "row": 7,
+    "label": "Total",
+    "old": {
+      "column": 4,
+      "header": "Fiscal Year 2018",
+      "metric": "Net Sales",
+      "cell": "$1,200,181"
+    },
+    "now": {
+      "column": 2,
+      "header": "Fiscal Year 2019",
+      "metric": "Net Sales",
+      "cell": "$1,382,818"
+    },
+    "expected": "15.2%"
+  }
+}

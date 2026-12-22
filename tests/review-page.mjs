@@ -11,7 +11,7 @@ assert.equal(page.split(end).length,2);
 const counts = read('bin/counts.mjs');
 const decode = counts.slice(counts.indexOf('export function decodeReport('),counts.indexOf('export function summarize('));
 const limit = counts.match(/^export const byteLimit = .*;$/m)[0];
-const engine = [limit,decode,read('bin/percent-math.mjs'),read('bin/review-extract.mjs'),read('bin/review.mjs')]
+const engine = [limit,decode,read('bin/percent-math.mjs'),read('bin/review-extract.mjs'),read('bin/finance-review.mjs'),read('bin/review.mjs')]
   .map(code => code.replace(/^import .+?;\n|^export /gm,'').trim()).join('\n\n');
 assert.doesNotMatch(engine, /<\/script/i);
 if (process.argv[2] === '--print') {
@@ -19,7 +19,20 @@ if (process.argv[2] === '--print') {
 } else {
   assert.ok(page.split(start)[1].split(end)[0] === engine+'\n','Refresh the offline copy with --print');
   const samples = JSON.parse(page.split('id="samples">')[1].split('</script>')[0]);
+  assert.equal(samples.length,4);
   for (const [index,pair] of samples.entries()) {
+    if (index === 3) {
+      const raw = JSON.parse(read('docs/finance/sentences.json'));
+      assert.equal(pair[1],raw.rows.find(row => row.locations[0].table === 255).text);
+      assert.equal(pair[1],read('docs/finance/sales.txt').trim());
+      for (const text of pair) {
+        const { finance:f } = reviewReport(text);
+        assert.equal(f.reason,'precision');
+        assert.equal(f.expected,'16.7%');
+        assert.equal(f.claimed,'15.2%');
+      }
+      continue;
+    }
     const name = ['refunds','requests','signups'][index];
     assert.equal(pair[0],read('docs/review/'+name+'.txt').trim());
     if (!index) assert.equal(pair[1],read('docs/review/refunds-en.txt').trim());

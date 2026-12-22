@@ -39,6 +39,7 @@ jobs:
           python tests/scan-oracle.py
           python tests/change-oracle.py
           python tests/review-oracle.py
+          python tests/sentence-oracle.py
           node bin/falsify-skill.mjs --scan --file docs/admissions/revised.md --evidence docs/admissions/counts.csv
           python tests/source-oracle.py
           node bin/falsify-skill.mjs --scan --file docs/admissions/revised.md --evidence docs/admissions/departments.csv --pool overall

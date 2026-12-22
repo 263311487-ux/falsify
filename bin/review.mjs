@@ -1,3 +1,4 @@
+import { financeReview, financeLines } from './finance-review.mjs';
 import { decodeReport } from './counts.mjs';
 import { decimal, percentUnits } from './percent-math.mjs';
 import { extractReview, samePeriods, currentPeriod, matchesPeriod } from './review-extract.mjs';
@@ -96,6 +97,8 @@ export function reviewReport(input) {
       ...(reason ? { reason } : {}) };
   };
   if (data.reason) return finish([],[],data.reason);
+  const annual = financeReview(data.text);
+  if (annual) return annual;
   const parsed = extractReview(data.text);
   if (parsed.reason) return finish([],[],parsed.reason);
   const { sources, candidates } = parsed;
@@ -214,6 +217,11 @@ export function renderReview(report, zh) {
   const state = s => zh ? { pass:'吻合', fail:'不符', skipped:'未核验', incomplete:'未完成' }[s] : s.toUpperCase();
   const line = item => (zh ? '第 ' + item.line + ' 行' : 'Line ' + item.line);
   const lines = ['falsify · ' + (zh ? '报告核对' : 'Report review') + ' · ' + state(report.status)];
+  if (report.finance) {
+    for (const s of sources) lines.push([line(s),s.year,s.quote.replace(/\s+/g,' ')].join(' · '));
+    lines.push(...financeLines(report.finance,zh));
+    return lines.join('\n');
+  }
   if (report.reason) lines.push(reviewNote(report.reason,zh));
   for (const s of sources) if (s.rate) {
     const parts = [line(s),s.period,s.events + '/' + s.total,s.rate];

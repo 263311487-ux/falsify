@@ -59,7 +59,7 @@ try {
   run(process.execPath,[join(installed,'tests/change.mjs')]);
   run(process.execPath,[join(installed,'tests/change-page.mjs')]);
   run(process.execPath,[join(installed,'tests/replay-finance.mjs')]);
-  for (const test of ['review.mjs','review-page.mjs','replay-review.mjs'])
+  for (const test of ['review.mjs','review-page.mjs','replay-review.mjs','finance-review.mjs','replay-sentences.mjs'])
     run(process.execPath,[join(installed,'tests',test)]);
   const reviewed = JSON.parse(run(executable,[...pre,'--review','--json',
     '--file',join(installed,'docs/review/requests.txt')]));

@@ -164,6 +164,27 @@ async function test(browser, width) {
     assert.doesNotMatch(await evidence.innerText(), /carried over|70\/3500/);
     await page.click('#clear');
     await checkEmpty();
+    await page.locator('.tabs button').nth(3).click();
+    const financial = await verify('incomplete');
+    assert.match(financial,/15\.2%/);
+    assert.match(financial,/16\.7%/);
+    assert.match(financial,/1,200,181/);
+    assert.match(financial,/1,382,818/);
+    assert.match(financial,/precision/);
+    await evidence.locator('[data-jump]').first().click();
+    assert.equal(await report.evaluate(el => el.value.slice(el.selectionStart,el.selectionEnd)),'$1.2 billion');
+    await results.locator('[data-jump]').first().click();
+    assert.equal(await report.evaluate(el => el.value.slice(el.selectionStart,el.selectionEnd)),'15.2%');
+    await page.click('#lang');
+    assert.match(await verify('incomplete'),/千美元/);
+    await report.fill('2025年营业收入为120.00万元，比2024年的100.00万元增长20%。');
+    assert.doesNotMatch(await verify('pass'),/千美元|1,200,181|15\.2%/);
+    await report.fill('2025年营业收入为120.00万元，比2024年的100.00万元下降20%。');
+    assert.match(await verify('fail'),/不符/);
+    await copy.click();
+    assert.doesNotMatch(await page.evaluate(() => window.copied),/1,200,181|15\.2%/);
+    await page.click('#clear');
+    await checkEmpty();
     assert.deepEqual(problems, []);
   } finally { await page.close(); }
   console.log('PASS offline report review at width', width);

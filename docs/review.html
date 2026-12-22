@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>周报核对 · falsify</title>
+<title>报告核对 · falsify</title>
 <style>
 :root{--ink:#15294b;--muted:#495e7c;--rule:#cbd8e6;--page:#edf3fa;--blue:#2048bb;--red:#b33831;--ok:#106847;--amber:#83500c;--mono:ui-monospace,Consolas,monospace}
 *{box-sizing:border-box}
@@ -80,6 +80,12 @@ article{background:white;border-radius:13px;border:1px solid var(--rule);min-wid
 .metrics small{display:block;color:#ccdfff;font-size:14px}
 .metrics strong{font:600 clamp(24px,2.5vw,31px)/1.3 var(--mono);display:block;overflow-wrap:anywhere}
 .metrics>div:last-child strong{color:#95efd9}
+.period.annual{grid-template-columns:auto auto minmax(0,1fr)}
+.annual-table{display:flex;flex-wrap:wrap;gap:6px 26px;margin:10px 0}
+.annual-table span{font-size:14px;color:var(--muted);margin-right:8px}
+.annual-table strong{font:600 17px var(--mono)}
+.summary,.tip{overflow-wrap:anywhere}
+#results[data-state=incomplete] .summary h2:not(.alert){color:var(--amber)}
 .tip{padding-top:12px;line-height:1.7}
 .actions{padding:15px 23px;gap:7px}
 details{margin-top:15px;color:var(--muted);font-size:14px;line-height:1.75}
@@ -118,12 +124,12 @@ footer{margin:21px 0 0;border-top:1px solid var(--rule);padding:15px 0}
     </div>
     <span data-t="local" class="privacy"></span><button id="lang" lang="en">English</button>
   </header>
-  <h1 data-t="title">周报里的数字对吗？</h1>
+  <h1 data-t="title">报告里的数字对吗？</h1>
   <p class="sub" data-t="intro"></p>
   <div class="tabs" role="group" aria-labelledby="examples">
     <span class="source" id="examples" data-t="examples"></span>
     <button data-t="refunds"></button><button data-t="failures"></button><button data-t="signups"></button>
-    <button data-t="custom"></button>
+    <button data-t="finance"></button><button data-t="custom"></button>
   </div>
   <div class="workspace">
     <article class="editor">
@@ -147,7 +153,7 @@ footer{margin:21px 0 0;border-top:1px solid var(--rule);padding:15px 0}
   <details><summary data-t="how"></summary><p data-t="method"></p></details>
   <footer data-t="scope"></footer>
 </main>
-<script type="application/json" id="samples">[["上周处理了 1000 笔订单，退款 10 笔。本周处理了 800 笔订单，退款 8 笔。退款率下降了 20%，说明产品质量显著改善。","Last week, we processed 1,000 orders and issued 10 refunds. This week, we processed 800 orders and issued 8 refunds. The refund rate fell by 20%. This proves product quality improved."],["上周共收到 2,000 次请求，其中 40 次失败。本周共收到 1,000 次请求，其中 30 次失败。请求量下降了 50%，失败次数下降了 25%，失败率上升了 1 个百分点。","Last week, 40 of 2,000 requests failed. This week, 30 of 1,000 requests failed. Requests fell 50%. Failures dropped by 25%. The failure rate rose by 1 percentage point."],["上周有 500 名访客，其中 20 人注册。本周有 600 名访客，其中 36 人注册。注册率上升了 2%，注册人数增加了 80%。","Last week 20 of 500 visitors registered. This week 36 of 600 visitors registered. The registration rate rose by 2%. Registrations increased by 80%."]]</script>
+<script type="application/json" id="samples">[["上周处理了 1000 笔订单，退款 10 笔。本周处理了 800 笔订单，退款 8 笔。退款率下降了 20%，说明产品质量显著改善。","Last week, we processed 1,000 orders and issued 10 refunds. This week, we processed 800 orders and issued 8 refunds. The refund rate fell by 20%. This proves product quality improved."],["上周共收到 2,000 次请求，其中 40 次失败。本周共收到 1,000 次请求，其中 30 次失败。请求量下降了 50%，失败次数下降了 25%，失败率上升了 1 个百分点。","Last week, 40 of 2,000 requests failed. This week, 30 of 1,000 requests failed. Requests fell 50%. Failures dropped by 25%. The failure rate rose by 1 percentage point."],["上周有 500 名访客，其中 20 人注册。本周有 600 名访客，其中 36 人注册。注册率上升了 2%，注册人数增加了 80%。","Last week 20 of 500 visitors registered. This week 36 of 600 visitors registered. The registration rate rose by 2%. Registrations increased by 80%."],["2019年净销售额为14亿美元，较2018年的12亿美元增长15.2%。","Net sales of $1.4 billion in fiscal year 2019 increased 15.2% from $1.2 billion in fiscal year 2018 primarily due to an increased in Solid Capacitor net sales $164.6 million."]]</script>
 <script>
 'use strict';
 // BEGIN REVIEW
@@ -567,6 +573,196 @@ function matchesPeriod(period, source) {
   return !period || periods.get(period) === periods.get(source.period);
 }
 
+// One annual change per input. Match the whole passage, including the
+// direction and both years. Never treat a change amount as the old level.
+const moneyDigits = String.raw`(?:\d{1,30}|\d{1,3}(?:,\d{3}){1,9})(?:\.\d{1,12})?`;
+const money = String.raw`\$\s*${moneyDigits}(?: (?:thousand|million|billion))?(?: per (?:share|dozen|unit))?`;
+const percentage = String.raw`(?<pct>\d{1,30}(?:\.\d{1,6})?%)`;
+const calendarDate = '(?:January|February|March|April|May|June|July|August|September|October|November|December) (?:[12]?\\d|3[01]),';
+const yearOf = key => '(?<'+key+'Year>(?:19|20)\\d\\d)';
+const atYear = key => '(?:in|for|during) (?:the )?(?:fiscal )?(?:year )?(?:ended (?<'+key+'Date>'+calendarDate+') )?' + yearOf(key);
+const level = key => '(?<'+key+'>'+money+')';
+const dated = key => level(key)+' '+atYear(key);
+const verb = '(?<verb>increased|decreased|rose|fell|grew|declined|dropped)';
+const change = verb+' (?:by )?'+percentage;
+const move = 'an? (?<move>increase|decrease) of (?<delta>'+money+'),? or '+percentage;
+const comparisonWord = '(?:from|compared (?:to|with))';
+const subject = '(?:net |total |gross |adjusted |operating |consolidated |annual |other |interest |international |domestic |service |product ){0,4}' +
+  '(?:sales|revenues?|income|earnings|profits?|costs?|expenses?|EBITDA|cash flow|selling expenses|assets|liabilities|' +
+  'cost of (?:sales|revenues?)|research and development expenses?|capital expenditures|cash and cash equivalents|' +
+  'general and administrative expenses|voyage revenues?|average selling price(?: of [a-z]+(?: [a-z]+)?)?)';
+const withTitle = '(?:'+subject+'[:]? )?(?:[A-Z]{2,6} )?'+subject;
+const annualTemplates = [
+  change+' to '+dated('now')+' '+comparisonWord+' '+dated('old'),
+  change+' from '+dated('old')+',? to '+dated('now'),
+  change+' '+atYear('now')+' to '+level('now')+' '+comparisonWord+' '+dated('old'),
+  verb+' (?:by )?(?<delta>'+money+'),? or '+percentage+',? from '+dated('old')+',? to '+dated('now'),
+  verb+' to '+dated('now')+' '+comparisonWord+' '+dated('old')+', '+move,
+  atYear('now')+' (?:was|were) '+level('now')+',? '+change+' '+comparisonWord+' '+dated('old'),
+  'of '+dated('now')+' '+change+' '+comparisonWord+' '+dated('old'),
+  atYear('now')+' (?:was|were) '+level('now')+', '+move+',? '+comparisonWord+' '+
+    '(?:(?<repeated>'+subject+') of )?'+dated('old'),
+  atYear('now')+' (?:was|were) '+level('now')+', an? (?<move>increase|decrease) of '+percentage+' '+
+    comparisonWord+' '+dated('old'),
+  verb+' from '+dated('old')+' to '+dated('now')+', '+move,
+  verb+' (?:by )?(?<delta>'+money+'),? or '+percentage+' to '+dated('now')+' '+comparisonWord+
+    ' '+level('old')+' (?:during the same period in |in )'+yearOf('old'),
+  verb+' (?:by )?'+percentage+' for the twelve months of '+yearOf('now')+
+    ' compared to the same twelve months in '+yearOf('old')+' to '+level('now')+' from '+level('old')+',? respectively',
+];
+const annualSubject = '(?<label>'+withTitle+'|the indicative rates presented by [a-z]+ [a-z]+)';
+const zhMoney = moneyDigits+'(?:万|亿)?(?:美元|元)';
+const zhLabel = '(?:净销售额|销售额|净利润|利润|营业收入|营收|营业成本|收入|销售费用)';
+const zhVerb = '(?<verb>增长|上升|下降|减少|增加)了?';
+const zhDated = key => yearOf(key)+'年(?:的)?(?<'+key+'>'+zhMoney+')';
+const zhTemplates = [
+  yearOf('now')+'年(?<label>'+zhLabel+')(?:为|达)?(?<now>'+zhMoney+')[，,]?(?:比|较)'+zhDated('old')+zhVerb+percentage,
+  '(?<label>'+zhLabel+')从'+zhDated('old')+'(?:变为|增至|降至|到)'+zhDated('now')+'[，,]'+zhVerb+percentage,
+];
+const annualPatterns = [...annualTemplates.map(t => annualSubject+' '+t),...zhTemplates].map(
+  pattern => new RegExp('^'+pattern.replace(/ /g,'\\s+')+'$','id'));
+
+// Separate a limited explanation from the numeric assertion. The percentage
+// verdict does not verify the cause or any other amount in that explanation.
+function numericSentence(text) {
+  if (text.length > 512 || !/%/.test(text) || !/[$元]/.test(text)) return;
+  let body = text.trim().replace(/[.。]$/,'');
+  const start = text.length-text.trimStart().length;
+  const intro = /^as a result of (?:[ivx]+\) and [ivx]+\)|the above),?\s+/i.exec(body);
+  if (intro) body = body.slice(intro[0].length);
+  const tail = /,?\s+primarily (?:due to|reflecting)\s+([a-z ,'’()-]+(?:\$\d+(?:\.\d+)? (?:million|billion))?)$/i.exec(body);
+  if (tail && !/\b(?:excluding|except|only|estimated|projected|forecast|adjusted|restated|not|revised|unaudited)\b/i.test(tail[1]))
+    body = body.slice(0,tail.index);
+  const offset = start + (intro?.[0].length || 0);
+  for (const pattern of annualPatterns) {
+    const hit = pattern.exec(body);
+    if (!hit) continue;
+    const g = hit.groups;
+    if (g.oldYear >= g.nowYear || (g.oldDate && g.nowDate && g.oldDate !== g.nowDate)) return;
+    // A short uppercase segment name may precede the metric. Ignore case for
+    // the grammar, but don't accept "not", "maybe", etc. as segment names.
+    if (!validLabel(g.label) || (g.repeated && !sameLabel(g.label,g.repeated))) return;
+    const down = s => /^(?:decreas(?:e|ed)|fell|declined|dropped|下降|减少)$/i.test(s);
+    if (g.verb && g.move && down(g.verb) !== down(g.move)) return;
+    if ((body.includes('增至') && down(g.verb)) || (body.includes('降至') && !down(g.verb))) return;
+    function span(name) {
+      const [a,b] = hit.indices.groups[name];
+      const start = offset+a, end = offset+b;
+      return { start,end,quote:text.slice(start,end),line:text.slice(0,start).split(/\r\n?|\n/).length };
+    }
+    return { old:{ ...span('old'),year:g.oldYear }, now:{ ...span('now'),year:g.nowYear },
+      pct:span('pct'), delta:g.delta, sign:down(g.verb || g.move) ? -1n : 1n };
+  }
+}
+
+function sameLabel(a,b) {
+  const clean = s => s.toLowerCase().replace(/\s+/g,' ');
+  return clean(a) === clean(b) || clean(a) === clean(b)+' '+clean(b);
+}
+function validLabel(label) {
+  if (/[\u3400-\u9fff]/.test(label) || /^the indicative rates presented by /i.test(label)) return true;
+  const name = label.replace(/\s+/g,' ');
+  const title = name.split(': ');
+  if (title.length === 2) return sameLabel(title[1].replace(/^[A-Z]{2,6} /,''),title[0]) &&
+    !/\b(?:NO|NOT|MAY|IF|EX|NON|LESS)\b/.test(title[1]);
+  if (new RegExp('^'+subject+'$','i').test(name)) return true;
+  const words = name.split(' ');
+  return words.length % 2 === 0 && sameLabel(name,words.slice(words.length/2).join(' '));
+}
+
+const magnitude = { thousand:3, million:6, billion:9, 万:4, 亿:8 };
+function readLevel(quote) {
+  const s = quote.toLowerCase().replace(/[\s,]/g,'');
+  const digits = s.match(/\d+(?:\.\d+)?/)[0];
+  const unit = s.match(/thousand|million|billion|万|亿/)?.[0];
+  const currency = s.startsWith('$') ? '$' : s.endsWith('美元') ? '美元' : '元';
+  const per = s.match(/per[a-z]+$/)?.[0] || '';
+  const power = (magnitude[unit] || 0) - (digits.split('.')[1]?.length || 0);
+  return { n:BigInt(digits.replace('.','')), power, unit:currency+per };
+}
+
+// Each displayed level may be off by half its last displayed unit.
+// Represent twice each endpoint as an integer at a common decimal scale.
+// For positive old amounts the relative change is monotone in each input.
+function compareLevels(match) {
+  const a = readLevel(match.old.quote), b = readLevel(match.now.quote);
+  const delta = match.delta && readLevel(match.delta);
+  if (!a.n || !b.n || a.unit !== b.unit || (delta && delta.unit !== a.unit)) return;
+  const places = Math.max(0,-a.power,-b.power,delta ? -delta.power : 0);
+  function level(x) {
+    const step = 10n ** BigInt(x.power+places);
+    const mid = 2n*x.n*step;
+    const short = v => decimal(v,places).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/,'');
+    return { lo:mid-step, hi:mid+step, mid, value:short(mid/2n), step:short(step) };
+  }
+  const old = level(a), now = level(b);
+  const { sign,pct } = match;
+  const claim = pct.quote.slice(0,-1);
+  const precision = claim.split('.')[1]?.length || 0;
+  const amount = BigInt(claim.replace('.',''));
+  const percent = n => decimal(n,precision)+'%';
+  const low = [now.lo-old.hi,old.hi];
+  const high = [now.hi-old.lo,old.lo];
+  const format = ([n,d]) => {
+    const units = percentUnits(n,d,8);
+    const approx = units*d !== n*10000000000n;
+    return (approx ? '≈' : '')+decimal(units,8).replace(/0+$/,'').replace(/\.$/,'')+'%';
+  };
+  // Orient the interval by the verb. Rounded magnitudes are monotone.
+  // A claim of 0% must still describe a strictly positive movement.
+  const [min,max] = sign > 0n ? [low,high] : [high,low];
+  const rounded = ([n,d]) => percentUnits(sign*n,d,precision);
+  const all = sign*min[0] > 0n && rounded(min) === amount && rounded(max) === amount;
+  const none = sign*max[0] <= 0n || rounded(max) < amount || rounded(min) > amount;
+  let status = all ? 'pass' : none ? 'fail' : 'skipped';
+  let reason = status === 'skipped' ? 'precision' : undefined;
+  if (delta) {
+    const difference = level(delta);
+    if (difference.hi < sign*min[0] || difference.lo > sign*max[0]) {
+      status = 'skipped';
+      reason = 'change-conflict';
+    }
+  }
+  const source = (span,x) => ({ ...span,value:x.value,step:x.step });
+  return { old:source(match.old,old), now:source(match.now,now), status,
+    claimed:percent(sign*amount), expected:percent(percentUnits(now.mid-old.mid,old.mid,precision)),
+    direction:Number(sign),low:format(low), high:format(high), ...(reason ? { reason } : {}) };
+}
+
+function financeReview(text) {
+  const match = numericSentence(text);
+  if (!match) return;
+  const finance = compareLevels(match);
+  if (!finance) return;
+  const { old,now,status,claimed,expected,direction,reason } = finance;
+  const check = { ...match.pct,kind:'finance',status,claimed,expected,direction,...(reason ? {reason} : {}) };
+  return { mode:'review', status:status === 'skipped' ? 'incomplete' : status,
+    sources:[old,now], checks:[check], finance,
+    summary:{passed:Number(status === 'pass'),failed:Number(status === 'fail'),skipped:Number(status === 'skipped')} };
+}
+
+function financeExplanation(f,zh) {
+  if (f.reason === 'change-conflict') return zh ? '原文增减额与两期金额冲突，请核对原表。' :
+    'The stated amount of change conflicts with the two amounts. Check the original table.';
+  if (f.status === 'skipped') return zh ? '金额精度不足。请查阅原表中位数更多的金额，再核对增减幅度。' :
+    'The displayed amounts lack precision. Check the change using more precise figures from the table.';
+  if (f.status === 'fail') return zh ? '即使考虑金额舍入，变化范围也不支持原文的方向或百分比。' :
+    'Even allowing for rounding of both amounts, the direction or percentage conflicts with the figures.';
+  return zh ? '考虑两期金额的舍入，整个区间都与原文的方向和百分比吻合。' :
+    'Every change in this range matches the stated direction and percentage after rounding.';
+}
+
+function financeLines(f,zh) {
+  return [
+    (zh ? '原文变化 ' : 'Stated change ') + (f.direction < 0 && !f.claimed.startsWith('-') ? '↓ ' : '') + f.claimed,
+    (zh ? '按显示金额复算 ' : 'Using displayed amounts ') + f.expected,
+    (zh ? '可能范围 ' : 'Possible range ') + f.low + (zh ? ' 至 ' : ' to ') + f.high,
+    financeExplanation(f,zh),
+    zh ? '两期金额各按末位半个单位估算舍入范围。只检查这项百分比，未核实来源、原因或其他数字。' :
+      'Each amount may vary by half its last displayed unit. Only the percentage is checked. Sources, causes and other figures remain unverified.',
+  ];
+}
+
 function showRatio(n, d, places, suffix) {
   const rounded = percentUnits(n,d,places);
   const digits = decimal(rounded,places).replace(/0+$/, '').replace(/\.$/, '');
@@ -661,6 +857,8 @@ function reviewReport(input) {
       ...(reason ? { reason } : {}) };
   };
   if (data.reason) return finish([],[],data.reason);
+  const annual = financeReview(data.text);
+  if (annual) return annual;
   const parsed = extractReview(data.text);
   if (parsed.reason) return finish([],[],parsed.reason);
   const { sources, candidates } = parsed;
@@ -779,6 +977,11 @@ function renderReview(report, zh) {
   const state = s => zh ? { pass:'吻合', fail:'不符', skipped:'未核验', incomplete:'未完成' }[s] : s.toUpperCase();
   const line = item => (zh ? '第 ' + item.line + ' 行' : 'Line ' + item.line);
   const lines = ['falsify · ' + (zh ? '报告核对' : 'Report review') + ' · ' + state(report.status)];
+  if (report.finance) {
+    for (const s of sources) lines.push([line(s),s.year,s.quote.replace(/\s+/g,' ')].join(' · '));
+    lines.push(...financeLines(report.finance,zh));
+    return lines.join('\n');
+  }
   if (report.reason) lines.push(reviewNote(report.reason,zh));
   for (const s of sources) if (s.rate) {
     const parts = [line(s),s.period,s.events + '/' + s.total,s.rate];
@@ -810,17 +1013,24 @@ const byId = id => document.getElementById(id);
 const copy = byId('copy'), report = byId('report'), results = byId('results'), evidence = byId('evidence');
 const labels = {
   local:['本机核算 · 内容不上传','Offline · Text stays on this device'],
-  title:['周报里的数字对吗？','Do the numbers in your report add up?'],
-  intro:['粘贴两期数据和结论，核对总量、事件数和比率的变化。','Paste two periods of figures and a claim to check changes in totals, event counts and rates.'],
+  title:['报告里的数字对吗？','Do the numbers in your report add up?'],
+  intro:['粘贴两期数据和结论，核对数量、比率或财报金额的变化。','Paste a comparison to check a change in counts, rates or reported amounts.'],
+  finance:['财报金额','Financials'], annual:['原文中的金额','Amounts in the text'],
+  precision:['需要更精确的金额','More precise amounts needed'], annualChange:['相对变化','Relative change'],
+  stated:['原文声明','Stated change'],computed:['按显示金额复算','From displayed amounts'],
+  financeHelp:['每次粘贴一句，写明同一指标的两个年份、金额、单位和增减百分比。','Paste one sentence naming the metric, both years, both amounts with units and the percentage change.'],
+  higherPrecision:['对照原表 · 单位为千美元','Check the source table · USD thousands'],
+  tableCheck:['用原表金额复算得到 15.21745%，保留一位小数为 15.2%，与正文吻合。','The table gives 15.21745% growth, which rounds to the stated 15.2%.'],
+  attribution:['中文节译自 Zhu 等（2021）TAT-QA 开发集第 255 表及正文，CC BY 4.0。切换 English 查看原句。','Source excerpt from Zhu et al. (2021), TAT-QA dev, table 255 and paragraph 3, CC BY 4.0.'],
   examples:['试一份','Try'],
   refunds:['订单退款','Refunds'], failures:['请求失败','Failures'], signups:['访客注册','Signups'],
   custom:['我的报告','My report'], example:['示例原文','Example report'], clear:['清空','Clear'],
-  help:['支持订单与退款、请求与失败、访客与注册。每次核对一个指标，写明两期的总数和事件数。','Use one metric at a time. Give totals and events for refunds per order, failures per request or signups per visitor.'],
+  help:['可核对订单退款、请求失败或访客注册。写明两期的总数和事件数。也可粘贴一句年度金额比较。','Give totals and events for refunds, request failures or signups. You can also paste one sentence comparing annual amounts.'],
   suggested:['建议改写','Suggested wording'],
   copy:['复制核验摘要','Copy review'], copied:['已复制','Copied'], manual:['请选择下方文字复制','Select and copy the text below'],
   how:['怎么算？哪些写法还不能核验？','How does this work? What can it miss?'],
   method:['比率等于事件数除以总量。差额用本期减去前期，再除以前期值就是相对变化。两个百分率相减得到百分点变化。核对时使用原始计数，按声明精度舍入。可写“上周”和“本周”、“上月”和“本月”或“昨天”和“今天”。只有一期时会列出已识别的计数。请尽量写明两期指标，第二期省略的指标有时会按前文理解。点击行号核对原文。多个分组、预测或范围可能无法核验。','The rate is the event count divided by the total. Subtract the earlier value from the later one for the difference, then divide by the earlier value for relative change. Subtract the rates for the change in percentage points. Checks use the original counts and round to the precision claimed. Use last week and this week, last month and this month, or yesterday and today. A single period shows the counts we found. Name the metric in each period if possible. If omitted, the second metric may be inferred from the first. Select a line number to check the wording. Multiple groups, forecasts and ranges can be missed.'],
-  scope:['只核对原文内部算术。请另查数据来源、统计口径和因果证据。示例均为模拟周报。','Only the arithmetic within the report is checked. Verify the sources, population definitions and causal evidence separately. Examples are illustrative.'],
+  scope:['只核对原文内部算术。请另查数据来源、统计口径和因果证据。周报为模拟示例，财报示例摘自 TAT-QA。','Only the arithmetic within the report is checked. Verify the sources, population definitions and causal evidence separately. Weekly examples are synthetic. The financial example comes from TAT-QA.'],
   extracted:['从原文提取的两期计数','Counts from your text'],
   found:['已识别的计数','Recognized counts'],
   inherited:['本期指标承接前文，请核对原文。','This metric was carried over from the preceding text. Check the source wording.'],
@@ -837,8 +1047,8 @@ const labels = {
 const samples = JSON.parse(byId('samples').textContent);
 const tabs = [...document.querySelectorAll('.tabs button')];
 let lang = 0, active = 0, revision = 0, output = '';
-const own = 3;
-const drafts = [null,null,null,''];
+const annualTab = 3, own = 4;
+const drafts = [null,null,null,null,''];
 const t = key => labels[key][lang];
 function el(parent, name, value, style) {
   const node = document.createElement(name);
@@ -857,6 +1067,47 @@ function jump(parent, source) {
     report.setSelectionRange(source.start,source.end);
     report.scrollIntoView({block:'nearest'});
   });
+}
+function showFinance(data,zh) {
+  const f = data.finance;
+  evidence.hidden = false;
+  const body = el(evidence,'div',null,'evidence');
+  el(body,'h3',t('annual'));
+  for (const item of data.sources) {
+    const line = el(body,'div',null,'period annual');
+    jump(line,item);
+    el(line,'span',item.year);
+    el(line,'strong',item.quote);
+  }
+  const section = el(results,'section',null,'summary');
+  const title = f.reason === 'precision' ? t('precision') : t('finance')+' · '+t(f.status);
+  el(section,'h2',title,f.status === 'fail' ? 'alert' : '');
+  el(section,'p',financeExplanation(f,zh),'description');
+  const box = el(results,'section',null,'claim '+f.status);
+  const head = el(box,'div',null,'claimHead');
+  el(head,'strong',t('annualChange'));
+  jump(head,data.checks[0]);
+  const compare = el(box,'div',null,'metrics');
+  for (const [label,value] of [['stated',f.direction < 0 && !f.claimed.startsWith('-') ? '↓ '+f.claimed : f.claimed],['computed',f.expected]]) {
+    const node = el(compare,'div');
+    el(node,'small',t(label));
+    el(node,'strong',value);
+  }
+  const lines = financeLines(f,zh);
+  el(box,'p',lines[2],'tip');
+  el(box,'p',lines[4],'tip');
+  if (active === annualTab && drafts[active] == null) {
+    const source = el(results,'section',null,'suggestion');
+    el(source,'h3',t('higherPrecision'));
+    const table = el(source,'div',null,'annual-table');
+    for (const [year,cell] of [['2018','1,200,181'],['2019','1,382,818']]) {
+      const row = el(table,'div');
+      el(row,'span',year);
+      el(row,'strong',cell);
+    }
+    el(source,'p',t('tableCheck'));
+    el(source,'div',t('attribution'),'tip');
+  }
 }
 function showEvidence(data) {
   evidence.replaceChildren();
@@ -901,6 +1152,12 @@ function render() {
   if (active !== own && output) output = byId('draft').textContent + '\n' + output;
   results.dataset.state = data.status;
   results.replaceChildren();
+  byId('help').textContent = t(data.finance || active === annualTab ? 'financeHelp' : 'help');
+  if (data.finance) {
+    evidence.replaceChildren();
+    showFinance(data,zh);
+    return;
+  }
   showEvidence(data);
   const header = el(results,'div',null,'summary');
   const {passed,failed,skipped} = summary;

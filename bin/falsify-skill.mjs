@@ -152,7 +152,7 @@ const HELP = `Usage: falsify-skill [--json] [--no-color] [--] <claim>
   Omit the text to read stdin. Use -- before text that looks like an option.
   With no mode, the coach suggests checks. It does not verify a claim.
 
-  --review   Compare counts and rates in a short two-period report.
+  --review   Compare counts and rates or check one annual financial change.
              falsify-skill --review --file docs/review/refunds-en.txt
              See docs/review/README.md for supported English and Chinese.
   --scan     Check displayed percentages in prose and Markdown tables.
