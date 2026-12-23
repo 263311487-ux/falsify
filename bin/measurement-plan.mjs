@@ -1,3 +1,4 @@
+import { structureMeasurement } from './structure.mjs';
 import { designMeasurement } from './measure.mjs';
 import { reopenMeasurement } from './revise.mjs';
 import { expandMeasurement, predictExpansion } from './expand.mjs';
@@ -50,22 +51,39 @@ function runRival(alphabet,records,excluded,terms) {
 // Keep the validated earlier replay in full. No prior reading or failed
 // attempt can be mistaken for a fresh measurement after a representation change.
 export function planMeasurement(input) {
+  if (input?.structure===undefined) return previousMeasurement(input);
+  const {structure,...plan}=input;
+  const prior=previousMeasurement(plan);
+  if (prior.status==='need-traces' || prior.challenge?.nextTrace)
+    throw Error('Supply traces and finish any challenge before comparing structures');
+  const {records,excluded}=earlierReadings(plan);
+  const result=structureMeasurement({version:1,alphabet:plan.alphabet,records,events:structure},excluded);
+  return {prior,development:records.length,excluded:excluded.length,...result};
+}
+
+function earlierReadings(plan) {
+  const records=[...plan.records],excluded=[];
+  const attempts=[...plan.events,...(plan.challenge??[]),...(plan.revision??[]),
+    ...(plan.expansion??[]),...(plan.contrast?[plan.contrast]:[])];
+  for (const {trace,value,control} of attempts) {
+    if (control==='pass') records.push({trace,value});
+    else excluded.push(trace);
+  }
+  return {records,excluded};
+}
+
+function previousMeasurement(input) {
   if (input?.expansion===undefined)
     return input?.revision===undefined ? designMeasurement(input) : reopenMeasurement(input);
   const {expansion,contrast,...plan}=input;
   const prior=plan.revision===undefined ? designMeasurement(plan) : reopenMeasurement(plan);
   if (prior.status==='need-traces' || prior.challenge?.nextTrace)
     throw Error('Obtain ordered records and complete any requested challenge first');
-  const records=[...plan.records],excluded=[];
-  const collect=({trace,control,value})=>{
-    if (control==='pass') records.push({trace,value});
-    else excluded.push(trace);
-  };
-  for (const event of [...plan.events,...(plan.challenge??[]),...(plan.revision??[])]) collect(event);
+  const {records,excluded}=earlierReadings(plan);
   const result=expandMeasurement({version:1,alphabet:plan.alphabet,records,events:expansion},excluded);
   const development=records.length,ignored=excluded.length;
-  for (const event of expansion) collect(event);
-  const rival=result.boundary ? runRival(plan.alphabet,records,[...excluded,result.boundary.pattern],result.terms) : null;
+  const all=earlierReadings({...plan,expansion});
+  const rival=result.boundary ? runRival(plan.alphabet,all.records,[...all.excluded,result.boundary.pattern],result.terms) : null;
   const report={prior,development,excluded:ignored,...result,runRival:rival};
   if (contrast===undefined) return report;
   if (report.status!=='survived' || !contrast || typeof contrast!=='object' || Array.isArray(contrast) ||

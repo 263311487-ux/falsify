@@ -27,7 +27,7 @@ assert.equal(report.hostInvoked, false);
 assert.equal(report.serverVersion, pkg.version);
 assert.deepEqual(report.tools, ['scan_report','compare_hypotheses','discover_rules','audit_variables','design_measurement']);
 assert.deepEqual(report.checks, ['initialize','tools/list','arithmetic','comparison','withdrawal',
-  'discovery','failed-control','variables','missing-order','measurement','revision','expansion']);
+  'discovery','failed-control','variables','missing-order','measurement','revision','expansion','structure']);
 const human = run();
 assert.equal(human.status, 0, human.stderr);
 assert.match(human.stdout, /No host invoked/);
@@ -91,6 +91,9 @@ await fault('revision', m => { m.result.structuredContent.next.boundary.predicti
 
 await fault('expansion', m => { m.result.structuredContent.terms[1].weight = 1; });
 await fault('expansion', m => { m.result.structuredContent.retests = 2; });
+
+await fault('structure', m => { m.result.structuredContent.model.kind = 'window'; });
+await fault('structure', m => { m.result.structuredContent.next.predictions[0].value = 9; });
 
 const timeout = await probe((exe, _, opts) => spawn(exe, ['-e', 'setInterval(()=>{},1000)'], opts), 100);
 assert.equal(timeout.ok, false);

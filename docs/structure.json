@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "alphabet": "AB",
+  "records": [
+    {
+      "trace": "AB",
+      "value": 1
+    },
+    {
+      "trace": "BA",
+      "value": 1
+    },
+    {
+      "trace": "A",
+      "value": 1
+    },
+    {
+      "trace": "AAAAABAAAA",
+      "value": 9
+    },
+    {
+      "trace": "AAABBAABAB",
+      "value": 6
+    },
+    {
+      "trace": "AABBBABAAB",
+      "value": 5
+    },
+    {
+      "trace": "ABABABBABB",
+      "value": 4
+    },
+    {
+      "trace": "ABBBBBAAAB",
+      "value": 4
+    },
+    {
+      "trace": "ABABBBAABB",
+      "value": 4
+    },
+    {
+      "trace": "AAAABBBBAB",
+      "value": 5
+    },
+    {
+      "trace": "AAABABAAAB",
+      "value": 7
+    },
+    {
+      "trace": "AABAABBABA",
+      "value": 6
+    },
+    {
+      "trace": "BABBAAAAAA",
+      "value": 7
+    },
+    {
+      "trace": "BBBABBBBBB",
+      "value": 1
+    },
+    {
+      "trace": "ABAABAAABA",
+      "value": 7
+    },
+    {
+      "trace": "BBABBABABA",
+      "value": 4
+    },
+    {
+      "trace": "ABAAAABABB",
+      "value": 6
+    },
+    {
+      "trace": "AABBAAABBA",
+      "value": 6
+    },
+    {
+      "trace": "ABAABBBAAA",
+      "value": 7
+    },
+    {
+      "trace": "BAABBBAA",
+      "value": 4
+    },
+    {
+      "trace": "ABAABBBAA",
+      "value": 6
+    },
+    {
+      "trace": "BAABBBA",
+      "value": 3
+    },
+    {
+      "trace": "ABAABBBA",
+      "value": 4
+    },
+    {
+      "trace": "AAAAAAABBA",
+      "value": 8
+    },
+    {
+      "trace": "AAABAABABA",
+      "value": 7
+    },
+    {
+      "trace": "AAABBABBAA",
+      "value": 6
+    }
+  ],
+  "events": [],
+  "structure": []
+}

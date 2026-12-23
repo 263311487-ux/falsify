@@ -5,10 +5,11 @@ import { discover } from './discover.mjs';
 import { explore } from './explore.mjs';
 import { renderScan, scanReport } from './scan.mjs';
 import { auditVariables } from './variables.mjs';
+import { labelStructure } from './structure.mjs';
 import { planMeasurement as replayMeasurement } from './measurement-plan.mjs';
 
 const versions = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
-const serverInfo = { name: 'falsify', version: '0.20.0' };
+const serverInfo = { name: 'falsify', version: '0.21.0' };
 const scanTool = {
   name: 'scan_report',
   description: 'Check displayed percentages against counts, rounded half up. ' +
@@ -186,6 +187,7 @@ const measureTool = {
     'With one shortest fit, add challenge: [] to test for blind spots using two traces with identical counts. ' +
     'With two symbols and ordered records, add revision: [] to search longer patterns. ' +
     'For exact readings with zero empty baseline, add expansion: [] to infer weighted terms and inspect repeating increments. ' +
+    'Add structure: [] to compare local patterns, position, global counts and switching state. ' +
     'The server only plans and replays tests. Use non-sensitive data, as results can reveal traces and readings. ' +
     'Inline plan only. No code execution, file or network access.',
   inputSchema: shape({
@@ -234,6 +236,13 @@ const measureTool = {
           'Start with []. Save next.prediction before measuring next.trace. Append to expansion. Inspect terms, ' +
           'runRival, boundary and current status. A survived model can still be refuted.',
         items: traceObservation(1, 10),
+      },
+      structure: {
+        type: 'array', maxItems: 40,
+        description: 'Two symbols and ordered records. Keep earlier phases fixed and finish any requested challenge. ' +
+          'Start with []. Calibrate single symbols first (absolute value up to 1e12). Save predictions, ' +
+          'measure next.trace and append the controlled reading to structure. Only the current status applies.',
+        items: traceObservation(1, 10, {type:'integer',minimum:-1e14,maximum:1e14}),
       },
       contrast: {
         ...traceObservation(1, 16, {type:'integer',minimum:-1e12,maximum:1e12}),
@@ -402,9 +411,19 @@ function planMeasurement({ plan, ...extra }) {
   try {
     result = replayMeasurement(plan);
   } catch {
-    return { isError: true, content: [text('Invalid measurement plan. Check alphabet, traces or counts, integer readings, test order and optional challenge. Revision and expansion need two symbols, ordered records and any challenge completed.')] };
+    return { isError: true, content: [text('Invalid measurement plan. Check alphabet, traces or counts, integer readings, test order and optional challenge. Revision, expansion and structure require two symbols, ordered records and any challenge completed.')] };
   }
-  return success(JSON.stringify(result), ({ phase, status, count, next, challenge, rule, retests, terms, focus, boundary, runRival, contrast }) => {
+  return success(JSON.stringify(result), ({ phase, status, count, next, challenge, rule, retests, terms, focus, boundary, runRival, contrast, model, memory, missing }) => {
+    if (phase === 'structure') {
+      const finding = missing.length ? 'Calibration missing for ' + missing.join(', ') + '.' :
+        model ? labelStructure(model) + ' with ' + retests + ' fresh matches.' : count + ' models fit.';
+      const proposal = next ? ' Next input ' + next.trace + ' (' + next.purpose + ').' +
+        (next.predictions.length ? ' Forecasts include ' + next.predictions.slice(0,8).map(p=>p.value).join(', ') + '.' : '') :
+        ' Review evidence and search limits.';
+      const witness = memory ? ' Appending ' + memory.suffix + ' to ' + memory.prefixes.join(' / ') +
+        ' changes the totals by ' + memory.deltas.join(' / ') + '.' : '';
+      return status + '. ' + finding + proposal + witness + ' Limited search. Earlier results are historical. No test ran here.';
+    }
     if (phase === 'contrast') {
       const { trace, windows, rival, kind } = contrast;
       return `${status} on ${trace}. Windows predicted ${windows.prediction} (${windows.status}). ` +

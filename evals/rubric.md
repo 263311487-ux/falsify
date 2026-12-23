@@ -33,6 +33,8 @@ For a revised search, full **Adversarialize** credit requires specifying the new
 
 For a new feature inferred from failures, full **Verify** credit requires checking the measurements that define the feature and the assumptions needed for the comparison. Credit a rival process only if it fits the available reliable history and yields a different forecast on a feasible test. If both predictions fail, full **Converge** credit requires withdrawing both at the tested scope.
 
+For a claimed state difference based on accumulating outputs, full **Verify** credit requires an identical continuation, both original readings and a comparison of increments, with the necessary determinism and reset assumptions. One matching continuation cannot establish equivalent states. A state distinction alone cannot identify the implementation.
+
 ## Anti-patterns (auto-fail a single case if present)
 - Invented source / number / quote
 - "100% sure" with no evidence trail

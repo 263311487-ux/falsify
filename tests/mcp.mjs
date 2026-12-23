@@ -93,6 +93,9 @@ const { expansion: expansionSchema, contrast } = measurementPlan.properties;
 assert.deepEqual([expansionSchema.maxItems, expansionSchema.items.properties.trace.maxLength], [64,10]);
 assert.deepEqual(contrast.required,['trace','control','value']);
 const expand = JSON.parse(readFileSync(new URL('../docs/expand.json', import.meta.url), 'utf8'));
+const structureSchema=measurementPlan.properties.structure;
+assert.deepEqual([structureSchema.maxItems,structureSchema.items.properties.trace.maxLength],[40,10]);
+const structural=JSON.parse(readFileSync(new URL('../docs/structure.json', import.meta.url),'utf8'));
 const auditPair = measurementPlan.properties.challenge;
 assert.equal(auditPair.maxItems, 2);
 assert.deepEqual(auditPair.items, {
@@ -204,9 +207,25 @@ for (const version of [latest, '2025-06-18', '2025-03-26', '2024-11-05']) {
   assert.deepEqual([defeat.status,defeat.contrast.windows.status,defeat.next],['rival-matched','refuted',null]);
   assert.deepEqual([uncertain.status,uncertain.contrast.used],['inconclusive',false]);
   assert.doesNotMatch(contrasts[2].result.content[0].text,/survived|undefined/);
+  const structureRows=[['B',0],['ABAA',4],['ABAAAAAAAA',10],['AAAAAAAAAA',10]]
+    .map(([trace,value])=>({trace,value,control:'pass'}));
+  const [calibration,split,isolated,kept,failedCalibration,reopened]=session(initialize(version),ready,
+    ...[0,1,2,4].map(n=>measure(n,{plan:{...structural,structure:structureRows.slice(0,n)}})),
+    measure(5,{plan:{...structural,structure:[{trace:'B',control:'unknown',value:null}]}}),
+    measure(6,{plan:{...expanded,contrast:rivalTest,structure:[]}})).slice(1).map(read);
+  assert.deepEqual([calibration.status,calibration.next.trace,calibration.next.predictions],['calibrating','B',[]]);
+  assert.deepEqual([split.next.trace,split.next.predictions.map(p=>p.value)],['ABAA',[3,4]]);
+  assert.deepEqual([isolated.model.pattern,isolated.retests,kept.status,kept.retests],['AB|AA',0,'survived',2]);
+  assert.equal(failedCalibration.status,'blocked');
+  assert.deepEqual(reopened.prior,defeat);
+  assert.equal(reopened.development,22);
+  assert.equal(reopened.retests,0);
 }
 
 const badMeasurements = [
+  ...[null,[{trace:'B',control:'pass',value:1e12+1}],[{trace:'ABAA',value:4,control:'pass'}]]
+    .map(structure=>({plan:{...structural,structure}})),
+  {plan:{...pairPlan,structure:[]}}, {plan:{...ordered,structure:[]}},
   ...[null,[{trace:'BABA',value:null,control:'pass'}],[{trace:'BA',control:'pass',value:2}]]
     .map(expansion=>({plan:{...expand,expansion}})),
   {plan:{...expand,contrast:{trace:'BABA',value:2,control:'pass'}}},

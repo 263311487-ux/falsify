@@ -4,6 +4,8 @@ Historical reports are author-run development measurements of adherence, not acc
 
 ## Current checks
 
+[Compare structures](discovery/structure.md) on 16 previous endpoint failures and 165 new simulations. Local patterns compete with position, global counts and switching. A single additional feature solved all old endpoint tasks but lost three previously solved mixture trials. Both methods missed all six hidden additions. Run `npm run eval:structure`, `node evals/discovery/structure.mjs --check` and `python -B tests/structure-oracle.py`. The [UTF-16 demo](../docs/structure.md) uses the local decoder.
+
 [Derive missing terms](discovery/expansion.md) on 1,688 prior and 225 new trials. Both approaches recovered the 78 old mistakes. The new table recovered 114 of 128 width-six cases but missed 10 of 16 endpoint cases and all 16 hidden rivals. Run `npm run eval:expansion`, `node evals/discovery/expansion.mjs --check` or `python -B tests/expand-oracle.py`. The [Unicode example](../docs/expand.md) compares a repeating increment with the table separately.
 
 [Reopen the search](discovery/revision.md) on 1,688 simulated processes. Both adaptive and fixed probes recovered the same 144 earlier failures. The adaptive schedule resolved 30 additional ties on three- and four-symbol patterns. On five-symbol patterns it kept 78 wrong answers, including 52 where the fixed schedule deferred. Run `npm run eval:revision` or `node evals/discovery/revision.mjs --check`. Use `python -B tests/revise-oracle.py` to check the finite rule family and [test the decoder](../docs/revise.md) independently.

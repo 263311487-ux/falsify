@@ -85,6 +85,13 @@ const steps = [
     equal(r.terms,[{pattern:'A',weight:1},{pattern:'AAAAA',weight:2}]) &&
     equal(r.derivations[1].readings,[7,4,4,3]) && r.next.purpose === 'survey' &&
     r.boundary.prediction === 25 && r.boundary.rival === 26),
+  call('structure', 'design_measurement', {plan:{
+    version:1, alphabet:'AB', records:[{trace:'AB',value:1},{trace:'BA',value:0}], events:[],
+    structure:[{trace:'A',value:1,control:'pass'},{trace:'B',value:0,control:'pass'},
+      {trace:'BABBAA',value:0,control:'pass'}],
+  }}, r => r.phase === 'structure' && r.status === 'pending' && r.retests === 0 &&
+    r.model.kind === 'toggle' && r.model.weight === -1 && r.next.trace === 'BAAAAAAAAA' &&
+    r.next.predictions[0].value === 0 && r.history[2].predictions.length === 5),
 ];
 
 // One outstanding request at a time. Do not echo server output, paths or errors.
@@ -155,7 +162,7 @@ export async function runProbe(args) {
   else {
     console.log('Local MCP over stdio only. No host invoked.');
     if (result.ok) console.log('PASS · ' + result.tools.join(', ') +
-      '\nVerified arithmetic, source withdrawal, competing rules, failed controls, variable retesting, measurement design, revision and expansion.');
+      '\nVerified arithmetic, source withdrawal, competing rules, failed controls, variable retesting, measurement design, revision, expansion and structure.');
     else console.error('FAIL · ' + result.stage + ' · ' + result.error);
   }
 }

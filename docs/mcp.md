@@ -85,6 +85,12 @@ With two symbols, exact integer readings and a zero baseline for an empty trace,
 
 After `survived`, freeze the plan to compare a rival. Supply one separate `contrast` record for `boundary.pattern` or the optional `runRival.trace`. Check `contrast.windows` and `contrast.rival` independently. Both predictions can fail. Earlier results remain under `prior`. See [the worked example, limits and Unicode demonstration](expand.md).
 
+### Compare structures
+
+Add `"structure":[]` to an ordered two-symbol plan. The [example](structure.json) has 26 readings. If calibration is incomplete, `next.predictions` is empty. Measure the requested single symbol first. Then save the proposed groups before measuring `next.trace`. Append each result with its control to `structure`. The earlier replay is in `prior`. Preserve any previous expansion and contrast. A control failure contributes no reading.
+
+Inspect `families`, `examples`, `model`, `memory` and the top-level status. A memory witness compares the change after a common continuation. It constrains a deterministic model with cumulative output. It cannot identify the actual implementation. See [limits, retests and the UTF-16 example](structure.md).
+
 ## Audit variables
 
 Call `audit_variables` on exact integer observations with [this plan](variables.md#minimal-example). The tool returns column names, one-based row numbers and counts. `status` describes the original records only. Inspect `solutions[].retest` separately. Pending means no repeated combination involved a new row. A field set can separate past collisions and still fail on the next observation.
@@ -384,6 +390,21 @@ async def main():
             result = await client.call_tool("design_measurement", {"plan": study})
             assert result.structured_content["status"] == "windows-matched"
             print(result.content[0].text)
+            structure = json.loads(Path("docs/structure.json").read_text(encoding="utf-8"))
+            for _ in range(5):
+                result = await client.call_tool("design_measurement", {"plan": structure})
+                data = result.structured_content
+                print(result.content[0].text, flush=True)
+                if data["status"] == "survived" or data["next"] is None:
+                    break
+                trace = data["next"]["trace"]
+                if trace == "ABAA":
+                    assert [p["value"] for p in data["next"]["predictions"]] == [3, 4]
+                # Simulate a non-overlapping prefix and suffix condition.
+                value = trace.count("A") + int(len(trace) >= 4 and trace.startswith("AB") and trace.endswith("AA"))
+                structure["structure"].append({"trace": trace, "control": "pass", "value": value})
+            assert data["status"] == "survived" and data["retests"] == 2
+            assert data["model"]["kind"] == "ends" and data["model"]["pattern"] == "AB|AA"
             demo = json.loads(Path("docs/discover/demo.json").read_text(encoding="utf-8"))
             rules = await client.call_tool("discover_rules", {"plan": demo})
             assert rules.structured_content["next"] == 6
@@ -439,6 +460,10 @@ Codex 的个人配置默认位于 `~/.codex/config.toml`，Windows 下为 `%USER
 如果有序输入只含两个符号，读数是可靠的整数，且空输入读数为零，可以在原计划中加入 `"expansion":[]`。保留历次尝试和已经完成的配对检验。试用[十三条记录](expand.json)，先记下 `next.prediction`，再测量 `next.trace`，把带有对照结果的读数追加到 `expansion`。工具只规划或回放检验。
 
 通过两次新复测后，可固定计划，再对 `boundary.pattern` 或 `runRival.trace` 进行一次独立测量。把读数放入 `contrast`，分别查看两个解释的结果。两种预测都可能被推翻。详见[完整示例和限制](expand.md#中文)。
+
+### 比较不同结构
+
+给双符号有序计划增加 `"structure":[]`，[示例](structure.json)包含 26 条旧记录。单字校准时还没有预测。之后先记录 `next.predictions`，再测 `next.trace`。把带有对照结果的读数依次追加到 `structure`，保留已有的全部尝试。当前结论看顶层状态，`prior` 只是历史。查看 `memory` 可以核对相同后续输入在两个前缀之后分别产生的增量。详见[候选范围和 UTF-16 实测](structure.md#中文)。
 
 ### 发现数列规律
 

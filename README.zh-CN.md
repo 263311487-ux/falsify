@@ -6,7 +6,7 @@
 
 [English](README.md) · [安装给智能体](#安装给智能体) · [周报检查](docs/report.md#中文) · [调研依据](docs/research.md) · [评测说明](evals/README.md) · [更新记录](CHANGELOG.md)
 
-**[下载 0.20.0 预览版](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)** 可使用配对实验、数列与探索实验室、自检、报告核对和 MCP。GitHub 默认分支和 npm 正式版 0.9.2 提供教练提示。
+**[下载 0.21.0 预览版](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)** 可使用配对实验、数列与探索实验室、自检、报告核对和 MCP。GitHub 默认分支和 npm 正式版 0.9.2 提供教练提示。
 
 ## 先选你用的 AI
 
@@ -15,6 +15,14 @@
 - **ChatGPT、Claude、Gemini、DeepSeek**　选择“纯聊天”，粘贴提示词，补上要检验的判断即可。
 - **智能体**　支持上传技能目录的客户端可用[纯 Markdown 技能包](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/evidence-gaps/assets/falsify-skill.zip)，也可[选择单个安装目标](docs/hosts.md#中文)。Codex 与 Hermes 已在 Windows 隔离环境实测技能发现。其他入口分开标注了文档依据、兼容路径和通用方式。
 - **本地工具**　运行 `node bin/falsify-skill.mjs --probe`，用合成输入测试五项工具。宿主实际是否调用，需要另看会话记录。
+
+## 四个字母能推翻一个看似可靠的解释吗？
+
+把[结构实验室](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/evidence-gaps/docs/structure.html)保存为 `structure.html`，双击打开。两条公式都符合之前的 26 条记录。面对 **ABAA**，一条预测 **3**，另一条预测 **4**。读取模拟值，再用 4,096 条新输入检验幸存的解释。
+
+运行 `node bin/falsify-skill.mjs --measure utf16`，实测解码器怎样识别开头的字节顺序标记，以及一个字节怎样影响后面的配对。[用自己的记录做实验](docs/structure.md#中文)，命令行和 MCP 都支持。
+
+[对照试验](evals/discovery/structure.md#中文结果)中，16 道旧首尾题全部找回。165 道新模拟题中，结构算法答对 151 道、误判 6 道、暂缓 8 道。候选已包含目标机制，组合题上还丢掉了旧方法能答对的 3 道题。
 
 ## 如果正确的解释根本没在候选里呢？
 
@@ -154,7 +162,7 @@ node bin/falsify-skill.mjs --review --file docs/review/refunds.txt
 
 ![报告写着退款率 50%，原始订单只有 2/5 退款，检查页显示 40% 并可跳回第 3、5 行](assets/scan-zh.png)
 
-想用命令行，解压后进入项目目录，用 Node.js 16+ 运行下面两条命令，无需安装依赖。第一条显示 `0.20.0`，第二条用五笔订单核对修订后的 40%，通过时返回 0。
+想用命令行，解压后进入项目目录，用 Node.js 16+ 运行下面两条命令，无需安装依赖。第一条显示 `0.21.0`，第二条用五笔订单核对修订后的 40%，通过时返回 0。
 
 ```sh
 node bin/falsify-skill.mjs --version

@@ -43,6 +43,7 @@ jobs:
           python tests/measure-oracle.py
           python tests/revise-oracle.py
           python tests/expand-oracle.py
+          python tests/structure-oracle.py
           python tests/explore-oracle.py
           python tests/discover-oracle.py
           python tests/scan-oracle.py
@@ -122,6 +123,7 @@ jobs:
           "$FALSIFY_LEAN" docs/Measurements.lean
           "$FALSIFY_LEAN" docs/Revision.lean
           "$FALSIFY_LEAN" docs/Expansion.lean
+          "$FALSIFY_LEAN" docs/Structure.lean
           npm run test:lean
           npm run eval:rates
           npm run eval:alignment

@@ -1,0 +1,847 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>区分不同的解释 · falsify</title>
+<style>
+:root{--ink:#143742;--muted:#48666d;--line:#c6dad7;--green:#006956;--ice:#e5f1ee;--mint:#a3f1d8;--orange:#983e11;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:#f2f7f5;color:var(--ink);font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+main{max-width:1120px;margin:auto;padding:12px 26px 36px}
+header,.row,.brand,.actions,.controls{display:flex;align-items:center;gap:10px}
+.row,header{justify-content:space-between}
+.row,.actions{flex-wrap:wrap}
+header{padding-bottom:11px;border-bottom:1px solid var(--line)}
+.brand{font:700 23px var(--mono)}
+.brand svg{width:25px;color:var(--green)}
+button{font:600 15px/1.4 system-ui,"Microsoft YaHei",sans-serif;cursor:pointer;background:#fff;border:1px solid #9bb5b2;color:var(--ink);border-radius:8px;padding:9px 14px;min-height:44px}
+button:hover:enabled{background:var(--ice);border-color:var(--green)}
+:focus-visible{outline:3px solid #286acc;outline-offset:3px}
+header button{font-size:14px;background:transparent}
+#reset,#fault{border-color:transparent}
+h1,h2,p,figure{margin:0;text-wrap:pretty}
+h1,h2{line-height:1.3;text-wrap:balance}
+h1{font-size:clamp(25px,3.4vw,38px);margin:22px 0 9px}
+h2{font-size:clamp(19px,2vw,23px)}
+p,details,small,#fault{color:var(--muted)}
+#samples{display:grid;grid-template-columns:repeat(4,1fr);margin:18px 0 12px;border-bottom:1px solid var(--line)}
+#samples button{background:none;border:0;border-radius:7px 7px 0 0;border-bottom:3px solid transparent;padding:9px 4px}
+#samples button:hover{background:#e7f1ef}
+#samples [aria-pressed=true]{border-bottom-color:var(--green);background:#dceee8;color:var(--green)}
+#desk{border:1px solid var(--line);border-radius:14px;display:grid;grid-template-columns:54% 46%;overflow:hidden;background:white}
+#stage,#work{padding:22px 24px;display:flex;flex-direction:column;gap:13px}
+#stage{scroll-margin-top:10px}
+#heading:focus{outline:none}
+#phase,#step,#score,#total{color:var(--green);font-weight:650}
+#phase,#step,#feedback,small,#fault,#meaning,#detail,#method,#journal,#log{font-size:14px}
+#step,#score,#total{font-family:var(--mono)}
+#feedback,#answer{background:var(--ice);color:var(--ink);border-left:3px solid var(--green);padding:10px 13px}
+#feedback.alert,#answer.alert{color:var(--orange);background:#fff3e8;border-color:var(--orange)}
+figure{background:var(--ink);padding:13px 16px;border-radius:9px;color:white}
+figure small{color:#c6dfdb}
+#prediction{font:700 17px/1.5 var(--mono);color:var(--mint)}
+#tape{display:flex;gap:4px;margin:10px 0 8px}
+#tape span{flex:1;max-width:44px;text-align:center;font:600 14px var(--mono)}
+#tape b{display:block;border-radius:4px;background:#cce4fd;color:#193e60;font:700 20px/1.8 var(--mono);margin-bottom:5px}
+#tape .B{background:#ffdda0;color:#603900}
+#tape i{font-style:normal;color:var(--mint)}
+figcaption{font-size:14px;border-top:1px solid #52727b;padding-top:8px;color:#e4f2f1}
+#work{background:#edf4f2;border-left:1px solid var(--line);gap:10px}
+#work h2{font-size:18px}
+#total,#score{font-size:20px}
+#grid, #head{display:grid;gap:5px}
+#grid button,#head{display:grid;grid-template-columns:1fr 68px 65px;gap:8px;text-align:left;align-items:center;padding:7px 11px}
+#head{font-size:13px;color:var(--muted);padding-block:0}
+.waiting #grid button,.waiting #head{grid-template-columns:minmax(66px,25%) 1fr}
+.waiting #head span:nth-child(2){text-align:left}
+.waiting #grid small{font-weight:400}
+#grid button{width:100%;border-color:#c7dbd7}
+#grid button[aria-pressed=true]{background:#fff;border-color:var(--green);box-shadow:inset 3px 0 var(--green);color:var(--green)}
+#grid button:disabled{cursor:default;color:#536b70;background:none;border-color:transparent;border-top-color:var(--line);border-radius:0}
+#grid b{font:600 17px var(--mono)}
+#grid b,#head span:nth-child(n+2){text-align:right}
+#detail{padding-top:9px;color:var(--ink);border-top:1px solid var(--line)}
+.actions{margin-top:auto;gap:6px}
+#primary{color:white;background:var(--green);border-color:var(--green)}
+#primary:hover{background:#034e42}
+#primary::after{content:"→";font:18px/1 var(--mono);margin-left:9px}
+#fault{padding-inline:6px}
+#map{width:100%;display:block;aspect-ratio:4;cursor:crosshair;margin-top:8px}
+#position{display:block;width:100%;height:30px;accent-color:var(--green);cursor:pointer;margin:0}
+#sample{font:600 15px/1.55 var(--mono)}
+#score.alert,#error,.wrong{color:var(--orange)}
+#journal{margin:12px 0 6px;padding:9px 21px;background:white;border:1px solid var(--line);border-radius:10px}
+summary{color:var(--green);font-size:15px;cursor:pointer;padding:8px 0;font-weight:600}
+details p{margin:6px 0}
+table{width:100%;table-layout:fixed;border-collapse:collapse;text-align:left;margin:8px 0 12px}
+th,td{border-top:1px solid var(--line);padding:8px 3px}
+tr>:first-child{width:28%}
+tr>:nth-child(2){width:26%}
+tr>:nth-child(3){width:15%}
+td:nth-child(-n+3){font:600 15px var(--mono)}
+@media(max-width:990px){
+  main{padding-inline:16px}
+  #stage,#work{padding:16px;gap:12px}
+  .actions button{flex:1 1 auto}
+}
+@media(max-width:815px){
+  main{max-width:675px}
+  #desk{grid-template-columns:1fr}
+  #work{border:0;border-top:1px solid var(--line)}
+}
+@media(max-width:520px){
+  main{padding:7px 12px 22px}
+  body{font-size:15px}
+  header,.controls,.brand{gap:4px}
+  .brand{font-size:20px}
+  .brand svg{width:21px}
+  header button{padding:6px 8px}
+  h1{margin:15px 0 7px}
+  #samples{margin:13px 0}
+  #samples button{font-size:14px;padding-inline:2px}
+  #stage,#work,#journal{padding:13px;gap:10px}
+  .actions button{padding-inline:8px}
+  #grid button,#head{grid-template-columns:1fr 56px 48px;padding-inline:8px}
+  figure{padding:11px}
+  #tape{gap:2px}
+  #tape b{font-size:16px}
+  #tape span{font-size:12px}
+  #sample{font-size:14px}
+  #log,td:nth-child(-n+3){font-size:12px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3"><path d="M2 5h20M2 12h13M2 19h7M21 11v8h-7m4-4-4 4 4 4"/></svg>falsify</div>
+  <div class="controls"><button id="reset">重新实验</button><button id="lang" lang="en">English</button></div>
+</header>
+<h1 id="question">哪一次测量能分清这些解释？</h1>
+<p id="intro"></p>
+<noscript>请开启 JavaScript 进行离线实验。 Enable JavaScript for this offline experiment.</noscript>
+<div id="samples" role="group"><button></button><button></button><button></button><button></button></div>
+<p id="error" role="alert" hidden></p>
+<div id="desk">
+  <section id="stage" aria-labelledby="heading">
+    <div class="row"><span id="phase"></span><span id="step"></span></div>
+    <h2 id="heading" tabindex="-1"></h2>
+    <p id="why"></p>
+    <p id="feedback" role="status"></p>
+    <figure id="probe">
+      <div class="row"><small id="label"></small><span id="prediction"></span></div>
+      <div id="tape"></div>
+      <figcaption id="caption"></figcaption>
+    </figure>
+    <div id="forecast" hidden>
+      <div class="row"><label for="position" id="inspect"></label><strong id="score"></strong></div>
+      <canvas id="map" width="512" height="128" aria-hidden="true"></canvas>
+      <input type="range" min="0" max="4095" value="0" id="position">
+      <div id="sample"></div>
+    </div>
+    <p id="answer" hidden></p>
+    <div class="actions">
+      <button id="primary"></button><button id="fast"></button>
+      <button id="fault"></button><button id="again" hidden></button>
+    </div>
+  </section>
+  <aside id="work" aria-labelledby="survivors">
+    <div class="row"><h2 id="survivors"></h2><strong id="total"></strong></div>
+    <p id="meaning"></p>
+    <div id="head"></div>
+    <div id="grid" role="group"></div>
+    <p id="detail"></p>
+    <details id="groups"><summary id="split"></summary><div id="choices"></div></details>
+  </aside>
+</div>
+<details id="journal">
+  <summary id="title"></summary>
+  <p id="archive"></p>
+  <table id="log"><thead><tr></tr></thead><tbody></tbody></table>
+</details>
+<details id="method">
+  <summary id="more"></summary>
+  <p id="assumptions"></p>
+  <p id="bounds"></p>
+  <p id="memory"></p>
+</details>
+</main>
+<script>
+'use strict';
+// BEGIN STRUCTURE
+// Compare deterministic readings on a binary alphabet. A measurement on
+// each single letter identifies the shared additive part of every model.
+const exactShape=(row,keys)=>row!==null && typeof row==='object' && !Array.isArray(row) &&
+  Object.keys(row).length===keys.length && keys.every(k=>Object.prototype.hasOwnProperty.call(row,k));
+const bounded=(v,t)=>Number.isInteger(v) && Math.abs(v)<=(t.length===1?1e12:1e14);
+const weights=[1,-1,2,-2,3,-3,4,-4];
+
+function validateStructure(plan,excluded) {
+  if (!exactShape(plan,['version','alphabet','records','events']) || plan.version!==1)
+    throw Error('Supply version 1, alphabet, records and events');
+  const {alphabet,records,events}=plan;
+  if (typeof alphabet!=='string' || !/^[A-Z]{2}$/.test(alphabet) || alphabet[0]===alphabet[1])
+    throw Error('Use two distinct uppercase symbols');
+  const valid=t=>typeof t==='string' && t.length>=1 && t.length<=16 && [...t].every(c=>alphabet.includes(c));
+  if (!Array.isArray(records) || records.length<2 || records.length>128 ||
+      !Array.isArray(excluded) || excluded.length>91 || !excluded.every(valid) ||
+      !Array.isArray(events) || events.length>40) throw Error('Use 2–128 records and up to 40 new tests');
+  for (const row of records) if (!exactShape(row,['trace','value']) || !valid(row.trace) || !bounded(row.value,row.trace))
+    throw Error('Expected ordered traces and bounded integer readings');
+}
+
+function countSymbol(trace,symbol) {
+  let n=0;
+  for (const c of trace) if (c===symbol) n++;
+  return n;
+}
+
+function featureValue({kind,pattern,alphabet},trace) {
+  switch (kind) {
+    case 'base':return 0;
+    case 'prefix':return Number(trace.startsWith(pattern));
+    case 'suffix':return Number(trace.endsWith(pattern));
+    case 'ends': {
+      const [start,end]=pattern.split('|');
+      return Number(trace.length>=start.length+end.length && trace.startsWith(start) && trace.endsWith(end));
+    }
+    case 'window': {
+      let count=0;
+      for (let i=0;i<trace.length;i++) if (trace.startsWith(pattern,i)) count++;
+      return count;
+    }
+    case 'halves':return Math.floor(countSymbol(trace,pattern)/2);
+    case 'pairs': {
+      const n=countSymbol(trace,pattern);
+      return n*(n-1)/2;
+    }
+    case 'product':
+    case 'minimum': {
+      const n=countSymbol(trace,alphabet[0]),m=trace.length-n;
+      return kind==='product'?n*m:Math.min(n,m);
+    }
+    case 'ordered':
+    case 'toggle': {
+      let state=0,count=0;
+      for (const c of trace) {
+        if (c===pattern) count+=state;
+        else state=kind==='toggle'?1-state:state+1;
+      }
+      return count;
+    }
+    default:throw Error('Unknown structural feature');
+  }
+}
+
+function additive({alphabet,base},trace) {
+  const n=countSymbol(trace,alphabet[0]);
+  return n*base[0]+(trace.length-n)*base[1];
+}
+
+function predictStructure(model,trace) {
+  if (typeof trace!=='string' || trace.length>16 || ![...trace].every(c=>model.alphabet.includes(c)))
+    throw Error('Expected up to sixteen declared symbols');
+  return additive(model,trace)+model.weight*featureValue(model,trace);
+}
+
+function labelStructure(model) {
+  const {base,alphabet,kind,weight,pattern}=model;
+  const parts=[];
+  const add=(k,s)=>{
+    if (k) parts.push((k<0?'-':'+')+(Math.abs(k)===1?'':Math.abs(k)+'*')+s);
+  };
+  add(base[0],alphabet[0]);
+  add(base[1],alphabet[1]);
+  add(weight,kind+'('+(pattern||alphabet)+')');
+  return parts.join('')||'0';
+}
+
+function vocabulary(alphabet) {
+  let level=[''];
+  const words=[];
+  for (let i=1;i<=10;i++) {
+    level=level.flatMap(t=>[t+alphabet[0],t+alphabet[1]]);
+    words.push(...level);
+  }
+  const features=[];
+  const add=(family,kind,pattern='')=>features.push({family,kind,pattern,alphabet});
+  for (const p of words.slice(2,126)) add('local','window',p);
+  for (const p of words.slice(2,30)) {
+    add('position','prefix',p);
+    add('position','suffix',p);
+  }
+  for (const p of words.slice(0,6)) for (const q of words.slice(0,6)) add('position','ends',p+'|'+q);
+  for (const kind of ['minimum','product']) add('global',kind);
+  for (const s of alphabet) {
+    for (const kind of ['pairs','halves','ordered']) add('global',kind,s);
+    add('state','toggle',s);
+  }
+  // Only these public, fixed features are cached. No readings or extra
+  // windows derived from the user's data persist between experiments.
+  const values=features.map(f=>Uint8Array.from(words,t=>featureValue(f,t)));
+  return {alphabet,words,features,values};
+}
+
+let fixed;
+function prepare(alphabet,base,known) {
+  if (fixed?.alphabet!==alphabet) fixed=vocabulary(alphabet);
+  const {words,features,values}=fixed;
+  const plain={alphabet,base,family:'additive',kind:'base',pattern:'',weight:0};
+  const rows=[...known].map(([trace,y])=>({trace,residual:y-additive(plain,trace)}));
+  const miss=rows.filter(r=>r.residual).sort((a,b)=>a.trace.length-b.trace.length)[0]?.trace;
+  const extra=new Set();
+  if (miss) for (let n=7;n<=10;n++)
+    for (let i=0;i<=miss.length-n;i++) extra.add(miss.slice(i,i+n));
+  const choices=features.concat([...extra].map(pattern=>({family:'local',kind:'window',pattern,alphabet})));
+  const fits=[];
+  if (!miss) fits.push({model:plain,values:new Uint8Array(words.length)});
+  for (const [i,f] of choices.entries()) {
+    // Any nonzero reading of the feature fixes its coefficient. If the
+    // feature is always silent all eight coefficients are still possible.
+    let weight=null,possible=true;
+    for (const {trace,residual} of rows) {
+      const amount=featureValue(f,trace);
+      if (amount && weight===null) weight=residual/amount;
+      if ((weight!==null && !weights.includes(weight)) || (weight??0)*amount!==residual) {
+        possible=false;
+        break;
+      }
+    }
+    if (!possible) continue;
+    const table=values[i]??Uint8Array.from(words,t=>featureValue(f,t));
+    for (const k of weight===null?weights:[weight]) fits.push({model:{...f,base,weight:k},values:table});
+  }
+  return {fits,words,added:[...extra]};
+}
+
+// The additive part cancels when grouping forecasts. On a trace of length
+// <=10 the largest feature is choose(10,2), with weight at most four.
+function selectProbe(space,seen,retests) {
+  const {fits,words}=space;
+  const single=fits.length===1;
+  const buckets=new Uint16Array(361);
+  let best=null;
+  for (let i=0;i<words.length;i++) {
+    const t=words[i];
+    if (seen.has(t)) continue;
+    if (single) {
+      // Alternate a trigger and a negative control when possible.
+      const amount=fits[0].values[i];
+      const rank=retests%2===0?amount:-amount;
+      if (!best || rank>best.rank || (rank===best.rank && t.length>best.trace.length))
+        best={i,trace:t,rank,worst:1};
+      continue;
+    }
+    let worst=0,squares=0;
+    buckets.fill(0);
+    for (const {values,model} of fits) {
+      const size=++buckets[180+values[i]*model.weight];
+      worst=Math.max(worst,size);
+      squares+=2*size-1;
+      if (best && worst>best.worst) break;
+    }
+    if (!best || worst<best.worst || (worst===best.worst && squares<best.squares))
+      best={i,trace:t,worst,squares};
+    if (worst===1) break;
+  }
+  if (!best || (!single && best.worst===fits.length)) return null;
+  const groups=new Map();
+  for (const {model} of fits) {
+    const value=predictStructure(model,best.trace);
+    if (!groups.has(value)) groups.set(value,{value,count:0,example:labelStructure(model)});
+    groups.get(value).count++;
+  }
+  return {trace:best.trace,purpose:single?'retest':'distinguish',worst:best.worst,
+    predictions:[...groups.values()].sort((a,b)=>a.value-b.value)};
+}
+
+// Under a deterministic accumulated-output model, a common continuation
+// giving different increments requires different states after the prefixes.
+function memoryWitness(known) {
+  const first=new Map();
+  for (const [trace,y] of known) for (let i=trace.length-1;i>0;i--) {
+    const prefix=trace.slice(0,i),suffix=trace.slice(i);
+    if (!known.has(prefix)) continue;
+    const x=known.get(prefix),delta=y-x;
+    const prior=first.get(suffix);
+    if (!prior) first.set(suffix,{prefix,x,y,delta});
+    else if (prior.delta!==delta)
+      return {prefixes:[prior.prefix,prefix],suffix,readings:[[prior.x,prior.y],[x,y]],deltas:[prior.delta,delta]};
+  }
+  return null;
+}
+
+function* structureSteps(plan,excluded=[]) {
+  validateStructure(plan,excluded);
+  const {alphabet,records}=plan;
+  const known=new Map(),seen=new Set(excluded),history=[];
+  let conflict=null,space=null,retests=0;
+  for (const [i,{trace,value}] of records.entries()) {
+    if (known.has(trace) && known.get(trace)!==value)
+      conflict??=[records.findIndex(r=>r.trace===trace)+1,i+1];
+    known.set(trace,value);
+    seen.add(trace);
+  }
+  const copy=m=>({...m,base:m.base.slice()});
+  for (;;) {
+    let status,next=null;
+    const missing=[...alphabet].filter(s=>!known.has(s));
+    const fresh=missing.find(s=>!seen.has(s));
+    if (conflict) status='same-trace-conflict';
+    else if (missing.length) {
+      if (fresh && history.length<40) next={trace:fresh,purpose:'calibrate',predictions:[]};
+      status=next?'calibrating':'blocked';
+    } else {
+      space??=prepare(alphabet,[...alphabet].map(s=>known.get(s)),known);
+      const count=space.fits.length;
+      if (count && history.length<40) next=selectProbe(space,seen,retests);
+      if (!count) status='out-of-family';
+      else if (count===1 && retests>=2) status='survived';
+      else if (!next) status=history.length===40?'exhausted':'indistinguishable';
+      else status=count===1?'pending':'open';
+    }
+    const fits=space?.fits??[],count=fits.length;
+    const families={additive:0,local:0,position:0,global:0,state:0},examples={};
+    for (const {model} of fits) {
+      families[model.family]++;
+      examples[model.family]??=copy(model);
+    }
+    const model=count===1?copy(fits[0].model):null;
+    const snapshot=r=>({...r,predictions:r.predictions.map(v=>({...v}))});
+    const report={phase:'structure',status,model,count,families,examples,conflict,missing,retests,
+      memory:conflict?null:memoryWitness(known),added:space?.added.slice()??[],
+      next:next && snapshot(next),history:history.map(snapshot)};
+    const event=yield report;
+    if (!next || !exactShape(event,['trace','control','value']) || event.trace!==next.trace ||
+        !['pass','fail','unknown'].includes(event.control) ||
+        !(bounded(event.value,event.trace) || (event.control!=='pass' && event.value===null)))
+      throw Error('Structure event '+(history.length+1)+' needs the proposed input, a control and an integer reading');
+    const {trace,control,value}=event,used=control==='pass';
+    seen.add(trace);
+    if (used) {
+      known.set(trace,value);
+      if (space) {
+        space.fits=fits.filter(f=>predictStructure(f.model,trace)===value);
+        retests=count===1 && space.fits.length===1?retests+1:0;
+      } else if (missing.length===1) {
+        space=prepare(alphabet,[...alphabet].map(s=>known.get(s)),known);
+      }
+    }
+    history.push({...next,value,control,used,remaining:space?.fits.length??null});
+  }
+}
+
+function structureMeasurement(plan,excluded=[]) {
+  const steps=structureSteps(plan,excluded);
+  let report=steps.next().value;
+  for (const event of plan.events) report=steps.next(event).value;
+  return report;
+}
+// END STRUCTURE
+
+// The 2 initial records and 24 subsequent readings of the old endpoint trial.
+// The planner gets only {trace,value} and later controlled observations.
+const archiveRows=[
+  ['AB',1],['BA',1],['A',1],['AAAAABAAAA',9],['AAABBAABAB',6],['AABBBABAAB',5],
+  ['ABABABBABB',4],['ABBBBBAAAB',4],['ABABBBAABB',4],['AAAABBBBAB',5],['AAABABAAAB',7],
+  ['AABAABBABA',6],['BABBAAAAAA',7],['BBBABBBBBB',1],['ABAABAAABA',7],['BBABBABABA',4],
+  ['ABAAAABABB',6],['AABBAAABBA',6],['ABAABBBAAA',7],['BAABBBAA',4],['ABAABBBAA',6],
+  ['BAABBBA',3],['ABAABBBA',4],['AAAAAAABBA',8],['AAABAABABA',7],['AAABBABBAA',6]
+].map(([trace,value])=>({trace,value}));
+const countA=s=>s.split('A').length-1;
+const priorValue=s=>countA(s)+[...s.matchAll(/(?=ABAABBBAA)/g)].length;
+const instruments=[
+  s=>countA(s)+Number(s.length>=4 && s.startsWith('AB') && s.endsWith('AA')),
+  s=>{
+    let on=false,score=0;
+    for(const c of s) {
+      if(c==='B') on=!on;
+      else if(on) score++;
+    }
+    return score;
+  },
+  s=>countA(s)*(s.length-countA(s)),
+  s=>countA(s)+[...s.matchAll(/(?=AAAAAAAAAAAA)/g)].length
+];
+
+function start(i,read) {
+  const records=i===0?archiveRows:['AB','BA'].map(trace=>({trace,value:read(trace)}));
+  const plan={version:1,alphabet:'AB',records,events:[]};
+  return {plan,report:structureMeasurement(plan)};
+}
+
+function replay(plan) {
+  const steps=structureSteps({...plan,events:[]});
+  steps.next();
+  for(const event of plan.events) steps.next(event);
+  return steps;
+}
+
+function advance(session,read,fail=false,steps=replay(session.plan)) {
+  const {report,plan}=session;
+  if(!report.next || session.batch) throw Error('No fresh measurement');
+  const {trace}=report.next;
+  const event=fail?{trace,value:null,control:'fail'}:{trace,value:read(trace),control:'pass'};
+  const updated={...plan,events:[...plan.events,event]};
+  const result=steps.next(event).value;
+  let batch;
+  if(result.status==='survived') {
+    // Freeze all predictions before sampling even one longer reading.
+    batch=Array.from({length:4096},(_,i)=>{
+      const trace=i.toString(2).padStart(12,'0').replace(/0/g,'A').replace(/1/g,'B');
+      return {trace,prediction:predictStructure(result.model,trace)};
+    });
+  }
+  return {plan:updated,report:result,batch};
+}
+
+function finish(session,read) {
+  const steps=replay(session.plan);
+  while(!session.batch && session.report.next) session=advance(session,read,false,steps);
+  return session;
+}
+
+function verify(session,read) {
+  if(!session.batch || session.test) throw Error('No untested forecasts');
+  const results=session.batch.map(row=>({...row,value:read(row.trace)}));
+  const failures=results.filter(r=>r.value!==r.prediction);
+  return {...session,test:{results,matched:results.length-failures.length,failure:failures[0]??null}};
+}
+
+// BEGIN DISPLAY
+const $=id=>document.getElementById(id);
+let english=false,index=0,current,selected;
+const t=(zh,en)=>english?en:zh;
+const write=(id,zh,en)=>$(id).textContent=t(zh,en);
+function node(tag,text,style='') {
+  const el=document.createElement(tag);
+  el.textContent=text;
+  el.className=style;
+  return el;
+}
+
+const families={
+  additive:['单字计数','Counts','A 和 B 各自贡献多少？','How much does each A or B add?'],
+  local:['局部片段','Local','相邻片段出现了几次？','How many times does a block occur?'],
+  position:['首尾位置','Position','开头或结尾是否吻合？','Do the ends match?'],
+  global:['全局关系','Global','两种字符的数量怎样相互影响？','How do the two counts interact?'],
+  state:['内部状态','State','某个字符是否切换了开关？','Does a letter flip a switch?']
+};
+
+function explain(model) {
+  const {kind,pattern:p}=model;
+  const other=p==='A'?'B':'A';
+  const [a,b]=p.split('|');
+  const text={
+    base:['逐个累加单字读数。','Sum the single-letter readings.'],
+    window:['数一数 '+p+' 出现几次，重叠也算。','Count occurrences of '+p+', including overlaps.'],
+    prefix:['检查开头是否为 '+p+'。','Check whether the input starts with '+p+'.'],
+    suffix:['检查结尾是否为 '+p+'。','Check whether the input ends with '+p+'.'],
+    ends:['开头为 '+a+' 且结尾为 '+b+' 时计一次，两段不能重叠。','Count one for a '+a+' start and a '+b+' end, with no overlap.'],
+    product:['把 A 的个数乘以 B 的个数。','Multiply the number of As by the number of Bs.'],
+    minimum:['取 A 和 B 个数中的较小值。','Use the smaller of the two letter counts.'],
+    pairs:['从所有 '+p+' 中任选两个，数一共有多少对。','Count all distinct pairs of '+p+' positions.'],
+    halves:['把 '+p+' 的个数除以二，舍去余数。','Halve the number of '+p+'s and round down.'],
+    ordered:['每遇到 '+p+'，加上之前 '+other+' 的个数。','For each '+p+', add the count of earlier '+other+'s.'],
+    toggle:['初始关。每遇到 '+other+' 就切换开关，只数开启时的 '+p+'。','Start off. Each '+other+' flips the switch. Count '+p+' only while on.']
+  };
+  return t(...text[kind]);
+}
+
+function journal() {
+  const {plan,report}=current;
+  const n=plan.records.length,m=plan.events.length;
+  write('title','实验记录 · '+n+' 条旧读数，'+m+' 次新尝试','Experiment log · '+n+' prior readings, '+m+' new attempts');
+  write('archive',index===0?'前 26 行来自上一轮模拟实验，预测按旧公式回算。新测量先算预测，再取读数。':'先加载两条读数。校准单字时还没有预测。',
+    index===0?'The first 26 rows replay the previous simulation. Their forecasts use the old rule retrospectively. New forecasts precede readings.':'Start from two readings. No forecast is made for calibration.');
+  const columns=t(['输入','预测值','读数','记录用途'],['Input','Forecasts','Value','Purpose']);
+  $('log').tHead.rows[0].replaceChildren(...columns.map(s=>node('th',s)));
+  const rows=plan.records.map(r=>[r.trace,index===0?priorValue(r.trace):'—',r.value,t('旧记录','Archive')]);
+  for(const e of report.history) {
+    const label=!e.used?t('对照失败，跳过','Failed control, skipped'):
+      e.purpose==='calibrate'?t('单字校准','Calibrate'):e.purpose==='retest'?t('复测','Retest'):t('区分解释','Distinguish');
+    rows.push([e.trace,e.predictions.map(p=>p.value).join(', ')||'—',e.value??'—',label]);
+  }
+  $('log').tBodies[0].replaceChildren(...rows.map(row=>{
+    const tr=node('tr','');
+    tr.append(...row.map(x=>node('td',x)));
+    return tr;
+  }));
+  const witness=report.memory;
+  $('memory').hidden=!witness;
+  if(witness) {
+    const {prefixes,suffix,deltas}=witness;
+    write('memory','同样追加 '+suffix+'，在 '+prefixes[0]+' 后读数变化 '+deltas[0]+'，在 '+prefixes[1]+' 后变化 '+deltas[1]+'。在逐步累加的确定性模型里，两种前缀必须留下不同状态。具体机制还不确定。',
+      'Append '+suffix+' to '+prefixes[0]+' or '+prefixes[1]+'. The respective changes are '+deltas[0]+' and '+deltas[1]+'. A deterministic model with accumulated output needs different states after these prefixes. The mechanism is still uncertain.');
+  }
+}
+
+function showSample() {
+  const {test,batch}=current;
+  const n=Number($('position').value);
+  const rows=test?.results??batch;
+  const {trace,prediction,value}=rows[n];
+  const sample=(n+1)+' / 4096 · '+trace;
+  write('sample',sample+' 预测 '+prediction+'，读数 '+(value??'—'),sample+' predicted '+prediction+', read '+(value??'—'));
+  $('sample').classList.toggle('wrong',!!test && prediction!==value);
+  $('position').setAttribute('aria-valuetext',$('sample').textContent);
+  // Draw on physical pixels so the 128 columns stay distinct on a phone.
+  const map=$('map');
+  const width=Math.round(map.clientWidth*devicePixelRatio),height=Math.round(width/4);
+  map.width=width;
+  map.height=height;
+  const ctx=map.getContext('2d');
+  const x=i=>Math.round(i*width/128),y=i=>Math.round(i*height/32);
+  ctx.fillStyle=!test?'#839eaa':'#007663';
+  ctx.fillRect(0,0,width,height);
+  ctx.fillStyle=width<384?'#ffffff40':'#ffffff69';
+  for(let i=0;i<128;i++) ctx.fillRect(x(i),0,1,height);
+  for(let i=0;i<32;i++) ctx.fillRect(0,y(i),width,1);
+  const point=(i,color)=>{
+    const col=i%128,row=Math.floor(i/128);
+    const cx=x(col),cy=y(row);
+    const size=Math.ceil(devicePixelRatio*9);
+    ctx.lineWidth=Math.ceil(devicePixelRatio*2);
+    ctx.strokeStyle=color;
+    ctx.strokeRect(Math.min(width-size,Math.max(0,cx-size/3)),Math.min(height-size,Math.max(0,cy-size/3)),size,size);
+    ctx.fillStyle=color;
+    ctx.fillRect(cx,cy,x(col+1)-cx,y(row+1)-cy);
+  };
+  point(n,'#153142');
+  if(test) rows.forEach((r,i)=>{if(r.value!==r.prediction) point(i,'#e84a0f');});
+  showExamples(trace);
+}
+
+function showExamples(trace) {
+  const {report,batch,test}=current;
+  const {examples,count,next}=report;
+  const waiting=report.missing.length>0;
+  if(!examples[selected]) selected=Object.keys(families).find(f=>examples[f]);
+  write('survivors',test?'锁定时的候选':'符合记录的候选',test?'At lock time':'Candidates that fit');
+  $('total').textContent=waiting?'—':count;
+  $('work').classList.toggle('waiting',waiting);
+  const columns=waiting?t(['解释类型','要问的问题'],['Explanation','What to ask']):t(['解释类型','剩余','示例值'],['Explanation','Left','Example']);
+  $('head').replaceChildren(...columns.map(x=>node('span',x)));
+  for(const [key,label] of Object.entries(families)) {
+    const b=$('grid').querySelector('[data-family="'+key+'"]');
+    const model=examples[key];
+    b.disabled=!model;
+    b.setAttribute('aria-pressed',selected===key);
+    const value=model && trace?predictStructure(model,trace):'—';
+    if(waiting) b.replaceChildren(node('span',t(...label)),node('small',t(...label.slice(2))));
+    else b.replaceChildren(node('span',t(...label)),node('b',report.families[key]),node('b',value));
+  }
+  const model=examples[selected];
+  if(waiting) {
+    write('meaning','先测 A 和 B 各自的读数，再比较下面五类解释。','Measure A and B separately before comparing five kinds of explanations.');
+    if(index===0) write('detail','这 26 条记录包括最初的 AB、BA 和上次实验随后选出的 24 条输入。','These 26 records include the first AB and BA readings and 24 probes from the previous experiment.');
+    else write('detail','每条候选最多在单字读数的基础上再加一项。','Each rule can add at most one extra term to the sum of individual letter scores.');
+  } else if(model) {
+    if(count===1) write('meaning',batch?'示例值是所选长输入的锁定预测。':'只剩一个候选。示例值是它对下一条输入的预测。',batch?'The example shows the locked forecast for the selected longer input.':'One candidate remains. The example gives its next prediction.');
+    else write('meaning','选一行看对应解释。每类只展示一个候选对下一条输入的预测。','Select a row to inspect one example per family and its prediction for the next input.');
+    $('detail').textContent=labelStructure(model)+' · '+explain(model);
+  } else {
+    write('meaning','当前候选均与至少一条读数冲突。','Every candidate conflicts with at least one reading.');
+    write('detail','需要新解释。','New explanations are needed.');
+  }
+  const predictions=batch?[]:next?.predictions??[];
+  $('groups').hidden=predictions.length<2;
+  write('split','查看全部 '+predictions.length+' 种预测值','Inspect all '+predictions.length+' possible forecasts');
+  $('choices').replaceChildren(...predictions.map(p=>node('p',p.value+' ← '+p.count+t(' 个候选，例如 ',p.count===1?' candidate, ':' candidates, e.g. ')+p.example)));
+}
+
+function probe() {
+  const {report,plan}=current;
+  const {next,examples}=report;
+  showExamples(next.trace);
+  const model=examples[selected];
+  const prior=index===0 && !model;
+  const trace=prior?'ABAABBBAA':next.trace;
+  const forecast=prefix=>prior?priorValue(prefix):model?predictStructure(model,prefix):null;
+  write('label',prior?'旧公式回算':model?'下一条输入 · '+t(...families[selected]):'下一条输入',
+    prior?'Old rule replay':model?'Next input · '+t(...families[selected]):'Next input');
+  $('prediction').textContent=trace+' → '+(forecast(trace)??'?');
+  $('tape').replaceChildren(...Array.from(trace,(s,i)=>{
+    const cell=node('span','');
+    cell.append(node('b',s,s),node('i',forecast(trace.slice(0,i+1))??'?'));
+    return cell;
+  }));
+  if(prior) write('caption','每格下方是读到这里时的预测。旧公式在最后一格多加了 1。','Each number predicts the prefix so far. The final letter adds a bonus of one.');
+  else if(!model) {
+    const readings=plan.records.map(r=>r.trace+' → '+r.value).join(' · ');
+    write('caption','已知 '+readings,'Known readings · '+readings);
+  } else write('caption','每格下方是选中候选对截至该格的整段输入的预测。','Each number predicts the entire prefix up to that letter under the selected rule.');
+}
+
+function showBatch() {
+  const {test,report}=current;
+  const failure=test?.failure;
+  write('phase','新复测 '+report.retests+' / 2 · 已锁定','Retests '+report.retests+' / 2 · Locked');
+  write('inspect','逐条查看预测','Inspect predictions');
+  $('score').textContent=test?test.matched+' / 4096':'2¹² = 4096';
+  $('score').classList.toggle('alert',!!failure);
+  showSample();
+  if(!test) {
+    write('heading','先锁定预测，再揭晓读数','Predictions locked. Reveal the readings.');
+    write('why','两次复测都吻合。每个灰点是一条长度为 12 的新输入。拖动滑块看预测，再一次检验全部 4,096 条。','Both retests matched. Each grey dot represents a new twelve-letter input. Inspect the forecasts with the slider, then test all 4,096.');
+    write('primary','检验 4,096 条预测','Check 4,096 forecasts');
+    return;
+  }
+  if(failure) {
+    const {trace,prediction,value}=failure;
+    write('heading','一个反例，撤回结论','One counterexample. Withdraw the rule.');
+    write('why',trace+' 预测 '+prediction+'，实测 '+value+'。前面的输入最长只有 10 个字符，无法暴露这个错误。',
+      trace+' was predicted to yield '+prediction+' but returned '+value+'. The earlier inputs had at most ten letters. None could expose this error.');
+  } else {
+    write('heading','4,096 条预测全部吻合','All 4,096 forecasts matched');
+    const missed=index===0?test.results.filter(r=>priorValue(r.trace)!==r.value).length:0;
+    write('why',(missed?'旧公式在同一批输入里错了 '+missed+' 次。':'')+'所有长度为 12 的输入都通过了。其他长度仍可能出现反例。',
+      (missed?'The previous rule missed '+missed+' on the same inputs. ':'')+'Every twelve-letter input matched. Other lengths could still expose errors.');
+  }
+  const answers=[
+    ['数 A。长度至少为 4、开头为 AB 且结尾为 AA 时再加一。','Count As. Add one on inputs of at least four letters starting with AB and ending with AA.'],
+    ['开关初始关闭。B 切换开关，只数开启时的 A。','Start off. B flips the switch. Count As only while on.'],
+    ['将 A 的个数乘以 B 的个数。','Multiply the number of As by the number of Bs.'],
+    ['数 A。每连续出现 12 个 A 再加一，重叠也算。','Count As. Add one per run of twelve As, counting overlapping occurrences.']
+  ];
+  $('answer').classList.toggle('alert',!!failure);
+  $('answer').textContent=t('模拟器规则 · ','Simulator rule · ')+t(...answers[index]);
+}
+
+function draw() {
+  const {report,plan,batch,test}=current;
+  const {history,next}=report;
+  const last=history.at(-1),stopped=!batch && !next;
+  $('stage').dataset.status=test?(test.failure?'refuted':'matched'):report.status;
+  write('step','新测量 '+plan.events.length+' / 40','Attempts '+plan.events.length+' / 40');
+  for(const id of ['probe','fast','fault']) $(id).hidden=!!batch || stopped;
+  $('forecast').hidden=!batch;
+  $('answer').hidden=!test;
+  $('answer').textContent='';
+  $('feedback').hidden=!!batch;
+  $('primary').hidden=!!test || stopped;
+  $('again').hidden=!test && !stopped;
+  write('again',index===3?'回到第一题':'下一题',index===3?'Back to first case':'Next case');
+  $('feedback').classList.toggle('alert',!!last && !last.used);
+  if(!last) write('feedback','已载入 '+plan.records.length+' 条记录。下一条输入是 '+next.trace+'。',
+    'Loaded '+plan.records.length+' readings. Next input is '+next.trace+'.');
+  else if(!last.used) write('feedback',last.trace+' 对照失败，跳过这条读数。',last.trace+' failed its control. Skip this reading.');
+  else if(last.purpose==='distinguish') {
+    const removed=last.predictions.reduce((n,r)=>n+r.count,0)-report.count;
+    write('feedback',last.trace+' 实测 '+last.value+'，排除 '+removed+' 个候选。',last.trace+' returned '+last.value+', ruling out '+removed+(removed===1?' candidate.':' candidates.'));
+  } else write('feedback',last.trace+' 实测 '+last.value+'。',last.trace+' returned '+last.value+'.');
+  journal();
+  if(batch) return showBatch();
+  if(stopped) {
+    showExamples(null);
+    write('phase','停止测量','Stopped');
+    write('heading','证据不足，暂缓判断','Insufficient evidence');
+    if(report.status==='blocked') write('why',report.missing.join(', ')+' 缺少有效的单字读数，无法完成校准。重新实验可恢复对照。','Missing valid readings for '+report.missing.join(', ')+'. Restart to restore controls and calibrate.');
+    else write('why','没有可用的新测量或候选。可检查记录，或重新实验。','No further measurement or candidate is available. Inspect the log or restart.');
+    return;
+  }
+  if(next.purpose==='calibrate') {
+    write('phase','单字校准','Calibration');
+    write('heading','单独输入 '+next.trace+'，它值多少？','What does '+next.trace+' score on its own?');
+    write('why','先测单个字符的读数，再看组合起来是否会多算或少算。','Measure each letter alone. Then check what changes when letters combine.');
+  } else if(next.purpose==='distinguish') {
+    const values=next.predictions.map(p=>p.value);
+    const shown=values.length<=6?values.join(' / '):values[0]+' … '+values.at(-1);
+    write('phase','区分解释','Distinguish explanations');
+    write('heading',next.trace+' 有 '+values.length+' 种预测值',next.trace+' has '+values.length+' possible readings');
+    if(index===0 && next.trace==='ABAA') write('why','旧公式找不到九字片段，预测 3。首尾规则只看开头 AB 和结尾 AA，预测 4。','The old rule finds no nine-letter block and predicts 3. A rule checking only the AB start and AA end predicts 4.');
+    else write('why','预测为 '+shown+'。无论读数是多少，最多只会留下 '+next.worst+' 个候选。',
+      'Forecasts are '+shown+'. Any reading leaves at most '+next.worst+(next.worst===1?' candidate.':' candidates.'));
+  } else {
+    write('phase','新复测 '+report.retests+' / 2','Fresh retests '+report.retests+' / 2');
+    write('heading','换一条新输入挑战候选','Challenge the candidate on a fresh input');
+    write('why','当前只剩一个解释。用两次全新的测量检验它，之前筛选候选的读数都不算。','One explanation remains. It needs two fresh tests. Measurements used to select it do not count.');
+  }
+  probe();
+  write('primary','读取模拟值','Take a reading');
+  write('fast','自动完成复测','Run through retests');
+  write('fault','模拟对照失败','Fail a control');
+}
+
+function labels() {
+  document.documentElement.lang=t('zh-CN','en');
+  document.title=t('区分不同的解释','Distinguish explanations')+' · falsify';
+  $('lang').lang=t('en','zh-CN');
+  write('lang','English','中文');
+  write('reset','重新实验','Restart');
+  write('question','哪一次测量能分清这些解释？','Which measurement tells these rules apart?');
+  const intros=[
+    ['旧公式数 A，每出现一次 ABAABBBAA 再加一。它符合全部 26 条旧记录。如果重要的只是开头和结尾呢？','The old rule counts As and adds one per ABAABBBAA. It fits all 26 earlier readings. What if only the ends matter?'],
+    ['AB 得 0，BA 得 1。它们的字母相同，为什么顺序一变，读数也变了？','AB scores 0 and BA scores 1. Why does changing the order of the same two letters matter?'],
+    ['AB 和 BA 都得 1。试着找到能区分两种数量关系的输入。','AB and BA both score 1. Find an input that separates two ways of combining the counts.'],
+    ['所有短输入都可能支持同一个解释。换一批更长的输入会发生什么？','All the short inputs could support a single rule. What happens on longer inputs?']
+  ];
+  write('intro',...intros[index]);
+  $('samples').setAttribute('aria-label',t('选择模拟实验','Choose a simulation'));
+  $('grid').setAttribute('aria-label',t('按类别查看示例','Inspect examples by family'));
+  [...$('samples').children].forEach((b,i)=>{
+    b.textContent=t(['重查旧题','顺序变化','数量关系','检验盲区'],['Replay','Order','Counts','Blind spot'])[i];
+    b.setAttribute('aria-pressed',i===index);
+  });
+  write('more','方法与局限','Method and limits');
+  write('assumptions','四题都用模拟器，假设每次读数都是准确的整数。候选按单字读数累加，最多再加一项，权重为 ±1 至 ±4。固定候选含 2 至 6 字的局部片段。校准时若单字累加与记录冲突，还会加入最短错例中的 7 至 10 字片段。',
+    'All four simulations assume exact deterministic integers. Candidates sum single-letter scores plus at most one feature weighted ±1 to ±4. Local patterns cover lengths 2–6. If the sum misses an earlier reading at calibration, the shortest such input contributes patterns of lengths 7–10.');
+  write('bounds','优先选能让最大一组相同预测尽量小的输入。最多追加 40 次测量，输入长度为 1 至 10。只剩一个候选并通过两次新复测就锁定。候选范围有限，仍可能漏掉真正的规律。',
+    'Choose an input minimizing the largest group that agrees on a forecast. Allow up to 40 attempts with one to ten letters each. Lock the sole survivor after two fresh retests. The true rule may lie outside the candidate set.');
+}
+
+function run(action) {
+  $('error').hidden=true;
+  try {
+    const read=instruments[index];
+    if(action==='reset') current=start(index,read);
+    else if(action==='fast') current=finish(current,read);
+    else if(action==='primary' && current.batch) current=verify(current,read);
+    else if(action!=='lang') current=advance(current,read,action==='fault');
+    if(action!=='lang') {
+      selected=null;
+      $('groups').open=false;
+      $('position').value=current.test?.failure?current.test.results.indexOf(current.test.failure):0;
+    }
+    labels();
+    draw();
+    if(action!=='reset' && action!=='lang') {
+      if($(action).hidden) $('heading').focus({preventScroll:true});
+      if($('stage').getBoundingClientRect().top<0) $('stage').scrollIntoView();
+    }
+  } catch {
+    $('error').hidden=false;
+    write('error','实验中断，结果无效。请在现代浏览器中重新实验。','Experiment interrupted. Discard this run and restart in a modern browser.');
+    for(const id of ['primary','fast','fault']) $(id).hidden=true;
+  }
+}
+
+for(const key of Object.keys(families)) {
+  const button=node('button','');
+  button.dataset.family=key;
+  button.onclick=()=>{
+    selected=key;
+    if(current.batch) showSample();
+    else if(current.report.next) probe();
+    else showExamples(null);
+  };
+  $('grid').append(button);
+}
+[...$('samples').children].forEach((b,i)=>b.onclick=()=>{index=i;run('reset');});
+$('again').onclick=()=>{index=(index+1)%instruments.length;run('reset');$('heading').focus();};
+$('lang').onclick=()=>{english=!english;run('lang');};
+$('position').oninput=showSample;
+window.addEventListener('resize',()=>{if(current?.batch) showSample();});
+$('map').onclick=e=>{
+  const {width,height}=$('map').getBoundingClientRect();
+  $('position').value=Math.floor(e.offsetY/height*32)*128+Math.floor(e.offsetX/width*128);
+  showSample();
+};
+for(const id of ['reset','primary','fast','fault']) $(id).onclick=()=>run(id);
+run('reset');
+</script>
+</body>
+</html>

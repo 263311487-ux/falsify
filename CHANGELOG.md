@@ -7,6 +7,12 @@
 - **README / 元数据 / 落地页等用户可见面的实质更新算 bump（patch）**——用户看到的产物变了，就该有版本。
 - 保持时间倒序；`Distribution log` 是按轮次记录的透明档案。
 
+## 0.21.0 (unreleased)
+
+- [Compare structures](docs/structure.md) using the existing CLI and MCP measurement tool. Keep earlier readings, pit position, global counts and switches against local patterns, and compare increments after a common continuation.
+- [Replay a previous mistake offline](docs/structure.html) or test a local UTF-16LE decoder with `--measure utf16`.
+- Report [16 restarts and 165 new trials](evals/discovery/structure.md), including a regression on combined terms. Add [ten Lean results](docs/Structure.lean), independent Python checks and a state distinction example to the protocol and evaluation criteria.
+
 ## 0.20.0 (unreleased)
 
 - Derive weighted, overlapping patterns from four readings, challenge the updated formula with new tests and compare it to a repeating change or an omitted term. [CLI and MCP examples](docs/expand.md) use the existing measurement tool.

@@ -1,6 +1,6 @@
 # Find a missing term from a failed prediction
 
-[中文](#中文) · [Offline lab](expand.html) · [Plan](expand.json) · [Agent tool](mcp.md#expand-a-model) · [Comparison](../evals/discovery/expansion.md) · [Lean](Expansion.lean)
+[中文](#中文) · [Compare structures](structure.md) · [Offline lab](expand.html) · [Plan](expand.json) · [Agent tool](mcp.md#expand-a-model) · [Comparison](../evals/discovery/expansion.md) · [Lean](Expansion.lean)
 
 The old model counted each A and each BABA. It survived two tests and then predicted 7 on `AAAABBABA`. The simulated reading was 6. Why did the extra unit disappear?
 
@@ -49,7 +49,7 @@ Before each reading save `next.trace` and `next.prediction`. Append one event su
 - `open` means a known reading still disagrees. Try a shorter piece of the shortest actionable miss, starting with the interior, then the prefix, then the suffix. Equal lengths follow observation order. Skip blocked paths when another discrepancy is actionable. Only traces of length 1–10 can be requested during expansion. `blocked` means no such trim is available for the current misses. `same-trace-conflict` calls for an instrument or state check.
 - When the table fits, `pending` means more evidence is required. Count distinct windows in accepted traces. Among fresh ten-symbol probes maximize unseen windows of length five, then six, then seven, breaking ties by alphabet order. The first goal is exposure to all 32 five-symbol windows. Exposure alone cannot isolate a coefficient. Only two subsequent fresh matches earn `survived`. Later mismatches reopen the search and reset retests. At 64 attempts `next` becomes null and unresolved runs become `exhausted`.
 - Inspect `terms` and `derivations`. When the table fits, `boundary` adds one count of an eleven-symbol word absent from all accepted traces. It agrees on the entire expansion pool. `runRival`, when available, instead models repeated increments inside each run of identical symbols. It infers the shortest repeating cycle supported by at least two full periods of consecutive pure-run readings starting at length one. A lone reading assumes a constant increment. A symbol change resets the cycle. Require a nonconstant cycle, agreement on all accepted readings and a difference on a fresh pure run through length 16, excluding the boundary probe.
-- After `survived`, either continue the expansion or **freeze** it and separately measure `runRival.trace` or `boundary.pattern`. To record that one comparison, add `"contrast":{"trace":"AAAAAAAAAAA","value":11,"control":"pass"}` for the example. The two predictions are 11 and 12. Contrast accepts integers within ±10¹² to accommodate larger extrapolations. Read the new top-level status, one of `windows-matched`, `rival-matched`, `both-refuted` and `inconclusive`. Inspect each forecast under `contrast`. A passed control can reject both explanations. A match on this one trace still requires a separate validation. This comparison ends the plan, with the earlier snapshot in `prior`.
+- After `survived`, either continue the expansion or **freeze** it and separately measure `runRival.trace` or `boundary.pattern`. To record that one comparison, add `"contrast":{"trace":"AAAAAAAAAAA","value":11,"control":"pass"}` for the example. The two predictions are 11 and 12. Contrast accepts integers within ±10¹² to accommodate larger extrapolations. Read the new top-level status, one of `windows-matched`, `rival-matched`, `both-refuted` and `inconclusive`. Inspect each forecast under `contrast`. A passed control can reject both explanations. A match on this one trace still requires a separate validation. This comparison ends expansion. To restart under a different family, preserve the comparison and [add a structure phase](structure.md).
 
 ## From more terms to a repeating change
 
@@ -72,7 +72,7 @@ Before that reading the program also fixes both sets of predictions on all 2,048
 - 最多新增 64 次测量，输入最长十个字符。读数限正负十亿内的整数。对照失败或未知时允许填 null，保留尝试但不使用读数。相同输入读数冲突时，先检查测量和遗漏的状态。
 - `open` 表示仍有错例。优先拆最短且可以继续测的错例，依次尝试中间、去尾、去头。所有错例都无法继续拆分时为 `blocked`。旧记录全部符合后，优先让新输入覆盖更多未见过的五、六、七字符片段。覆盖所有 32 种五字符片段后，再通过两次新复测才算 `survived`。继续测仍能推翻它。用完预算而未通过时为 `exhausted`。
 - 在 `derivations` 中核对每个权重的四个读数。符合全部已知读数时，`boundary` 提出一个十一字符的遗漏项。若连续重复的符号呈现周期增量，`runRival` 还会尝试用周期解释全部记录。换符号时周期重新开始。至少有一种符号呈现两轮以上的非恒定周期。只有一个读数的符号暂按恒定增量处理。
-- 复测通过后，可以继续探索，也可以固定两条解释，单独实测 `runRival.trace` 或 `boundary.pattern`。给原计划增加一次 `contrast` 记录，例如 `"contrast":{"trace":"AAAAAAAAAAA","value":11,"control":"pass"}`。对比读数允许正负一万亿以内的整数。顶层状态分别说明片段公式吻合、竞争解释吻合、双方都被推翻或对照不足。原结果在 `prior` 内。此项结束该计划，一次吻合仍需另外验证。
+- 复测通过后，可以继续探索，也可以固定两条解释，单独实测 `runRival.trace` 或 `boundary.pattern`。给原计划增加一次 `contrast` 记录，例如 `"contrast":{"trace":"AAAAAAAAAAA","value":11,"control":"pass"}`。对比读数允许正负一万亿以内的整数。顶层状态分别说明片段公式吻合、竞争解释吻合、双方都被推翻或对照不足。原结果在 `prior` 内。此项结束片段推导。可以保留全部记录并[重开结构比较](structure.md#中文)。一次吻合仍需另外验证。
 
 **实测 Unicode 分段。** 运行 `node bin/falsify-skill.mjs --measure segments`。A 代表一个地区指示符，B 代表小写 x。程序测量 Node 识别的字素簇数。连续加入片段的公式在第 29 和 41 次新测量时被推翻。第 48 次后再次通过复测。该停止点是在观察更长的运行后选定的，属于已知行为的演示。
 

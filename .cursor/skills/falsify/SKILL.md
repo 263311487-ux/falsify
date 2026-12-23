@@ -9,7 +9,7 @@ description: >-
   中文触发词包括“先别急着下结论”“证伪一下”“找出反例”“检验假设”。
 license: MIT
 metadata:
-  version: "0.20.0"
+  version: "0.21.0"
 ---
 
 # Falsify — The Scientific Thinking Protocol
@@ -100,6 +100,8 @@ After a rule survives, try to defeat the entire representation. Hold every featu
 Ask what the rule family excluded, even when one answer remains. Construct a specific rival that agrees on every trusted observation and changes the next prediction. For a sequence, an event pattern absent from all observed runs can supply such a rival. When appropriate, widen the search while retaining the old rules, failures and ties. Keep changes small enough to test. If using `design_measurement` on two-symbol traces, adding `"revision":[]` replays the old evidence and proposes tests of longer patterns.
 
 When a prediction fails, shrink the failing input and compare the parts with the whole. Ask whether an interaction, a boundary condition or a change of state explains the discrepancy. Turn a proposed feature into a prediction in the original units. For exact two-symbol traces with a zero empty reading, `"expansion":[]` in `design_measurement` can infer weighted patterns. Check the supporting readings. A growing list of corrections may hide a simpler process such as a repeating change. Compare these explanations on an unused input where they disagree. Preserve a result that defeats both.
+
+If a pattern keeps growing, vary where it appears, what came before it and how many times the events occurred. For exact two-symbol traces, `"structure":[]` compares local, positional, global and switching rules in `design_measurement`. To test for memory, append the same continuation to different histories and subtract each history's original reading. Under deterministic stepwise accumulation, unequal increments require different states. A tie on one continuation leaves other continuations open. State which alternatives the test could miss.
 
 Reset validation when changing the search. Exclude previously attempted inputs, including those with failed controls, from claims of fresh evidence. Test the selected revision on unused inputs and report what could still defeat it. A unique fit identifies the underlying rule only under assumptions such as reliable readings and a search that includes the true mechanism. Show what happens when those assumptions fail.
 

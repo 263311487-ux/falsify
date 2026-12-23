@@ -3,6 +3,8 @@ import { createInterface } from 'node:readline';
 import { Readable } from 'node:stream';
 import { breakTrial,decodeTrace } from './measure-live.mjs';
 import { planMeasurement } from './measurement-plan.mjs';
+import { labelStructure } from './structure.mjs';
+import { utf16Trial } from './structure-live.mjs';
 import { segmentTrial } from './expand-live.mjs';
 import { decoderTrial } from './revise-live.mjs';
 
@@ -84,7 +86,34 @@ function describeSegments({report,withdrawals,check}) {
   }
 }
 
+function describeStructure(report,priorOnly=false) {
+  const {status,count,model,next,prior,development,excluded,retests,memory}=report;
+  console.log('Before structure: '+prior.status+' · '+development+' accepted · '+excluded+' excluded');
+  console.log('Structure: '+status+' · '+(report.missing.length?'missing '+report.missing.join(', '):count+' fits'));
+  if (model) console.log(labelStructure(model)+' · '+retests+' fresh matches');
+  if (memory) console.log('Append '+memory.suffix+' after '+memory.prefixes.join(' / ')+
+    ' · increments '+memory.deltas.join(' / ')+'. Distinct states required under cumulative deterministic output.');
+  if (next && !priorOnly) {
+    console.log('Suggested input ('+next.purpose+') · '+next.trace);
+    for (const p of next.predictions) console.log('  '+p.value+' · '+p.count+' predictions including '+p.example);
+  }
+  console.log('Limited to the declared structures. A matching model may still fail beyond these tests.');
+}
+
+function describeUTF16(trial) {
+  console.log('UTF-16LE · prefix: A = FF, B = FE · alignment: A = 41 00, B = 42');
+  for (const {kind,report,status,validation} of Object.values(trial)) {
+    console.log('\n'+kind+' · before validation');
+    describeStructure(report,true);
+    console.log('Validation: '+status);
+    if (!validation) continue;
+    console.log('Length twelve: '+validation.matched+'/'+validation.total+' matched.');
+    if (validation.failure) console.log('First failure: '+JSON.stringify(validation.failure));
+  }
+}
+
 function describe(report) {
+  if (report.phase==='structure') return describeStructure(report);
   if (report.phase==='contrast') {
     const {trace,value,control,windows,rival,kind}=report.contrast;
     console.log('Contrast: '+report.status+' · '+trace+' · control '+control+' · observed '+(value??'missing'));
@@ -128,14 +157,16 @@ export async function runMeasure(args,readStdin) {
   const json=args[args.length-1]==='--json';
   const rest=json?args.slice(0,-1):args;
   const decode=rest.length===1 && rest[0]==='decode';
+  const utf16=rest.length===1 && rest[0]==='utf16';
   const segments=rest.length===1 && rest[0]==='segments';
   const live=rest.length===1 && rest[0]==='breaks';
   const file=rest.length===2 && rest[0]==='--file' && rest[1];
-  if (!live && !file && !decode && !segments) throw Error('Use --measure breaks, --measure decode, --measure segments or --measure --file PLAN.json, optionally followed by --json');
+  if (!live && !file && !decode && !segments && !utf16) throw Error('Use --measure breaks, --measure decode, --measure segments, --measure utf16 or --measure --file PLAN.json, optionally followed by --json');
   const plan=file ? await loadPlan(file,readStdin) : null;
   const result=decode ? decoderTrial() : live ? await breakTrial(lineReader) :
-    segments ? segmentTrial() : planMeasurement(plan);
+    segments ? segmentTrial() : utf16 ? utf16Trial() : planMeasurement(plan);
   if (json) return console.log(JSON.stringify(result,null,2));
+  if (utf16) return describeUTF16(result);
   if (segments) return describeSegments(result);
   if (decode) return describeDecode(result);
   if (!live) return describe(result);
