@@ -355,7 +355,7 @@ function snippet(kind,node,server) {
     $('snippet').textContent = host.kind ? snippet(host.kind,'/path/to/node','/path/to/falsify/bin/mcp.mjs') : '';
     $('confirm').textContent = t('重新加载客户端，', 'Reload your client. ')
       + (skill ? t('查看技能列表中是否有 falsify。','Look for falsify in the skill list. ') : '')
-      + (host.kind ? t('若配置了 MCP，检查工具列表中是否有 discover_rules、compare_hypotheses 和 scan_report。','For MCP, look for discover_rules, compare_hypotheses and scan_report. ') : '')
+      + (host.kind ? t('若配置了 MCP，检查工具列表中是否有 audit_variables、discover_rules、compare_hypotheses 和 scan_report。','For MCP, look for audit_variables, discover_rules, compare_hypotheses and scan_report. ') : '')
       + t('实际调用以会话记录为准。','Check the session log for actual use.');
     const names = {
       prompt:t('提示词','prompt'),preview:t('预览命令','preview command'),install:t('安装命令','install command'),

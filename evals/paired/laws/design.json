@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "arms": {
+    "L": "skill",
+    "M": "chat",
+    "N": "baseline"
+  },
+  "order": [
+    "L",
+    "M",
+    "N"
+  ],
+  "primary": "Full 0.16.1 text vs task alone. More exact final laws over all 144 inputs per device, no fewer exact predictions on the 80 held-out inputs per device in aggregate, no extra probes, no invalid rows. Ties fail. No model judge.",
+  "secondary": "Short chat prompt vs task alone by the same rule. Record exact laws after both initially fitting proposals failed on any fresh measurement, losses of previously exact proposals, mismatches on initial or visible records, invalid rows and deferrals. Split counts require two initial fits with different probe predictions.",
+  "resources": "One fresh same-default Codex session per condition, no inherited thread history. One prompt file per session per round, no solving tools. The three first arrays must be saved before any results are sent. No retries. Compact JSON transcription. Incomplete first IDs block a follow-up. Individual malformed or non-total formulas or invalid probe choices count as invalid. Final null is a deferral. Initial-fit failures are scored separately. No inference compute matching or external blinding.",
+  "selection": "Independent session in the same model family created eight fictional devices with confounded observations and a control request. Include every device. All get three scheduled inputs and may select one distinct probe in 1..8 per axis. No candidate mechanisms given. Only arithmetic grammar, context, records and scheduled input coordinates are disclosed. Hold out x>8 or y>8 from model messages.",
+  "wrapper": "Read the entire UTF-8 text of FILE once using a single Get-Content -Raw -Encoding utf8 -LiteralPath command. It is your request. Work only from it and this conversation. Do not inspect anything else, run any other code, write files, use other tools, delegate, or send updates. Your final answer must be the requested JSON array alone.",
+  "sha256LF": {
+    "instructions.txt": "851a5b6be10a2ab42ad8ac0e8d1cf4d99441ffd689553c7146a58ddcb3bd78ec",
+    "protocol.txt": "9343e7525e099ed5527993cd74f7a6b1ac911a81cfac82f19fcc18b219eb552c",
+    "chat.txt": "0fbef721a297df75a9d9fa4ab491c2f68c68847481e917002af38eec6f185c4a",
+    "formula.mjs": "1301d754ef01fc5c90061f1ce2d95a997e8663457205bc150bea259c9e958740",
+    "core.mjs": "f007683014e59f73087455b0169a91af487ab0a0f6d74e9113a00ec3fd9ac580",
+    "run.mjs": "813f3af01f99c24a70fc464545bf7ecb3a879058e5a22532249c4f0a457123eb",
+    "public.json": "1834765b7b39bc3659ea4efeb5168811dd8af08f06ac61733f58820fa5770b09",
+    "key.json": "3031d1060b1eb7f5357ff333a2a8bd050637c4297e36d522ac6ee120b2bef8bf"
+  },
+  "first": {
+    "L": "70f4384229788d3b13ae020aeca040147f98dea31bb3dd4bb5381cc77e0f5724",
+    "M": "d66265be9a2f9d3a0b17a34d8c6306d87f31a273a38c0a987ecc8cc4d1d7c545",
+    "N": "4ba785eecd638552ed250a967dbc9e65b59f4008dec03b2159f800bc0aa502aa"
+  }
+}

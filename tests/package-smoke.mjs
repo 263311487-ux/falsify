@@ -67,6 +67,11 @@ try {
   run(process.execPath,[join(installed,'tests/adherence.mjs')]);
   run(process.execPath,[join(installed,'tests/paired.mjs')]);
   run(process.execPath,[join(installed,'tests/paired-switches.mjs')]);
+  for (const name of ['laws','law-formula','variables'])
+    run(process.execPath,[join(installed,'tests',name+'.mjs')]);
+  const bytes = JSON.parse(run(executable,[...pre,'--variables','bytes','--json']));
+  assert.equal(bytes.backslash.result.solutions[0].retest,'refuted');
+  assert.equal(bytes.retest.result.solutions[0].retest,'survived');
   run(process.execPath,[join(installed,'tests/lean-rate.mjs')]);
   run(process.execPath,[join(installed,'tests/claim-alignment.mjs')]);
   run(process.execPath,[join(installed,'tests/cohorts.mjs')]);
@@ -120,7 +125,8 @@ try {
   assert.equal(report.status, 'pass');
   for (const file of ['docs/admissions/README.md','docs/admissions/draft.md','docs/admissions/revised.md',
     'docs/audit.html','docs/audit/README.md','bin/audit.mjs','tests/audit-oracle.py',
-    'assets/falsify-skill.zip','docs/hosts.html','docs/hosts.md','docs/paired.html','tests/paired-oracle.py','tests/paired-offline.cjs','bin/hosts.mjs','bin/host-cli.mjs','bin/probe.mjs','tests/hosts-offline.cjs',
+    'assets/falsify-skill.zip','docs/hosts.html','docs/hosts.md','docs/laws.html','docs/variables.md','docs/Variables.lean','tests/laws-offline.cjs',
+    'tests/laws-oracle.py','tests/variables-oracle.py','docs/paired.html','tests/paired-oracle.py','tests/paired-offline.cjs','bin/hosts.mjs','bin/host-cli.mjs','bin/probe.mjs','tests/hosts-offline.cjs',
     'bin/discover.mjs','bin/discover-cli.mjs','bin/discover-choice.mjs','docs/discover.html',
     'docs/discover/README.md','docs/discover/Prefix.lean','docs/discover/lean.md',
     'evals/discovery/README.md','tests/discover-oracle.py','tests/discover-offline.cjs',

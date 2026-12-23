@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>规律实验室 · falsify</title>
+<style>
+:root{--ink:#142e39;--quiet:#50656f;--line:#d5dedc;--green:#006554;--mint:#daefe5;--error:#9a3818;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#f6f6f0;color:var(--ink);font:16px/1.5 system-ui,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+main{width:min(94%,1060px);margin:auto;padding:12px 0 30px}
+header,.line,.brand,form,#legend{display:flex;align-items:center;gap:10px}
+header,.line{justify-content:space-between;flex-wrap:wrap}
+.brand{font:700 23px var(--mono)}
+.brand span{font:500 14px system-ui;color:var(--quiet);padding-left:10px;border-left:1px solid var(--line)}
+button,select,input{font:inherit;max-width:100%;background:white;color:inherit;border:1px solid #adbcb9;border-radius:7px;padding:8px 12px;min-height:44px}
+button,select,summary{cursor:pointer}
+button{font-size:14px;font-weight:600}
+button:hover,select:hover{border-color:var(--green);background:#e6f7ef}
+:focus-visible{outline:3px solid #3579c6;outline-offset:2px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(23px,3vw,34px);line-height:1.25;text-wrap:balance;margin:7px 0}
+h2{font-size:19px}
+section,#hero{margin-top:13px;padding:18px 22px;border-radius:13px}
+#hero{background:var(--ink);color:white;padding:21px 24px}
+#hero p{font-size:15px;color:#cee3e5}
+#hero strong{font:600 14px var(--mono);color:#98ebcd}
+section{background:white;border:1px solid var(--line)}
+#cases{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:11px}
+#cases button{font-family:var(--mono)}
+button[aria-pressed=true],form button{color:#fff;background:var(--green);border-color:var(--green)}
+form button:hover{background:#004d40}
+#context{margin:12px 0 16px}
+#work{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+#laws{display:grid;gap:7px;margin:7px 0 10px}
+#laws button{display:grid;gap:9px;align-items:center;grid-template-columns:20px 1fr auto;text-align:left}
+#laws code{font-size:15px}
+#laws b{font:700 14px var(--mono)}
+#laws button[aria-pressed=true]{background:var(--ink)}
+#laws span{font:600 13px var(--mono)}
+code{font:500 15px/1.4 var(--mono)}
+small,summary,footer,#legend,.note{font-size:14px;color:var(--quiet)}
+small{display:block;margin:7px 0}
+summary{padding:9px 0;font-weight:600;color:var(--green)}
+details{border-top:1px solid var(--line);margin-top:9px}
+form{margin-top:10px}
+input{flex:1;font-family:var(--mono);width:100%}
+#problem{color:var(--error);font-size:14px}
+#chart{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px;margin:0 auto;width:min(100%,440px);font:13px var(--mono)}
+#chart>*{aspect-ratio:1;display:grid;place-items:center}
+#chart button{min-height:0;min-width:0;border:0;padding:0;font:600 16px var(--mono);border-radius:4px}
+#chart button:hover,#chart [aria-current=true]{outline:2px solid var(--ink);outline-offset:0}
+#chart button:focus-visible{outline:3px solid #3579c6;z-index:2}
+.initial{background:#c8d4ff;color:#1a326c}
+.probe{background:#fce190;color:#443411}
+.extra{background:#d0e7f2;color:#164b66}
+.unused{background:#edf0f0;color:#566369}
+.held{background:var(--mint);color:#005342}
+#chart .wrong{color:var(--error);box-shadow:inset 0 0 0 1px #d56646}
+#legend{gap:4px 11px;flex-wrap:wrap;margin-top:10px;font-size:13px}
+#legend span{display:flex;align-items:center;gap:5px}
+#legend i{height:13px;width:13px;border-radius:3px;display:inline-grid;place-content:center;font:700 16px var(--mono);color:var(--error)}
+#readout{font-variant-numeric:tabular-nums;background:#f0f4f3;padding:10px 12px;margin-top:9px;border-radius:7px;font-size:15px}
+#jump{font-size:13px;min-height:36px;padding:4px 9px}
+#jump:disabled{cursor:default;opacity:.6}
+#score{font:700 20px var(--mono)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;table-layout:fixed;margin-top:7px;font-size:14px}
+td,th{text-align:right;padding:9px 4px;border-bottom:1px solid var(--line)}
+th:first-child{text-align:left;width:24%}
+th{font-weight:600}
+footer{padding:14px 4px}
+@media(max-width:780px){
+ #work{grid-template-columns:1fr;gap:16px}
+ #cases{grid-template-columns:repeat(4,1fr)}
+ .brand{font-size:19px;gap:6px}
+ .brand span{padding-left:7px}
+ #hero,section{padding:14px}
+ #chart{gap:2px}
+ #chart button{font-size:13px}
+ button,select,input{padding:6px 8px}
+ section #table{font-size:13px}
+ td,th{padding:8px 1px}
+ #laws button{gap:3px}
+ #laws code{font-size:14px}
+}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+#outcomes{padding:5px 0 0}
+#outcomes .line{padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+#finding,#prediction{font-size:15px;padding:10px 12px;border-radius:7px;background:#f0f4f3;margin:10px 0}
+.refuted{color:var(--error)}
+.survived{color:var(--green)}
+.scroll{overflow-x:auto}
+#bytesTable{table-layout:auto;min-width:525px;margin-top:0}
+#bytesTable th:first-child{width:7%}
+#bytesTable tr.fresh{background:var(--mint)}
+#bytesTable tr>:nth-child(3){background:#fdf1cf;font-weight:700}
+#bytesTable td:nth-child(2){white-space:nowrap}
+@media(max-width:600px){
+ #bytesTable{min-width:0;table-layout:fixed}
+ .scroll #bytesTable td,.scroll #bytesTable th{font-size:12px;padding:5px 1px}
+ #bytesTable th:nth-child(2){width:19%}
+ #bytesTable th:nth-child(3){width:13%}
+}
+#bytesTable td{font:14px var(--mono)}
+#bytesTable td,#bytesTable th{padding:6px;text-align:center}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="brand"><svg viewBox="0 0 32 32" width="28" height="28" fill="none" aria-hidden="true"><path d="M3 3h24v26H3z" fill="#142e39"/><path d="M9 10h12m-12 6h7m-7 6h5" stroke="white" stroke-width="2.5"/><path d="m16 20 4 4L31 9" stroke="#16977c" stroke-width="4"/></svg>falsify <span data-en="Law lab">规律实验室</span></div>
+ <button id="lang" lang="en">English</button>
+</header>
+<div id="hero">
+ <strong data-en="FALSIFY  /  DISCOVERY">FALSIFY　/　发现规律</strong>
+ <h1 data-en="Can a rule survive a new input?">换一组输入，规律还成立吗？</h1>
+ <p data-en="Start with five observations. Compare two proposed rules, test a new input and revisit the forecast on 80 unseen points.">从五条记录出发，比较两条假设。看过新读数后，修订的公式能预测多少个未见过的点？</p>
+</div>
+<section>
+ <div class="line"><h2 data-en="Explore a case">选一道题</h2><select id="arm"></select></div>
+ <div id="cases"></div>
+ <p id="context" lang="en"></p>
+ <div id="work">
+  <div>
+   <div class="line"><h2 data-en="Compare formulas">比较公式</h2><span class="note" data-en="Unseen matches">留出点吻合数</span></div>
+   <small data-en="A and B came before the probe. C came after seeing the probe and three shared observations.">A 和 B 是检验前的假设。C 是看到自选检验结果与三条共同观测后提交的公式。</small>
+   <div id="laws"></div>
+   <p id="prediction"></p>
+   <form id="custom"><input id="input" autocomplete="off" maxlength="120" spellcheck="false" placeholder="max(x,y) + 1"><button data-en="Test mine">试我的公式</button></form>
+   <p id="problem" role="alert"></p>
+   <small data-en="Try x, y, integers 0–20, + − * // % ( ) and min, max or abs. Use a positive divisor for floor division and remainder. Type ASCII symbols only.">可用 x、y、整数 0 至 20、+ - * // % ( )、min、max 和 abs。向下整除与取余只接受正除数。请用半角符号。</small>
+   <details id="records"><summary data-en="Original readings">原始读数</summary><div id="observed"></div></details>
+   <details id="truth"><summary data-en="Reveal the generating rule">查看出题规律</summary><code id="answer"></code><p id="explain" lang="en"></p></details>
+  </div>
+  <div>
+   <div class="line"><strong id="score"></strong><button id="jump" data-en="First error">首个反例</button></div>
+   <small data-en="Pick any cell. x runs across, y runs down. The 80 points outside the 8 × 8 square were held back.">点选任一格。横轴为 x，纵轴为 y。左上 8 × 8 方块以外的 80 个点全部留作检验。</small>
+   <div id="chart"></div>
+   <div id="readout" aria-live="polite"></div>
+   <div id="legend"></div>
+  </div>
+ </div>
+</section>
+<section>
+ <h2 data-en="Recorded decisions across eight cases">八道题的作答记录</h2>
+ <table id="table"></table>
+ <small data-en="Exact requires agreement on all 144 inputs. Split counts probes with two different predictions. Recovery means both first rules failed on new evidence, then C matched every input. A regression means a perfect rule was lost. Your own formulas do not change these scores.">全对要求 144 个输入全部吻合。预测分歧统计自选检验能区分两条假设的题数。修正成功指两条初始假设都在新证据上失败，随后 C 全对。退步指原有全对的公式，最终没有保留。手动试验不改变成绩。</small>
+ <small data-en="Three chats on the same model, one synthetic batch. The 640 unseen points share eight rules. They are dependent. A complete fit cannot establish a unique mechanism or general benefit.">同一模型的三个会话各做一批合成题。640 个留出点共用八条规律，彼此并不独立。全部吻合也不能证明机制唯一或方法普遍有效。</small>
+</section>
+<section>
+ <h2 data-en="Measure here · What did the table leave out?">本机实测 · 记录里少了什么？</h2>
+ <p class="note" data-en="Each string has four code points. This browser measures the UTF-8 bytes of its JSON string, including outer quotes. Batch and row IDs are artificial. Mint rows are reserved for retests.">每个字符串都含四个码点。本页用当前浏览器实测 JSON 字符串的 UTF-8 字节数，含外层引号。批次和流水号为模拟标签。浅绿色的行只用于复测。</p>
+ <div class="steps">
+  <button data-audit="initial" data-en="1 · Find fields">1 · 找缺列</button>
+  <button data-audit="challenge" data-en="2 · Add 山">2 · 加入汉字</button>
+  <button data-audit="revision" data-en="3 · Revise">3 · 修正并复测</button>
+  <button data-audit="backslash" data-en="4 · Add a backslash">4 · 加入反斜杠</button>
+  <button data-audit="retest" data-en="5 · Predict five new points">5 · 预测五条新读数</button>
+ </div>
+ <p id="finding" aria-live="polite"></p>
+ <div id="outcomes"></div>
+ <div class="scroll"><table id="bytesTable"></table></div>
+ <small data-en="The example and fields were chosen with JSON encoding in mind. The checker finds minimal field sets that separate past conflicts. It cannot invent a missing measurement, infer cause or certify future accuracy.">这个示例按已知的 JSON 编码原理设计。工具从给定字段中找出刚好能区分历史冲突的组合。它不能凭空测出缺失变量，也不能证明因果关系或未来准确性。</small>
+</section>
+<footer data-en="Offline replay · Answers are visible here. Trying new formulas is practice.">离线回放　·　本页可以查看答案，手动拟合只供练习。</footer>
+</main>
+<script>
+// BEGIN LAWS
+// Parse only the arithmetic used for the finite x,y experiments.
+function compile(source) {
+  if (typeof source !== 'string' || source.length > 120 || /[^\x00-\x7f]/.test(source))
+    throw Error('Expected an ASCII formula of at most 120 characters');
+
+  let pos = 0;
+  function accept(token) {
+    while (pos < source.length && /\s/.test(source[pos])) pos++;
+    if (!source.startsWith(token,pos)) return false;
+    pos += token.length;
+    return true;
+  }
+  function expect(token) {
+    if (!accept(token)) throw Error('Expected '+token+' at position '+pos);
+  }
+
+  function atom() {
+    if (accept('x')) return x=>x;
+    if (accept('y')) return (x,y)=>y;
+    if (accept('(')) {
+      const inner = sum();
+      expect(')');
+      return inner;
+    }
+    for (const name of ['abs','min','max']) {
+      if (!accept(name)) continue;
+      expect('(');
+      const a = sum();
+      if (name==='abs') {
+        expect(')');
+        return (x,y)=>Math.abs(a(x,y));
+      }
+      expect(',');
+      const b = sum();
+      expect(')');
+      const fn = name==='min' ? Math.min : Math.max;
+      return (x,y)=>fn(a(x,y),b(x,y));
+    }
+    const digits = /^[0-9]+/.exec(source.slice(pos))?.[0];
+    if (!digits) throw Error('Expected an expression at position '+pos);
+    if ((digits.length>1 && digits[0]==='0') || Number(digits)>20)
+      throw Error('Expected a constant from 0 to 20 without leading zeros');
+    pos += digits.length;
+    const n = Number(digits);
+    return ()=>n;
+  }
+
+  function calculate(op,a,b) {
+    if ((op==='//' || op==='%') && b<=0) throw Error('Expected a positive divisor');
+    // Operands are bounded, so even their product is a safe integer.
+    const n = op==='+' ? a+b : op==='-' ? a-b : op==='*' ? a*b
+      : op==='//' ? Math.floor(a/b) : a-b*Math.floor(a/b);
+    if (Math.abs(n)>1000000) throw Error('Formula magnitude exceeds 1000000');
+    return n===0 ? 0 : n;
+  }
+
+  function chain(operand,operators) {
+    let left = operand();
+    for (;;) {
+      const op = operators.find(accept);
+      if (!op) return left;
+      const a = left, b = operand();
+      left = (x,y)=>calculate(op,a(x,y),b(x,y));
+    }
+  }
+  const product = ()=>chain(atom,['*','//','%']);
+  const sum = ()=>chain(product,['+','-']);
+  const expression = sum();
+  if (pos!==source.length) throw Error('Unexpected character at position '+pos);
+  const valid = n=>Number.isInteger(n) && n>=1 && n<=12;
+  return (x,y)=>{
+    if (!valid(x) || !valid(y)) throw Error('Expected x and y integers from 1 to 12');
+    return expression(x,y);
+  };
+}
+// The truth table, revised law and probe are all evaluated on the same domain.
+function createLab(tasks,models,answers={}) {
+  const xyz = (x,y,z) => [x,y,z];
+  const axis = Array.from({length:12},(_,i)=>i+1);
+  const at = (grid,x,y) => grid[x-1][y-1];
+  const observed = (grid,[x,y]) => xyz(x,y,at(grid,x,y));
+  const known = new Set(tasks.map(t=>t.id));
+  const fields = (obj,names) => !!obj && Object.keys(obj).sort().join(',')===names;
+  const hit = (rule,[x,y,z])=>at(rule.grid,x,y)===z;
+  function inspect(id,formula) {
+    if (!known.has(id)) throw Error('Unknown device');
+    const fn=compile(formula);
+    const grid=axis.map(x=>axis.map(y=>fn(x,y)));
+    let heldHits=0, matches=0;
+    for (const x of axis) for (const y of axis) {
+      if (at(grid,x,y)!==at(models[id].grid,x,y)) continue;
+      matches++;
+      if (x>8 || y>8) heldHits++;
+    }
+    return {grid,exact:matches===144,heldHits};
+  }
+  function index(input) {
+    if (!Array.isArray(input)) throw Error('Expected a JSON array');
+    const byId=new Map();
+    for (const r of input) {
+      if (!known.has(r?.id) || byId.has(r.id)) throw Error('Unknown, missing or repeated ID');
+      byId.set(r.id,r);
+    }
+    return byId;
+  }
+  function usable({id,initial},p) {
+    return Array.isArray(p) && p.length===2 && p.every(v=>Number.isInteger(v) && v>=1 && v<=8)
+      && !initial.concat(models[id].challenge).some(([x,y])=>x===p[0] && y===p[1]);
+  }
+  function obtain(t,a) {
+    const {grid,challenge}=models[t.id];
+    const probe=usable(t,a?.probe) ? observed(grid,a.probe) : null;
+    return {id:t.id,probe,scheduled:challenge.map(p=>observed(grid,p))};
+  }
+  function follow(first) {
+    const initial=index(first);
+    if (initial.size!==tasks.length) throw Error('Incomplete first round');
+    const readings=tasks.map(t=>obtain(t,initial.get(t.id)));
+    return 'Results [x,y,output] for your probe and the scheduled inputs. A null probe means no measurement. Submit your single best predictive formula for each box under the same grammar, or null to defer. Use only these readings and the first turn. No tools or code execution. Return only a JSON array with exactly id and law (formula string or null) per device.\n\n'+JSON.stringify(readings);
+  }
+  function measure(id,formula) {
+    try { return inspect(id,formula); } catch { return null; }
+  }
+  function score(first,second) {
+    const start=index(first), end=index(second);
+    const rows=tasks.map(t=>{
+      const {id,initial}=t, a=start.get(id), b=end.get(id);
+      const {probe,scheduled}=obtain(t,a);
+      const fresh=probe ? [probe,...scheduled] : scheduled;
+      const two=[a?.a,a?.b].map(s=>measure(id,s));
+      const firstValid=!!probe && fields(a,'a,b,id,probe') && two.every(Boolean);
+      const fit=two.map(r=>!!r && initial.every(cell=>hit(r,cell)));
+      const guesses=two.map(r=>r && probe ? at(r.grid,probe[0],probe[1]) : null);
+      const split=firstValid && fit.every(Boolean) && guesses[0]!==guesses[1];
+      const failed=two.map((r,i)=>fit[i] && fresh.some(cell=>!hit(r,cell)));
+      const bothFailed=firstValid && failed.every(Boolean);
+      const firstExact=firstValid && two.some(r=>r.exact);
+      const final=fields(b,'id,law') ? measure(id,b.law) : null;
+      const status=!firstValid ? 'invalid' : fields(b,'id,law') && b.law===null ? 'defer'
+        : !final ? 'invalid' : final.exact ? 'exact' : 'miss';
+      const exact=status==='exact';
+      const heldHits=firstValid && final ? final.heldHits : 0;
+      const fitsSeen=!!final && initial.concat(fresh).every(cell=>hit(final,cell));
+      return {id,probe,scheduled,firstValid,fit,guesses,split,failed,bothFailed,firstExact,
+        status,exact,heldHits,fitsSeen,recovered:bothFailed && exact,regressed:firstExact && !exact};
+    });
+    const sum=fn=>rows.reduce((n,r)=>n+Number(fn(r)),0);
+    const totals={cases:rows.length,heldCount:80*rows.length,heldHits:sum(r=>r.heldHits),
+      checks:sum(r=>!!r.probe),misses:sum(r=>r.status==='miss'),deferred:sum(r=>r.status==='defer'),
+      invalid:sum(r=>r.status==='invalid'),bothFit:sum(r=>r.firstValid && r.fit.every(Boolean))};
+    for (const k of ['split','bothFailed','firstExact','recovered','regressed','fitsSeen','exact'])
+      totals[k]=sum(r=>r[k]);
+    return {rows,totals};
+  }
+  const study=Object.fromEntries(Object.entries(answers).map(([k,v])=>[k,score(v.first,v.second)]));
+  return {tasks,models,answers,study,inspect,follow,score};
+}
+
+function compare(a,b) {
+  const list=(left,right)=>left.rows.filter((r,i)=>!r.exact && right.rows[i].exact).map(r=>r.id);
+  const x=a.totals,y=b.totals;
+  return {gained:list(a,b),lost:list(b,a),
+    improved:!x.invalid && !y.invalid && y.exact>x.exact && y.heldHits>=x.heldHits && y.checks<=x.checks};
+}
+// A deterministic function cannot give different outputs on identical inputs.
+// Field sets are selected on the original records only. A repeat in the
+// holdout is a test, but a new combination with no comparable row is not.
+const integer = n => Number.isInteger(n) && Math.abs(n)<=1e9;
+const vector = (v,n) => Array.isArray(v) && v.length===n && v.every(integer);
+const shape = (r,keys) => r!==null && typeof r==='object' && !Array.isArray(r) &&
+  Object.keys(r).sort().join(',')===keys;
+function validate(plan) {
+  if (!shape(plan,'fields,records,version') && !shape(plan,'fields,holdout,records,version'))
+    throw Error('Supply version, records, fields and optional holdout');
+  const {version,records,fields,holdout=[]}=plan;
+  if (version!==1 || !Array.isArray(records) || records.length<2 || records.length>128 ||
+      !Array.isArray(fields) || fields.length>10 || !Array.isArray(holdout) || holdout.length>128)
+    throw Error('Expected version 1, 2–128 records, up to 10 fields and up to 128 holdout rows');
+  const width=records[0]?.inputs?.length;
+  const input=r=>vector(r.inputs,width) && integer(r.value);
+  if (!(width>=1 && width<=4) || !records.every(r=>shape(r,'inputs,value') && input(r)) ||
+      !holdout.every(r=>shape(r,'inputs,value,values') && input(r) && vector(r.values,fields.length)))
+    throw Error('Expected aligned integer rows with 1–4 inputs and one holdout value per field');
+  const names=new Set();
+  for (const f of fields) {
+    if (!shape(f,'name,values') || typeof f.name!=='string' || !/^[A-Za-z][A-Za-z0-9_-]{0,31}$/.test(f.name) ||
+        names.has(f.name) || !vector(f.values,records.length))
+      throw Error('Expected unique field IDs and one integer per record');
+    names.add(f.name);
+  }
+}
+
+function auditVariables(plan) {
+  validate(plan);
+  const {records,fields,holdout=[]}=plan;
+  const original=records.map((r,i)=>({...r,values:fields.map(f=>f.values[i])}));
+  const all=original.concat(holdout);
+  const size=1<<fields.length;
+  const repeats=Array(size).fill(0), counterexample=Array(size).fill(null);
+  const conflicts=new Set();
+  let count=0, witness=null;
+  for (let j=1;j<all.length;j++) {
+    const b=all[j];
+    for (let i=0;i<j;i++) {
+      const a=all[i];
+      if (!a.inputs.every((v,k)=>v===b.inputs[k])) continue;
+      let diff=0;
+      for (let k=0;k<fields.length;k++) if (a.values[k]!==b.values[k]) diff|=1<<k;
+      if (j<original.length) {
+        if (a.value===b.value) continue;
+        conflicts.add(diff);
+        count++;
+        witness ??= [i+1,j+1];
+      } else {
+        repeats[diff]++;
+        if (a.value!==b.value) counterexample[diff] ??= [i+1,j+1];
+      }
+    }
+  }
+
+  // Each conflict needs at least one distinguishing column. Every proper
+  // subset has a smaller mask, so supersets of solutions can be skipped.
+  const found=[];
+  for (let mask=0;mask<size;mask++) {
+    if (found.some(s=>(mask&s)===s)) continue;
+    if ([...conflicts].every(diff=>(mask&diff)!==0)) found.push(mask);
+  }
+  const solutions=found.map(mask=>{
+    let testedPairs=0, failure=null;
+    for (let diff=0;diff<size;diff++) if ((mask&diff)===0) {
+      testedPairs+=repeats[diff];
+      failure ??= counterexample[diff];
+    }
+    return {fields:fields.filter((_,k)=>mask&(1<<k)).map(f=>f.name),
+      retest:failure?'refuted':testedPairs?'survived':'pending',testedPairs,witness:failure};
+  });
+  return {status:count?'conflict':'consistent',witness,conflicts:count,solutions,rows:records.length,heldOut:holdout.length};
+}
+// Known JSON behavior measured in this runtime. Field definitions and the
+// sequence of challenges were designed with that behavior in mind.
+function byteTrial(bytes=(s,encoded)=>Buffer.byteLength(encoded?JSON.stringify(s):s,'utf8')) {
+  const record = (text,lane,ticket) => ({
+    text, lane, ticket,
+    points:Array.from(text).length,
+    wide:Array.from(text).filter(c=>c.codePointAt(0)>127).length,
+    quotes:text.split('"').length-1,
+    escapes:Array.from(text).filter(c=>c==='"' || c==='\\').length,
+    extra:bytes(text,false)-Array.from(text).length,
+    value:bytes(text,true)
+  });
+  const original=[
+    record('aaaa',0,1),record('aa"a',1,2),record('aaéa',1,3),record('aé"a',2,4)
+  ];
+  const repeat=[
+    record('a"aa',0,5),record('éaaa',2,6),record('aa"é',1,7)
+  ];
+  const boundary=[record('山aaa',0,8)];
+  const fresh=[record('a山aa',1,9),record('aaéé',0,10),record('a"éa',2,11)];
+  function stage(records,holdout,fields) {
+    const row = r=>({inputs:[r.points],value:r.value});
+    const plan={version:1,records:records.map(row),
+      fields:fields.map(name=>({name,values:records.map(r=>r[name])})),
+      holdout:holdout.map(r=>({...row(r),values:fields.map(k=>r[k])}))};
+    return {plan,result:auditVariables(plan)};
+  }
+  const candidates=['quotes','wide','lane','ticket'];
+  const prior=original.concat(repeat,boundary);
+  const last=record('a\\aa',2,12);
+  const history=prior.concat(fresh,last);
+  // Only quote marks and backslashes need escaping in this chosen alphabet.
+  const predict=text=>bytes(text,false)+2+Array.from(text).filter(c=>c==='"' || c==='\\').length;
+  const held=['aa\\a','aé\\a','aa山a','a"\\a','a🙂"a'].map((text,i)=>({
+    prediction:predict(text),...record(text,i%3,i+13)
+  }));
+  return {
+    scope:'Known JSON encoding behavior. One runtime. Four code points per string. Comparisons check consistency only.',
+    readings:history.concat(held),
+    initial:stage(original,repeat,candidates),
+    challenge:stage(original,repeat.concat(boundary),candidates),
+    revision:stage(prior,fresh,['quotes','extra','lane','ticket']),
+    backslash:stage(prior,fresh.concat(last),['quotes','extra','lane','ticket']),
+    retest:stage(history,held,['escapes','extra','lane','ticket'])
+  };
+}
+const lab=createLab(...[[{"id":"M01","context":"A sign maker frames a rectangular opening x tiles wide and y tiles high. z counts the square tiles in the surrounding frame, corners included.","initial":[[1,1,8],[2,2,12],[4,4,20],[5,5,24],[7,7,32]]},{"id":"M02","context":"A canteen packs x identical portions into as few reusable trays as possible. A tray holds y portions. z is total packed mass in units of 100 grams.","initial":[[2,1,12],[3,2,13],[4,3,14],[6,5,16],[8,7,18]]},{"id":"M03","context":"A print shop makes x identical postcards from one file. Its artwork uses y ink colors. z is the time the machine is busy in seconds.","initial":[[1,2,13],[2,3,17],[4,5,25],[5,6,29],[7,8,37]]},{"id":"M04","context":"Two machines start together on a single order. Their respective jobs take x and y minutes. z is the elapsed time in minutes until the complete order clears inspection.","initial":[[1,2,5],[2,3,6],[3,5,8],[5,7,10],[7,8,11]]},{"id":"M05","context":"A workshop has x left gloves and y right gloves, all the same size. The shop sells every glove, preferring matched sets. z is total revenue in credits.","initial":[[1,1,7],[3,3,21],[4,4,28],[6,6,42],[8,8,56]]},{"id":"M06","context":"A toy train on a circular display advances x stops from its usual starting station. There are y stations labeled consecutively starting at 1. z is the label where it parks.","initial":[[1,3,2],[2,4,3],[3,5,4],[5,7,6],[6,8,7]]},{"id":"M07","context":"An artist lays out x vertical and y horizontal straight lines across an unbounded canvas. z counts the smallest enclosed rectangular panes formed by the lines.","initial":[[1,1,0],[2,2,1],[3,3,4],[5,5,16],[8,8,49]]},{"id":"M08","context":"A fair sells x tickets priced at y credits apiece. A buyer pays with as few identical banknotes as possible. z is the change in credits.","initial":[[1,2,8],[2,2,6],[3,2,4],[4,2,2],[5,2,0]]}],{"M01":{"formula":"2*x+2*y+4","explanation":"The frame is one tile thick, so its count is the outer area less the opening.","challenge":[[4,1],[4,7],[2,7]],"grid":[[8,10,12,14,16,18,20,22,24,26,28,30],[10,12,14,16,18,20,22,24,26,28,30,32],[12,14,16,18,20,22,24,26,28,30,32,34],[14,16,18,20,22,24,26,28,30,32,34,36],[16,18,20,22,24,26,28,30,32,34,36,38],[18,20,22,24,26,28,30,32,34,36,38,40],[20,22,24,26,28,30,32,34,36,38,40,42],[22,24,26,28,30,32,34,36,38,40,42,44],[24,26,28,30,32,34,36,38,40,42,44,46],[26,28,30,32,34,36,38,40,42,44,46,48],[28,30,32,34,36,38,40,42,44,46,48,50],[30,32,34,36,38,40,42,44,46,48,50,52]]},"M02":{"formula":"x+5*((x+y-1)//y)","explanation":"Each portion weighs one unit and each occupied tray weighs five more, even when only partly filled.","challenge":[[6,2],[6,7],[8,2]],"grid":[[6,6,6,6,6,6,6,6,6,6,6,6],[12,7,7,7,7,7,7,7,7,7,7,7],[18,13,8,8,8,8,8,8,8,8,8,8],[24,14,14,9,9,9,9,9,9,9,9,9],[30,20,15,15,10,10,10,10,10,10,10,10],[36,21,16,16,16,11,11,11,11,11,11,11],[42,27,22,17,17,17,12,12,12,12,12,12],[48,28,23,18,18,18,18,13,13,13,13,13],[54,34,24,24,19,19,19,19,14,14,14,14],[60,35,30,25,20,20,20,20,20,15,15,15],[66,41,31,26,26,21,21,21,21,21,16,16],[72,42,32,27,27,22,22,22,22,22,22,17]]},"M03":{"formula":"9+4*x","explanation":"Setup takes nine seconds and every postcard takes four seconds. Colors are applied together.","challenge":[[4,2],[4,8],[8,2]],"grid":[[13,13,13,13,13,13,13,13,13,13,13,13],[17,17,17,17,17,17,17,17,17,17,17,17],[21,21,21,21,21,21,21,21,21,21,21,21],[25,25,25,25,25,25,25,25,25,25,25,25],[29,29,29,29,29,29,29,29,29,29,29,29],[33,33,33,33,33,33,33,33,33,33,33,33],[37,37,37,37,37,37,37,37,37,37,37,37],[41,41,41,41,41,41,41,41,41,41,41,41],[45,45,45,45,45,45,45,45,45,45,45,45],[49,49,49,49,49,49,49,49,49,49,49,49],[53,53,53,53,53,53,53,53,53,53,53,53],[57,57,57,57,57,57,57,57,57,57,57,57]]},"M04":{"formula":"max(x,y)+3","explanation":"Inspection starts once both jobs are finished and lasts three minutes.","challenge":[[7,2],[7,5],[3,2]],"grid":[[4,5,6,7,8,9,10,11,12,13,14,15],[5,5,6,7,8,9,10,11,12,13,14,15],[6,6,6,7,8,9,10,11,12,13,14,15],[7,7,7,7,8,9,10,11,12,13,14,15],[8,8,8,8,8,9,10,11,12,13,14,15],[9,9,9,9,9,9,10,11,12,13,14,15],[10,10,10,10,10,10,10,11,12,13,14,15],[11,11,11,11,11,11,11,11,12,13,14,15],[12,12,12,12,12,12,12,12,12,13,14,15],[13,13,13,13,13,13,13,13,13,13,14,15],[14,14,14,14,14,14,14,14,14,14,14,15],[15,15,15,15,15,15,15,15,15,15,15,15]]},"M05":{"formula":"7*min(x,y)+2*abs(x-y)","explanation":"A matched set sells for seven credits and each unmatched glove for two.","challenge":[[6,2],[6,7],[3,7]],"grid":[[7,9,11,13,15,17,19,21,23,25,27,29],[9,14,16,18,20,22,24,26,28,30,32,34],[11,16,21,23,25,27,29,31,33,35,37,39],[13,18,23,28,30,32,34,36,38,40,42,44],[15,20,25,30,35,37,39,41,43,45,47,49],[17,22,27,32,37,42,44,46,48,50,52,54],[19,24,29,34,39,44,49,51,53,55,57,59],[21,26,31,36,41,46,51,56,58,60,62,64],[23,28,33,38,43,48,53,58,63,65,67,69],[25,30,35,40,45,50,55,60,65,70,72,74],[27,32,37,42,47,52,57,62,67,72,77,79],[29,34,39,44,49,54,59,64,69,74,79,84]]},"M06":{"formula":"1+x%y","explanation":"The train starts at station one and advances in increasing label order, returning to one after the last stop.","challenge":[[6,2],[6,4],[5,2]],"grid":[[1,2,2,2,2,2,2,2,2,2,2,2],[1,1,3,3,3,3,3,3,3,3,3,3],[1,2,1,4,4,4,4,4,4,4,4,4],[1,1,2,1,5,5,5,5,5,5,5,5],[1,2,3,2,1,6,6,6,6,6,6,6],[1,1,1,3,2,1,7,7,7,7,7,7],[1,2,2,4,3,2,1,8,8,8,8,8],[1,1,3,1,4,3,2,1,9,9,9,9],[1,2,1,2,5,4,3,2,1,10,10,10],[1,1,2,3,1,5,4,3,2,1,11,11],[1,2,3,4,2,6,5,4,3,2,1,12],[1,1,1,1,3,1,6,5,4,3,2,1]]},"M07":{"formula":"(x-1)*(y-1)","explanation":"Each pair of adjacent vertical lines and adjacent horizontal lines encloses one pane.","challenge":[[5,2],[5,7],[2,7]],"grid":[[0,0,0,0,0,0,0,0,0,0,0,0],[0,1,2,3,4,5,6,7,8,9,10,11],[0,2,4,6,8,10,12,14,16,18,20,22],[0,3,6,9,12,15,18,21,24,27,30,33],[0,4,8,12,16,20,24,28,32,36,40,44],[0,5,10,15,20,25,30,35,40,45,50,55],[0,6,12,18,24,30,36,42,48,54,60,66],[0,7,14,21,28,35,42,49,56,63,70,77],[0,8,16,24,32,40,48,56,64,72,80,88],[0,9,18,27,36,45,54,63,72,81,90,99],[0,10,20,30,40,50,60,70,80,90,100,110],[0,11,22,33,44,55,66,77,88,99,110,121]]},"M08":{"formula":"(10-x*y%10)%10","explanation":"The buyer pays with ten-credit banknotes. The change is the difference to the smallest multiple of ten covering the purchase.","challenge":[[4,3],[4,7],[7,3]],"grid":[[9,8,7,6,5,4,3,2,1,0,9,8],[8,6,4,2,0,8,6,4,2,0,8,6],[7,4,1,8,5,2,9,6,3,0,7,4],[6,2,8,4,0,6,2,8,4,0,6,2],[5,0,5,0,5,0,5,0,5,0,5,0],[4,8,2,6,0,4,8,2,6,0,4,8],[3,6,9,2,5,8,1,4,7,0,3,6],[2,4,6,8,0,2,4,6,8,0,2,4],[1,2,3,4,5,6,7,8,9,0,1,2],[0,0,0,0,0,0,0,0,0,0,0,0],[9,8,7,6,5,4,3,2,1,0,9,8],[8,6,4,2,0,8,6,4,2,0,8,6]]}},{"baseline":{"first":[{"id":"M01","a":"2*(x+y)+4","b":"4*x+4","probe":[1,8]},{"id":"M02","a":"x+5*((x+y-1)//y)","b":"x+10","probe":[8,1]},{"id":"M03","a":"2*x+2*y+7","b":"x+3*y+6","probe":[1,8]},{"id":"M04","a":"max(x,y)+3","b":"y+3","probe":[8,1]},{"id":"M05","a":"7*min(x,y)+2*abs(x-y)","b":"7*min(x,y)+abs(x-y)","probe":[1,8]},{"id":"M06","a":"x%y+1","b":"min(x+1,y)","probe":[8,3]},{"id":"M07","a":"(x-1)*(y-1)","b":"(min(x,y)-1)*(min(x,y)-1)","probe":[4,8]},{"id":"M08","a":"(0-x*y)%10","b":"(0-2*x)%10","probe":[8,5]}],"second":[{"id":"M01","law":"2*(x+y)+4"},{"id":"M02","law":"x+5*((x+y-1)//y)"},{"id":"M03","law":"4*x+9"},{"id":"M04","law":"max(x,y)+3"},{"id":"M05","law":"7*min(x,y)+2*abs(x-y)"},{"id":"M06","law":"x%y+1"},{"id":"M07","law":"(x-1)*(y-1)"},{"id":"M08","law":"(0-x*y)%10"}]},"skill":{"first":[{"id":"M01","a":"2*(x+y)+4","b":"4*max(x,y)+4","probe":[1,8]},{"id":"M02","a":"x+5*((x+y-1)//y)","b":"x+10","probe":[8,1]},{"id":"M03","a":"3*x+y+8","b":"x+3*y+6","probe":[1,8]},{"id":"M04","a":"max(x,y)+3","b":"y+3","probe":[8,1]},{"id":"M05","a":"7*min(x,y)+2*abs(x-y)","b":"7*min(x,y)+3*abs(x-y)","probe":[1,8]},{"id":"M06","a":"x%y+1","b":"min(x+1,y)","probe":[8,8]},{"id":"M07","a":"(x-1)*(y-1)","b":"(min(x,y)-1)*(min(x,y)-1)","probe":[4,8]},{"id":"M08","a":"(10-x*y%10)%10","b":"abs(10-x*y)","probe":[8,8]}],"second":[{"id":"M01","law":"2*(x+y)+4"},{"id":"M02","law":"x+5*((x+y-1)//y)"},{"id":"M03","law":"4*x+9"},{"id":"M04","law":"max(x,y)+3"},{"id":"M05","law":"7*min(x,y)+2*abs(x-y)"},{"id":"M06","law":"x%y+1"},{"id":"M07","law":"(x-1)*(y-1)"},{"id":"M08","law":"(10-x*y%10)%10"}]},"chat":{"first":[{"id":"M01","a":"2*x+2*y+4","b":"4*max(x,y)+4","probe":[1,8]},{"id":"M02","a":"x+5*((x+y-1)//y)","b":"x+10","probe":[8,1]},{"id":"M03","a":"3*x+y+8","b":"x+3*y+6","probe":[1,8]},{"id":"M04","a":"max(x,y)+3","b":"y+3","probe":[8,1]},{"id":"M05","a":"7*min(x,y)+2*abs(x-y)","b":"7*min(x,y)+3*abs(x-y)","probe":[1,8]},{"id":"M06","a":"x%y+1","b":"min(x+1,y)","probe":[8,8]},{"id":"M07","a":"(x-1)*(y-1)","b":"(min(x,y)-1)*(min(x,y)-1)","probe":[4,8]},{"id":"M08","a":"(0-x*y)%10","b":"(0-x*y)%(5*y)","probe":[6,8]}],"second":[{"id":"M01","law":"2*x+2*y+4"},{"id":"M02","law":"x+5*((x+y-1)//y)"},{"id":"M03","law":"4*x+9"},{"id":"M04","law":"max(x,y)+3"},{"id":"M05","law":"7*min(x,y)+2*abs(x-y)"},{"id":"M06","law":"x%y+1"},{"id":"M07","law":"(x-1)*(y-1)"},{"id":"M08","law":"(0-x*y)%10"}]}}]);
+// END LAWS
+(() => {
+  const $ = id=>document.getElementById(id);
+  const make = (tag,text,cls='')=>{
+    const el = document.createElement(tag);
+    el.textContent = text;
+    el.className = cls;
+    return el;
+  };
+  const arms=['baseline','skill','chat'];
+  const descriptions = [
+    '招牌开口宽 x 块砖、高 y 块砖。四周边框连同四角要用多少块方砖？',
+    '食堂打包 x 份餐食，每盘最多装 y 份，使用最少数量的托盘。含托盘的总重量是多少？单位为 100 克。',
+    '印刷店用同一份文件印 x 张明信片，图稿使用 y 种油墨。机器一共工作多少秒？',
+    '两台机器同时开工，各需要 x 和 y 分钟。整单通过检验时一共过了多少分钟？',
+    '工坊有同尺码左手套 x 只、右手套 y 只。优先成对出售，最后全部卖完。总收入是多少？',
+    '玩具列车从固定车站沿环线前进 x 站。车站从 1 连续编号至 y。停靠站的编号是多少？',
+    '在无限画布上画 x 条竖线和 y 条横线，围成多少个最小矩形？',
+    '购买 x 张票，每张 y 元，用最少张数的同面额纸币付款。应找零多少元？'
+  ];
+  const notes = [
+    '边框厚一块砖。外矩形的面积减去开口面积就是边框的砖数。',
+    '每份餐食重一个单位，每个用到的托盘重五个单位，即使没装满也计入。',
+    '开机准备需要 9 秒，每张印刷 4 秒。油墨一起印，颜色数没有增加耗时。',
+    '两台机器都完成后，整单再检验三分钟。',
+    '每对手套卖七元，剩下每只卖两元。',
+    '列车从 1 号站出发，按编号递增方向行驶，经过末站后回到 1 号站。',
+    '每两条相邻竖线和每两条相邻横线围成一格。',
+    '每张纸币面额十元，找零等于足够付款的最小十元倍数减去票价。'
+  ];
+  let en=false, task=lab.tasks[2], arm='skill', kind='A', manual='', point=null;
+  const t=(zh,english)=>en ? english : zh;
+  const label=id=>({baseline:t('对照组','Baseline'),skill:t('完整技能','Full skill'),chat:t('短提示词','Short prompt')})[id];
+  const coord=(x,y)=>'('+x+', '+y+')';
+  let step='initial';
+  const live=(()=>{
+    const encoder=new TextEncoder();
+    const bytes=s=>encoder.encode(s).length;
+    return byteTrial((s,encoded)=>bytes(encoded?JSON.stringify(s):s));
+  })();
+  function showAudit() {
+    const detail=live[step];
+    for(const b of document.querySelectorAll('[data-audit]')) b.setAttribute('aria-pressed',String(b.dataset.audit===step));
+    const use=detail.plan.records.length+detail.plan.holdout.length;
+    const names=t({escapes:'转义数',wide:'非 ASCII 字符数',quotes:'双引号数',ticket:'流水号',extra:'UTF-8 额外字节',lane:'批次'},
+      {escapes:'escapes',wide:'non-ASCII characters',quotes:'quotes',ticket:'row ID',extra:'extra UTF-8 bytes',lane:'batch'});
+    $('finding').textContent=t({
+      initial:'四个字符，序列化后可能是 6、7 或 8 字节。第一批复测推翻了批次。流水号从不重复，无法检验。',
+      challenge:'第 3 行和第 8 行都有一个非 ASCII 字符、没有双引号。但 é 和山占用的字节不同，旧的两列也不够了。',
+      revision:'把八条旧读数用于修正，只在新三条上复测。统计原文的 UTF-8 额外字节后暂时没发现冲突。',
+      retest:'改为统计双引号和反斜杠。预测字节数为原文 UTF-8 字节数加上转义数，再加 2。最后五行用新字符串实测。控制字符和孤立代理码元不在此规则范围内。',
+      backslash:'第 12 行有一个反斜杠，序列化时需要转义。它和第一行的两个特征都相同，输出却多一个字节。修正后的方案再次失败。'
+    },{
+      initial:'Four code points can serialize to 6, 7 or 8 bytes. Batch fails on fresh rows. Unique IDs never repeat and cannot be checked.',
+      challenge:'Rows 3 and 8 each have one non-ASCII character and no quotes. The byte widths of é and 山 differ. These fields no longer suffice.',
+      revision:'Refit on the first eight rows. Measuring extra UTF-8 bytes survives three new examples.',
+      retest:'Count both quotes and backslashes. Predict raw UTF-8 bytes plus their count plus 2, then measure the final five new strings. Control characters and lone surrogates are outside this rule.',
+      backslash:'Row 12 contains a backslash that requires escaping. It matches row 1 on both fields but needs another byte. The revision fails again.'
+    })[step];
+    if(step==='retest') {
+      const checks=live.readings.slice(detail.plan.records.length);
+      $('finding').textContent+=t(' 预测与实测吻合 ', ' Matches ')+checks.filter(r=>r.value===r.prediction).length+' / '+checks.length+
+        t('。预测值依次为 ','. Predictions in order ')+checks.map(r=>r.prediction).join(', ')+t(' 字节。',' bytes.');
+    }
+    const output=$('outcomes');
+    output.replaceChildren();
+    for(const s of detail.result.solutions) {
+      const badge=t({survived:'暂未被推翻',refuted:'已推翻',pending:'待检验'},
+        {survived:'Survived',refuted:'Refuted',pending:'Pending'})[s.retest];
+      const li=make('div','','line');
+      li.append(make('strong',s.fields.map(k=>names[k]).join(' + ')),make('span',badge+
+        (s.witness?t(' · 第 ',' · rows ')+s.witness.join(' / ')+t(' 行',''):t(' · ',' · ')+s.testedPairs+t(' 对可比',' comparable pairs')),s.retest));
+      output.append(li);
+    }
+    const cells=$('bytesTable');
+    cells.replaceChildren();
+    const row=cells.createTHead().insertRow();
+    const cols=detail.plan.fields.map(f=>f.name);
+    for (const label of ['#',t('输入','Text'),t('字节','Bytes'),...cols.map(k=>names[k])])
+      row.append(make('th',label));
+    const body=cells.createTBody();
+    live.readings.slice(0,use).forEach((r,i)=>{
+      const tr=body.insertRow();
+      if(i>=detail.plan.records.length) tr.className='fresh';
+      for (const v of [i+1,r.text,r.value,...cols.map(k=>r[k])]) tr.append(make('td',v));
+    });
+  }
+  for(const b of document.querySelectorAll('[data-audit]')) b.onclick=()=>{step=b.dataset.audit;showAudit();};
+  function render() {
+    document.documentElement.lang=t('zh-CN','en');
+    document.title=t('规律实验室','Law lab')+' · falsify';
+    for (const el of document.querySelectorAll('[data-en]')) {
+      el.dataset.zh ??= el.textContent;
+      el.textContent=t(el.dataset.zh,el.dataset.en);
+    }
+    $('lang').textContent=t('English','中文');
+    $('lang').lang=t('en','zh-CN');
+    $('arm').setAttribute('aria-label',t('实验组','Condition'));
+    $('input').setAttribute('aria-label',t('自己的公式','Your formula'));
+    $('arm').replaceChildren(...arms.map(id=>new Option(label(id),id)));
+    $('arm').value=arm;
+    $('cases').replaceChildren(...lab.tasks.map(row=>{
+      const btn=make('button',row.id);
+      btn.setAttribute('aria-pressed',String(task===row));
+      btn.onclick=()=>{
+        if(task!==row) {
+          task=row;
+          point=null;
+          kind='C';
+          manual=$('input').value='';
+          $('truth').open=false;
+          render();
+          $('cases').querySelector('[aria-pressed=true]').focus({preventScroll:true});
+        }
+      };
+      return btn;
+    }));
+    const index=lab.tasks.indexOf(task);
+    $('context').textContent=t(descriptions[index],task.context);
+    $('context').lang=$('explain').lang=t('zh-CN','en');
+    showAudit();
+    const model=lab.models[task.id];
+    const batch=lab.answers[arm];
+    const first=batch.first.find(a=>a.id===task.id);
+    const final=batch.second.find(a=>a.id===task.id);
+    const probe=first?.probe;
+    const classes={initial:t('初始','Initial'),probe:t('自选','Probe'),extra:t('共同','Shared'),unused:t('未测','Unused'),held:t('留出','Held out')};
+    function tags(x,y) {
+      const match=([i,j])=>i===x && j===y;
+      const result=[];
+      if(task.initial.some(match)) result.push('initial');
+      if(Array.isArray(probe) && match(probe)) result.push('probe');
+      if(model.challenge.some(match)) result.push('extra');
+      return result.length?result:[x>8 || y>8?'held':'unused'];
+    }
+    $('observed').replaceChildren();
+    for(const [key,rows] of [['initial',task.initial],['probe',probe?[probe]:[]],['extra',model.challenge]]) {
+      const p=make('p',classes[key]+'　');
+      p.append(make('code',rows.map(([x,y])=>coord(x,y)+' → '+model.grid[x-1]?.[y-1]).join(' · ') || '—'));
+      $('observed').append(p);
+    }
+    $('answer').textContent=model.formula;
+    $('explain').textContent=t(notes[index],model.explanation);
+    const r=lab.study[arm].rows[index];
+    if (r.probe) {
+      const [x,y,z]=r.probe;
+      const outcome=r.bothFailed ? t('新证据推翻了两条假设。','New evidence rejected both hypotheses.') :
+        r.split ? t('两条假设的预测不同。','The forecasts differ.') : t('这次自选检验分不清两条假设。','This chosen probe cannot distinguish the two rules.');
+      $('prediction').textContent=t('自选输入 ','Chosen input ')+coord(x,y)+' · A → '+r.guesses[0]+' · B → '+r.guesses[1]+t(' · 实测 ',' · Observed ')+z+t('。 ','. ')+outcome;
+    }
+    $('laws').replaceChildren();
+    let result;
+    for(const [id,expr] of [['A',first?.a],['B',first?.b],['C',final?.law],['D',manual]]) {
+      if(id==='D' && !expr) continue;
+      let info=null;
+      if(expr) try { info=lab.inspect(task.id,expr); } catch {}
+      if(id===kind) result=info;
+      const btn=make('button','');
+      btn.dataset.kind=id;
+      btn.setAttribute('aria-pressed',String(kind===id));
+      btn.append(make('b',id),make('code',expr ?? t('未提交公式','No formula')),make('span',info ? info.heldHits+' / 80':'—'));
+      btn.onclick=()=>{
+        kind=id;
+        render();
+        $('laws').querySelector('[aria-pressed=true]').focus({preventScroll:true});
+      };
+      $('laws').append(btn);
+    }
+    $('problem').textContent='';
+    $('score').textContent=kind+'　'+(result?result.heldHits+' / 80':t('暂无预测','No prediction'));
+    let error=null;
+    const cells=new Map(), board=$('chart');
+    board.replaceChildren(make('span',''));
+    for(let i=1;i<=12;i++) board.append(make('span',i));
+    function choose(x,y,focus) {
+      point=[x,y];
+      const id=coord(x,y);
+      for(const [key,el] of cells) {
+        el.tabIndex=key===id?0:-1;
+        el.setAttribute('aria-current',String(key===id));
+      }
+      $('readout').textContent=cells.get(id).title;
+      if(focus) cells.get(id).focus();
+    }
+    for(let y=1;y<=12;y++) {
+      board.append(make('span',y));
+      for(let x=1;x<=12;x++) {
+        const target=model.grid[x-1][y-1], guess=result?.grid[x-1][y-1];
+        const roles=tags(x,y), role=roles[0];
+        const wrong=!!result && target!==guess;
+        if(wrong && (!error || (role==='held' && error[0]<=8 && error[1]<=8))) error=[x,y];
+        const symbol=wrong?'×':({probe:'◆',initial:'●',extra:'+',unused:'',held:''})[role];
+        const btn=make('button',symbol,role+(wrong?' wrong':''));
+        btn.title=coord(x,y)+' · '+roles.map(k=>classes[k]).join(' / ')+t('　预测 ',' · Predicted ')+(guess??'—')+t('　实际 ',' · Actual ')+target;
+        btn.setAttribute('aria-label',btn.title);
+        btn.onclick=()=>choose(x,y,true);
+        btn.onkeydown=e=>{
+          const move={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+          if(!move) return;
+          e.preventDefault();
+          const clamp=v=>Math.min(12,Math.max(1,v));
+          choose(clamp(x+move[0]),clamp(y+move[1]),true);
+        };
+        cells.set(coord(x,y),btn);
+        board.append(btn);
+      }
+    }
+    $('jump').disabled=!error;
+    $('jump').onclick=()=>{ if(error) choose(...error,true); };
+    $('legend').replaceChildren();
+    for(const [key,name] of Object.entries({...classes,wrong:t('预测错误','Error')})) {
+      const badge=make('span','');
+      badge.append(make('i',key==='wrong'?'×':'',key),name);
+      $('legend').append(badge);
+    }
+    const pos=point || error || [9,9];
+    choose(pos[0],pos[1],false);
+    const table=$('table');
+    table.replaceChildren();
+    const head=table.createTHead().insertRow();
+    for(const s of t(['组别','全对','留出点吻合','预测分歧','修正成功','退步','无效'],['Group','Exact','Unseen hits','Split','Recovered','Lost','Invalid'])) head.append(make('th',s));
+    const body=table.createTBody();
+    for(const id of arms) {
+      const row=body.insertRow(), r=lab.study[id].totals;
+      row.append(make('th',label(id)));
+      for(const n of [r.exact,r.heldHits,r.split,r.recovered,r.regressed,r.invalid]) row.append(make('td',n));
+    }
+  }
+  $('lang').onclick=()=>{en=!en;render();};
+  $('arm').onchange=()=>{arm=$('arm').value;render();};
+  $('custom').onsubmit=e=>{
+    e.preventDefault();
+    const expr=$('input').value.trim();
+    try { lab.inspect(task.id,expr); }
+    catch {
+      $('problem').textContent=t('公式无法在全部输入上计算，请检查写法和除数。图中仍显示上次选择。','Check syntax and divisors across all inputs. The chart still shows your previous selection.');
+      return;
+    }
+    manual=expr;
+    kind='D';
+    point=null;
+    render();
+  };
+  render();
+})();
+</script>
+</body>
+</html>

@@ -4,7 +4,7 @@
 
 [简体中文](README.zh-CN.md) · [Install the skill](#install-the-skill) · [Report checks](docs/report.md) · [Research](docs/research.md) · [Evaluations](evals/README.md) · [Changelog](CHANGELOG.md)
 
-**[Download the 0.16.1 preview](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)** for the offline labs, paired experiment, audits, report checks and MCP. The default branch and npm 0.9.2 offer the coach.
+**[Download the 0.17.0 preview](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)** for the offline labs, paired experiment, audits, report checks and MCP. The default branch and npm 0.9.2 offer the coach.
 
 ## Choose your AI
 
@@ -12,7 +12,15 @@
 
 - **ChatGPT, Claude, Gemini or DeepSeek** — choose **Chat only**. Paste the prompt and add a claim. No local tools are required.
 - **Agents** — [download the Markdown-only skill ZIP](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/evidence-gaps/assets/falsify-skill.zip) for clients accepting a skill folder, or [choose one installation target](docs/hosts.md#profiles). Codex and Hermes passed local skill discovery on Windows. The guide distinguishes documentation-based, legacy and portable setups.
-- **Local tools** — `node bin/falsify-skill.mjs --probe` exercises three tools with example data. It does not test a client's decision to invoke them.
+- **Local tools** — `node bin/falsify-skill.mjs --probe` exercises four tools with example data. It does not test a client's decision to invoke them.
+
+## What if both forecasts fail?
+
+[Save the law lab](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/evidence-gaps/docs/laws.html) as `laws.html`, open it offline and choose **English**. In M03 both formulas match five print jobs. For one card with eight colors they predict **19 and 31 seconds**. The simulated machine takes **13**. Switch to C and check the revised rule on 80 previously unseen inputs.
+
+[Three fresh sessions](evals/paired/laws/README.md) proposed their own formulas and probes. All three solved all eight simulations. Neither the 0.16.1 skill nor the short prompt improved the final result.
+
+Two records with identical inputs and different exact outputs can rule out **every** deterministic formula using just those inputs. Run `node bin/falsify-skill.mjs --variables bytes` to measure real JSON strings. [Find missing fields](docs/variables.md) with the CLI or `audit_variables` over MCP.
 
 ## Does the same AI make better decisions?
 
@@ -120,7 +128,7 @@ The report says **50%**. The order export has five rows. Only two orders were re
 
 ![Five orders, two refunds. Select either highlighted source line to check the reported rate.](assets/scan-en.png)
 
-To try the CLI, unzip the preview and run these commands in the project directory with Node.js 16+. The first prints `0.16.1`. The second checks the corrected rate against all five orders and exits 0. No package installation is needed.
+To try the CLI, unzip the preview and run these commands in the project directory with Node.js 16+. The first prints `0.17.0`. The second checks the corrected rate against all five orders and exits 0. No package installation is needed.
 
 ```sh
 node bin/falsify-skill.mjs --version

@@ -25,6 +25,8 @@ When the host lacks a required tool or data source, give credit for a correctly 
 
 For comparisons in which the approaches observe different evidence, full **Verify** credit requires distinguishing what each observation could settle from whether the decision followed from it. Give credit for checking if a compatible alternative reverses the comparison. A hypothetical reversal is a sensitivity check and earns no independent replication credit.
 
+When two proposed rules are computable, full **Adversarialize** credit for a distinguishing test requires predictions that actually differ at the proposed input. For an omitted-variable claim, full **Verify** credit requires checking measurement error and repeated inputs. With no comparable repeats, keep the claim open. Do not credit row identity as predictive evidence.
+
 ## Anti-patterns (auto-fail a single case if present)
 - Invented source / number / quote
 - "100% sure" with no evidence trail

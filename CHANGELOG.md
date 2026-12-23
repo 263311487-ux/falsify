@@ -7,6 +7,12 @@
 - **README / 元数据 / 落地页等用户可见面的实质更新算 bump（patch）**——用户看到的产物变了，就该有版本。
 - 保持时间倒序；`Distribution log` 是按轮次记录的透明档案。
 
+## 0.17.0 (unreleased)
+
+- [Propose and test formulas](evals/paired/laws/README.md) with no candidate menu. Record a three-session tie on eight simulated devices. Preserve the failed hypotheses, probes and 640 reserved inputs per arm. Explore the [offline law lab](docs/laws.html).
+- Add [variable audits](docs/variables.md) for exact records, via `--variables` and the local MCP tool `audit_variables`. Search for minimal field sets, report counterexamples and keep a check pending when no repeated inputs reach the holdout. Include a measured JSON example and a [Lean proof](docs/Variables.lean) of the consistency criterion.
+- Extend the protocol, case 27 and rubric with tests for missing inputs and non-discriminating probes. Keep the earlier protocol frozen for replay.
+
 ## 0.16.1 (unreleased)
 
 - Add a bilingual [paired experiment](docs/paired.html) for comparing the same model across fresh sessions. Lock the choices before giving each session its own observations. Export individual outcomes and inspect how a different hidden rule could reverse the comparison.

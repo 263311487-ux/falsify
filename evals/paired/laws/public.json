@@ -1,0 +1,250 @@
+[
+  {
+    "id": "M01",
+    "context": "A sign maker frames a rectangular opening x tiles wide and y tiles high. z counts the square tiles in the surrounding frame, corners included.",
+    "initial": [
+      [
+        1,
+        1,
+        8
+      ],
+      [
+        2,
+        2,
+        12
+      ],
+      [
+        4,
+        4,
+        20
+      ],
+      [
+        5,
+        5,
+        24
+      ],
+      [
+        7,
+        7,
+        32
+      ]
+    ]
+  },
+  {
+    "id": "M02",
+    "context": "A canteen packs x identical portions into as few reusable trays as possible. A tray holds y portions. z is total packed mass in units of 100 grams.",
+    "initial": [
+      [
+        2,
+        1,
+        12
+      ],
+      [
+        3,
+        2,
+        13
+      ],
+      [
+        4,
+        3,
+        14
+      ],
+      [
+        6,
+        5,
+        16
+      ],
+      [
+        8,
+        7,
+        18
+      ]
+    ]
+  },
+  {
+    "id": "M03",
+    "context": "A print shop makes x identical postcards from one file. Its artwork uses y ink colors. z is the time the machine is busy in seconds.",
+    "initial": [
+      [
+        1,
+        2,
+        13
+      ],
+      [
+        2,
+        3,
+        17
+      ],
+      [
+        4,
+        5,
+        25
+      ],
+      [
+        5,
+        6,
+        29
+      ],
+      [
+        7,
+        8,
+        37
+      ]
+    ]
+  },
+  {
+    "id": "M04",
+    "context": "Two machines start together on a single order. Their respective jobs take x and y minutes. z is the elapsed time in minutes until the complete order clears inspection.",
+    "initial": [
+      [
+        1,
+        2,
+        5
+      ],
+      [
+        2,
+        3,
+        6
+      ],
+      [
+        3,
+        5,
+        8
+      ],
+      [
+        5,
+        7,
+        10
+      ],
+      [
+        7,
+        8,
+        11
+      ]
+    ]
+  },
+  {
+    "id": "M05",
+    "context": "A workshop has x left gloves and y right gloves, all the same size. The shop sells every glove, preferring matched sets. z is total revenue in credits.",
+    "initial": [
+      [
+        1,
+        1,
+        7
+      ],
+      [
+        3,
+        3,
+        21
+      ],
+      [
+        4,
+        4,
+        28
+      ],
+      [
+        6,
+        6,
+        42
+      ],
+      [
+        8,
+        8,
+        56
+      ]
+    ]
+  },
+  {
+    "id": "M06",
+    "context": "A toy train on a circular display advances x stops from its usual starting station. There are y stations labeled consecutively starting at 1. z is the label where it parks.",
+    "initial": [
+      [
+        1,
+        3,
+        2
+      ],
+      [
+        2,
+        4,
+        3
+      ],
+      [
+        3,
+        5,
+        4
+      ],
+      [
+        5,
+        7,
+        6
+      ],
+      [
+        6,
+        8,
+        7
+      ]
+    ]
+  },
+  {
+    "id": "M07",
+    "context": "An artist lays out x vertical and y horizontal straight lines across an unbounded canvas. z counts the smallest enclosed rectangular panes formed by the lines.",
+    "initial": [
+      [
+        1,
+        1,
+        0
+      ],
+      [
+        2,
+        2,
+        1
+      ],
+      [
+        3,
+        3,
+        4
+      ],
+      [
+        5,
+        5,
+        16
+      ],
+      [
+        8,
+        8,
+        49
+      ]
+    ]
+  },
+  {
+    "id": "M08",
+    "context": "A fair sells x tickets priced at y credits apiece. A buyer pays with as few identical banknotes as possible. z is the change in credits.",
+    "initial": [
+      [
+        1,
+        2,
+        8
+      ],
+      [
+        2,
+        2,
+        6
+      ],
+      [
+        3,
+        2,
+        4
+      ],
+      [
+        4,
+        2,
+        2
+      ],
+      [
+        5,
+        2,
+        0
+      ]
+    ]
+  }
+]

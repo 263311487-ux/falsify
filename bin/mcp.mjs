@@ -4,9 +4,10 @@ import { once } from 'node:events';
 import { discover } from './discover.mjs';
 import { explore } from './explore.mjs';
 import { renderScan, scanReport } from './scan.mjs';
+import { auditVariables } from './variables.mjs';
 
 const versions = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
-const serverInfo = { name: 'falsify', version: '0.16.1' };
+const serverInfo = { name: 'falsify', version: '0.17.0' };
 const scanTool = {
   name: 'scan_report',
   description: 'Check displayed percentages against counts, rounded half up. ' +
@@ -139,10 +140,43 @@ const discoverTool = {
     }),
   }),
 };
+const measurement = { type: 'integer', minimum: -1000000000, maximum: 1000000000 };
+const variableRow = { inputs: { type: 'array', minItems: 1, maxItems: 4, items: measurement }, value: measurement };
+const variableTool = {
+  name: 'audit_variables',
+  description: 'Find identical inputs with conflicting exact outputs. Search for minimal sets of additional ' +
+    'measured fields that separate those records and retest them on held-out rows. ' +
+    'Consistency cannot establish causation. Results include field IDs and one-based row numbers. ' +
+    'Use non-sensitive IDs. Inline plan only. No file or network access.',
+  inputSchema: shape({
+    plan: shape({
+      version: { type: 'integer', enum: [1] },
+      records: {
+        type: 'array', minItems: 2, maxItems: 128, items: shape(variableRow),
+        description: 'Original rows. Use the same input order and width in every row, including holdout.',
+      },
+      fields: {
+        type: 'array', maxItems: 10,
+        description: 'Give each measured field a unique ID and one value per original row in order. Use [] to check for conflicts alone.',
+        items: shape({
+          name: { type: 'string', pattern: '^[A-Za-z][A-Za-z0-9_-]{0,31}$' },
+          values: { type: 'array', minItems: 2, maxItems: 128, items: measurement },
+        }),
+      },
+    }, {
+      holdout: {
+        type: 'array', maxItems: 128,
+        description: 'Fresh rows reserved for retesting. Supply one value per field in the same order as fields.',
+        items: shape({ ...variableRow, values: { type: 'array', maxItems: 10, items: measurement } }),
+      },
+    }),
+  }),
+};
 const tools = new Map([
   [scanTool.name, { schema: scanTool, run: scan, failure: 'Scan failed' }],
   [compareTool.name, { schema: compareTool, run: compare, failure: 'Comparison failed' }],
   [discoverTool.name, { schema: discoverTool, run: discoverRules, failure: 'Discovery failed' }],
+  [variableTool.name, { schema: variableTool, run: checkVariables, failure: 'Variable audit failed' }],
 ]);
 const annotations = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const object = x => x !== null && typeof x === 'object' && !Array.isArray(x);
@@ -259,6 +293,33 @@ function discoverRules({ plan, ...extra }) {
       canExpand ? 'Review the evidence before expanding the search.' : 'Review the evidence and search limits.';
     const count = remaining.length === 1 ? 'One forecast remains.' : `${remaining.length} forecasts remain.`;
     return `${status}. ${count} ${action} A finite prefix allows other continuations.`;
+  });
+}
+
+function checkVariables({ plan, ...extra }) {
+  if (Object.keys(extra).length || !object(plan))
+    return { isError: true, content: [text('Supply only an inline variable audit plan object.')] };
+  let result;
+  try {
+    result = auditVariables(plan);
+  } catch {
+    return { isError: true, content: [text('Invalid variable audit plan. Check integer bounds, input widths, field IDs and the alignment of records, field values and holdout rows.')] };
+  }
+  return success(JSON.stringify(result), ({ status, witness, solutions }) => {
+    if (!witness) {
+      const [original] = solutions;
+      const action = {
+        pending: 'No comparable held-out pairs. Collect fresh rows with repeated inputs.',
+        refuted: 'Held-out evidence refuted the original input set. Check measurements or collect more fields.',
+        survived: 'The original input set survived retesting. Consistency cannot establish causation.',
+      }[original.retest];
+      return `${status} on the original records. ${action}`;
+    }
+    const summary = `${status}. Rows ${witness[0]} and ${witness[1]} have the same inputs but different outputs. `;
+    if (!solutions.length) return summary + 'No supplied field set resolves all conflicts. Check measurements or collect more fields.';
+    const count = state => solutions.filter(s => s.retest === state).length;
+    return summary + `Field sets on retest (${count('refuted')} refuted, ${count('survived')} survived, ` +
+      `${count('pending')} pending). Consistency cannot establish causation.`;
   });
 }
 

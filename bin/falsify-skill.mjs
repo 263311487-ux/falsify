@@ -108,6 +108,7 @@ const HELP = `Usage: falsify-skill [--json] [--no-color] [--] <claim>
        falsify-skill --host ID [--project PATH | --user] [--install | --check] [--json]
        falsify-skill --host ID --mcp | --prompt zh|en
        falsify-skill --probe [--json]
+       falsify-skill --variables (bytes | --file PLAN.json) [--json]
        falsify-skill --discover [--file PLAN.json | "1,2,4,8,16"] [--json] [--far]
        falsify-skill --discover bytes [--json] | template | append PLAN EVENT
        falsify-skill --explore [--file PLAN.json] [--json]
@@ -181,7 +182,10 @@ const HELP = `Usage: falsify-skill [--json] [--no-color] [--] <claim>
   --host     Preview one destination. Defaults to the current project.
              --check compares the files (2 if different or missing).
              --mcp prints a snippet without editing the client. --prompt prints text.
-  --probe    Test three bundled tools locally. No AI client or model is invoked.
+  --variables Find equal inputs with different exact outputs. Retest minimal
+             field sets on new data. Use --file - for stdin. Exit 0 for a
+             completed audit, even on conflict. See docs/variables.md.
+  --probe    Test four bundled tools locally. No AI client or model is invoked.
   --install  With --host, install only there. Alone, install to both legacy user
              locations for Codex and Claude Code. Existing destinations are preserved.
   -v, --version  Print the installed package version
@@ -207,6 +211,11 @@ async function main() {
   const mapping = {};
   const args = process.argv.slice(2);
   if (args[0] === "--host" || args[0] === "--hosts") return runHost(args);
+  if (args[0] === "--variables") {
+    if (args.length===2 && ["--help","-h"].includes(args[1])) return console.log(HELP);
+    const {runVariables} = await import("./variables-cli.mjs");
+    return runVariables(args.slice(1), readStdin);
+  }
   if (args[0] === "--probe") {
     const {runProbe} = await import("./probe.mjs");
     return runProbe(args.slice(1));

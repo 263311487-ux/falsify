@@ -2,7 +2,7 @@
 
 [中文](#中文) · [Scanner formats](scan.md) · [Server](../bin/mcp.mjs) · [Tests](../tests/mcp.mjs)
 
-Use [`discover_rules`](#discover-rules) to generate competing forecasts for an integer sequence. Use [`compare_hypotheses`](#compare-hypotheses) to choose a test that could rule out a competing explanation. Use [`scan_report`](#check-a-report) to check reported percentages against counts.
+Use [`audit_variables`](variables.md) to find conflicting rows and retest additional fields. Use [`discover_rules`](#discover-rules) to generate competing forecasts for an integer sequence. Use [`compare_hypotheses`](#compare-hypotheses) to choose a test that could rule out a competing explanation. Use [`scan_report`](#check-a-report) to check reported percentages against counts.
 
 [Choose a client](hosts.md) or open the [offline setup guide](hosts.html). Run `node bin/falsify-skill.mjs --probe` for a local protocol check with synthetic inputs.
 
@@ -33,7 +33,11 @@ command = "C:/Program Files/nodejs/node.exe"
 args = ["C:/work/falsify/bin/mcp.mjs"]
 ```
 
-On macOS or Linux, example paths are `/usr/local/bin/node` and `/home/alex/falsify/bin/mcp.mjs`. Reload the client and confirm that the server lists `scan_report`, `compare_hypotheses` and `discover_rules`. Starting the script alone gives a silent terminal while it waits for protocol messages.
+On macOS or Linux, example paths are `/usr/local/bin/node` and `/home/alex/falsify/bin/mcp.mjs`. Reload the client and confirm that the server lists `scan_report`, `compare_hypotheses`, `discover_rules` and `audit_variables`. Starting the script alone gives a silent terminal while it waits for protocol messages.
+
+## Audit variables
+
+Call `audit_variables` on exact integer observations with [this plan](variables.md#minimal-example). The tool returns column names, one-based row numbers and counts. `status` describes the original records only. Inspect `solutions[].retest` separately. Pending means no repeated combination involved a new row. A field set can separate past collisions and still fail on the next observation.
 
 ## Discover rules
 
@@ -229,7 +233,7 @@ Keep the file within 2,000 samples, 64 columns and 100 groups. Use one physical 
 
 ## Privacy and protocol
 
-All three tools run locally. The server has no network, file-reading tool, Lean backend or installation action. The client receives the original arguments and may log or send them to a model. Share only authorized data.
+All four tools run locally. The server has no network, file-reading tool, Lean backend or installation action. The client receives the original arguments and may log or send them to a model. Share only authorized data.
 
 `discover_rules` omits the raw prefix and event values. **Derived formulas, integer predictions, witness values, rule IDs and source IDs are returned.** These can reveal or reproduce the original numbers. Use only non-sensitive data and IDs.
 
@@ -265,7 +269,7 @@ async def main():
         async with ClientSession(reader, writer) as client:
             await client.initialize()
             tools = await client.list_tools()
-            assert [t.name for t in tools.tools] == ["scan_report", "compare_hypotheses", "discover_rules"]
+            assert [t.name for t in tools.tools] == ["scan_report", "compare_hypotheses", "discover_rules", "audit_variables"]
             demo = json.loads(Path("docs/discover/demo.json").read_text(encoding="utf-8"))
             rules = await client.call_tool("discover_rules", {"plan": demo})
             assert rules.structured_content["next"] == 6
@@ -288,13 +292,13 @@ asyncio.run(main())
 
 ## 中文
 
-智能体可以调用 `discover_rules` 为整数数列提出不同规律，调用 `compare_hypotheses` 比较解释、选择下一项检验，也可以调用 `scan_report` 检查报告中的百分比。三项工具都在本地运行，需要 Node.js 16+ 和包含 `bin/mcp.mjs` 的项目目录，无需安装 npm 依赖。
+智能体可以调用 [`audit_variables`](variables.md#中文) 检查同一组输入有不同输出时还缺哪些字段。也可以调用 `discover_rules` 为整数数列提出不同规律，调用 `compare_hypotheses` 比较解释、选择下一项检验，也可以调用 `scan_report` 检查报告中的百分比。四项工具都在本地运行，需要 Node.js 16+ 和包含 `bin/mcp.mjs` 的项目目录，无需安装 npm 依赖。
 
 ### 手动连接
 
 客户端以标准输入输出方式启动 `node bin/mcp.mjs`。请按客户端类型选择[上面的 JSON 或 Codex TOML 配置](#connect-a-client)，把 Node 和脚本路径都换成本机绝对路径。用 `node -p "process.execPath"` 查看 Node 路径。Windows 可以直接使用示例中的正斜杠，含空格的路径仍是一个参数。
 
-Codex 的个人配置默认位于 `~/.codex/config.toml`，Windows 下为 `%USERPROFILE%\.codex\config.toml`。已有 `[mcp_servers.falsify]` 时更新原表即可。服务不会自动修改配置。重新加载客户端后，应能看到 `scan_report`、`compare_hypotheses` 和 `discover_rules`。直接启动脚本时，终端会静默等待协议消息。
+Codex 的个人配置默认位于 `~/.codex/config.toml`，Windows 下为 `%USERPROFILE%\.codex\config.toml`。已有 `[mcp_servers.falsify]` 时更新原表即可。服务不会自动修改配置。重新加载客户端后，应能看到 `scan_report`、`compare_hypotheses`、`discover_rules` 和 `audit_variables`。直接启动脚本时，终端会静默等待协议消息。
 
 ### 发现数列规律
 
@@ -475,7 +479,7 @@ Codex 的个人配置默认位于 `~/.codex/config.toml`，Windows 下为 `%USER
 
 ### 隐私、协议与测试
 
-三项工具只读，不联网、不按参数读取文件、不调用 Lean，也不安装软件。客户端能看到完整参数，也可能将其记录或发送给模型。请只提供获准使用的数据。
+四项工具只读，不联网、不按参数读取文件、不调用 Lean，也不安装软件。客户端能看到完整参数，也可能将其记录或发送给模型。请只提供获准使用的数据。
 
 `discover_rules` 的回复省略原始前缀和事件值，**会返回推导公式、整数预测、`witness` 数值、规则编号和来源编号**。这些信息可能透露原始数字，甚至足以还原数据。请只使用不敏感的数值和编号。
 

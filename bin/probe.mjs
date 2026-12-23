@@ -7,7 +7,7 @@ import { isDeepStrictEqual as equal } from 'node:util';
 const server = fileURLToPath(new URL('./mcp.mjs', import.meta.url));
 const version = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
 const protocolVersion = '2025-11-25';
-const names = ['scan_report', 'compare_hypotheses', 'discover_rules'];
+const names = ['scan_report', 'compare_hypotheses', 'discover_rules', 'audit_variables'];
 const object = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 const reading = {test:'color', control:'pass', value:'red'};
 const comparison = (...observations) => ({plan:{
@@ -49,6 +49,12 @@ const steps = [
     discovery({index:6, value:32, control:'fail', independent:true, source:'sample'}), r =>
       r.status === 'open' && r.remaining.length === 2 && r.confirmed === 0 &&
       r.history[0].reason === 'failed-control' && r.history[0].used === false),
+  call('variables', 'audit_variables', {plan:{
+    version:1, records:[{inputs:[2], value:9}, {inputs:[2], value:12}],
+    fields:[{name:'mode', values:[0,1]}], holdout:[{inputs:[2], value:9, values:[1]}],
+  }}, r => r.status === 'conflict' && r.conflicts === 1 && equal(r.witness, [1,2]) &&
+    r.solutions.length === 1 && equal(r.solutions[0].fields, ['mode']) &&
+    r.solutions[0].retest === 'refuted' && r.solutions[0].testedPairs === 1 && equal(r.solutions[0].witness, [2,3])),
 ];
 
 // One outstanding request at a time. Do not echo server output, paths or errors.
@@ -119,7 +125,7 @@ export async function runProbe(args) {
   else {
     console.log('Local MCP over stdio only. No host invoked.');
     if (result.ok) console.log('PASS · ' + result.tools.join(', ') +
-      '\nVerified arithmetic, source withdrawal, competing rules and failed controls.');
+      '\nVerified arithmetic, source withdrawal, competing rules, failed controls and variable retesting.');
     else console.error('FAIL · ' + result.stage + ' · ' + result.error);
   }
 }

@@ -64,8 +64,8 @@ node bin/falsify-skill.mjs --host codex --mcp
 ```
 
 1. The [sequence example](discover/README.md) returns 2 because both 31 and 32 remain possible.
-2. `--probe` starts the bundled local server and sends synthetic requests to all three tools, including a withdrawal and a failed control. On success, `ok` is true and `hostInvoked` is false. No AI client is involved.
-3. `--mcp` prints a configuration snippet with absolute local paths. Back up your configuration and merge just the entry into the indicated file on the machine running the client. Preserve existing entries. Reload and inspect the tools list for `discover_rules`, `compare_hypotheses` and `scan_report`. Try a [sample call](mcp.md#discover-rules) and inspect the actual tool result. Clients may log arguments or send them to a model. Use non-sensitive sample data.
+2. `--probe` starts the bundled local server and sends synthetic requests to all four tools, including a withdrawal and a failed control. On success, `ok` is true and `hostInvoked` is false. No AI client is involved.
+3. `--mcp` prints a configuration snippet with absolute local paths. Back up your configuration and merge just the entry into the indicated file on the machine running the client. Preserve existing entries. Reload and inspect the tools list for `audit_variables`, `discover_rules`, `compare_hypotheses` and `scan_report`. Try a [sample call](mcp.md#discover-rules) and inspect the actual tool result. Clients may log arguments or send them to a model. Use non-sensitive sample data.
 
 For the Copilot harness in VS Code, choose `copilot` for `mcpServers`. The older Local harness uses `vscode` for `servers`. OpenCode V2 uses `mcp.servers.falsify` with `protocol` set to `legacy` for the classic MCP handshake. V1 uses `mcp.falsify`. For current Devin Local, choose `devin`. The dedicated MCP file applies from v3000.3 onward.
 
@@ -106,7 +106,7 @@ node bin/falsify-skill.mjs --host hermes --user --check
 
 ### 检查工具接入
 
-运行上方[本地检查](#run-the-checks)的三条命令。数列例子返回 2，表示仍有两组预测。`--probe --json` 直接向本地服务发送模拟请求，覆盖三项工具、撤回来源和对照失败。通过时 `ok` 为真，`hostInvoked` 为假。
+运行上方[本地检查](#run-the-checks)的三条命令。数列例子返回 2，表示仍有两组预测。`--probe --json` 直接向本地服务发送模拟请求，覆盖四项工具、撤回来源和对照失败。通过时 `ok` 为真，`hostInvoked` 为假。
 
 `--host codex --mcp` 只打印带本机绝对路径的配置片段。可替换宿主编号。在运行客户端的机器上，先备份配置，再将对应条目合并到表中指定文件，保留其他内容。重载后检查工具列表，按[示例](mcp.md#发现数列规律)实际调用一次。客户端可能记录参数或发送给模型，请用非敏感样例。
 

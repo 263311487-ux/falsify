@@ -9,6 +9,7 @@ const req = (id, method, params) => ({ jsonrpc: '2.0', id, method, params });
 const call = (id, args) => req(id, 'tools/call', { name: 'scan_report', arguments: args });
 const compare = (id, args) => req(id, 'tools/call', { name: 'compare_hypotheses', arguments: args });
 const discover = (id, args) => req(id, 'tools/call', { name: 'discover_rules', arguments: args });
+const audit = (id, args) => req(id, 'tools/call', { name: 'audit_variables', arguments: args });
 const initialize = protocolVersion => req(0, 'initialize', {
   protocolVersion, clientInfo: { name: 'test', version: '1' }, capabilities: {},
 });
@@ -49,7 +50,7 @@ assert.equal(init.protocolVersion, latest);
 assert.equal(init.serverInfo.version, pkg.version);
 assert.deepEqual(init.capabilities, { tools: {} });
 assert.deepEqual(pong, {});
-assert.deepEqual(listed.tools.map(t => t.name), ['scan_report', 'compare_hypotheses', 'discover_rules']);
+assert.deepEqual(listed.tools.map(t => t.name), ['scan_report', 'compare_hypotheses', 'discover_rules', 'audit_variables']);
 const [{ inputSchema, annotations }] = listed.tools;
 assert.deepEqual(inputSchema.required, ['report']);
 assert.deepEqual(Object.keys(inputSchema.properties).sort(), ['baseline', 'evidence', 'pool', 'records', 'report', 'requireEvidence']);
@@ -68,6 +69,87 @@ assert.deepEqual(recordSchema.dependentRequired, { yes: ['no'], no: ['yes'] });
 assert.equal(inputSchema.additionalProperties, false);
 assert.equal(annotations.readOnlyHint, true);
 assert.equal(annotations.openWorldHint, false);
+
+const variableTool = listed.tools[3];
+assert.deepEqual(variableTool.annotations, annotations);
+assert.deepEqual(variableTool.inputSchema.required, ['plan']);
+assert.equal(variableTool.inputSchema.additionalProperties, false);
+const variableSchema = variableTool.inputSchema.properties.plan;
+assert.deepEqual(variableSchema.required, ['version', 'records', 'fields']);
+assert.equal(variableSchema.additionalProperties, false);
+const { records: rows, fields: columnsSchema, holdout } = variableSchema.properties;
+assert.deepEqual([rows.minItems, rows.maxItems, columnsSchema.maxItems, holdout.maxItems], [2, 128, 10, 128]);
+assert.deepEqual(rows.items.required, ['inputs', 'value']);
+assert.deepEqual(columnsSchema.items.required, ['name', 'values']);
+assert.deepEqual(holdout.items.required, ['inputs', 'value', 'values']);
+assert.ok([rows, columnsSchema, holdout].every(s => s.items.additionalProperties === false));
+assert.equal(columnsSchema.items.properties.name.pattern, '^[A-Za-z][A-Za-z0-9_-]{0,31}$');
+assert.deepEqual(rows.items.properties.inputs, {
+  type: 'array', minItems: 1, maxItems: 4, items: { type: 'integer', minimum: -1000000000, maximum: 1000000000 },
+});
+assert.deepEqual(holdout.items.properties.inputs, rows.items.properties.inputs);
+assert.equal(holdout.items.properties.values.maxItems, 10);
+
+const variablePlan = {
+  version: 1, records: [{ inputs: [921361], value: 827121 }, { inputs: [921361], value: -827122 }],
+  fields: [{ name: 'mode', values: [691519, 691520] }],
+};
+const fresh = { inputs: [921361], value: 827121, values: [691520] };
+const retest = (id, row) => audit(id, { plan: { ...variablePlan, holdout: [row] } });
+for (const version of [latest, '2025-06-18', '2025-03-26', '2024-11-05']) {
+  const sameOutput = variablePlan.records.map(row => ({ ...row, value: 827121 }));
+  const [, ...responses] = session(initialize(version), ready,
+    audit(1, { plan: variablePlan }), retest(2, fresh), retest(3, { ...fresh, value: -827122 }),
+    retest(4, { ...fresh, inputs: [921362] }),
+    audit(5, { plan: { ...variablePlan, fields: [] } }),
+    audit(6, { plan: { ...variablePlan, records: sameOutput } }),
+    audit(7, { plan: { ...variablePlan, records: sameOutput, holdout: [{ ...fresh, value: -827122 }] } }),
+    audit(8, { plan: { ...variablePlan, fields: [...variablePlan.fields, { name: 'zone', values: [1, 2] }],
+      holdout: [{ ...fresh, values: [...fresh.values, 1] }] } }));
+  assert.doesNotMatch(JSON.stringify(responses), /92136\d|82712\d|6915\d\d/);
+  const [fit, refuted, survived, untested, unresolved, consistent, overturned, split] = responses.map(({ result }) => {
+    assert.equal(result.isError, false);
+    const old = version < '2025-06-18';
+    assert.equal('structuredContent' in result, !old);
+    assert.equal(result.content.length, old ? 2 : 1);
+    const payload = old ? JSON.parse(result.content[1].text) : result.structuredContent;
+    assert.ok(result.content[0].text.includes(payload.status));
+    return payload;
+  });
+  assert.deepEqual([fit.status, fit.witness, fit.conflicts], ['conflict', [1, 2], 1]);
+  assert.deepEqual([fit, refuted, survived, untested].map(r =>
+    r.solutions.map(s => [s.fields, s.retest, s.testedPairs])), [
+    [[['mode'], 'pending', 0]], [[['mode'], 'refuted', 1]],
+    [[['mode'], 'survived', 1]], [[['mode'], 'pending', 0]],
+  ]);
+  assert.match(responses[1].result.content[0].text, /1 refuted/);
+  assert.deepEqual(refuted.solutions[0].witness, [2, 3]);
+  assert.equal(survived.solutions[0].witness, null);
+  assert.deepEqual(split.solutions.map(s => [s.fields, s.retest]), [[['mode'], 'refuted'], [['zone'], 'survived']]);
+  assert.deepEqual([unresolved.status, unresolved.solutions], ['conflict', []]);
+  assert.deepEqual([consistent.status, consistent.witness, consistent.conflicts], ['consistent', null, 0]);
+  assert.deepEqual(consistent.solutions[0].fields, []);
+  assert.equal(consistent.solutions[0].retest, 'pending');
+  assert.equal(overturned.status, 'consistent');
+  assert.equal(overturned.solutions[0].retest, 'refuted');
+  const [first, second] = overturned.solutions[0].witness;
+  assert.ok([1, 2].includes(first) && second === 3);
+  assert.match(responses[6].result.content[0].text, /refuted/);
+}
+const badVariables = [
+  {}, { plan: null }, { plan: variablePlan, file: 'PrivateProse' },
+  { plan: { ...variablePlan, path: 'PrivateProse' } },
+  { plan: { ...variablePlan, fields: [{ name: 'PrivateLabel', values: [691519] }] } },
+  { plan: { ...variablePlan, fields: [{ name: 'PrivateLabel.bad', values: [691519, 691520] }] } },
+  { plan: { ...variablePlan, holdout: [{ ...fresh, values: [] }] } },
+  { plan: { ...variablePlan, holdout: [{ ...fresh, value: 1000000001 }] } },
+];
+const [, ...variableErrors] = session(initialize(latest), ready,
+  ...badVariables.map((args, i) => audit(i + 1, args)), retest('again', fresh));
+assert.equal(variableErrors.pop().result.structuredContent.status, 'conflict');
+assert.equal(variableErrors.length, badVariables.length);
+assert.doesNotMatch(JSON.stringify(variableErrors), /92136\d|82712\d|6915\d\d|1000000001/);
+assert.ok(variableErrors.every(({ result }) => result.isError && !result.structuredContent && result.content.length === 1));
 
 const rulesTool = listed.tools[2];
 assert.deepEqual(rulesTool.annotations, annotations);
@@ -558,4 +640,4 @@ assert.deepEqual(invalid.map(r => r.error?.code ?? (r.result.isError ? 'tool' : 
   'tool', 'tool', 'tool', 'tool',
   -32700, -32700, -32600, -32600, 'recovered',
 ]);
-console.log('PASS stdio MCP versions, rule discovery, hypothesis comparisons, counts, records, pooling, evidence gaps, privacy and frame recovery.');
+console.log('PASS stdio MCP versions, variable audits, rule discovery, hypothesis comparisons, counts, records, pooling, evidence gaps, privacy and frame recovery.');

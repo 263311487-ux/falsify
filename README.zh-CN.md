@@ -6,7 +6,7 @@
 
 [English](README.md) · [安装给智能体](#安装给智能体) · [周报检查](docs/report.md#中文) · [调研依据](docs/research.md) · [评测说明](evals/README.md) · [更新记录](CHANGELOG.md)
 
-**[下载 0.16.1 预览版](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)** 可使用配对实验、数列与探索实验室、自检、报告核对和 MCP。GitHub 默认分支和 npm 正式版 0.9.2 提供教练提示。
+**[下载 0.17.0 预览版](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)** 可使用配对实验、数列与探索实验室、自检、报告核对和 MCP。GitHub 默认分支和 npm 正式版 0.9.2 提供教练提示。
 
 ## 先选你用的 AI
 
@@ -14,7 +14,15 @@
 
 - **ChatGPT、Claude、Gemini、DeepSeek**　选择“纯聊天”，粘贴提示词，补上要检验的判断即可。
 - **智能体**　支持上传技能目录的客户端可用[纯 Markdown 技能包](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/evidence-gaps/assets/falsify-skill.zip)，也可[选择单个安装目标](docs/hosts.md#中文)。Codex 与 Hermes 已在 Windows 隔离环境实测技能发现。其他入口分开标注了文档依据、兼容路径和通用方式。
-- **本地工具**　运行 `node bin/falsify-skill.mjs --probe`，用合成输入测试三项工具。宿主实际是否调用，需要另看会话记录。
+- **本地工具**　运行 `node bin/falsify-skill.mjs --probe`，用合成输入测试四项工具。宿主实际是否调用，需要另看会话记录。
+
+## 两条规律都错了怎么办？
+
+把[规律实验室](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/evidence-gaps/docs/laws.html)保存为 `laws.html`，双击离线打开。第 3 题的两条公式都能解释前五份印刷订单。只印一张、用八种颜色时，两条公式预测 **19 秒和 31 秒**，模拟设备却只用了 **13 秒**。点 C，看看修正后的规律在 80 个未见过的输入上表现如何。
+
+[三个新会话](evals/paired/laws/README.md#中文)都自己提出规律并设计检验，最终都解决了全部八道模拟题。0.16.1 完整技能和短提示词都没提高最终成绩。
+
+如果两行记录的输入完全一样，精确输出却不同，任何只靠这些输入的确定性公式都会失败。运行 `node bin/falsify-skill.mjs --variables bytes` 在本机实测 JSON 字节数。也可[检查自己的数据](docs/variables.md#中文)，或让智能体调用 `audit_variables`。
 
 ## 同一个 AI，用上 falsify 后会判断得更好吗？
 
@@ -122,7 +130,7 @@ node bin/falsify-skill.mjs --review --file docs/review/refunds.txt
 
 ![报告写着退款率 50%，原始订单只有 2/5 退款，检查页显示 40% 并可跳回第 3、5 行](assets/scan-zh.png)
 
-想用命令行，解压后进入项目目录，用 Node.js 16+ 运行下面两条命令，无需安装依赖。第一条显示 `0.16.1`，第二条用五笔订单核对修订后的 40%，通过时返回 0。
+想用命令行，解压后进入项目目录，用 Node.js 16+ 运行下面两条命令，无需安装依赖。第一条显示 `0.17.0`，第二条用五笔订单核对修订后的 40%，通过时返回 0。
 
 ```sh
 node bin/falsify-skill.mjs --version

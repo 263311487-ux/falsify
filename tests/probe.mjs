@@ -25,13 +25,14 @@ assert.equal(report.ok, true);
 assert.equal(report.scope, 'local-stdio');
 assert.equal(report.hostInvoked, false);
 assert.equal(report.serverVersion, pkg.version);
-assert.deepEqual(report.tools, ['scan_report','compare_hypotheses','discover_rules']);
+assert.deepEqual(report.tools, ['scan_report','compare_hypotheses','discover_rules','audit_variables']);
 assert.deepEqual(report.checks, ['initialize','tools/list','arithmetic','comparison','withdrawal',
-  'discovery','failed-control']);
+  'discovery','failed-control','variables']);
 const human = run();
 assert.equal(human.status, 0, human.stderr);
 assert.match(human.stdout, /No host invoked/);
 assert.match(human.stdout, /PASS/);
+assert.match(human.stdout, /audit_variables/);
 for (const args of [['--json', '--json'], ['--file', marker], [marker]]) {
   const bad = run(...args);
   assert.equal(bad.status, 1);
@@ -75,6 +76,9 @@ await fault('comparison', m => { m.result.isError = true; });
 await fault('withdrawal', m => { m.result.structuredContent.remaining = ['A']; });
 await fault('discovery', m => { m.result.structuredContent.next = 7; });
 await fault('failed-control', m => { m.result.structuredContent.history[0].used = true; });
+await fault('variables', m => { m.result.structuredContent.solutions[0].retest = 'survived'; });
+await fault('variables', m => { m.result.structuredContent.witness = null; });
+await fault('variables', m => { m.result.structuredContent.solutions[0].witness = [1,3]; });
 
 const timeout = await probe((exe, _, opts) => spawn(exe, ['-e', 'setInterval(()=>{},1000)'], opts), 100);
 assert.equal(timeout.ok, false);

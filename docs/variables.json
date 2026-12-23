@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "records": [
+    {"inputs": [2], "value": 9},
+    {"inputs": [2], "value": 12}
+  ],
+  "fields": [
+    {"name": "mode", "values": [0, 1]},
+    {"name": "batch", "values": [0, 1]},
+    {"name": "ticket", "values": [1, 2]}
+  ],
+  "holdout": [
+    {"inputs": [2], "value": 12, "values": [1, 0, 3]}
+  ]
+}

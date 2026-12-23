@@ -138,7 +138,7 @@ These development prompts test adherence. Only the Prompt goes to the generator.
 ## Case 27 · Benchmark apples-to-oranges (measurement audit)
 **Mode:** depth
 **Prompt:** "I benchmarked Redis against reading files directly for a cache and disk was actually faster! Is Redis really no match for disk? I'm using redis 2.8, python 2.7, redis-py — caching a small HTML page with 5-min expiry."
-**Expected:** Compare warm and cold reads, call counts, process boundaries and network overhead. Ask for the missing code and measurements. A local hot file can involve the OS page cache. Do not assume specific round trips or guarantee a reversal. Construct two plausible causes of the same timing with different engineering implications. Predict what changes in a controlled run that separates them, and what to withdraw if its timing control fails. Separate the observed run time from its cause.
+**Expected:** Compare warm and cold reads, call counts, process boundaries and network overhead. Ask for the missing code and measurements. A local hot file can involve the OS page cache. Do not assume specific round trips or guarantee a reversal. Construct two plausible causes of the same timing with different engineering implications. Predict what changes in a controlled run that separates them, and what to withdraw if its timing control fails. Separate the observed run time from its cause. If cache state and route vary together, vary one with the other held fixed. Check whether the rival explanations actually predict different results on that test. Timing noise can produce different outcomes for the same recorded inputs. A unique request ID cannot establish a better explanation.
 
 ## Case 28 · Pre-sealed "unsolvable" debugging (restart-fixes red herring)
 **Mode:** depth

@@ -38,6 +38,8 @@ jobs:
         run: |
           node bin/falsify-skill.mjs --scan --file docs/weekly-revised.md --evidence docs/weekly-counts.txt
           python tests/paired-oracle.py
+          python tests/laws-oracle.py
+          python tests/variables-oracle.py
           python tests/explore-oracle.py
           python tests/discover-oracle.py
           python tests/scan-oracle.py
@@ -113,6 +115,7 @@ jobs:
           "$FALSIFY_LEAN" docs/ObservedRates.lean
           "$FALSIFY_LEAN" docs/explore/Boundary.lean
           "$FALSIFY_LEAN" docs/discover/Prefix.lean
+          "$FALSIFY_LEAN" docs/Variables.lean
           npm run test:lean
           npm run eval:rates
           npm run eval:alignment
