@@ -73,6 +73,12 @@ Check the **top-level status**. The earlier `survived` result in `prior` is hist
 | `inconclusive` | Both events arrived, but a control failed or remains unchecked and no trusted mismatch was found. |
 | `challenge-matched` | Both trusted readings matched. This pair leaves other possible blind spots untested. |
 
+### Revise the measurement
+
+For **two** symbols with ordered records, add `"revision":[]` to the original plan. Complete both readings of any requested challenge first. Keep the original records, events and challenge. Submit the [example](revise.json). Even though the old pair matched, 15 expressions now fit. Save the forecasts before testing `BBBBAAAA`, then append an event in `revision` and resubmit the entire plan. Up to 12 measurements can follow this way. Failed or unknown controls do not eliminate rules.
+
+Inspect `phase: "revision"`, the current top-level `status` and `next`. The old replay is in `prior`. A single fit is pending until two new matches. An optional `next.boundary` exhibits a rival outside the search that also fits every accepted observation. It does not count toward `count`. The [search limits and examples](revise.md) explain why even a successful retest can mislead. A tool call alone never measures the suggested trace.
+
 ## Audit variables
 
 Call `audit_variables` on exact integer observations with [this plan](variables.md#minimal-example). The tool returns column names, one-based row numbers and counts. `status` describes the original records only. Inspect `solutions[].retest` separately. Pending means no repeated combination involved a new row. A field set can separate past collisions and still fail on the next observation.
@@ -341,6 +347,18 @@ async def main():
                 value = sum(trace.startswith(word, i) for word in ("BB", "BBB") for i in range(len(trace)))
                 pair["challenge"].append({"trace": trace, "control": "pass", "value": value})
             assert result.structured_content["status"] == "family-refuted"
+            pair["revision"] = []
+            for _ in range(5):
+                result = await client.call_tool("design_measurement", {"plan": pair})
+                print(result.content[0].text, flush=True)
+                data = result.structured_content
+                if data["status"] == "survived" or data["next"] is None:
+                    break
+                trace = data["next"]["trace"]
+                value = sum(trace.startswith(word, i) for word in ("BB", "BBB") for i in range(len(trace)))
+                pair["revision"].append({"trace": trace, "control": "pass", "value": value})
+            assert data["rule"] == "+BB+BBB" and data["retests"] == 2
+            assert data["prior"]["status"] == "family-refuted"
             demo = json.loads(Path("docs/discover/demo.json").read_text(encoding="utf-8"))
             rules = await client.call_tool("discover_rules", {"plan": demo})
             assert rules.structured_content["next"] == 6
@@ -386,6 +404,10 @@ Codex 的个人配置默认位于 `~/.codex/config.toml`，Windows 下为 `%USER
 将[示例](measure-challenge.json)作为 `plan`。模拟过程按允许重叠的方式统计 `BB` 和 `BBB` 的次数并相加。当前规律只数 `BB`，两次都预测 2。模拟读数为 2 和 3。按[英文示例](#challenge-the-measurement-method)回放后，顶层 `status` 变为 `family-refuted`。任何只用原有计数的确定性函数都无法区分这两项输入。`prior` 保留挑战前的历史结论，顶层 `next` 为 `null`。
 
 只要一次可信读数与预测不符就可以推翻该规律（`rule-refuted`），要推翻整类测法则需两次可信读数不同。把第二次对照改成 `fail`，结果为 `inconclusive`。两次可信读数都符合预测时返回 `challenge-matched`，仍可能有其他盲区。
+
+### 重新寻找测法
+
+有序记录只含两种符号时，向原计划加入 `"revision":[]`。若已发起配对挑战，先完成两次记录。把[示例](revise.json)作为 `plan` 提交，保留旧的 `records`、`events` 和 `challenge`。新测量按 `next.trace` 的顺序追加到 `revision`，最多 12 次。新搜索的结论见最外层 `status`，原结果保留在 `prior`。只剩一条公式还要重新复测两次。`next.boundary` 可展示范围外的竞争公式。参见[检验边界和操作示例](revise.md#中文)。
 
 ### 发现数列规律
 

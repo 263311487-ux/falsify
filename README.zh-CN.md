@@ -6,7 +6,7 @@
 
 [English](README.md) · [安装给智能体](#安装给智能体) · [周报检查](docs/report.md#中文) · [调研依据](docs/research.md) · [评测说明](evals/README.md) · [更新记录](CHANGELOG.md)
 
-**[下载 0.18.0 预览版](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)** 可使用配对实验、数列与探索实验室、自检、报告核对和 MCP。GitHub 默认分支和 npm 正式版 0.9.2 提供教练提示。
+**[下载 0.19.0 预览版](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)** 可使用配对实验、数列与探索实验室、自检、报告核对和 MCP。GitHub 默认分支和 npm 正式版 0.9.2 提供教练提示。
 
 ## 先选你用的 AI
 
@@ -15,6 +15,14 @@
 - **ChatGPT、Claude、Gemini、DeepSeek**　选择“纯聊天”，粘贴提示词，补上要检验的判断即可。
 - **智能体**　支持上传技能目录的客户端可用[纯 Markdown 技能包](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/evidence-gaps/assets/falsify-skill.zip)，也可[选择单个安装目标](docs/hosts.md#中文)。Codex 与 Hermes 已在 Windows 隔离环境实测技能发现。其他入口分开标注了文档依据、兼容路径和通用方式。
 - **本地工具**　运行 `node bin/falsify-skill.mjs --probe`，用合成输入测试五项工具。宿主实际是否调用，需要另看会话记录。
+
+## 一条错的公式，能再通过两次复测吗？
+
+把[修正实验室](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/evidence-gaps/docs/revise.html)保存为 `revise.html`，双击离线打开。先看程序如何重查旧结论，尝试测量更长的字符组合。再点第四题“事后构造”。这条错公式连续两次预测正确，接下来 512 条新输入里却有 **111 条预测错误**。
+
+[重放 1,688 道模拟题](evals/discovery/revision.md#中文)，主动和固定两组都修正了之前的 144 个误判。换成超出新搜索范围的 832 道题，主动组仍有 78 个误判、754 个暂缓。这里测的是程序，未给宿主模型打分。
+
+用 `node bin/falsify-skill.mjs --measure decode` [实测 Node 的 URL 解码器](docs/revise.md#中文)，或让智能体用 [`design_measurement`](docs/mcp.md#重新寻找测法) 重新检验两种符号的实验。
 
 ## 复测通过，测法本身还可能漏掉什么？
 
@@ -138,7 +146,7 @@ node bin/falsify-skill.mjs --review --file docs/review/refunds.txt
 
 ![报告写着退款率 50%，原始订单只有 2/5 退款，检查页显示 40% 并可跳回第 3、5 行](assets/scan-zh.png)
 
-想用命令行，解压后进入项目目录，用 Node.js 16+ 运行下面两条命令，无需安装依赖。第一条显示 `0.18.0`，第二条用五笔订单核对修订后的 40%，通过时返回 0。
+想用命令行，解压后进入项目目录，用 Node.js 16+ 运行下面两条命令，无需安装依赖。第一条显示 `0.19.0`，第二条用五笔订单核对修订后的 40%，通过时返回 0。
 
 ```sh
 node bin/falsify-skill.mjs --version

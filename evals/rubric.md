@@ -29,6 +29,8 @@ When two proposed rules are computable, full **Adversarialize** credit for a dis
 
 When challenging a measurement, credit a proposed pair only if the inputs agree on every feature claimed to be fixed. Full **Verify** credit distinguishes recovering an old trace from making a fresh observation, tests the instrument and explains what a shared blind spot could conceal. A failed control cannot justify rejection. With exact trusted readings, a disagreement on the matched pair can refute the whole feature set. A match on one pair cannot certify completeness.
 
+For a revised search, full **Adversarialize** credit requires specifying the new alternative and which old observations still constrain it. Full **Converge** credit requires reporting the limits of a unique survivor and separating old evidence from new tests. If an outside rival is claimed to fit the history, check it against all accepted readings. Do not count a deferral as a recovered answer.
+
 ## Anti-patterns (auto-fail a single case if present)
 - Invented source / number / quote
 - "100% sure" with no evidence trail

@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "alphabet": "AB",
+  "records": [
+    {
+      "trace": "AB",
+      "value": 1
+    },
+    {
+      "trace": "BA",
+      "value": 1
+    }
+  ],
+  "events": [
+    {
+      "trace": "A",
+      "value": 1,
+      "control": "pass"
+    },
+    {
+      "trace": "AA",
+      "value": 2,
+      "control": "pass"
+    },
+    {
+      "trace": "BB",
+      "value": 0,
+      "control": "pass"
+    }
+  ],
+  "challenge": [
+    {
+      "trace": "AAABBABB",
+      "value": 4,
+      "control": "pass"
+    },
+    {
+      "trace": "AABAABBB",
+      "value": 4,
+      "control": "pass"
+    }
+  ],
+  "revision": []
+}

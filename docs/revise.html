@@ -1,0 +1,929 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>修正规则 · falsify</title>
+<style>
+:root{--ink:#142e39;--muted:#4b636b;--green:#006554;--paper:#f6f6f0;--rule:#cadad6;--alert:#943912;--mono:ui-monospace,Consolas,monospace}
+*{min-width:0;box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+main{max-width:1090px;padding:12px 26px 32px;margin:auto}
+header,.row,.actions,.brand,#samples,.tape,.dots{display:flex;align-items:center;gap:9px}
+header,.row{justify-content:space-between}
+header{padding-bottom:11px;border-bottom:1px solid var(--rule)}
+.brand{font:700 23px var(--mono)}
+.brand svg{width:25px;color:var(--green)}
+.actions,.row{flex-wrap:wrap}
+button{min-height:44px;cursor:pointer;padding:9px 16px;background:white;border:1px solid #9bb1af;border-radius:8px;color:var(--ink);font:600 15px/1.4 system-ui,"Microsoft YaHei",sans-serif}
+button:hover{background:#e6f4ee;border-color:var(--green)}
+header button{padding:8px 12px;background:transparent;font-size:14px}
+#reset{border-color:transparent}
+#primary{color:white;background:var(--green);border-color:var(--green)}
+#primary::after{content:"→";margin-left:16px;font:20px/1 var(--mono)}
+#primary:hover{background:#014f43}
+:focus-visible{outline:3px solid #286acc;outline-offset:3px}
+h1,h2,p{margin:0;text-wrap:pretty}
+h1,h2{line-height:1.35;text-wrap:balance}
+h1{font-size:clamp(25px,3.4vw,37px);margin:25px 0 8px}
+h2{font-size:clamp(19px,2vw,23px)}
+#intro,#why,small,footer,details{color:var(--muted)}
+small,footer,details{font-size:14px}
+#samples{gap:0;display:grid;grid-template-columns:repeat(4,1fr);align-items:stretch;margin:22px 0 14px;border-bottom:1px solid var(--rule)}
+#samples button{border:0;border-bottom:3px solid transparent;border-radius:7px 7px 0 0;background:none;padding:9px 0}
+#samples button:hover{background:#edf3ef}
+#samples [aria-pressed=true]{color:var(--green);background:#e1efe9;border-bottom-color:var(--green)}
+#desk{background:white;border-radius:15px;border:1px solid var(--rule);display:grid;grid-template-columns:39% 61%}
+aside,#stage,#journal{padding:23px 27px}
+aside,#stage{display:flex;flex-direction:column;gap:14px}
+aside{background:#edf3f2;border-radius:14px 0 0 14px;border-right:1px solid var(--rule)}
+#stage{scroll-margin-top:12px}
+#heading:focus{outline:0}
+.serial{font:600 14px/1.5 var(--mono);color:var(--green)}
+#phase{font-family:inherit}
+#stat{font-weight:600}
+table{width:100%;table-layout:fixed;border-collapse:collapse;text-align:left;font-size:15px}
+th,td{padding:9px 3px;border-top:1px solid var(--rule)}
+thead{font-size:14px;color:var(--muted)}
+tbody th,code{font:600 16px/1.5 var(--mono)}
+#records :is(th,td):not(:first-child){width:26%;text-align:right}
+#records tr:last-child{border-bottom:1px solid var(--rule)}
+.alert{color:var(--alert)}
+summary{color:var(--green);cursor:pointer;font-weight:600;padding:5px 0}
+#feedback{font-size:15px;background:#ebf7f0;padding:10px 13px;border-left:3px solid var(--green)}
+#feedback.alert{border-color:var(--alert);background:#fff2e9}
+#plot{background:var(--ink);color:white;border-radius:10px;padding:16px 18px;display:grid;gap:12px}
+#plot small{color:#c4dadd}
+.tape{gap:4px;flex:1 0 57%;justify-content:flex-end}
+.tape span{display:grid;place-items:center;width:clamp(20px,3.8vw,37px);height:36px;font:700 19px var(--mono);border-radius:5px}
+.A{color:#134365;background:#cee5ff}
+.B{color:#663e05;background:#ffebbc}
+#plot strong{font:700 22px var(--mono);color:#99efd1}
+.forecast{display:grid;grid-template-columns:1.1fr 1fr .65fr;gap:6px;align-items:center;padding-top:7px}
+.forecast>:last-child{text-align:right}
+.forecast:first-child{padding:7px 0 0;border-top:1px solid #436069}
+.dots{gap:6px;font:600 15px var(--mono)}
+.dots i{width:9px;height:9px;border-radius:50%;background:#99efd1}
+.dots i:first-child{margin-left:4px}
+#matrix{display:grid;grid-template-columns:repeat(32,1fr);gap:3px;cursor:pointer}
+#matrix i{aspect-ratio:1;border:1px solid #78929a;border-radius:50%}
+#matrix .hit{background:#99efd1;border-color:transparent}
+#matrix .miss{background:#ffc07c;border-color:transparent;border-radius:0}
+#matrix .selected{outline:2px solid white;outline-offset:1px}
+#position{display:block;width:100%;margin:0;accent-color:#99efd1;height:32px;cursor:pointer}
+#sample{font:600 15px/1.5 var(--mono)}
+#answer{border-top:1px solid var(--rule);padding-top:10px}
+#journal{background:white;border:1px solid var(--rule);border-radius:14px;margin-top:14px}
+#history{margin-top:12px}
+#history :is(th,td):first-child{width:26%}
+#history :is(th,td):nth-child(3){width:16%;text-align:center}
+#history :is(th,td):last-child{width:31%}
+#method{padding:11px 0}
+#method p+p{margin-top:6px}
+@media(max-width:900px){
+  main{padding-inline:18px}
+  aside,#stage,#journal{padding:19px}
+  #desk{grid-template-columns:40% 60%}
+  .tape span{width:26px;height:31px;font-size:17px}
+}
+@media(max-width:760px){
+  #desk{grid-template-columns:1fr}
+  aside,#stage{gap:11px}
+  aside{border-radius:14px 14px 0 0;border-right:0;border-bottom:1px solid var(--rule)}
+  h1{margin-top:17px}
+  #samples{margin:13px 0}
+  #desk.active aside{order:2;border-radius:0 0 14px 14px;border-top:1px solid var(--rule);border-bottom:0}
+  #stage .actions button{flex:1 1 auto}
+}
+@media(max-width:480px){
+  body{font-size:15px}
+  main{padding:8px 12px 20px}
+  .brand{font-size:19px;gap:5px}
+  .brand svg{width:20px}
+  header,header .actions{gap:4px}
+  header button{padding:6px 8px}
+  aside,#stage,#journal{padding:14px}
+  #plot{padding:12px}
+  #plot .row{display:grid;gap:7px;justify-content:stretch}
+  .tape{justify-content:flex-start;gap:3px}
+  .tape span{flex:1 1 auto;max-width:32px;font-size:16px}
+  .forecast{grid-template-columns:1.15fr 1fr .8fr}
+  .dots{gap:3px}
+  .dots i{width:7px;height:7px}
+  #plot strong{font-size:18px}
+  #matrix{gap:2px}
+  #samples button{font-size:14px;line-height:1.25}
+  #history{font-size:13px}
+  #history th,#history td{font-size:12px;padding:7px 2px}
+  #history :is(th,td):first-child{width:27%}
+  #history :is(th,td):last-child{width:28%}
+  code,tbody th{font-size:14px}
+  #stage .actions{gap:6px}
+  #stage button{padding-inline:10px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3"><path d="M2 5h20M2 12h13M2 19h7M21 11v8h-7m4-4-4 4 4 4"/></svg>falsify</div>
+  <div class="actions"><button id="reset">重做本题</button><button id="lang" lang="en">English</button></div>
+</header>
+<h1 id="question">通过两次复测，就能相信这条公式吗？</h1>
+<p id="intro"></p>
+<noscript>请开启 JavaScript 来进行离线实验。 Enable JavaScript to run this offline experiment.</noscript>
+<div id="samples" role="group">
+  <button id="case1"></button><button id="case2"></button><button id="case3"></button><button id="case4"></button>
+</div>
+<p id="error" class="alert" role="alert" hidden></p>
+<div id="desk">
+  <aside aria-labelledby="source">
+    <div class="serial" id="archive"></div>
+    <h2 id="source"></h2>
+    <p id="oldMethod"></p>
+    <table id="records" aria-labelledby="source"><thead><tr></tr></thead><tbody></tbody></table>
+    <p id="prior"></p>
+    <details id="earlier"><summary id="oldTitle"></summary><p id="first"></p></details>
+  </aside>
+  <section id="stage" aria-labelledby="heading">
+    <div class="row"><span id="phase" class="serial"></span><small id="stat"></small></div>
+    <h2 id="heading" tabindex="-1"></h2>
+    <p id="feedback" role="status" hidden></p>
+    <p id="why"></p>
+    <div id="plot">
+      <div class="row"><small id="preview"></small><div class="tape" id="trace"></div></div>
+      <div id="forecasts"></div>
+      <div id="matrix" aria-hidden="true" hidden></div>
+      <div id="inspect" hidden>
+        <label id="sliderLabel" for="position"></label>
+        <input type="range" min="1" max="512" value="1" id="position">
+        <output for="position" id="sample"></output>
+      </div>
+      <small id="legend"></small>
+    </div>
+    <p id="answer" hidden></p>
+    <div class="actions"><button id="primary"></button><button id="fault"></button><button id="again" hidden></button></div>
+  </section>
+</div>
+<section id="journal" aria-labelledby="log" hidden>
+  <div class="row"><h2 id="log"></h2><small id="logNote"></small></div>
+  <table id="history" aria-labelledby="log"><thead><tr></tr></thead><tbody></tbody></table>
+</section>
+<details id="method">
+  <summary id="methodTitle"></summary>
+  <p id="limits"></p><p id="design"></p><p id="posthoc"></p>
+</details>
+<footer id="foot"></footer>
+</main>
+<script>
+'use strict';
+const {designMeasurement,reviseMeasurement,forecastRule}=(()=>{
+// BEGIN REVISION
+// Exact, finite search over event counts. No user-supplied expressions run.
+// A trace is a sequence, not a set. Count overlapping adjacent pairs.
+function keys(row, names) {
+  return row !== null && typeof row === 'object' && !Array.isArray(row) &&
+    Object.keys(row).length === names.length && names.every(k => Object.prototype.hasOwnProperty.call(row,k));
+}
+
+function validate(plan) {
+  const required=['version','alphabet','records','events'];
+  if ((!keys(plan,required) && !keys(plan,[...required,'challenge'])) || plan.version!==1)
+    throw Error('Expected version 1, alphabet, records and events');
+  const {alphabet,records,events}=plan;
+  const audit=Object.prototype.hasOwnProperty.call(plan,'challenge');
+  if (audit && (!Array.isArray(plan.challenge) || plan.challenge.length>2))
+    throw Error('Use zero to two readings for the optional challenge');
+  if (typeof alphabet!=='string' || !/^[A-Z]{2,4}$/.test(alphabet) || new Set(alphabet).size!==alphabet.length)
+    throw Error('Supply 2–4 distinct uppercase ASCII symbols');
+  if (!Array.isArray(records) || records.length<2 || records.length>32 || !Array.isArray(events) || events.length>12)
+    throw Error('Expected 2–32 original records and at most 12 events');
+  const exact=n=>Number.isInteger(n) && Math.abs(n)<=1e9;
+  const trace=s=>typeof s==='string' && s.length>=1 && s.length<=16 && [...s].every(c=>alphabet.includes(c));
+  const counts=a=>Array.isArray(a) && a.length===alphabet.length && [...a].every(n=>exact(n) && n>=0) &&
+    a.reduce((x,y)=>x+y,0)>=1 && a.reduce((x,y)=>x+y,0)<=16;
+  const raw=keys(records[0],['trace','value']);
+  const field=raw?'trace':'counts';
+  for (const r of records) {
+    if (!keys(r,[field,'value']) || !exact(r.value) || !(raw?trace(r.trace):counts(r.counts)))
+      throw Error('Use exact integer outputs and either all traces or all aligned counts, length 1–16');
+  }
+  if (!raw && (events.length || audit)) throw Error('Obtain traces before proposing experiments');
+  for (const e of events.concat(audit?plan.challenge:[])) {
+    if (!keys(e,['trace','control','value']) || !trace(e.trace) || !['pass','fail','unknown'].includes(e.control) ||
+        !(exact(e.value) || (e.control!=='pass' && e.value===null)))
+      throw Error('Each event needs a trace, control and exact integer reading or null on failed or unknown control');
+  }
+  return raw;
+}
+
+function collision(rows,key) {
+  const first=new Map();
+  for (const [i,row] of rows.entries()) {
+    const k=key(row);
+    if (!first.has(k)) first.set(k,i);
+    else if (rows[first.get(k)].value!==row.value) return [first.get(k)+1,i+1];
+  }
+  return null;
+}
+
+function words(symbols,depth) {
+  let level=[''];
+  const result=[];
+  for (let i=0;i<depth;i++) {
+    level=level.flatMap(prefix=>symbols.map(s=>prefix+s));
+    result.push(...level);
+  }
+  return result;
+}
+
+function counter(patterns) {
+  const index=new Map(patterns.map((p,i)=>[p,i]));
+  return trace=>{
+    const counts=patterns.map(()=>0);
+    for (let i=0;i<trace.length;i++) {
+      counts[index.get(trace[i])]++;
+      if (i) counts[index.get(trace.slice(i-1,i+1))]++;
+    }
+    return counts;
+  };
+}
+
+// Signed, one-based indices. Each pattern occurs at most once in a rule.
+function predict(rule,counts) {
+  let value=0;
+  for (const term of rule) value+=term>0 ? counts[term-1] : -counts[-term-1];
+  return value;
+}
+
+function fit(patterns,examples) {
+  const fits=[];
+  function extend(prefix,start) {
+    if (prefix.length && examples.every(r=>predict(prefix,r.counts)===r.value)) fits.push(prefix);
+    if (prefix.length===3) return;
+    for (let i=start;i<=patterns.length;i++) {
+      extend([...prefix,i],i+1);
+      extend([...prefix,-i],i+1);
+    }
+  }
+  extend([],1);
+  return fits.sort((a,b)=>a.length-b.length);
+}
+
+function groups(rules,counts) {
+  const sizes=new Map();
+  for (const rule of rules) {
+    const value=predict(rule,counts);
+    sizes.set(value,(sizes.get(value)??0)+1);
+  }
+  return sizes;
+}
+
+// Among equally short fits, minimize the largest group that could remain.
+// If only one leads, use the broader family to challenge the lone favorite.
+function choose(leaders,fits,pool,seen,name) {
+  const rivals=leaders.length===1 ? fits : leaders;
+  let best=null;
+  for (const trial of pool) {
+    if (seen.has(trial.trace)) continue;
+    const score=Math.max(...groups(rivals,trial.counts).values());
+    if (!best || score<best.score) best={...trial,score};
+    if (score===1) break;
+  }
+  if (!best || (leaders.length>1 && best.score===leaders.length)) return null;
+  const {trace,counts}=best;
+  const sizes=groups(leaders,counts);
+  return {
+    trace,purpose:leaders.length>1?'distinguish':'retest',
+    worst:Math.max(...sizes.values()),allWorst:Math.max(...groups(fits,counts).values()),
+    predictions:[...sizes].sort(([a],[b])=>a-b).map(([value,count])=>({
+      value,count,example:name(leaders.find(rule=>predict(rule,counts)===value))
+    }))
+  };
+}
+
+// Hold every input to the search fixed while varying a feature it cannot
+// see. Search binary subalphabets so the cost stays bounded with 4 symbols.
+function blindPair(alphabet,seen,count) {
+  let best=null;
+  for (let i=0;i<alphabet.length;i++) for (let j=i+1;j<alphabet.length;j++) {
+    const symbols=[alphabet[i],alphabet[j]];
+    const triples=words(symbols,3).filter(s=>s.length===3);
+    const groups=new Map();
+    for (const t of words(symbols,8)) {
+      if (t.length!==8 || seen.has(t)) continue;
+      const reading=count(t);
+      const key=reading.join(',');
+      const raw=new Map(triples.map(s=>[s,0]));
+      for (let k=0;k<t.length-2;k++) {
+        const triple=t.slice(k,k+3);
+        raw.set(triple,raw.get(triple)+1);
+      }
+      if (!groups.has(key)) groups.set(key,[]);
+      const group=groups.get(key);
+      for (const other of group) {
+        const changed=triples.filter(s=>other.raw.get(s)!==raw.get(s));
+        if (!changed.length || (best && best.changed.length>=changed.length)) continue;
+        best={traces:[other.trace,t],changed,reading};
+        if (changed.length===8) return best;
+      }
+      group.push({trace:t,raw});
+    }
+  }
+  return best;
+}
+
+function challengeReport(report,plan,seen,count,rule) {
+  if (!rule) throw Error('Choose a unique shortest rule before the optional challenge');
+  const pair=blindPair(plan.alphabet,seen,count);
+  if (!pair) throw Error('No fresh matched pair available');
+  const {traces,changed,reading}=pair;
+  const prediction=predict(rule,reading);
+  const observations=plan.challenge.map((event,i)=>{
+    if (traces[i]!==event.trace) throw Error('Use the two proposed challenge traces in order');
+    return {...event,used:event.control==='pass'};
+  });
+  const used=observations.filter(o=>o.used);
+  const refuted=used.some(o=>o.value!==prediction);
+  // A single mismatch can defeat the leader. Only unequal trusted readings
+  // on both traces can defeat every function of the shared features.
+  const split=used.length===2 && used[0].value!==used[1].value;
+  const pending=observations.length<2;
+  const status=split?'family-refuted':refuted?'rule-refuted':pending?'challenge-pending':
+    used.length<2?'inconclusive':'challenge-matched';
+  const challenge={traces,changed,prediction,observations,split,
+    nextTrace:pending?traces[observations.length]:null};
+  return {status,challenge,prior:report,next:null};
+}
+
+function designMeasurement(plan) {
+  const raw=validate(plan);
+  const {alphabet,records,events}=plan;
+  const patterns=words([...alphabet],2);
+  const count=counter(patterns);
+  const witness=collision(records,r=>(raw?count(r.trace).slice(0,alphabet.length):r.counts).join(','));
+  const history=[];
+  const base={witness,history,terms:null,count:0,total:0,candidates:[],next:null,retests:0};
+  if (!raw) return {...base,status:'need-traces'};
+  const conflict=collision(records,r=>r.trace);
+  if (conflict) {
+    if (events.length || plan.challenge) throw Error('No probe is available on contradictory traces');
+    return {...base,status:'same-trace-conflict',conflict};
+  }
+
+  const seen=new Set(records.map(r=>r.trace));
+  const pool=words([...alphabet],4).map(trace=>({trace,counts:count(trace)}));
+  const name=rule=>rule.map(t=>(t>0?'+':'-')+patterns[Math.abs(t)-1]).join('');
+  let fits=fit(patterns,records.map(r=>({counts:count(r.trace),value:r.value})));
+  let retests=0;
+  for (let i=0;i<=events.length;i++) {
+    const terms=fits[0]?.length??null;
+    const leaders=fits.filter(rule=>rule.length===terms);
+    const next=fits.length && i<12 ? choose(leaders,fits,pool,seen,name) : null;
+    if (i===events.length) {
+      let status;
+      if (!fits.length) status='out-of-family';
+      else if (!next) status=i===12 || pool.every(t=>seen.has(t.trace))
+        ? 'exhausted' : 'indistinguishable';
+      else if (leaders.length>1) status='open';
+      else status=retests?'survived':'pending';
+      const report={...base,status,terms,count:leaders.length,total:fits.length,retests,
+        candidates:leaders.slice(0,12).map(name),next};
+      if (!plan.challenge) return report;
+      return challengeReport(report,plan,seen,count,leaders.length===1 ? leaders[0] : null);
+    }
+    const event=events[i];
+    if (!next || event.trace!==next.trace) throw Error('Event '+(i+1)+' must match the recommended fresh trace');
+    seen.add(event.trace);
+    const used=event.control==='pass';
+    const matched=next.predictions.find(p=>p.value===event.value)?.count??0;
+    const revised=used && matched===0;
+    if (used) {
+      const counts=count(event.trace);
+      fits=fits.filter(rule=>predict(rule,counts)===event.value);
+      // A probe that selected a new leader is development evidence for it.
+      retests=leaders.length===1 && matched ? retests+1 : 0;
+    }
+    history.push({...next,terms,count:leaders.length,control:event.control,value:event.value,
+      used,eliminated:used?leaders.length-matched:0,revised,remaining:fits.length});
+  }
+}
+// Count overlapping windows on a two-symbol alphabet. Internally, A/B are
+// the left/right branches of a binary tree. A node's breadth-first index
+// (root excluded) represents its word, in shortlex order. Signs encode +/-.
+
+
+function revisionSpace() {
+  const patterns=[''];
+  for (let i=0;i<255;i++) patterns.push(patterns[i]+'A',patterns[i]+'B');
+  const rules=[];
+  function extend(terms,first) {
+    if (terms.length) rules.push(terms);
+    // All one/two-term rules up to width four, plus the original triples.
+    const last=terms.length<2 ? 30 : terms.length===2 ? 6 : 0;
+    for (let i=first;i<=last;i++) {
+      extend([...terms,i],i+1);
+      extend([...terms,-i],i+1);
+    }
+  }
+  extend([],1);
+  rules.sort((a,b)=>a.length-b.length);
+  const old=rules.map(terms=>terms.every(n=>Math.abs(n)<=6));
+  const pool=patterns.slice(1).map(word=>revisionRow(word,'AB',rules));
+  return {patterns,rules,old,pool};
+}
+
+function revisionRow(trace,alphabet,rules) {
+  const counts=new Uint8Array(31);
+  let context=0;
+  for (let i=0;i<trace.length;i++) {
+    let index=0;
+    for (let j=i;j<trace.length && j<i+5;j++) {
+      index=index*2+(trace[j]===alphabet[0]?1:2);
+      if (j-i===4) context|=1<<(index-31);
+      else counts[index]++;
+    }
+  }
+  const values=Int8Array.from(rules,terms=>{
+    let y=0;
+    for (const k of terms) y+=k>0 ? counts[k] : -counts[-k];
+    return y;
+  });
+  return {counts,context,values};
+}
+
+let cachedSpace;
+const revisionShape=(r,fields)=>r!==null && typeof r==='object' && !Array.isArray(r) &&
+  Object.keys(r).length===fields.length && fields.every(key=>Object.prototype.hasOwnProperty.call(r,key));
+function validateRevision(plan,excluded) {
+  if (!revisionShape(plan,['version','alphabet','records','events']) || plan.version!==1)
+    throw Error('Supply revision version 1, alphabet, records and events');
+  const {alphabet,records,events}=plan;
+  if (typeof alphabet!=='string' || !/^[A-Z]{2}$/.test(alphabet) || alphabet[0]===alphabet[1])
+    throw Error('This revision search requires two distinct uppercase symbols');
+  const trace=t=>typeof t==='string' && t.length>=1 && t.length<=16 && [...t].every(s=>alphabet.includes(s));
+  const exact=n=>Number.isInteger(n) && Math.abs(n)<=1e9;
+  if (!Array.isArray(records) || records.length<2 || records.length>46 ||
+      !Array.isArray(events) || events.length>12 || !Array.isArray(excluded) || excluded.length>14)
+    throw Error('Use 2–46 records and at most 12 revision events');
+  for (const t of excluded) if (!trace(t)) throw Error('Invalid excluded trace');
+  for (const row of records)
+    if (!revisionShape(row,['trace','value']) || !trace(row.trace) || !exact(row.value))
+      throw Error('Ordered traces and exact integers are required for revision');
+  for (const e of events)
+    if (!revisionShape(e,['trace','value','control']) || !trace(e.trace) || !['pass','fail','unknown'].includes(e.control) ||
+        !(exact(e.value) || e.control!=='pass' && e.value===null))
+      throw Error('Check the revision reading and control');
+}
+
+// Also evaluate the explicit outside rival (up to one extra width-five
+// term). This helper never admits that rival into the searched family.
+function forecastRule(rule,trace) {
+  if (typeof rule!=='string' || !/^(?:[+-][A-Z]{1,4}){1,3}(?:[+-][A-Z]{5})?$/.test(rule) ||
+      typeof trace!=='string' || !/^[A-Z]{1,16}$/.test(trace)) throw Error('Invalid rule or trace');
+  let value=0;
+  for (const token of rule.match(/[+-][A-Z]{1,5}/g))
+    for (let i=0;i<trace.length;i++)
+      if (trace.startsWith(token.slice(1),i)) value+=token[0]==='+'?1:-1;
+  return value;
+}
+
+function bitCount(bits) {
+  let n=0;
+  while (bits) { bits&=bits-1; n++; }
+  return n;
+}
+
+function revisionProbe(fits,seen,covered,space,decode,name) {
+  const {rules,pool,patterns}=space;
+  const unique=fits.length===1;
+  const sizes=new Uint16Array(33);
+  let best=null;
+  for (let i=0;i<pool.length;i++) {
+    const word=patterns[i+1];
+    if (seen.has(word)) continue;
+    const row=pool[i];
+    if (unique) {
+      // A new context can reveal a missing interaction even when all
+      // in-family rules already agree. Prefer exercising active terms.
+      const fresh=bitCount(row.context & ~covered);
+      let active=0;
+      for (const k of rules[fits[0]]) active+=row.counts[Math.abs(k)];
+      if (!best || fresh>best.fresh || (fresh===best.fresh && active>best.active))
+        best={word,row,worst:1,fresh,active};
+    } else {
+      sizes.fill(0);
+      let worst=0,squares=0;
+      for (const id of fits) {
+        const n=++sizes[16+row.values[id]];
+        squares+=2*n-1;
+        if (n>worst) worst=n;
+        if (best && worst>best.worst) break;
+      }
+      if (!best || worst<best.worst || (worst===best.worst && squares<best.squares))
+        best={word,row,worst,squares};
+      if (worst===1) break;
+    }
+  }
+  if (!best || !unique && best.worst===fits.length) return null;
+  const buckets=new Map();
+  for (const id of fits) {
+    const value=best.row.values[id];
+    if (!buckets.has(value)) buckets.set(value,{value,count:0,example:name(id)});
+    buckets.get(value).count++;
+  }
+  // Exhibit an outside rival with exactly the same predictions on every
+  // accepted row. The proposed probe, not the history, separates the two.
+  const objective=unique?{newContexts:best.fresh,active:best.active,boundary:null}:{squares:best.squares};
+  if (unique && best.fresh) {
+    const pattern=patterns.slice(31,63).find((_,k)=>best.row.context & ~covered & (1<<k));
+    let extra=0;
+    for (let i=0;i<best.word.length;i++) if (best.word.startsWith(pattern,i)) extra++;
+    const added=decode(pattern);
+    objective.boundary={added,rival:name(fits[0])+'+'+added,prediction:best.row.values[fits[0]]+extra};
+  }
+  const next={trace:decode(best.word),purpose:unique?'retest':'distinguish',worst:best.worst,
+    predictions:[...buckets.values()].sort((a,b)=>a.value-b.value),...objective};
+  return {next,row:best.row,word:best.word};
+}
+
+function reviseMeasurement(plan,excluded=[]) {
+  validateRevision(plan,excluded);
+  const {alphabet,records,events}=plan;
+  const space=cachedSpace??=revisionSpace();
+  const {patterns,rules,old}=space;
+  const encode=t=>t.replace(/[A-Z]/g,s=>s===alphabet[0]?'A':'B');
+  const decode=t=>t.replace(/[AB]/g,s=>alphabet[s==='A'?0:1]);
+  const name=id=>rules[id].map(k=>(k>0?'+':'-')+decode(patterns[Math.abs(k)])).join('');
+  const seen=new Set(excluded.map(encode));
+  const history=[];
+  let fits=rules.map((_,id)=>id),covered=0,retests=0,conflict=null;
+  const prior=new Map();
+  for (const [i,{trace,value}] of records.entries()) {
+    const t=encode(trace);
+    if (!prior.has(t)) prior.set(t,{i,value});
+    else if (prior.get(t).value!==value) conflict??=[prior.get(t).i+1,i+1];
+    seen.add(t);
+    const idx=t.length<=8 ? patterns.indexOf(t)-1 : -1;
+    const row=idx>=0 ? space.pool[idx] : revisionRow(trace,alphabet,rules);
+    covered|=row.context;
+    fits=fits.filter(id=>row.values[id]===value);
+  }
+
+  for (let i=0;i<=events.length;i++) {
+    const probe=(fits.length && i<12) ? revisionProbe(fits,seen,covered,space,decode,name) : null;
+    if (i===events.length) {
+      let status;
+      if (conflict) status='same-trace-conflict';
+      else if (!fits.length) status='out-of-family';
+      else if (!probe) status=i===12?'exhausted':'indistinguishable';
+      else if (fits.length>1) status='open';
+      else status=retests>=2?'survived':'pending';
+      return {status,conflict,count:fits.length,originalFits:fits.filter(id=>old[id]).length,
+        candidates:fits.slice(0,12).map(name),rule:fits.length===1?name(fits[0]):null,
+        retests,history,next:probe?.next??null};
+    }
+    const event=events[i];
+    if (!probe || event.trace!==probe.next.trace)
+      throw Error('Revision event '+(i+1)+' must match the next fresh trace');
+    const {next,row,word}=probe;
+    seen.add(word);
+    const count=fits.length;
+    const used=event.control==='pass';
+    if (used) {
+      covered|=row.context;
+      fits=fits.filter(id=>row.values[id]===event.value);
+      retests=count===1 && fits.length ? retests+1 : 0;
+    }
+    history.push({...next,count,used,control:event.control,value:event.value,
+      eliminated:count-fits.length,remaining:fits.length});
+  }
+}
+
+// Preserve the entire previous replay as history. Earlier failed or unknown
+// readings contribute no labels and cannot reappear as fresh tests.
+function reopenMeasurement(input) {
+  if (!input || !Array.isArray(input.revision)) throw Error('Supply revision as an event array');
+  const {revision,...plan}=input;
+  const prior=designMeasurement(plan);
+  if (prior.status==='need-traces' || (prior.challenge && prior.challenge.nextTrace))
+    throw Error('Obtain ordered records and complete any matched pair before revision');
+  const records=[...plan.records],excluded=[];
+  for (const {trace,control,value} of [...plan.events,...(plan.challenge??[])]) {
+    if (control==='pass') records.push({trace,value});
+    else excluded.push(trace);
+  }
+  const result=reviseMeasurement({version:1,alphabet:plan.alphabet,records,events:revision},excluded);
+  return {phase:'revision',prior,development:records.length,excluded:excluded.length,...result};
+}
+// END REVISION
+return {designMeasurement,reviseMeasurement,forecastRule};
+})();
+
+// The search receives numbers only. The synthetic instruments use native
+// lookahead so overlapping windows count independently from forecastRule.
+const instruments=[
+  {formula:'+A+AAAA',read:s=>[...s.matchAll(/A/g),...s.matchAll(/(?=AAAA)/g)].length},
+  {formula:'+BB+BBB',read:s=>[...s.matchAll(/(?=BB)/g),...s.matchAll(/(?=BBB)/g)].length},
+  {formula:'+A+AAAAA',read:s=>[...s.matchAll(/A/g),...s.matchAll(/(?=AAAAA)/g)].length},
+  {formula:'+A+ABABA',read:s=>[...s.matchAll(/A/g),...s.matchAll(/(?=ABABA)/g)].length}
+];
+
+function start(read) {
+  const observe=trace=>({trace,value:read(trace)});
+  const event=trace=>({...observe(trace),control:'pass'});
+  const old={version:1,alphabet:'AB',records:['AB','BA'].map(observe),events:[]};
+  for(let k=0;k<3;k++) old.events.push(event(designMeasurement(old).next.trace));
+  const leader=designMeasurement(old);
+  if(leader.count!==1) throw Error('Expected one shortest rule');
+  const rule=leader.candidates[0];
+  const trace='ABBAAB';
+  const check={prediction:forecastRule(rule,trace),...observe(trace)};
+  old.challenge=[];
+  for(let k=0;k<2;k++) old.challenge.push(event(designMeasurement(old).challenge.nextTrace));
+  const {challenge,status}=designMeasurement(old);
+  const pair=challenge.observations.map(({trace,value})=>({trace,value,prediction:challenge.prediction}));
+  const records=[...old.records,...old.events,check,...pair].map(({trace,value})=>({trace,value}));
+  const plan={version:1,alphabet:'AB',records,events:[]};
+  return {plan,prior:{rule,status,checks:[check,...pair]},report:reviseMeasurement(plan)};
+}
+
+function advance(session,read,failed=false) {
+  const {report,plan}=session;
+  if(!report.next || session.batch) throw Error('No fresh measurement');
+  const {trace}=report.next;
+  const event=failed?{trace,control:'fail',value:null}:{trace,control:'pass',value:read(trace)};
+  const updated={...plan,events:[...plan.events,event]};
+  const result=reviseMeasurement(updated);
+  let batch;
+  if(result.status==='survived') {
+    // Freeze every prediction before requesting any nine-character readings.
+    batch=Array.from({length:512},(_,i)=>{
+      const t=i.toString(2).padStart(9,'0').replace(/0/g,'A').replace(/1/g,'B');
+      return {trace:t,prediction:forecastRule(result.rule,t)};
+    });
+  }
+  return {...session,plan:updated,report:result,batch};
+}
+
+function verify(session,read) {
+  if(!session.batch || session.test) throw Error('No untested forecasts');
+  const results=session.batch.map(p=>({...p,value:read(p.trace)}));
+  const misses=results.filter(p=>p.prediction!==p.value);
+  return {...session,test:{results,matched:results.length-misses.length,failure:misses[0]??null}};
+}
+
+// BEGIN DISPLAY
+const $=id=>document.getElementById(id);
+let english=false, index=0, current;
+const t=(zh,en)=>english?en:zh;
+const write=(id,zh,en)=>$(id).textContent=t(zh,en);
+function node(tag,text,style='') {
+  const el=document.createElement(tag);
+  el.textContent=text;
+  el.className=style;
+  return el;
+}
+function rows(id,labels,lines) {
+  const table=$(id);
+  table.tHead.rows[0].replaceChildren(...labels.map(label=>node('th',label)));
+  table.tBodies[0].replaceChildren(...lines.map(({cells,alert})=>{
+    const row=node('tr','',alert?'alert':'');
+    row.append(...cells.map((s,i)=>node(i?'td':'th',s)));
+    return row;
+  }));
+}
+
+function frame() {
+  document.documentElement.lang=english?'en':'zh-CN';
+  document.title=t('修正规则','Revising a rule')+' · falsify';
+  write('lang','English','中文');
+  $('lang').lang=english?'zh-CN':'en';
+  write('reset','重做本题','Reset');
+  write('question','通过两次复测，就能相信这条公式吗？','Can you trust a rule after two fresh tests?');
+  write('intro','模拟传感器读入一串 A 和 B，返回一个数。先看哪些公式能解释旧读数，再用新输入试着推翻它们。',
+    'A simulated sensor reads a string of As and Bs and returns a number. Find rules that fit its past readings, then try to break them with new inputs.');
+  $('samples').setAttribute('aria-label',t('切换模拟器会重做实验','Select a sensor to restart the experiment'));
+  for(const [i,btn] of [...$('samples').children].entries()) {
+    btn.textContent=t(['实验一','实验二','实验三','事后构造'],['Case 1','Case 2','Case 3','Post hoc'])[i];
+    btn.setAttribute('aria-pressed',String(i===index));
+  }
+  write('archive','0.18 · 旧实验','0.18 · Earlier run');
+  write('oldTitle','查看最初的五条读数','Show the first five readings');
+  write('log','新实验记录','New measurements');
+  write('logNote','只在对照通过后排除公式','Only readings with passing controls can eliminate rules.');
+  write('methodTitle','怎么选题？这些结果说明了什么？','How are inputs chosen? What do the results mean?');
+  write('limits','传感器用浏览器正则表达式模拟读数。搜索程序只收到输入和整数。原搜索将一至三项单字符或相邻对计数相加减。新搜索保留这些公式，另加一至两项最长四个字符的计数。每项只能用一次，重叠也计数。',
+    'The sensor uses browser regular expressions. The search sees only inputs and integers. The old search added or subtracted one to three symbol or adjacent pair counts. The new search keeps these rules and adds one or two terms up to four characters each. Count overlaps and use each term at most once.');
+  write('design','程序在一到八个字符的新输入里挑选。先尽量缩小最大的预测组。只剩一条时，优先复测从未出现过的五字符片段，再尽量多触发公式里的项。两次新复测都吻合后才锁定整批九字符预测。演示对照失败时会跳过本次读数，换一条新输入。',
+    'Try fresh inputs of length one to eight. First minimize the largest group that agrees on a forecast. Once one rule remains, favor unseen five-character windows, then more occurrences of its terms. Two fresh matches are required to fix forecasts for all nine-character inputs. Simulating a failed control skips that reading and moves to a new input.');
+  write('posthoc','第四题是在看过选题过程后构造的反例。它展示两次复测的局限。四题都只用于演示，不能估计实际误判率。',
+    'The fourth case was constructed after inspecting the selection process to illustrate the limits of two retests. These four demonstrations cannot estimate real-world error rates.');
+  write('foot','完全离线 · 切换实验或重做本题会清空当前记录。','Runs offline. Resetting or switching cases clears the current run.');
+}
+function archive({prior,plan}) {
+  const {rule,status,checks}=prior;
+  write('source','旧公式 '+rule,'Earlier rule '+rule);
+  write('oldMethod','程序只数单个字符和相邻对。前五条读数选出了 '+rule+'。固定公式后，再测一条新输入和一对计数完全相同的输入。',
+    'Using only symbol and adjacent pair counts, five readings selected '+rule+'. The fixed rule faced a fresh input and a pair with identical counts.');
+  rows('records',t(['输入','预测','读数'],['Input','Forecast','Read']),
+    checks.map(({trace,prediction,value})=>({cells:[trace,prediction,value],alert:prediction!==value})));
+  if(status==='family-refuted')
+    write('prior','后两条读数不同。只凭这些计数，任何固定规则都无法解释这个差异。',
+      'The last two readings differ. No fixed rule using only these counts can explain the difference.');
+  else write('prior','三次都吻合。还有哪些公式也能解释这八条读数？',
+    'All three matched. Which other rules also fit these eight readings?');
+  const readings=plan.records.slice(0,5).map(r=>r.trace+' → '+r.value).join(' · ');
+  write('first',readings+'。前两条是起点，后三条由旧程序依次选择。',
+    readings+'. The first two seeded the search. The old program chose the next three in order.');
+}
+function journal({history}) {
+  $('journal').hidden=!history.length;
+  rows('history',t(['输入','预测值','读数','候选数'],['Input','Forecasts','Read','Rules']),
+    history.map(h=>({cells:[h.trace,h.predictions.map(p=>p.value).join(' / '),h.value??'—',
+      h.used?h.count+' → '+h.remaining:t('跳过','Skipped')],alert:!h.used||!h.remaining})));
+  const last=history[history.length-1];
+  $('feedback').hidden=!last;
+  if(!last) return;
+  $('feedback').classList.toggle('alert',!last.used||!last.remaining);
+  const {trace,value,eliminated,predictions,remaining}=last;
+  if(!last.used) write('feedback',trace+' 对照失败。跳过这条输入，保留全部候选。',trace+' failed its control. Skip this input and keep every candidate.');
+  else if(last.purpose==='retest') write('feedback',
+    trace+' 预测 '+predictions[0].value+'，读数 '+value+'。'+(remaining?'复测吻合。':predictions[0].example+' 被推翻。'),
+    trace+' predicted '+predictions[0].value+' and returned '+value+'. '+(remaining?'Retest matched.':predictions[0].example+' failed.'));
+  else write('feedback',trace+' 读数为 '+value+'，排除 '+eliminated+' 条公式。',trace+' returned '+value+', ruling out '+eliminated+(eliminated===1?' rule.':' rules.'));
+}
+
+function proposal({count,next,rule,retests,history}) {
+  const {trace,predictions,worst,newContexts}=next;
+  if(rule) {
+    write('phase','新复测 · '+retests+' / 2','Fresh tests · '+retests+' / 2');
+    write('heading','固定 '+rule+'，用新输入复测','Test the fixed rule '+rule);
+    write('why','筛选时用过的读数不能再算作复测。下一条输入包含 '+newContexts+' 种没测过的五字符片段。',
+      'Readings used to select a rule cannot count as fresh tests. This input covers '+newContexts+' unseen five-character windows.');
+  } else {
+    write('phase','扩大搜索 · 第 '+(history.length+1)+' 步','Wider search · Step '+(history.length+1));
+    write('heading','哪组预测经得起检验？','Which forecast will hold up?');
+    write('why','允许公式再数三连和四连，重叠也计数。这条输入让 '+count+' 条候选分成 '+predictions.length+' 组，测完最多留下 '+worst+' 条。',
+      'Allow triples and four-character patterns, including overlaps. This input splits '+count+' rules into '+predictions.length+' groups. At most '+worst+' will remain.');
+  }
+  write('preview','下一条输入','Next input');
+  $('trace').replaceChildren(...[...trace].map(c=>node('span',c,c)));
+  const header=node('div','','forecast');
+  header.append(...t(['公式举例','同组条数','预测值'],['Example','Rules','Forecast']).map(s=>node('small',s)));
+  $('forecasts').append(header);
+  for(const p of predictions) {
+    const line=node('div','','forecast');
+    const dots=node('span',p.count,'dots');
+    for(let i=0;i<p.count;i++) {
+      const dot=node('i','');
+      dot.setAttribute('aria-hidden','true');
+      dots.append(dot);
+    }
+    line.append(node('code',p.example),dots,node('strong',p.value));
+    $('forecasts').append(line);
+  }
+  if(next.boundary) {
+    const {rival,prediction}=next.boundary;
+    write('legend','搜索范围外的 '+rival+' 也符合此前所有有效读数，却预测 '+prediction+'。它不计入候选。',
+      'Outside the search, '+rival+' also fits every accepted reading but predicts '+prediction+'. It is excluded from the candidate count.');
+  } else write('legend','每个圆点代表一条公式。同组公式给出相同预测。','Each dot marks a rule. Rules in the same group agree on this input.');
+  write('primary','读取模拟值','Read sensor');
+  write('fault','模拟对照失败','Fail a control');
+}
+
+function inspect() {
+  const i=Number($('position').value)-1;
+  const {batch,test}=current;
+  const {trace,prediction}=batch[i];
+  const value=test?.results[i].value??'—';
+  const line=(i+1)+' / 512 · '+trace;
+  write('sample',line+' · 预测 '+prediction+' · 读数 '+value,line+' · Forecast '+prediction+' · Read '+value);
+  $('position').setAttribute('aria-valuetext',$('sample').textContent);
+  $('matrix').querySelector('.selected')?.classList.remove('selected');
+  $('matrix').children[i].classList.add('selected');
+}
+$('position').oninput=inspect;
+$('matrix').onclick=e=>{
+  if(e.target.tagName!=='I') return;
+  $('position').value=[...$('matrix').children].indexOf(e.target)+1;
+  inspect();
+};
+
+function batchPlot({report,batch,test}) {
+  const {rule}=report;
+  write('phase','新复测 · 2 / 2','Fresh tests · 2 / 2');
+  write('preview','固定公式 '+rule,'Fixed rule '+rule);
+  $('trace').replaceChildren(node('strong',test?test.matched+' / 512':'2⁹ = 512'));
+  $('matrix').hidden=false;
+  $('matrix').replaceChildren(...batch.map((_,i)=>{
+    const p=test?.results[i];
+    return node('i','',p?(p.prediction===p.value?'hit':'miss'):'');
+  }));
+  write('sliderLabel','逐条查看预测','Inspect a forecast');
+  inspect();
+  if(!test) {
+    write('heading','用全部九字符输入再查一次','Test every nine-character input');
+    write('why','两次复测吻合。已固定全部 512 条预测，还没有读取这批模拟值。这些输入从未用于筛选或复测。',
+      'Both retests matched. All 512 forecasts are fixed. None of these inputs has been measured or used for selection.');
+    write('legend','每个空圈代表一条待测输入，按字母顺序排列。','Each open circle represents one untested input in alphabetical order.');
+    write('primary','检验 512 条预测','Check all 512 forecasts');
+    return;
+  }
+  const {matched,failure}=test;
+  write('legend','圆点表示吻合，方块表示失败。共 '+(512-matched)+' 条预测失败。',
+    'Circles matched. Squares failed. '+(512-matched)+' failed forecasts.');
+  if(failure) {
+    const {trace,prediction,value}=failure;
+    write('heading','两次复测都漏掉了错误','Both retests missed the error');
+    write('why','按字母顺序，第一条反例是 '+trace+'。'+rule+' 预测 '+prediction+'，模拟读数为 '+value+'。撤回这条公式。',
+      'The first counterexample in alphabetical order is '+trace+'. '+rule+' predicted '+prediction+' and the sensor returned '+value+'. Withdraw this rule.');
+  } else {
+    write('heading','512 条预测全部吻合','All 512 forecasts matched');
+    write('why','在这批九字符输入上没有发现反例。要把结论推广到更长的输入，还需新的证据。',
+      'No counterexample appeared in this set. Longer inputs need fresh evidence.');
+  }
+}
+function render() {
+  frame();
+  const {report,batch,test}=current;
+  const {status,count,history}=report;
+  const finished=!!test||!batch&&!report.next;
+  $('desk').classList.toggle('active',!!history.length);
+  $('stage').dataset.status=test?(test.failure?'refuted':'matched'):status;
+  archive(current);
+  journal(report);
+  write('stat','候选公式 '+count+' 条',count+(count===1?' candidate':' candidates'));
+  $('stat').hidden=!!test;
+  $('plot').hidden=!batch&&!report.next;
+  $('inspect').hidden=!batch;
+  $('matrix').hidden=true;
+  for(const id of ['trace','forecasts','matrix','answer']) $(id).replaceChildren();
+  $('primary').hidden=finished;
+  $('again').hidden=!finished;
+  $('answer').hidden=!finished;
+  $('fault').hidden=!!history.length||finished;
+  if(batch) batchPlot(current);
+  else if(report.next) proposal(report);
+  else if(status==='out-of-family') {
+    write('phase','搜索停止','Search stopped');
+    write('heading','现有公式全部失败','Every candidate failed');
+    write('why','没有一条候选能解释所有有效读数。保留失败记录，扩大可计数的片段长度后，用新数据重新检验。',
+      'No candidate explains all accepted readings. Keep the failures, allow longer patterns and test again on fresh data.');
+  } else {
+    write('phase','搜索停止','Search stopped');
+    write('heading','证据不足，暂缓判断','Insufficient evidence');
+    write('why','没有可用的新检验。先检查读数和搜索范围。','No fresh test is available. Check the readings and the search limits.');
+  }
+  if(finished) {
+    const formula=instruments[index].formula;
+    const note=t(['连续五个 A 中，AAAA 重叠出现两次。','连续四个 B 中，BB 出现三次，BBB 出现两次。','它会数连续五个 A，超出了四字符上限。','这题是事后构造的。BABA 前面有 A 时才加一，只数 BABA 会多算。'],
+      ['Five As contain two overlapping occurrences of AAAA.','Four Bs contain three BBs and two BBBs.','It counts runs of five As, beyond the four-character limit.','This case was built after inspecting the search. Counting every BABA overcounts those without a preceding A.'])[index];
+    write('answer','模拟器的公式是 '+formula+'。'+note,'The sensor uses '+formula+'. '+note);
+    write('again',index===3?'回到实验一':'下一题',index===3?'Back to case 1':'Next case');
+  }
+}
+
+function update(action) {
+  try {
+    const {read}=instruments[index];
+    if(action==='reset') {
+      $('earlier').open=false;
+      $('position').value=1;
+      current=start(read);
+    } else if(action!=='lang') {
+      current=current.batch?verify(current,read):advance(current,read,action==='fault');
+      if(current.test?.failure) $('position').value=current.test.results.indexOf(current.test.failure)+1;
+    }
+    render();
+    $('error').hidden=true;
+    $('desk').hidden=false;
+    if(action!=='reset' && action!=='lang') {
+      $('heading').focus({preventScroll:true});
+      const rect=$('stage').getBoundingClientRect();
+      if(rect.top<0 || rect.bottom>innerHeight) $('stage').scrollIntoView({block:'start'});
+    }
+  } catch {
+    $('desk').hidden=true;
+    $('journal').hidden=true;
+    $('error').hidden=false;
+    write('error','实验中断，结果无效。请用支持 matchAll 的浏览器重做本题。',
+      'Run interrupted. Discard this result and reset in a browser with matchAll support.');
+  }
+}
+for(const [i,btn] of [...$('samples').children].entries()) btn.onclick=()=>{
+  if(i!==index) {index=i;update('reset');}
+};
+$('lang').onclick=()=>{english=!english;update('lang');};
+$('again').onclick=()=>{
+  index=(index+1)%instruments.length;
+  update('reset');
+  $('samples').children[index].focus();
+};
+for(const id of ['primary','fault','reset']) $(id).onclick=()=>update(id);
+update('reset');
+</script>
+</body>
+</html>

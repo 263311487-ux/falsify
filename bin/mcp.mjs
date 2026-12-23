@@ -6,9 +6,10 @@ import { explore } from './explore.mjs';
 import { renderScan, scanReport } from './scan.mjs';
 import { auditVariables } from './variables.mjs';
 import { designMeasurement } from './measure.mjs';
+import { reopenMeasurement } from './revise.mjs';
 
 const versions = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
-const serverInfo = { name: 'falsify', version: '0.18.0' };
+const serverInfo = { name: 'falsify', version: '0.19.0' };
 const scanTool = {
   name: 'scan_report',
   description: 'Check displayed percentages against counts, rounded half up. ' +
@@ -184,6 +185,7 @@ const measureTool = {
   description: 'Find compact counting rules on ordered symbol traces and suggest a fresh trace to test. ' +
     'Supply counts alone to detect when order is missing. Search up to three signed symbol or adjacent-pair counts. ' +
     'With one shortest fit, add challenge: [] to test for blind spots using two traces with identical counts. ' +
+    'With two symbols and ordered records, add revision: [] to search longer patterns. ' +
     'The server only plans and replays tests. Use non-sensitive data, as results can reveal traces and readings. ' +
     'Inline plan only. No code execution, file or network access.',
   inputSchema: shape({
@@ -218,6 +220,13 @@ const measureTool = {
         description: 'Optional after one shortest fit. Start with [] and keep records and events fixed. ' +
           'Append readings for challenge.nextTrace in order. Read the current top-level status. The prior report is historical.',
         items: traceObservation(8, 8),
+      },
+      revision: {
+        type: 'array', maxItems: 12,
+        description: 'Optional for two symbols and ordered records. Finish any challenge first. ' +
+          'Keep earlier readings fixed. Start with [] and append readings for next.trace to revision. ' +
+          'Search signed counts up to four symbols long. Check top-level status and any outside rival.',
+        items: traceObservation(1, 8),
       },
     }),
   }),
@@ -379,11 +388,18 @@ function planMeasurement({ plan, ...extra }) {
     return { isError: true, content: [text('Supply only an inline measurement plan object.')] };
   let result;
   try {
-    result = designMeasurement(plan);
+    result = plan.revision === undefined ? designMeasurement(plan) : reopenMeasurement(plan);
   } catch {
-    return { isError: true, content: [text('Invalid measurement plan. Check alphabet, traces or counts, integer readings, test order and optional challenge. Request the challenge only with one shortest fit.')] };
+    return { isError: true, content: [text('Invalid measurement plan. Check alphabet, traces or counts, integer readings, test order and optional challenge. Revision needs two symbols, ordered records and any challenge completed.')] };
   }
-  return success(JSON.stringify(result), ({ status, count, next, challenge }) => {
+  return success(JSON.stringify(result), ({ phase, status, count, next, challenge, rule, retests }) => {
+    if (phase === 'revision') {
+      const finding = rule ? `One fit ${rule} with ${retests} fresh ${retests===1?'match':'matches'}.` : `${count} fits in this search.`;
+      const suggestion = next ? ` Next input ${next.trace} (${next.purpose}). Forecasts include ` +
+        next.predictions.map(p => p.value).join(', ') + '.' : ' Review the data and search limits.';
+      const outside = next?.boundary ? ` An outside rival ${next.boundary.rival} predicts ${next.boundary.prediction}.` : '';
+      return `${status}. ${finding}${suggestion}${outside} Earlier results are historical. No test ran here.`;
+    }
     if (challenge) {
       const finding = {
         'challenge-pending': 'The matched test is unfinished.',

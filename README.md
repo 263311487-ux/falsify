@@ -4,7 +4,7 @@
 
 [简体中文](README.zh-CN.md) · [Install the skill](#install-the-skill) · [Report checks](docs/report.md) · [Research](docs/research.md) · [Evaluations](evals/README.md) · [Changelog](CHANGELOG.md)
 
-**[Download the 0.18.0 preview](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)** for the offline labs, paired experiment, audits, report checks and MCP. The default branch and npm 0.9.2 offer the coach.
+**[Download the 0.19.0 preview](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)** for the offline labs, paired experiment, audits, report checks and MCP. The default branch and npm 0.9.2 offer the coach.
 
 ## Choose your AI
 
@@ -13,6 +13,14 @@
 - **ChatGPT, Claude, Gemini or DeepSeek** — choose **Chat only**. Paste the prompt and add a claim. No local tools are required.
 - **Agents** — [download the Markdown-only skill ZIP](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/evidence-gaps/assets/falsify-skill.zip) for clients accepting a skill folder, or [choose one installation target](docs/hosts.md#profiles). Codex and Hermes passed local skill discovery on Windows. The guide distinguishes documentation-based, legacy and portable setups.
 - **Local tools** — `node bin/falsify-skill.mjs --probe` exercises five tools with example data. It does not test a client's decision to invoke them.
+
+## Can a wrong rule pass two more tests?
+
+[Save the revision lab](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/evidence-gaps/docs/revise.html) as `revise.html` and open it offline. Choose **English**. Watch the search reopen a settled question, test longer patterns and forecast 512 new inputs before revealing their results. In the deliberately constructed fourth case, a rule passes both retests and misses 111 forecasts.
+
+[Replaying 1,688 simulated processes](evals/discovery/revision.md) recovered all 144 previous errors with both adaptive and fixed tests. On 832 tasks outside the wider search, adaptive testing was still wrong 78 times and deferred 754 times. No model was scored.
+
+Try `node bin/falsify-skill.mjs --measure decode` for [live measurements](docs/revise.md) of Node's URL decoder. Agents can reopen a two-symbol experiment with [`design_measurement`](docs/mcp.md#revise-the-measurement).
 
 ## Can a test miss the very thing that matters?
 
@@ -136,7 +144,7 @@ The report says **50%**. The order export has five rows. Only two orders were re
 
 ![Five orders, two refunds. Select either highlighted source line to check the reported rate.](assets/scan-en.png)
 
-To try the CLI, unzip the preview and run these commands in the project directory with Node.js 16+. The first prints `0.18.0`. The second checks the corrected rate against all five orders and exits 0. No package installation is needed.
+To try the CLI, unzip the preview and run these commands in the project directory with Node.js 16+. The first prints `0.19.0`. The second checks the corrected rate against all five orders and exits 0. No package installation is needed.
 
 ```sh
 node bin/falsify-skill.mjs --version

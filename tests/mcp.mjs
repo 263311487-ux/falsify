@@ -86,6 +86,9 @@ assert.ok([...traces.items.oneOf, tests.items].every(s => s.additionalProperties
 assert.deepEqual(tests.items.properties.control.enum, ['pass','fail','unknown']);
 assert.equal(traces.items.oneOf[0].properties.trace.maxLength, 16);
 assert.equal(tests.items.properties.trace.maxLength, 4);
+const revision = measurementPlan.properties.revision;
+assert.deepEqual([revision.maxItems, revision.items.properties.trace.maxLength], [12,8]);
+const revise = JSON.parse(readFileSync(new URL('../docs/revise.json', import.meta.url), 'utf8'));
 const auditPair = measurementPlan.properties.challenge;
 assert.equal(auditPair.maxItems, 2);
 assert.deepEqual(auditPair.items, {
@@ -168,9 +171,26 @@ for (const version of [latest, '2025-06-18', '2025-03-26', '2024-11-05']) {
     assert.equal(r.challenge.nextTrace, r.challenge.traces[r.challenge.observations.length] ?? null);
   }
   assert.deepEqual(current[3].challenge.observations.map(o => o.used), [true,false]);
+
+  const newReadings = [['BBBBAAAA',5],['BBAAAAA',7],['AAAABABA',7],['ABABBAAB',4]]
+    .map(([trace,value]) => ({trace,value,control:'pass'}));
+  const replayRevision = (n, events) => measure(n, {plan:{...revise,revision:events}});
+  const revised = session(initialize(version),ready,
+    ...[0,1,2,3,4].map(n => replayRevision(n,newReadings.slice(0,n))),
+    replayRevision(5,[{...newReadings[0],control:'fail'}])).slice(1);
+  assert.match(revised[2].result.content[0].text,/outside rival.*predicts 8/);
+  const [opened, narrowed, sole, once, twice, ignored] = revised.map(read);
+  assert.deepEqual([opened.prior.status,opened.status,opened.count],['challenge-matched','open',15]);
+  assert.equal(narrowed.count,5);
+  assert.deepEqual([sole.rule,sole.status,sole.retests],['+A+AAAA','pending',0]);
+  assert.deepEqual([once.status,once.retests,twice.status,twice.retests],['pending',1,'survived',2]);
+  assert.deepEqual([ignored.count,ignored.history[0].used],[15,false]);
 }
 
 const badMeasurements = [
+  {plan:{...ordered,revision:[]}}, {plan:{...pairPlan,revision:[]}},
+  ...[null,[{trace:'PrivateProse',value:0,control:'pass'}],[{trace:'AA',value:0,control:'pass'}]]
+    .map(revision=>({plan:{...revise,revision}})),
   {}, { plan: null }, { plan: ordered, file:'PrivateProse' },
   ...[null, [secondReading], [firstReading, firstReading], [firstReading, secondReading, firstReading],
     [{...firstReading, value:null}], [{...firstReading, control:'bad'}], [{...firstReading, file:'PrivateProse'}],

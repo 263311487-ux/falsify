@@ -60,7 +60,7 @@ With one shortest fit, add `"challenge":[]` and keep the original records and ev
 
 [Example](measure-challenge.json) · [Submit observations](mcp.md#challenge-the-measurement-method). A rule counting BB predicts 2 on both `AAABBABB` and `AABAABBB`. A simulated system counting BB plus BBB returns 2 and 3. No deterministic function of those six shared counts can produce both readings. Trying a more complex formula over the same counts cannot help.
 
-Record `challenge.prediction` for both traces first. Append up to two events in `challenge.nextTrace` order using the same controls. The top-level status is current. `prior` is history. One trusted miss gives `rule-refuted`. Two trusted unequal outcomes give `family-refuted`. If the first misses, still finish the pair. Otherwise expect `challenge-pending` until both readings arrive, then `inconclusive` on insufficient controls or `challenge-matched` on two trusted matches. Keep new hypotheses separate and reserve new inputs before claiming a repair.
+Record `challenge.prediction` for both traces first. Append up to two events in `challenge.nextTrace` order using the same controls. The top-level status is current. `prior` is history. One trusted miss gives `rule-refuted`. Two trusted unequal outcomes give `family-refuted`. If the first misses, still finish the pair. Otherwise expect `challenge-pending` until both readings arrive, then `inconclusive` on insufficient controls or `challenge-matched` on two trusted matches. Keep new hypotheses separate and reserve new inputs before claiming a repair. With two symbols, [reopen the search](revise.md) even if the earlier pair passed.
 
 **How often was it useful?** In the [first study](../evals/discovery/measure.md), fitting and one successful validation still left 84 errors on 208 synthetic tasks containing triples. A [targeted follow-up](../evals/discovery/blind-pairs.md) turned all 84 into deferrals. When four-symbol patterns mattered, the same test left 144 errors on 416 cases. A pair with no run of four As cannot reveal a dependency on AAAA.
 
@@ -82,6 +82,6 @@ Record `challenge.prediction` for both traces first. Append up to two events in 
 
 搜索会组合一至三种单字符或相邻字符对的次数，每项加或减一次，允许重叠。`total` 为全部拟合数。`count` 为并列最简数，最多展示 12 条。优先挑选即使在最坏情况下也能尽量减少并列候选的输入，长度限 1 至 4。唯一最简公式出现后，用所有较长候选一起挑选复测输入。`pending` 表示尚无新复测，`survived` 只说明有过吻合。搜索无解、预算用完、候选分不开时，分别返回 `out-of-family`、`exhausted`、`indistinguishable`。命令行正常完成即返回 0，包括发现反例的情况。
 
-**检验整套测法。** 有唯一最简公式时，加入 `"challenge":[]`，或打开[配对示例](measure-challenge.json)。系统在任意两种符号组成的八字符输入里，保持所有单字符和相邻对计数不变，尽可能多地改变三连计数。先记录两条输入的共同预测，按 `challenge.nextTrace` 顺序把两次读数追加到 `challenge`。一次可信失误足以推翻当前规则。两个可信读数不同，才能据此推翻只用这些计数的所有确定性公式。检查最外层状态，`prior` 只保留先前结论。通过配对仍可能漏判。
+**检验整套测法。** 有唯一最简公式时，加入 `"challenge":[]`，或打开[配对示例](measure-challenge.json)。系统在任意两种符号组成的八字符输入里，保持所有单字符和相邻对计数不变，尽可能多地改变三连计数。先记录两条输入的共同预测，按 `challenge.nextTrace` 顺序把两次读数追加到 `challenge`。一次可信失误足以推翻当前规则。两个可信读数不同，才能据此推翻只用这些计数的所有确定性公式。检查最外层状态，`prior` 只保留先前结论。通过配对仍可能漏判。对于两种符号的有序记录，可以[重新寻找测法并复测](revise.md#中文)。
 
 [首轮比较](../evals/discovery/measure.md#中文)和[针对性复查](../evals/discovery/blind-pairs.md#中文)保留了通过复测仍出错的题。独立程序复核了 1,644 份方案、58 个配对挑战、856 道复查题和 3,279 条换行序列。[Lean 证明](Measurements.lean)覆盖数学模型中的信息损失、预测分辨能力和换行计数恒等式。程序实现、真实仪器和宿主模型的行为仍须单独验证。

@@ -3,6 +3,8 @@ import { createInterface } from 'node:readline';
 import { Readable } from 'node:stream';
 import { breakTrial,decodeTrace } from './measure-live.mjs';
 import { designMeasurement } from './measure.mjs';
+import { reopenMeasurement } from './revise.mjs';
+import { decoderTrial } from './revise-live.mjs';
 
 // A final ordinary character ensures the last logical line is emitted even
 // after a trailing terminator. Subtract that final line to count separators.
@@ -21,7 +23,39 @@ async function loadPlan(file,readStdin) {
   catch { throw Error('Expected UTF-8 JSON for a measurement plan'); }
 }
 
+function describeRevision(report) {
+  console.log('Before revision: '+report.prior.status+' · '+report.development+' accepted records · '+report.excluded+' excluded');
+  for (const step of report.history) {
+    const forecasts=step.predictions.map(p=>p.value).join(', ');
+    console.log(step.purpose+' · '+step.trace+' · forecasts ['+forecasts+'] · observed '+(step.value??'missing')+
+      (step.used?'':' · ignored, control '+step.control)+' · remaining '+step.remaining);
+  }
+  console.log('Revision: '+report.status+' · '+report.count+(report.count===1?' fit · ':' fits · ')+report.originalFits+' using only symbols and pairs');
+  if (report.rule) console.log(report.rule+' · '+report.retests+(report.retests===1?' fresh match':' fresh matches')+' since selection');
+  else if (report.count) console.log(report.candidates.join(', ')+(report.count>report.candidates.length?' …':''));
+  if (report.next) console.log('Suggested input ('+report.next.purpose+') · '+report.next.trace+' · forecasts '+
+    report.next.predictions.map(p=>p.value+' ('+p.count+')').join(', '));
+  const outside=report.next?.boundary;
+  if (outside) console.log('Outside rival '+outside.rival+' also fits the accepted inputs and predicts '+outside.prediction+'.');
+  console.log('Only the specified family was searched. Longer patterns may remain invisible.');
+}
+
+function describeDecode(result) {
+  console.log('URLSearchParams · A = %, B = 4. Count occurrences after local decoding.');
+  for (const {symbol,start,report,check,status} of Object.values(result)) {
+    console.log('\nCounting '+symbol+' · '+start.count+' initial '+(start.count===1?'fit':'fits')+' after widening');
+    describeRevision(report);
+    console.log('Reserved check: '+status);
+    if (!check) console.log('No rule qualified for validation.');
+    else {
+      console.log('Reserved length-nine traces: '+check.matched+'/'+check.total+' matched.');
+      if (check.failure) console.log('First failure: '+JSON.stringify(check.failure));
+    }
+  }
+}
+
 function describe(report) {
+  if (report.phase==='revision') return describeRevision(report);
   if (report.challenge) {
     const c=report.challenge;
     console.log('Original fit: '+report.prior.candidates[0]+' · '+report.prior.status);
@@ -56,11 +90,15 @@ function describe(report) {
 export async function runMeasure(args,readStdin) {
   const json=args[args.length-1]==='--json';
   const rest=json?args.slice(0,-1):args;
+  const decode=rest.length===1 && rest[0]==='decode';
   const live=rest.length===1 && rest[0]==='breaks';
   const file=rest.length===2 && rest[0]==='--file' && rest[1];
-  if (!live && !file) throw Error('Use --measure breaks or --measure --file PLAN.json, optionally followed by --json');
-  const result=live ? await breakTrial(lineReader) : designMeasurement(await loadPlan(file,readStdin));
+  if (!live && !file && !decode) throw Error('Use --measure breaks, --measure decode or --measure --file PLAN.json, optionally followed by --json');
+  const plan=file ? await loadPlan(file,readStdin) : null;
+  const result=decode ? decoderTrial() : live ? await breakTrial(lineReader) :
+    plan?.revision!==undefined ? reopenMeasurement(plan) : designMeasurement(plan);
   if (json) return console.log(JSON.stringify(result,null,2));
+  if (decode) return describeDecode(result);
   if (!live) return describe(result);
   console.log('Node readline · C = CR, L = LF, X = text. Count line breaks, including trailing breaks.');
   describe(result.summary);

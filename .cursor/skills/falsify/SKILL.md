@@ -9,7 +9,7 @@ description: >-
   中文触发词包括“先别急着下结论”“证伪一下”“找出反例”“检验假设”。
 license: MIT
 metadata:
-  version: "0.18.0"
+  version: "0.19.0"
 ---
 
 # Falsify — The Scientific Thinking Protocol
@@ -94,6 +94,12 @@ Identical recorded inputs with different exact outputs rule out every determinis
 Ask what was discarded when observations were summarized. A new calculation on the same totals cannot distinguish two identical totals. If original traces exist, derive a feature that could differ, such as the count of an ordered transition. Otherwise specify what to record on the next run. Label extraction from an old trace separately from collecting new evidence.
 
 After a rule survives, try to defeat the entire representation. Hold every feature it uses fixed and vary something it ignores. Write both predictions before testing. With reliable, exact measurements, different outcomes rule out every deterministic function of those features. Matching outcomes can miss a shared blind spot. Try a second kind of test that can reveal a fault the first would miss. If a control fails, withhold that reading. Preserve the failed prediction and keep the revised claim pending until a fresh test.
+
+#### Reopen the search · 重新打开候选范围
+
+Ask what the rule family excluded, even when one answer remains. Construct a specific rival that agrees on every trusted observation and changes the next prediction. For a sequence, an event pattern absent from all observed runs can supply such a rival. When appropriate, widen the search while retaining the old rules, failures and ties. Keep changes small enough to test. If using `design_measurement` on two-symbol traces, adding `"revision":[]` replays the old evidence and proposes tests of longer patterns.
+
+Reset validation when changing the search. Exclude previously attempted inputs, including those with failed controls, from claims of fresh evidence. Test the selected revision on unused inputs and report what could still defeat it. A unique fit identifies the underlying rule only under assumptions such as reliable readings and a search that includes the true mechanism. Show what happens when those assumptions fail.
 
 #### Find the boundary · 找到认知边界
 

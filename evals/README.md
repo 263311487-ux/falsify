@@ -4,6 +4,8 @@ Historical reports are author-run development measurements of adherence, not acc
 
 ## Current checks
 
+[Reopen the search](discovery/revision.md) on 1,688 simulated processes. Both adaptive and fixed probes recovered the same 144 earlier failures. The adaptive schedule resolved 30 additional ties on three- and four-symbol patterns. On five-symbol patterns it kept 78 wrong answers, including 52 where the fixed schedule deferred. Run `npm run eval:revision` or `node evals/discovery/revision.mjs --check`. Use `python -B tests/revise-oracle.py` to check the finite rule family and [test the decoder](../docs/revise.md) independently.
+
 [Measurement design](discovery/measure.md) compares three probe schedules under equal reading budgets. Both adaptive and optimized fixed schedules solved 232 in-family tasks. On 208 tasks containing triples the adaptive schedule retained 84 wrong rules. [A targeted follow-up](discovery/blind-pairs.md) caught those errors with two additional readings but missed 144 of 416 cases with four-symbol patterns. Run `npm run eval:measure`, `npm run eval:blind-pairs` and `python -B tests/measure-oracle.py`. [Measure real line breaks](../docs/measure.md) separately. These tests score a deterministic search and its blind spots.
 
 [Propose your own laws](paired/laws/README.md) supplied eight scenarios without candidate formulas. The baseline, full 0.16.1 protocol and short prompt each recovered from two failed hypotheses on the same box and solved all eight. No improvement on the primary score. Run `npm run eval:laws` to replay and `python -B tests/laws-oracle.py` to recompute all forecasts. [Audit additional fields](../docs/variables.md) separately with `python -B tests/variables-oracle.py` on 1,224 plans.

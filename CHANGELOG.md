@@ -7,6 +7,12 @@
 - **README / 元数据 / 落地页等用户可见面的实质更新算 bump（patch）**——用户看到的产物变了，就该有版本。
 - 保持时间倒序；`Distribution log` 是按轮次记录的透明档案。
 
+## 0.19.0 (unreleased)
+
+- [Reopen a two-symbol experiment](docs/revise.md) through the existing CLI and MCP tool. Keep the earlier observations and failed predictions, generate longer pattern counts and challenge the remaining formula with a concrete rival outside the search.
+- [Explore four offline examples](docs/revise.html), including a deliberately constructed wrong survivor. Measure local URL decoding with `--measure decode`.
+- Publish the [1,688-generator comparison](evals/discovery/revision.md) and [conditional guarantees in Lean](docs/Revision.lean). Update the standalone protocol, case 28 and rubric to distinguish a unique fit from identification of the underlying mechanism.
+
 ## 0.18.0 (unreleased)
 
 - [Design measurements from ordered records](docs/measure.md) with `--measure` and the local MCP tool `design_measurement`. Search a finite family, select a new trace, preserve failed predictions and separate a revision from its retest.
