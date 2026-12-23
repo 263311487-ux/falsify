@@ -102,7 +102,7 @@ python -B tests/audit-oracle.py
 node tests/replay-audit.mjs
 ```
 
-The first three work offline in the unpacked preview. The Python check independently derives 54 labels from exact fractions and counts, and six deferrals from explicit scope rules across the 48 built-in and 12 contrast cases. The last command requires Git history including [6f5c922](https://github.com/263311487-ux/falsify/commit/6f5c922c2123f7aea5bb5dccf928ee01faa5a916) and [affe8f3](https://github.com/263311487-ux/falsify/commit/affe8f3b0a75ae9d4d835e58621f17faf703b22a). It rebuilds the intermediate scanners in memory from [the versioned edits](revisions.json), verifies each SHA-256 and reruns every historical observation. No checkout or working files change.
+The first three work offline in the unpacked preview. The Python check independently derives 54 labels from exact fractions and counts, and six deferrals from explicit scope rules across the 48 built-in and 12 contrast cases. The last command requires Git history including [8bb96d8](https://github.com/263311487-ux/falsify/commit/8bb96d803319d4e62ad5a89751ed5cb6297c00f0), [6f5c922](https://github.com/263311487-ux/falsify/commit/6f5c922c2123f7aea5bb5dccf928ee01faa5a916) and [affe8f3](https://github.com/263311487-ux/falsify/commit/affe8f3b0a75ae9d4d835e58621f17faf703b22a). It rebuilds the intermediate scanners in memory from [the versioned edits](revisions.json), verifies each SHA-256 and reruns every historical observation. No checkout or working files change.
 
 ## 中文
 
@@ -183,4 +183,4 @@ node bin/falsify-skill.mjs --audit --file docs/audit/pending.json
 
 前两轮分别漏掉了 “times 4” 和 “raised to the power of 3”、“的平方”。第三轮后又发现 “times two” 和 “✕ 2” 等写法被错放，已修订并增加回归测试。这次补充还没有做新一轮盲测。当前回放合计 14 条正确放行，11 条正确拒绝，26 条暂缓。暂缓不算检出错误。这些针对特定写法的合成题无法估计真实环境中的准确率。
 
-解压后可用 `node tests/audit.mjs` 和 `node tests/audit-page.mjs` 核对当前版本。`python -B tests/audit-oracle.py` 另用精确分数和原始计数核对 54 个标签，按明确的适用范围核对其余 6 个暂缓原因。拥有包含 `affe8f3` 和 `6f5c922` 的 Git 历史时，运行 `node tests/replay-audit.mjs` 可按[修订记录](revisions.json)在内存中重建当时的检查器，校验每个版本的 SHA-256，再逐条核对历史结果。
+解压后可用 `node tests/audit.mjs` 和 `node tests/audit-page.mjs` 核对当前版本。`python -B tests/audit-oracle.py` 另用精确分数和原始计数核对 54 个标签，按明确的适用范围核对其余 6 个暂缓原因。拥有包含 `affe8f3`、`6f5c922` 和 `8bb96d8` 的 Git 历史时，运行 `node tests/replay-audit.mjs` 可按[修订记录](revisions.json)在内存中重建当时的检查器，校验每个版本的 SHA-256，再逐条核对历史结果。

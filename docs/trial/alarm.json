@@ -1,0 +1,23 @@
+[
+  {
+    "id": "temperature1",
+    "checker": "recorded",
+    "method": "runA",
+    "input": "79 °C",
+    "expected": "pass"
+  },
+  {
+    "id": "temperature2",
+    "checker": "recorded",
+    "method": "runA",
+    "input": "80 °C",
+    "expected": "fail"
+  },
+  {
+    "id": "temperature3",
+    "checker": "recorded",
+    "method": "runA",
+    "input": "81 °C",
+    "expected": "fail"
+  }
+]

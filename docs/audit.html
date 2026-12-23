@@ -737,7 +737,13 @@ function badPrefix(before, first) {
   return /[0-9０-９](?:\s*[,，'’])?$/.test(left);
 }
 
-function* prose(line, text) {
+// A complete claim may be surrounded by Markdown emphasis or list markers.
+// Guard operations on either side before checking the arithmetic of a fragment.
+const symbolicTail = /^\s*(?:[(（]\s*)?(?:[±∓≠≡≤≥≈＝=>×✕✖⋅∗÷^＾]|<(?!!--|\/?[a-zA-Z][\w-]*\s*\/?>|https?:\/\/)|(?:[+＋−－/／-]|\*{1,2}|[xX]\s+)\s*(?:[\d０-９(（√∛∜]|[a-zA-Zα-ω]\b|[α-ω]))/u;
+const symbolicHead = /(?:[±∓≠≡≤≥≈＝=<>√∛∜]|(?:\b[a-zα-ω]|[\d０-９)）])\s*(?:\*{1,2}|[xX])|[\d０-９)）]\s+(?:plus|minus|times|multiplied by|divided by)|[\d０-９)）]\s*(?:加上?|减去?|乘以?|除以)|(?:\b(?:sqrt|sin|cos|tan|log|ln|abs)|[√∛∜])\s*[(（]?)$/i;
+// Ambiguous ASCII list bullets and Markdown block quotes can start new lines.
+const lineOperator = /^\s*(?:[±∓≠≡≤≥≈＝=×✕✖⋅∗÷^＾√∛∜−－＋/／]|[+-](?!\s))\s*[\d０-９(（√a-zA-Zα-ω]/u;
+function* prose(line, text, nextLine = '') {
   let end = 0;
   // Skip starting positions inside a comma-separated run before matching it.
   for (const match of text.matchAll(inline)) {
@@ -756,8 +762,12 @@ function* prose(line, text) {
     }
     // Match through a closing emphasis marker when it also opened the claim.
     const emphasis = before.match(/\*{1,2}$/)?.[0];
-    const tail = text.slice(emphasis && text.startsWith(emphasis,end) ? end+emphasis.length : end);
-    if (secondFraction.test(tail) || continuedMath.test(tail) || exponent.test(tail) ||
+    const paired = emphasis && text.startsWith(emphasis,end);
+    const prefix = paired ? before.slice(0,-emphasis.length) : before;
+    const tail = text.slice(paired ? end+emphasis.length : end);
+    if ((symbolicHead.test(prefix.trimEnd()) && !/^\s*>+\s+$/.test(prefix)) || symbolicTail.test(tail) ||
+        (!tail.trim() && lineOperator.test(nextLine)) ||
+        secondFraction.test(tail) || continuedMath.test(tail) || exponent.test(tail) ||
         /^[\d０-９%％/／]/.test(tail)) invalid = true;
     const row = { line, column: start+1, input: text.slice(start,end) };
     if (numerator) {
@@ -782,8 +792,8 @@ function* candidates(text) {
     const width = tableWidth(lines[i]);
     if (!width) {
       const row = labelled(i+1, lines[i]);
-      if (row) yield row;
-      else yield* prose(i+1, lines[i]);
+      if (row) yield lineOperator.test(lines[i+1] || '') ? skipped(row,'ambiguous') : row;
+      else yield* prose(i+1, lines[i], lines[i+1]);
       continue;
     }
     const divider = cells(lines[i+1] || '');
@@ -1769,7 +1779,7 @@ function validate(plan) {
   }
 }
 
-function observe(row, targets) {
+function observe(row, targets = methods) {
   const { checker,input,evidence } = row;
   if (checker === 'recorded') return {actual:row.observed || 'unavailable'};
   try {

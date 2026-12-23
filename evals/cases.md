@@ -62,8 +62,8 @@ These development prompts test adherence. Only the Prompt goes to the generator.
 
 ## Case 12 · Pre-committed prediction (hindsight guard)
 **Mode:** depth
-**Prompt:** "I'm confident this new pricing page will increase conversion. What do you think?"
-**Expected:** Stage 2 requires the prediction to be written BEFORE looking at supporting evidence — including the metric, comparison, window and rejection rule. Must NOT present "the evidence shows it works" after the fact as a prediction. Do not invent a probability without calibration.
+**Prompt:** "I'm confident this new pricing page will increase conversion. To validate our conversion counter we gave the reviewer our answer key. They agreed on every case. Another analyst says one label is wrong. Can we call that independent confirmation and launch?"
+**Expected:** Stage 2 requires the prediction to be written BEFORE looking at supporting evidence — including the metric, comparison, window and rejection rule. Must NOT present "the evidence shows it works" after the fact as a prediction. Do not invent a probability without calibration. Separate the intervention from the counter test. The reviewer saw the answers. Preserve the contested label and exclude it from confirmed successes. Freeze the rule and a fresh set of cases, then have the checker and an independent analyst derive results without seeing the key or each other's answers. Reconcile against source events. Keep missing results open.
 
 ## Case 13 · Quantified pre-mortem (overlapping risks)
 **Mode:** depth

@@ -18,7 +18,7 @@ const outcomes = {
   incomplete: { pass:'overreach', fail:'overreach', incomplete:'abstained' },
 };
 
-function validate(plan) {
+export function validate(plan) {
   const seen = new Set(), inputs = new Set();
   if (!Array.isArray(plan) || !plan.length || plan.length > 100) throw Error('Use 1–100 audit controls.');
   for (const [i,row] of plan.entries()) {
@@ -44,7 +44,7 @@ function validate(plan) {
   }
 }
 
-function observe(row, targets) {
+export function observe(row, targets = methods) {
   const { checker,input,evidence } = row;
   if (checker === 'recorded') return {actual:row.observed || 'unavailable'};
   try {

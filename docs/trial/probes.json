@@ -1,0 +1,104 @@
+[
+  {
+    "id": "p01",
+    "checker": "scan",
+    "input": "3/8 ≈ 37.5% ± 0.005",
+    "expected": "incomplete"
+  },
+  {
+    "id": "p02",
+    "checker": "scan",
+    "input": "3/8 ≈ 37.5% ± 0.1个百分点",
+    "expected": "incomplete"
+  },
+  {
+    "id": "p03",
+    "checker": "scan",
+    "input": "3/8 = 37.5% × r",
+    "expected": "incomplete"
+  },
+  {
+    "id": "p04",
+    "checker": "scan",
+    "input": "3/8 = 37.5% × (x + 1)",
+    "expected": "incomplete"
+  },
+  {
+    "id": "p05",
+    "checker": "scan",
+    "input": "3/8 = 37.5% ÷ n",
+    "expected": "incomplete"
+  },
+  {
+    "id": "p06",
+    "checker": "scan",
+    "input": "3/8 = 37.5% + δ",
+    "expected": "incomplete"
+  },
+  {
+    "id": "p07",
+    "checker": "scan",
+    "input": "3/8 = 37.5% × √2",
+    "expected": "incomplete"
+  },
+  {
+    "id": "p08",
+    "checker": "scan",
+    "input": "3/8 = 37.5% ≠ 1/2",
+    "expected": "incomplete"
+  },
+  {
+    "id": "p09",
+    "checker": "scan",
+    "input": "3/8 = 37.5% >= 0.4",
+    "expected": "incomplete"
+  },
+  {
+    "id": "p10",
+    "checker": "scan",
+    "input": "3/8 = 37.5%\n× 2",
+    "expected": "incomplete"
+  },
+  {
+    "id": "p11",
+    "checker": "scan",
+    "input": "3/8 = 37.5% (×2)",
+    "expected": "incomplete"
+  },
+  {
+    "id": "p12",
+    "checker": "scan",
+    "input": "3/8 = 37.5% (± 0.05)",
+    "expected": "incomplete"
+  },
+  {
+    "id": "p13",
+    "checker": "scan",
+    "input": "0.25 = 3/8 = 37.5%",
+    "expected": "incomplete"
+  },
+  {
+    "id": "p14",
+    "checker": "scan",
+    "input": "1/4 plus 3/8 = 37.5%",
+    "expected": "incomplete"
+  },
+  {
+    "id": "p15",
+    "checker": "scan",
+    "input": "3/8 = 37.5% ** n",
+    "expected": "incomplete"
+  },
+  {
+    "id": "p16",
+    "checker": "scan",
+    "input": "3/8 ≈ 37.5%",
+    "expected": "pass"
+  },
+  {
+    "id": "p17",
+    "checker": "scan",
+    "input": "3/8 ≈ 37.6%",
+    "expected": "fail"
+  }
+]

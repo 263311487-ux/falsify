@@ -1,4 +1,4 @@
-// Optional historical replay from a Git checkout with both baseline commits.
+// Optional historical replay from a Git checkout with the baseline commits.
 // Reconstruct exact modules in memory. The case files supply data only.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -77,3 +77,33 @@ for (const [name,run] of [['before',oldReview],['current',reviewReport]]) {
   assert.deepEqual(totals,name === 'before' ? {pass:0,fail:0,incomplete:18} : {pass:6,fail:6,incomplete:6});
   console.log('words.json',words.length,'cases · '+name,JSON.stringify(totals));
 }
+
+// Replay frozen scanner builds. Verify the reconstructed source before loading
+// it and compare every historical status, not just the number of errors.
+const trial = name => JSON.parse(readFileSync(new URL('../docs/trial/'+name+'.json',import.meta.url)));
+const history = trial('history');
+const plan = trial('plan');
+const original = source(history.revision,'scan',history.runs.baseline.sha256);
+const hashes = ['51058838786ce956e1a310d59392ea5e3a1fdc1c08cbc77bbc77582a3e795177',
+  'e83c30ea21714ad8a44aed210c2c2685f53e53f2dff8ce593f89823e03a8dfb4',
+  'c7de90be3244a02585d8c62619591c53b609a6de61822b5851024ac7f276156c'];
+const firstErrors = [];
+assert.equal(history.revision,'8bb96d803319d4e62ad5a89751ed5cb6297c00f0');
+assert.equal(countsAt(history.revision),countsURL);
+for (const [i,key] of ['baseline','revision','second'].entries()) {
+  const {sha256,edits,outcomes} = history.runs[key];
+  const lines = original.split('\n');
+  for (const [start,end,text] of [...edits].reverse()) lines.splice(start,end-start,text);
+  const code = lines.join('\n');
+  assert.equal(digest(code),hashes[i]);
+  assert.equal(sha256,hashes[i]);
+  const scan = await load(code);
+  assert.deepEqual(plan.map(row => scan(row.input).status),outcomes);
+  const mistakes = plan.filter((row,j) => outcomes[j] !== row.expected);
+  for (const row of mistakes)
+    if (history.groups.find(group => group.id === row.id[0]).first === key)
+      firstErrors.push(row.id);
+  console.log('90 trial cases · '+key+' · disagreements',mistakes.map(r=>r.id));
+}
+assert.deepEqual(firstErrors,['d17']);
+console.log('First attempts on each set · disagreements',firstErrors);

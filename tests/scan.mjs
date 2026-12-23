@@ -125,6 +125,20 @@ assert.equal(scan('1/2 (50%) (2026 samples)').status,'pass');
 assert.equal(scan('*1/2 = 50%* of paid users.').status,'pass');
 assert.equal(scan('- **转化率**：1/2（50%）','转化率 1/2').status,'pass');
 assert.equal(run(truncated[1]+'\n'+conflicting[5],[],2).summary.skipped,2);
+// A trailing computation changes what the prefix asserts, even across a line.
+for (const input of ['3/8 ≈ 37.5% ± 0.5%', '3/8 ≈ 37.5% ± 0.005', '3/8 = 37.5% × w',
+  '13/20 ≈ 60% + b','√16/25 = 16%', 'sqrt(16/25 = 16%)','3/8 = 37.5%\n− 0.01',
+  '3/8 = 37.5%\n/ 2', 'metric: 3/8 (37.5%)\n× 2','1/8 < 3/8 = 37.5%', '3/8 = 37.5% (± 0.05)']) {
+  const report = scanReport(input, () => assert.fail('Partial arithmetic sent to Lean: '+input));
+  assert.equal(report.results[0].reason,'ambiguous',input);
+  assert.equal(report.status,'incomplete',input);
+}
+for (const input of ['Group A **3/8 = 37.5%**','3/8 = 37.5% <!-- approved -->',
+  '3/8 = 37.5% <br>', '3/8 = 37.5% <https://example.com>', '> 3/8 = 37.5%',
+  '3/8 = 37.5%\n- 1/4 = 25%', '3/8 = 37.5%\n**1/4 = 25%**']) {
+  assert.equal(scan(input).status,'pass',input);
+  assert.equal(scan(input.replace('37.5','36.5')).status,'fail',input);
+}
 const hundred = (good+'\n').repeat(100);
 assert.equal(scan(hundred.padEnd(65536)).status,'pass');
 assert.equal(scan(hundred.padEnd(65537)).reason,'document-too-large');

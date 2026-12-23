@@ -4,7 +4,17 @@
 
 [English](README.md) · [安装给智能体](#安装给智能体) · [周报检查](docs/report.md#中文) · [调研依据](docs/research.md) · [评测说明](evals/README.md) · [更新记录](CHANGELOG.md)
 
-**[下载 0.12.0 预览版](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)** 可使用自检、报告核对和 MCP。GitHub 默认分支和 npm 正式版 0.9.2 提供教练提示。
+**[下载 0.13.0 预览版](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)** 可使用自检、报告核对和 MCP。GitHub 默认分支和 npm 正式版 0.9.2 提供教练提示。
+
+## 如果核验的人先看过答案，你还会相信这次检验吗？
+
+把[12 道题的离线实验](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/evidence-gaps/docs/trial.html)保存为 `trial.html` 并打开。先选放行、拒绝或暂缓，再看出题者、独立复核者和新旧两版 falsify 的判断。
+
+![先选择自己的判断，再揭晓两份参考和程序结果](assets/trial-zh.png)
+
+**旧版有 7 次本应暂缓，却直接给了结论。** 在 90 道定向测试中，第一次修订后仍有一道根号题判错。失败记录已保留。当前回放符合全部 90 条预期，其中 39 条应当暂缓。这批题现已公开，只用于回归验证。
+
+在预览版目录运行 `node bin/falsify-skill.mjs --trial`。[查看首次结果、设计自己的题目或复测模拟报警器](docs/trial/README.md#中文)。
 
 ## 48 道题全过了，能抓住几种故意引入的错误？
 
@@ -64,7 +74,7 @@ node bin/falsify-skill.mjs --review --file docs/review/refunds.txt
 
 ![报告写着退款率 50%，原始订单只有 2/5 退款，检查页显示 40% 并可跳回第 3、5 行](assets/scan-zh.png)
 
-想用命令行，解压后进入项目目录，用 Node.js 16+ 运行下面两条命令，无需安装依赖。第一条显示 `0.12.0`，第二条用五笔订单核对修订后的 40%，通过时返回 0。
+想用命令行，解压后进入项目目录，用 Node.js 16+ 运行下面两条命令，无需安装依赖。第一条显示 `0.13.0`，第二条用五笔订单核对修订后的 40%，通过时返回 0。
 
 ```sh
 node bin/falsify-skill.mjs --version

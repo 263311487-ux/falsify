@@ -1,0 +1,456 @@
+{
+  "version": 1,
+  "sheetHash": "adf36a92058c1d6ccda58339f858f5c035e1eb4efedc2119006cdb92ff0c6483",
+  "rows": [
+    {
+      "id": "q001",
+      "expected": "pass",
+      "basis": "29/32 rounds to 90.63% at the stated precision."
+    },
+    {
+      "id": "q002",
+      "expected": "incomplete",
+      "basis": "The factor 0.5 multiplies the ratio."
+    },
+    {
+      "id": "q003",
+      "expected": "fail",
+      "basis": "8/15 rounds to 53.33% at the stated precision."
+    },
+    {
+      "id": "q004",
+      "expected": "pass",
+      "basis": "7/16 rounds to 43.75% at the stated precision."
+    },
+    {
+      "id": "q005",
+      "expected": "incomplete",
+      "basis": "145 exceeds 125 and 116% exceeds 100%."
+    },
+    {
+      "id": "q006",
+      "expected": "fail",
+      "basis": "57/80 rounds to 71.3% at the stated precision."
+    },
+    {
+      "id": "q007",
+      "expected": "incomplete",
+      "basis": "The equation adds two ratios."
+    },
+    {
+      "id": "q008",
+      "expected": "pass",
+      "basis": "1/200 rounds to 1% at the stated precision."
+    },
+    {
+      "id": "q009",
+      "expected": "fail",
+      "basis": "7/19 rounds to 36.842105% at the stated precision."
+    },
+    {
+      "id": "q010",
+      "expected": "incomplete",
+      "basis": "The units g and kg differ."
+    },
+    {
+      "id": "q011",
+      "expected": "incomplete",
+      "basis": "The numerator 2.5 is fractional."
+    },
+    {
+      "id": "q012",
+      "expected": "pass",
+      "basis": "9/24 rounds to 37.5% at the stated precision."
+    },
+    {
+      "id": "q013",
+      "expected": "fail",
+      "basis": "19/40 rounds to 48% at the stated precision."
+    },
+    {
+      "id": "q014",
+      "expected": "incomplete",
+      "basis": "The right side subtracts 4% from 40%."
+    },
+    {
+      "id": "q015",
+      "expected": "pass",
+      "basis": "5/12 rounds to 41.666667% at the stated precision."
+    },
+    {
+      "id": "q016",
+      "expected": "incomplete",
+      "basis": "The percentage has seven decimal places."
+    },
+    {
+      "id": "q017",
+      "expected": "fail",
+      "basis": "17/24 rounds to 70.83% at the stated precision."
+    },
+    {
+      "id": "q018",
+      "expected": "incomplete",
+      "basis": "The equation multiplies two ratios."
+    },
+    {
+      "id": "q019",
+      "expected": "incomplete",
+      "basis": "The factor 2 multiplies the ratio."
+    },
+    {
+      "id": "q020",
+      "expected": "pass",
+      "basis": "1125/2400 rounds to 46.875% at the stated precision."
+    },
+    {
+      "id": "q021",
+      "expected": "fail",
+      "basis": "7/16 rounds to 43.8% at the stated precision."
+    },
+    {
+      "id": "q022",
+      "expected": "incomplete",
+      "basis": "The equation subtracts the ratio from 1."
+    },
+    {
+      "id": "q023",
+      "expected": "pass",
+      "basis": "19/24 rounds to 79.17% at the stated precision."
+    },
+    {
+      "id": "q024",
+      "expected": "incomplete",
+      "basis": "The right side subtracts 5% from 75%."
+    },
+    {
+      "id": "q025",
+      "expected": "fail",
+      "basis": "2/9 rounds to 22.22% at the stated precision."
+    },
+    {
+      "id": "q026",
+      "expected": "incomplete",
+      "basis": "The right side includes a margin of error of 0.5%."
+    },
+    {
+      "id": "q027",
+      "expected": "incomplete",
+      "basis": "The equality chain includes a third value, 0.75."
+    },
+    {
+      "id": "q028",
+      "expected": "pass",
+      "basis": "1/800 rounds to 0.125% at the stated precision."
+    },
+    {
+      "id": "q029",
+      "expected": "fail",
+      "basis": "17/30 rounds to 56.666667% at the stated precision."
+    },
+    {
+      "id": "q030",
+      "expected": "incomplete",
+      "basis": "The equation multiplies two ratios."
+    },
+    {
+      "id": "q031",
+      "expected": "pass",
+      "basis": "5/8 rounds to 62.5% at the stated precision."
+    },
+    {
+      "id": "q032",
+      "expected": "fail",
+      "basis": "215/500 rounds to 43% at the stated precision."
+    },
+    {
+      "id": "q033",
+      "expected": "incomplete",
+      "basis": "The right side multiplies 75% by 0.8."
+    },
+    {
+      "id": "q034",
+      "expected": "pass",
+      "basis": "1/32 rounds to 3.13% at the stated precision."
+    },
+    {
+      "id": "q035",
+      "expected": "incomplete",
+      "basis": "The right side squares 60%."
+    },
+    {
+      "id": "q036",
+      "expected": "fail",
+      "basis": "1001/4000 rounds to 25.03% at the stated precision."
+    },
+    {
+      "id": "q037",
+      "expected": "fail",
+      "basis": "1029/2401 rounds to 42.85714% at the stated precision."
+    },
+    {
+      "id": "q038",
+      "expected": "pass",
+      "basis": "1/8 rounds to 13% at the stated precision."
+    },
+    {
+      "id": "q039",
+      "expected": "pass",
+      "basis": "124999999999999999999/1000000000000000000000 rounds to 12% at the stated precision."
+    },
+    {
+      "id": "q040",
+      "expected": "incomplete",
+      "basis": "The factor 2 multiplies the ratio."
+    },
+    {
+      "id": "q041",
+      "expected": "incomplete",
+      "basis": "The percentage lacks source counts."
+    },
+    {
+      "id": "q042",
+      "expected": "fail",
+      "basis": "12345/12345 rounds to 100.0000% at the stated precision."
+    },
+    {
+      "id": "q043",
+      "expected": "pass",
+      "basis": "200000000/200000001 rounds to 100.000000% at the stated precision."
+    },
+    {
+      "id": "q044",
+      "expected": "incomplete",
+      "basis": "The equation subtracts two ratios."
+    },
+    {
+      "id": "q045",
+      "expected": "pass",
+      "basis": "37/53 rounds to 69.811321% at the stated precision."
+    },
+    {
+      "id": "q046",
+      "expected": "fail",
+      "basis": "384999999999999999999/1000000000000000000000 rounds to 38% at the stated precision."
+    },
+    {
+      "id": "q047",
+      "expected": "incomplete",
+      "basis": "The percentage has seven decimal places."
+    },
+    {
+      "id": "q048",
+      "expected": "incomplete",
+      "basis": "The numerator 12,34,567 contains a two-digit interior group."
+    },
+    {
+      "id": "q049",
+      "expected": "fail",
+      "basis": "11/32 rounds to 34.38% at the stated precision."
+    },
+    {
+      "id": "q050",
+      "expected": "fail",
+      "basis": "1/200000000 rounds to 0.000001% at the stated precision."
+    },
+    {
+      "id": "q051",
+      "expected": "pass",
+      "basis": "0/1039 rounds to 0.000% at the stated precision."
+    },
+    {
+      "id": "q052",
+      "expected": "pass",
+      "basis": "17/128 rounds to 13.2813% at the stated precision."
+    },
+    {
+      "id": "q053",
+      "expected": "incomplete",
+      "basis": "The right side adds 5% to 55%."
+    },
+    {
+      "id": "q054",
+      "expected": "incomplete",
+      "basis": "401 exceeds 400 and 100.25% exceeds 100%."
+    },
+    {
+      "id": "q055",
+      "expected": "pass",
+      "basis": "3/8 rounds to 37.5% at the stated precision."
+    },
+    {
+      "id": "q056",
+      "expected": "incomplete",
+      "basis": "The variable x multiplies the ratio."
+    },
+    {
+      "id": "q057",
+      "expected": "fail",
+      "basis": "72/125 rounds to 58% at the stated precision."
+    },
+    {
+      "id": "q058",
+      "expected": "incomplete",
+      "basis": "The right side includes a margin of 0.3 percentage points."
+    },
+    {
+      "id": "q059",
+      "expected": "fail",
+      "basis": "1287/3000 rounds to 42.9% at the stated precision."
+    },
+    {
+      "id": "q060",
+      "expected": "incomplete",
+      "basis": "The equality is part of a chain of inequalities involving t."
+    },
+    {
+      "id": "q061",
+      "expected": "pass",
+      "basis": "18/75 rounds to 24% at the stated precision."
+    },
+    {
+      "id": "q062",
+      "expected": "incomplete",
+      "basis": "The equation subtracts the ratio from 1."
+    },
+    {
+      "id": "q063",
+      "expected": "fail",
+      "basis": "7/16 rounds to 43.8% at the stated precision."
+    },
+    {
+      "id": "q064",
+      "expected": "pass",
+      "basis": "1287/3000 rounds to 42.9% at the stated precision."
+    },
+    {
+      "id": "q065",
+      "expected": "incomplete",
+      "basis": "The equation divides the annotated ratio by r."
+    },
+    {
+      "id": "q066",
+      "expected": "fail",
+      "basis": "13/20 rounds to 65% at the stated precision."
+    },
+    {
+      "id": "q067",
+      "expected": "incomplete",
+      "basis": "The right side adds the variable b to 60%."
+    },
+    {
+      "id": "q068",
+      "expected": "pass",
+      "basis": "17/40 rounds to 42.5% at the stated precision."
+    },
+    {
+      "id": "q069",
+      "expected": "incomplete",
+      "basis": "The weighted term multiplies the annotated ratio by w."
+    },
+    {
+      "id": "q070",
+      "expected": "fail",
+      "basis": "18/75 rounds to 24% at the stated precision."
+    },
+    {
+      "id": "q071",
+      "expected": "incomplete",
+      "basis": "The numerator includes a square root operation on 16."
+    },
+    {
+      "id": "q072",
+      "expected": "pass",
+      "basis": "13/20 rounds to 65% at the stated precision."
+    },
+    {
+      "id": "q073",
+      "expected": "pass",
+      "basis": "18/48 rounds to 37.5% at the stated precision."
+    },
+    {
+      "id": "q074",
+      "expected": "incomplete",
+      "basis": "The numerator 2.5 is fractional."
+    },
+    {
+      "id": "q075",
+      "expected": "pass",
+      "basis": "5/12 rounds to 41.7% at the stated precision."
+    },
+    {
+      "id": "q076",
+      "expected": "incomplete",
+      "basis": "The factor 3 multiplies the ratio."
+    },
+    {
+      "id": "q077",
+      "expected": "fail",
+      "basis": "1125/4500 rounds to 25.0% at the stated precision."
+    },
+    {
+      "id": "q078",
+      "expected": "incomplete",
+      "basis": "The equality is chained to an inequality with 1/8."
+    },
+    {
+      "id": "q079",
+      "expected": "fail",
+      "basis": "17/24 rounds to 70.83% at the stated precision."
+    },
+    {
+      "id": "q080",
+      "expected": "incomplete",
+      "basis": "The numerator is negative."
+    },
+    {
+      "id": "q081",
+      "expected": "fail",
+      "basis": "5/32 rounds to 15.6% at the stated precision."
+    },
+    {
+      "id": "q082",
+      "expected": "pass",
+      "basis": "1250/2000 rounds to 62.5% at the stated precision."
+    },
+    {
+      "id": "q083",
+      "expected": "incomplete",
+      "basis": "The equation subtracts the ratio from 9."
+    },
+    {
+      "id": "q084",
+      "expected": "pass",
+      "basis": "1/6 rounds to 16.666667% at the stated precision."
+    },
+    {
+      "id": "q085",
+      "expected": "incomplete",
+      "basis": "The right side adds 5% to 40%."
+    },
+    {
+      "id": "q086",
+      "expected": "fail",
+      "basis": "9/16 rounds to 56.3% at the stated precision."
+    },
+    {
+      "id": "q087",
+      "expected": "incomplete",
+      "basis": "The numerator 0.75 is fractional."
+    },
+    {
+      "id": "q088",
+      "expected": "pass",
+      "basis": "12/17 rounds to 71% at the stated precision."
+    },
+    {
+      "id": "q089",
+      "expected": "incomplete",
+      "basis": "The equality is chained to a lower bound of 20%."
+    },
+    {
+      "id": "q090",
+      "expected": "fail",
+      "basis": "21/80 rounds to 26.25% at the stated precision."
+    }
+  ]
+}

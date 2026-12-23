@@ -50,6 +50,17 @@ Name that error and how you know the expected answers independently. Use isolate
 
 - If a control failed or could not run, which conclusions still have independent support?
 
+### Independent review · 独立复核
+
+- What inputs, reference answers and rejection rule were frozen before testing? Who held the record?
+- Which answers could the checker, reviewer and person revising the method see, and when? Which sources or assumptions were shared?
+
+| Case | Frozen expectation | Independent answer and basis | Observation before reveal | Dispute, missing result or decision |
+|---|---|---|---|---|
+| | | | | |
+
+Keep the original answer if a label is contested. Record any correction separately. A disputed case cannot earn a pass.
+
 ## 5. Decision · 收束
 
 - Retain / revise / defer · 保留 / 修订 / 暂缓

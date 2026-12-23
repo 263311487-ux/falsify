@@ -36,8 +36,8 @@ const STAGES = {
     en: "Challenge · What is the strongest alternative? Which observation would distinguish it?",
   },
   verify: {
-    zh: "验证 · 记录测试或来源和实际观测。能抓住已知错误、放过正确对照吗？",
-    en: "Verification · Record the test or source and result. Can it catch a known error and preserve a valid control?",
+    zh: "验证 · 记录测试或来源和实际观测。能抓住已知错误、放过正确对照吗？独立复核前先隐藏答案。",
+    en: "Verification · Record the test or source and result. Can it catch a known error and preserve a valid control? Withhold answers until independent review.",
   },
   converge: {
     zh: "结论 · 依据证据选择保留、修订或暂缓判断。保留失败记录，用新证据复测。",
@@ -144,6 +144,9 @@ async function interactive() {
 }
 
 const HELP = `Usage: falsify-skill [--json] [--no-color] [--] <claim>
+       falsify-skill --trial [--json]
+       falsify-skill --trial seal PLAN | questions PLAN | form SHEET | observe SHEET | record SHEET
+       falsify-skill --trial score PLAN SEAL OBSERVATIONS REVIEW
        falsify-skill --audit [--json] [--file PLAN.json]
        falsify-skill --mutate [--steps N] [--json | --plan] [--file PLAN.json]
        falsify-skill --review [--json] [--file PATH | <report>]
@@ -154,6 +157,9 @@ const HELP = `Usage: falsify-skill [--json] [--no-color] [--] <claim>
   Omit the text to read stdin. Use -- before text that looks like an option.
   With no mode, the coach suggests checks. It does not verify a claim.
 
+  --trial    Replay the public study, or separate questions, observations and review.
+             Keep the plan and seal private. Use - for one UTF-8 JSON input on stdin.
+             Individual stages emit JSON. See docs/trial/README.md.
   --mutate   Test your controls against deliberate faults and search for counterexamples.
              --steps N limits each search to 0–32 pairs (default 32).
              Use 0 to measure the input plan alone.
@@ -216,6 +222,11 @@ async function main() {
   let literal = false, statement, evidencePath, reportPath, poolName, baselinePath, steps;
   const mapping = {};
   const args = process.argv.slice(2);
+  if (args[0] === "--trial") {
+    if (args.length === 2 && ["--help","-h"].includes(args[1])) return console.log(HELP);
+    const {runTrial} = await import("./trial-cli.mjs");
+    return runTrial(args.slice(1),readStdin);
+  }
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
     if (!literal && arg === "--steps") {

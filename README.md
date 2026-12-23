@@ -4,7 +4,17 @@
 
 [简体中文](README.zh-CN.md) · [Install the skill](#install-the-skill) · [Report checks](docs/report.md) · [Research](docs/research.md) · [Evaluations](evals/README.md) · [Changelog](CHANGELOG.md)
 
-**[Download the 0.12.0 preview](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)** for the audit, report checks and MCP. The default branch and npm 0.9.2 offer the coach.
+**[Download the 0.13.0 preview](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)** for the audit, report checks and MCP. The default branch and npm 0.9.2 offer the coach.
+
+## Would you trust a check that saw the answers?
+
+[Save the 12-question trial](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/evidence-gaps/docs/trial.html) as `trial.html` and open it offline. Choose **English**, then **Accept**, **Reject** or **Defer**. Compare your call with the author, a separate reviewer and two versions of falsify. The original questions use both languages.
+
+![Choose your verdict before seeing the reference or either checker result.](assets/trial-en.png)
+
+**Seven times, the old checker gave an answer when it should have deferred.** On 90 targeted cases, the first revision still missed a square root. We kept that failure. The current replay matches all 90 references, including 39 deferrals. These are now public regression cases.
+
+Run `node bin/falsify-skill.mjs --trial` from the unzipped preview. [Inspect first attempts, run your own questions or score simulated alarm readings](docs/trial/README.md).
 
 ## All 48 tests passed. Would they catch a broken checker?
 
@@ -64,7 +74,7 @@ The report says **50%**. The order export has five rows. Only two orders were re
 
 ![Five orders, two refunds. Select either highlighted source line to check the reported rate.](assets/scan-en.png)
 
-To try the CLI, unzip the preview and run these commands in the project directory with Node.js 16+. The first prints `0.12.0`. The second checks the corrected rate against all five orders and exits 0. No package installation is needed.
+To try the CLI, unzip the preview and run these commands in the project directory with Node.js 16+. The first prints `0.13.0`. The second checks the corrected rate against all five orders and exits 0. No package installation is needed.
 
 ```sh
 node bin/falsify-skill.mjs --version

@@ -7,7 +7,13 @@
 - **README / 元数据 / 落地页等用户可见面的实质更新算 bump（patch）**——用户看到的产物变了，就该有版本。
 - 保持时间倒序；`Distribution log` 是按轮次记录的透明档案。
 
-## 0.12.0 (unreleased)
+## 0.13.0 (unreleased)
+
+- Separate author expectations, checker observations and reviewer judgments in the [protocol](SKILL.md), ledger, case 12 and rubric. Add [`--trial`](docs/trial/README.md) for local and externally recorded tests. Archive expectations before scoring, remove answer fields from question sheets, and keep disagreements and missing observations visible.
+- Publish [12 interactive examples](docs/trial.html) from five separately prepared batches. Replay 90 inputs on the earlier scanner and two frozen revisions. Preserve the failed first attempt on a square root and the separate exploratory cases.
+- Defer selected compound expressions involving uncertainty, variables, roots and chained comparisons. Keep ordinary Markdown emphasis and list items checkable. Recheck the standalone scanner and audit pages.
+
+## 0.12.0 (previous preview, unreleased)
 
 - Challenge the controls in the [protocol](SKILL.md). Identify a flawed method that might pass them, predict a difference, retain a matched pair and record the limits of the search. Update the [ledger](templates/thinking-ledger.md), case 20 and the rubric.
 - Add [`--mutate`](docs/audit/mutations.md) and a bilingual search in the [offline experiment](docs/audit.html). The original 48 controls expose one of five deliberate faults. Four generated pairs expose the rest. Export the plan and replay with search disabled. Use `--file -` to reject empty pipes.

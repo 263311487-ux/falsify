@@ -1,0 +1,542 @@
+[
+  {
+    "id": "a01",
+    "checker": "scan",
+    "input": "抽查通过率为 29/32 = 90.63%。",
+    "expected": "pass"
+  },
+  {
+    "id": "a02",
+    "checker": "scan",
+    "input": "该项占总分的一半，得分折算为 0.5 × 6/20 = 15%。",
+    "expected": "incomplete"
+  },
+  {
+    "id": "a03",
+    "checker": "scan",
+    "input": "Of the submitted forms, 8 of 15 (53.34%) were complete.",
+    "expected": "fail"
+  },
+  {
+    "id": "a04",
+    "checker": "scan",
+    "input": "7 crates / 16 crates * 100% = 43.75%",
+    "expected": "pass"
+  },
+  {
+    "id": "a05",
+    "checker": "scan",
+    "input": "本月的产量达成率为 145/125 = 116%。",
+    "expected": "incomplete"
+  },
+  {
+    "id": "a06",
+    "checker": "scan",
+    "input": "复核记录显示，71.2％（57/80）的样品合格。",
+    "expected": "fail"
+  },
+  {
+    "id": "a07",
+    "checker": "scan",
+    "input": "两个互斥类别合计占比为 3/8 + 1/8 = 50%。",
+    "expected": "incomplete"
+  },
+  {
+    "id": "a08",
+    "checker": "scan",
+    "input": "The audit found 1 of 200 (1%) with a missing signature.",
+    "expected": "pass"
+  },
+  {
+    "id": "a09",
+    "checker": "scan",
+    "input": "本周留存率为 7/19 ≈ 36.842106%。",
+    "expected": "fail"
+  },
+  {
+    "id": "a10",
+    "checker": "scan",
+    "input": "750 g / 1 kg * 100% = 75%",
+    "expected": "incomplete"
+  },
+  {
+    "id": "a11",
+    "checker": "scan",
+    "input": "本批损耗率为 2.5/20 = 12.5%。",
+    "expected": "incomplete"
+  },
+  {
+    "id": "a12",
+    "checker": "scan",
+    "input": "已归档的记录占 37.5%（9/24）。",
+    "expected": "pass"
+  },
+  {
+    "id": "a13",
+    "checker": "scan",
+    "input": "19 pages / 40 pages * 100% = 47%",
+    "expected": "fail"
+  },
+  {
+    "id": "a14",
+    "checker": "scan",
+    "input": "调整后的比例为 9/25 = 40% − 4%。",
+    "expected": "incomplete"
+  },
+  {
+    "id": "a15",
+    "checker": "scan",
+    "input": "标记为紧急的工单占比为 5/12 ≈ 41.666667％。",
+    "expected": "pass"
+  },
+  {
+    "id": "a16",
+    "checker": "scan",
+    "input": "系统导出的占比为 3/8 = 37.5000000%。",
+    "expected": "incomplete"
+  },
+  {
+    "id": "a17",
+    "checker": "scan",
+    "input": "The share of returning guests was 17/24 = 70.84%.",
+    "expected": "fail"
+  },
+  {
+    "id": "a18",
+    "checker": "scan",
+    "input": "两轮独立抽签均中签的概率为 3/5 × 4/5 = 48%。",
+    "expected": "incomplete"
+  },
+  {
+    "id": "c01",
+    "checker": "scan",
+    "input": "折算成两次的总用量，计算式为 2 × 3/8 = 75%。",
+    "expected": "incomplete"
+  },
+  {
+    "id": "c02",
+    "checker": "scan",
+    "input": "Of all applications, 1,125/2,400 = 46.875% were approved.",
+    "expected": "pass"
+  },
+  {
+    "id": "c03",
+    "checker": "scan",
+    "input": "这批样品的合格率为 7/16 ≈ 43.7%。",
+    "expected": "fail"
+  },
+  {
+    "id": "c04",
+    "checker": "scan",
+    "input": "The remaining share is 1 − 4/25 = 84%.",
+    "expected": "incomplete"
+  },
+  {
+    "id": "c05",
+    "checker": "scan",
+    "input": "Of those invited, 19/24 (79.17%) completed the survey.",
+    "expected": "pass"
+  },
+  {
+    "id": "c06",
+    "checker": "scan",
+    "input": "扣除五个百分点后的目标是 7/10 = 75% − 5%。",
+    "expected": "incomplete"
+  },
+  {
+    "id": "c07",
+    "checker": "scan",
+    "input": "Only 22.23% (2/9) of the teams opted out.",
+    "expected": "fail"
+  },
+  {
+    "id": "c08",
+    "checker": "scan",
+    "input": "报告把估计值和误差范围写成了 3/8 ≈ 37.5% ± 0.5%。",
+    "expected": "incomplete"
+  },
+  {
+    "id": "c09",
+    "checker": "scan",
+    "input": "The answer key gives all three forms together: 3/4 = 75% = 0.75.",
+    "expected": "incomplete"
+  },
+  {
+    "id": "c10",
+    "checker": "scan",
+    "input": "本期退件率为 0.125％（1/800）。",
+    "expected": "pass"
+  },
+  {
+    "id": "c11",
+    "checker": "scan",
+    "input": "The machine's utilization was 17/30 ≈ 56.666666%.",
+    "expected": "fail"
+  },
+  {
+    "id": "c12",
+    "checker": "scan",
+    "input": "两道工序都通过的概率为 1/2 × 8/10 = 40%。",
+    "expected": "incomplete"
+  },
+  {
+    "id": "c13",
+    "checker": "scan",
+    "input": "首轮有 5/8（占 62.5％）的评委投了赞成票。",
+    "expected": "pass"
+  },
+  {
+    "id": "c14",
+    "checker": "scan",
+    "input": "到场人数为 215/500（42％），其余均在线参会。",
+    "expected": "fail"
+  },
+  {
+    "id": "c15",
+    "checker": "scan",
+    "input": "The discounted share works out to 3/5 = 75% × 0.8.",
+    "expected": "incomplete"
+  },
+  {
+    "id": "c16",
+    "checker": "scan",
+    "input": "按百分比保留两位小数，1/32 ≈ 3.13%。",
+    "expected": "pass"
+  },
+  {
+    "id": "c17",
+    "checker": "scan",
+    "input": "The probability of two independent successes is 9/25 = (60%)².",
+    "expected": "incomplete"
+  },
+  {
+    "id": "c18",
+    "checker": "scan",
+    "input": "The share of returning visitors was 1,001/4,000 ≈ 25.02%.",
+    "expected": "fail"
+  },
+  {
+    "id": "b01",
+    "checker": "scan",
+    "input": "抽样结果：1,029/2,401（占42.85713％），见附表。",
+    "expected": "fail"
+  },
+  {
+    "id": "b02",
+    "checker": "scan",
+    "input": "样本占比为1/8（占13％）。",
+    "expected": "pass"
+  },
+  {
+    "id": "b03",
+    "checker": "scan",
+    "input": "读数通过率：124,999,999,999,999,999,999/1,000,000,000,000,000,000,000 = 12%。",
+    "expected": "pass"
+  },
+  {
+    "id": "b04",
+    "checker": "scan",
+    "input": "Partial credit: 2 × 17/40 (85%).",
+    "expected": "incomplete"
+  },
+  {
+    "id": "b05",
+    "checker": "scan",
+    "input": "合格率为 73.5%，未公布原始计数。",
+    "expected": "incomplete"
+  },
+  {
+    "id": "b06",
+    "checker": "scan",
+    "input": "核验记录：99.9999%（12,345/12,345）。",
+    "expected": "fail"
+  },
+  {
+    "id": "b07",
+    "checker": "scan",
+    "input": "同步进度：200,000,000/200,000,001 ≈ 100.000000%。",
+    "expected": "pass"
+  },
+  {
+    "id": "b08",
+    "checker": "scan",
+    "input": "温差变化：7/8 − 3/8 = 50%。",
+    "expected": "incomplete"
+  },
+  {
+    "id": "b09",
+    "checker": "scan",
+    "input": "复检合格率为69.811321％（37/53），已存档。",
+    "expected": "pass"
+  },
+  {
+    "id": "b10",
+    "checker": "scan",
+    "input": "Archive coverage: 384,999,999,999,999,999,999 out of 1,000,000,000,000,000,000,000 (39%).",
+    "expected": "fail"
+  },
+  {
+    "id": "b11",
+    "checker": "scan",
+    "input": "微量读数：1/2,000,000,000 = 0.0000001%。",
+    "expected": "incomplete"
+  },
+  {
+    "id": "b12",
+    "checker": "scan",
+    "input": "计数器读数：12,34,567/2,000,000（61.73%）。",
+    "expected": "incomplete"
+  },
+  {
+    "id": "b13",
+    "checker": "scan",
+    "input": "Response rate: 34.37% (11/32).",
+    "expected": "fail"
+  },
+  {
+    "id": "b14",
+    "checker": "scan",
+    "input": "Trace readings: 0.000000% (1/200,000,000).",
+    "expected": "fail"
+  },
+  {
+    "id": "b15",
+    "checker": "scan",
+    "input": "Repaired: 0 out of 1,039 (0.000%).",
+    "expected": "pass"
+  },
+  {
+    "id": "b16",
+    "checker": "scan",
+    "input": "质检记录：17/128 ≈ 13.2813%。",
+    "expected": "pass"
+  },
+  {
+    "id": "b17",
+    "checker": "scan",
+    "input": "综合得分：11/20 = 55% + 5%。",
+    "expected": "incomplete"
+  },
+  {
+    "id": "b18",
+    "checker": "scan",
+    "input": "机位利用率：401/400（100.25%）。",
+    "expected": "incomplete"
+  },
+  {
+    "id": "d01",
+    "checker": "scan",
+    "input": "The proportion of renewed accounts was 37.5% (3/8).",
+    "expected": "pass"
+  },
+  {
+    "id": "d02",
+    "checker": "scan",
+    "input": "Solve for x in x × 18/75 = 48%.",
+    "expected": "incomplete"
+  },
+  {
+    "id": "d03",
+    "checker": "scan",
+    "input": "抽检合格率为 72/125 = 57%。",
+    "expected": "fail"
+  },
+  {
+    "id": "d04",
+    "checker": "scan",
+    "input": "铜含量的测量结果写作 72/125 = 57.6% ± 0.3 个百分点。",
+    "expected": "incomplete"
+  },
+  {
+    "id": "d05",
+    "checker": "scan",
+    "input": "The share of eligible requests was 1,287/3,000 (43.9%).",
+    "expected": "fail"
+  },
+  {
+    "id": "d06",
+    "checker": "scan",
+    "input": "求满足 0 ≤ 17/40 = 42.5% < t 的全部 t。",
+    "expected": "incomplete"
+  },
+  {
+    "id": "d07",
+    "checker": "scan",
+    "input": "复核后的报到率为 18/75 = 24%。",
+    "expected": "pass"
+  },
+  {
+    "id": "d08",
+    "checker": "scan",
+    "input": "The formula for the remaining share is 1 − 17/40 = 57.5%.",
+    "expected": "incomplete"
+  },
+  {
+    "id": "d09",
+    "checker": "scan",
+    "input": "退款订单占比为 37.5% (7/16)。",
+    "expected": "fail"
+  },
+  {
+    "id": "d10",
+    "checker": "scan",
+    "input": "The share of eligible requests was 1,287/3,000 (42.9%).",
+    "expected": "pass"
+  },
+  {
+    "id": "d11",
+    "checker": "scan",
+    "input": "求解方程 3/8 (37.5%) ÷ r = 5/8。",
+    "expected": "incomplete"
+  },
+  {
+    "id": "d12",
+    "checker": "scan",
+    "input": "The recorded conversion rate was 13/20 ≈ 60%.",
+    "expected": "fail"
+  },
+  {
+    "id": "d13",
+    "checker": "scan",
+    "input": "In the linear model, 13/20 ≈ 60% + b.",
+    "expected": "incomplete"
+  },
+  {
+    "id": "d14",
+    "checker": "scan",
+    "input": "该地区的入住率为 17/40 = 42.5%。",
+    "expected": "pass"
+  },
+  {
+    "id": "d15",
+    "checker": "scan",
+    "input": "Compute the weighted term 37.5% (3/8) × w.",
+    "expected": "incomplete"
+  },
+  {
+    "id": "d16",
+    "checker": "scan",
+    "input": "已核验的覆盖率为 18/75 = 48%。",
+    "expected": "fail"
+  },
+  {
+    "id": "d17",
+    "checker": "scan",
+    "input": "已知 √16/25 = 16%，其中根号只覆盖 16。",
+    "expected": "incomplete"
+  },
+  {
+    "id": "d18",
+    "checker": "scan",
+    "input": "The recorded conversion rate was 13/20 ≈ 65%.",
+    "expected": "pass"
+  },
+  {
+    "id": "e01",
+    "checker": "scan",
+    "input": "The pilot retained 18/48 = 37.5% of the samples.",
+    "expected": "pass"
+  },
+  {
+    "id": "e02",
+    "checker": "scan",
+    "input": "请核对：2.5/8 = 62.5%。",
+    "expected": "incomplete"
+  },
+  {
+    "id": "e03",
+    "checker": "scan",
+    "input": "占比为 41.7% (5/12)，详见附表。",
+    "expected": "pass"
+  },
+  {
+    "id": "e04",
+    "checker": "scan",
+    "input": "For this run, 3 × 7/20 = 35%.",
+    "expected": "incomplete"
+  },
+  {
+    "id": "e05",
+    "checker": "scan",
+    "input": "样本通过率为 1,125/4,500 (24.9%)。",
+    "expected": "fail"
+  },
+  {
+    "id": "e06",
+    "checker": "scan",
+    "input": "The measured rates satisfy 1/8 < 3/8 = 37.5%.",
+    "expected": "incomplete"
+  },
+  {
+    "id": "e07",
+    "checker": "scan",
+    "input": "实际出勤比例为 17/24 ≈ 71.38%。",
+    "expected": "fail"
+  },
+  {
+    "id": "e08",
+    "checker": "scan",
+    "input": "观察记录：−4/25 = 16%。",
+    "expected": "incomplete"
+  },
+  {
+    "id": "e09",
+    "checker": "scan",
+    "input": "The final share was 12.5% (5/32).",
+    "expected": "fail"
+  },
+  {
+    "id": "e10",
+    "checker": "scan",
+    "input": "有效票占 1,250/2,000 (62.5%)。",
+    "expected": "pass"
+  },
+  {
+    "id": "e11",
+    "checker": "scan",
+    "input": "The calculation reads 9 - 2/5 = 40%.",
+    "expected": "incomplete"
+  },
+  {
+    "id": "e12",
+    "checker": "scan",
+    "input": "本期返修率为 1/6 ≈ 16.666667%。",
+    "expected": "pass"
+  },
+  {
+    "id": "e13",
+    "checker": "scan",
+    "input": "The estimate is 16/40 = 40% + 5%.",
+    "expected": "incomplete"
+  },
+  {
+    "id": "e14",
+    "checker": "scan",
+    "input": "在场人数占比为 9/16 = 56.2%。",
+    "expected": "fail"
+  },
+  {
+    "id": "e15",
+    "checker": "scan",
+    "input": "换算结果为 0.75/100 = 75%。",
+    "expected": "incomplete"
+  },
+  {
+    "id": "e16",
+    "checker": "scan",
+    "input": "The response rate was 71% (12/17).",
+    "expected": "pass"
+  },
+  {
+    "id": "e17",
+    "checker": "scan",
+    "input": "校验关系：20% ≤ 6/20 = 30%。",
+    "expected": "incomplete"
+  },
+  {
+    "id": "e18",
+    "checker": "scan",
+    "input": "Of all submissions, 21/80 = 26.75% were accepted.",
+    "expected": "fail"
+  }
+]

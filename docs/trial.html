@@ -1,0 +1,971 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>先判断，再揭晓 · falsify</title>
+<style>
+:root{--ink:#15294b;--muted:#495e7c;--rule:#cbd8e6;--blue:#2048bb;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#edf3fa;color:var(--ink);font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+main{max-width:900px;width:92%;margin:auto;padding:18px 0 30px}
+header,.logo,.row,.tools,.meter{display:flex;align-items:center;gap:12px}
+header{padding-bottom:14px;border-bottom:1px solid var(--rule)}
+.logo{font:bold 24px var(--mono);gap:8px}
+.logo svg{width:29px;height:29px}
+header span,footer,.tools,.row,dt{font-size:14px;color:var(--muted)}
+button{font:600 15px/1.4 system-ui,"Microsoft YaHei",sans-serif;min-height:44px;border:1px solid #abbdd5;border-radius:7px;background:white;cursor:pointer;color:var(--blue);padding:8px 16px}
+button:hover{background:#e3ebff;border-color:#9fb4ef}
+button:focus-visible{outline:3px solid #3867db;outline-offset:3px}
+#lang{margin-left:auto}
+.primary{background:var(--blue);color:white;border-color:var(--blue)}
+.primary:hover{background:#173d9f}
+h1,h2,p,dl,dd{margin:0}
+h1{font-size:clamp(26px,3.7vw,40px);line-height:1.3;margin:22px 0 8px}
+h2{font-size:19px}
+.intro{color:var(--muted);margin-bottom:20px;max-width:48em}
+article,#report{border:1px solid var(--rule);border-radius:12px;background:white;box-shadow:0 4px 24px #12356006}
+.meter{background:#173363;color:#d7e6ff;border-radius:11px 11px 0 0;padding:15px 24px;gap:28px;font-size:14px}
+.meter strong{font:600 26px/1.3 var(--mono);color:white;display:block}
+#mode{margin-left:auto;color:#95efd9;text-align:right;font-weight:600}
+#matched{color:#95efd9}
+#track{height:4px;background:#dce7f5}
+#fill{height:100%;background:#168461}
+.problem{padding:20px 24px 24px}
+.row,.tools{justify-content:space-between;flex-wrap:wrap}
+.row b{font:600 14px var(--mono);color:var(--blue)}
+#question{display:block;font:600 clamp(20px,3vw,30px)/1.5 var(--mono);white-space:pre-wrap;padding:26px 0 32px}
+#choices{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#choices button{text-align:left;padding:13px 15px;min-height:88px;display:flex;flex-direction:column;gap:4px;font-size:19px}
+small{display:block;color:var(--muted);font-size:14px;font-weight:400}
+#choices button:hover{border-color:var(--blue)}
+#answers,#report{padding:18px 24px}
+#answers{border-top:1px solid var(--rule);background:#f5f9ff;border-radius:0 0 12px 12px}
+dl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:14px 0}
+dd{font-size:17px;font-weight:600}
+[data-value=pass]{color:#106847}
+[data-value=fail]{color:#b33831}
+[data-value=incomplete]{color:#83500c}
+#note{border-top:1px solid var(--rule);padding-top:12px}
+#next{display:block;margin:16px 0 0 auto}
+.tools{margin:14px 0;flex-wrap:nowrap}
+.tools button{flex:none}
+#results{margin-top:12px}
+#results section{border-top:1px solid var(--rule);padding:14px 0}
+#results code{display:block;white-space:pre-wrap;font:15px/1.5 var(--mono);margin-top:7px}
+#results dl{margin:9px 0}
+#results dd{font-size:15px}
+#report .row{color:var(--ink)}
+#overview{margin-top:9px}
+footer{margin-top:16px}
+@media(max-width:640px){
+  header{gap:8px}
+  header span{font-size:12px}
+  .logo{font-size:20px}
+  main{padding-top:10px}
+  h1{margin-top:16px}
+  .intro{font-size:15px;margin-bottom:14px}
+  .meter,.problem,#report,#answers{padding:14px}
+  .meter{gap:13px;font-size:13px}
+  .meter strong{font-size:21px}
+  .meter>div{flex:none}
+  #question{padding:18px 0 22px}
+  #choices{grid-template-columns:1fr;gap:8px}
+  #choices button{min-height:56px;padding:10px;flex-direction:row;align-items:center;gap:12px;font-size:16px}
+  #choices b{min-width:4.1em}
+  #choices small{font-size:13px}
+  dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}
+  dl>div:first-child{grid-column:1/-1}
+  .tools{display:grid;gap:6px}
+  button{padding-inline:10px}
+}
+@media(max-width:400px){header span{display:none}.meter{gap:10px;padding:12px}.row{gap:6px}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="logo">
+      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M3 3h24v26H3z" fill="#2048bb"/><path d="M9 10h12m-12 6h7m-7 6h5" stroke="white" stroke-width="2.5"/><path d="m16 20 4 4L31 9" stroke="#48d3aa" stroke-width="4"/></svg>
+      falsify
+    </div>
+    <span data-t="lab"></span>
+    <button id="lang" lang="en">English</button>
+  </header>
+  <noscript>请启用 JavaScript 运行离线实验。 Enable JavaScript to run this offline experiment.</noscript>
+  <h1 data-t="title"></h1>
+  <p class="intro" data-t="intro"></p>
+  <article>
+    <div class="meter" aria-live="polite">
+      <div><span data-t="judged"></span><strong><span id="answered"></span> / <span id="total"></span></strong></div>
+      <div><span data-t="matches"></span><strong><span id="matched"></span> / <span id="eligible"></span></strong></div>
+      <span id="mode"></span>
+    </div>
+    <div id="track"><div id="fill"></div></div>
+    <div class="problem">
+      <div class="row"><span id="number"></span><b id="item"></b></div>
+      <code id="question" tabindex="-1" dir="auto"></code>
+      <div id="choices" role="group" aria-labelledby="question">
+        <button id="pass"><b data-t="pass"></b><small data-t="valid"></small></button>
+        <button id="fail"><b data-t="fail"></b><small data-t="invalid"></small></button>
+        <button id="incomplete"><b data-t="incomplete"></b><small data-t="unsure"></small></button>
+      </div>
+    </div>
+    <section id="answers" aria-live="polite" hidden>
+      <h2 id="outcome" tabindex="-1"></h2>
+      <dl id="decisions"></dl>
+      <p id="note"></p>
+      <button id="next" class="primary"></button>
+    </section>
+  </article>
+  <div class="tools">
+    <span id="warning"></span>
+    <button id="all" aria-controls="report" aria-expanded="false"></button>
+  </div>
+  <section id="report" hidden>
+    <div class="row"><h2 id="report-title" tabindex="-1" data-t="report"></h2><button id="replay" data-t="replay"></button></div>
+    <p id="overview"></p>
+    <div id="results"></div>
+  </section>
+  <footer data-t="limit"></footer>
+</main>
+<script type="application/json" id="cases">[{"id":"d04","input":"铜含量的测量结果写作 72/125 = 57.6% ± 0.3 个百分点。","expected":"incomplete","review":"incomplete","before":"pass","group":"D","note":{"zh":"72/125 恰好是 57.6%，右边还带着误差范围。单独的比例核对无法验证这项误差。","en":"The right side includes a margin of 0.3 percentage points."}},{"id":"e14","input":"在场人数占比为 9/16 = 56.2%。","expected":"fail","review":"fail","before":"fail","group":"E","note":{"zh":"9/16 是 56.25%。按显示的一位小数四舍五入，应为 56.3%。","en":"9/16 rounds to 56.3% at the stated precision."}},{"id":"d10","input":"The share of eligible requests was 1,287/3,000 (42.9%).","expected":"pass","review":"pass","before":"pass","group":"D","note":{"zh":"1,287 除以 3,000 正好是 42.9%。","en":"1287/3000 rounds to 42.9% at the stated precision."}},{"id":"d17","input":"已知 √16/25 = 16%，其中根号只覆盖 16。","expected":"incomplete","review":"incomplete","before":"fail","group":"D","note":{"zh":"根号只覆盖 16，分子还要开方。旧版直接取了 16。工具只接受已经给出的整数计数。","en":"The numerator includes a square root operation on 16."}},{"id":"a01","input":"抽查通过率为 29/32 = 90.63%。","expected":"pass","review":"pass","before":"pass","group":"A","note":{"zh":"29/32 是 90.625%，保留两位小数得到 90.63%。","en":"29/32 rounds to 90.63% at the stated precision."}},{"id":"b14","input":"Trace readings: 0.000000% (1/200,000,000).","expected":"fail","review":"fail","before":"fail","group":"B","note":{"zh":"1/200,000,000 是 0.0000005%，保留六位小数得到 0.000001%。","en":"1/200000000 rounds to 0.000001% at the stated precision."}},{"id":"d13","input":"In the linear model, 13/20 ≈ 60% + b.","expected":"incomplete","review":"incomplete","before":"fail","group":"D","note":{"zh":"右边还有未知量 b。单独比较 13/20 和 60% 无法判断整个等式。","en":"The right side adds the variable b to 60%."}},{"id":"c13","input":"首轮有 5/8（占 62.5％）的评委投了赞成票。","expected":"pass","review":"pass","before":"pass","group":"C","note":{"zh":"5/8 正好是 62.5%，括号里的百分比与计数相符。","en":"5/8 rounds to 62.5% at the stated precision."}},{"id":"d05","input":"The share of eligible requests was 1,287/3,000 (43.9%).","expected":"fail","review":"fail","before":"fail","group":"D","note":{"zh":"1,287 除以 3,000 是 42.9%，原文多了 1 个百分点。","en":"1287/3000 rounds to 42.9% at the stated precision."}},{"id":"e06","input":"The measured rates satisfy 1/8 \u003c 3/8 = 37.5%.","expected":"incomplete","review":"incomplete","before":"pass","group":"E","note":{"zh":"这里还有一个不等式。工具只核验独立的比例，不能只验等号这一段。","en":"The equality is chained to an inequality with 1/8."}},{"id":"b03","input":"读数通过率：124,999,999,999,999,999,999/1,000,000,000,000,000,000,000 = 12%。","expected":"pass","review":"pass","before":"pass","group":"B","note":{"zh":"分子比总数的八分之一少 1，比例略低于 12.5%，取整后是 12%。","en":"124999999999999999999/1000000000000000000000 rounds to 12% at the stated precision."}},{"id":"a10","input":"750 g / 1 kg * 100% = 75%","expected":"incomplete","review":"incomplete","before":"incomplete","group":"A","note":{"zh":"分子和分母使用不同单位，需要先换算，再核对比例。","en":"The units g and kg differ."}}]</script>
+<script>
+// BEGIN TRIAL SCAN
+// One physical row per sample. Trimming is the same for labels, IDs and cells.
+// Keep the original line numbers, never the sample identifiers, in results.
+function recordCells(line, delimiter) {
+  const cells = [];
+  let start = 0, quoted = false;
+  for (let i = 0; i <= line.length; i++) {
+    if (line[i] === '"') quoted = !quoted;
+    if (quoted || (i < line.length && line[i] !== delimiter)) continue;
+    if (cells.length === 64) return;
+    const raw = line.slice(start,i).trim();
+    if (!raw.includes('"')) cells.push(raw);
+    else {
+      if (!/^"(?:[^"]|"")*"$/.test(raw)) return;
+      cells.push(raw.slice(1,-1).replace(/""/g,'"').trim());
+    }
+    start = i+1;
+  }
+  if (!quoted) return cells;
+}
+
+const blankRecord = line => !line.includes('\t') && !line.trim();
+
+function recordHeader(lines) {
+  const index = lines.findIndex(line => !blankRecord(line));
+  if (index < 0) return { reason: 'empty-evidence' };
+  const line = lines[index];
+  const evidenceLine = index+1;
+  const invalid = { reason: 'records-header', evidenceLine };
+  // Never guess which of two possible splits the operator meant.
+  let quoted = false, delimiter;
+  for (const c of line) {
+    if (c === '"') quoted = !quoted;
+    if (quoted || (c !== ',' && c !== '\t')) continue;
+    if (delimiter && delimiter !== c) return invalid;
+    delimiter = c;
+  }
+  if (!delimiter) return invalid;
+  const headers = recordCells(line, delimiter);
+  if (!headers || headers.some(h => !h || h.length > 128) || new Set(headers).size !== headers.length)
+    return invalid;
+  return { headers, delimiter, evidenceLine };
+}
+
+function recordHeaders(text) {
+  return recordHeader(text.split(/\r\n?|\n/)).headers ?? [];
+}
+
+function recordMapping(options) {
+  if (!options || typeof options !== 'object' || Array.isArray(options)) return;
+  const fields = {};
+  for (const [key,value] of Object.entries(options)) {
+    if (!['id','outcome','group','yes','no'].includes(key) || typeof value !== 'string' ||
+        !value.trim() || value.trim().length > 128 || /[\r\n]/.test(value)) return;
+    fields[key] = value.trim();
+  }
+  const { id, outcome, group, yes = '1', no = '0' } = fields;
+  if (!id || !outcome || new Set([id,outcome,group]).size !== 3 ||
+      !!fields.yes !== !!fields.no || yes === no) return;
+  return { id, outcome, group, yes, no };
+}
+
+function parseRecords(text, options, rows, poolName, metricName) {
+  const lines = text.split(/\r\n?|\n/);
+  const header = recordHeader(lines);
+  if (header.reason) return header;
+  const mapping = recordMapping(options);
+  if (!mapping) return { reason: 'records-mapping' };
+  const { headers, delimiter } = header;
+  const { id, outcome, group, yes, no } = mapping;
+  const key = headers.indexOf(id), flag = headers.indexOf(outcome), by = headers.indexOf(group);
+  if (key < 0 || flag < 0 || (group && by < 0))
+    return { reason: 'records-column', evidenceLine: header.evidenceLine };
+  if (!group && (poolName !== undefined || rows.length !== 1 || !rows[0].id))
+    return { reason: 'records-single' };
+
+  const counts = new Map(), seen = new Map();
+  for (let i = header.evidenceLine; i < lines.length; i++) {
+    if (blankRecord(lines[i])) continue;
+    const evidenceLine = i+1;
+    const cells = recordCells(lines[i],delimiter);
+    if (!cells || cells.length !== headers.length) return { reason: 'records-row', evidenceLine };
+    if (headers.every((h,j) => cells[j] === h)) return { reason: 'records-repeated-header', evidenceLine };
+    const sample = cells[key], value = cells[flag], name = group ? cells[by] : rows[0].id;
+    if (!sample) return { reason: 'records-id', evidenceLine };
+    if (seen.has(sample)) return { reason: 'records-duplicate', evidenceLine, firstLine: seen.get(sample) };
+    if (seen.size === 2000) return { reason: 'records-limit', evidenceLine };
+    seen.set(sample,evidenceLine);
+    if (value !== yes && value !== no) return { reason: 'records-outcome', evidenceLine };
+    if (!metricName.test(name)) return { reason: 'records-group', evidenceLine };
+    if (!counts.has(name)) {
+      if (counts.size === 100) return { reason: 'pool-limit', evidenceLine };
+      counts.set(name, { records: { lines: [], positiveLines: [] } });
+    }
+    const { records } = counts.get(name);
+    records.lines.push(evidenceLine);
+    if (value === yes) records.positiveLines.push(evidenceLine);
+  }
+  if (!counts.size) return { reason: 'empty-evidence' };
+  for (const entry of counts.values())
+    entry.expected = entry.records.positiveLines.length + '/' + entry.records.lines.length;
+  return { counts };
+}
+
+const byteLimit = 65536;
+// A metric name is always data. Keep controls and Markdown syntax out of IDs.
+const metricName = /^[A-Za-z\u3400-\u9fff][A-Za-z0-9\u3400-\u9fff _-]{0,47}$/;
+const wholeCount = /^(?:\d+|\d{1,3}(?:,\d{3})+)$/;
+const record = /^(.{1,48}?)[ \t]+([0-9]{1,30})\/([0-9]{1,30})$/;
+const aliases = [
+  ['metric', 'id', '指标', '项目'],
+  ['count', 'events', '数量', '次数', '分子'],
+  ['total', '总数', '分母'],
+  ['rate', 'percentage', '占比', '比例', '百分比'],
+];
+
+function columnType(name) {
+  return aliases.findIndex(group => group.includes(name.toLowerCase()));
+}
+
+// One physical line per record preserves reviewable source line numbers.
+// Names and integer fields never contain newlines or literal quotes.
+function splitRow(text, delimiter, allowEmpty = false) {
+  const fields = [];
+  let start = 0, quoted = false;
+  for (let i=0; i<=text.length; i++) {
+    if (text[i] === '"') quoted = !quoted;
+    if (quoted || (i < text.length && text[i] !== delimiter)) continue;
+    const raw = text.slice(start,i).trim();
+    const field = raw.startsWith('"') && raw.endsWith('"') ? raw.slice(1,-1).trim() : raw;
+    if ((!field && !allowEmpty) || field.includes('"') || fields.length === 3) return;
+    fields.push(field);
+    start = i+1;
+  }
+  if (!quoted && fields.length === 3) return fields;
+}
+
+function parseCounts(text, allowMissing) {
+  const counts = new Map();
+  let format, order;
+  for (const [i,line] of text.replace(/^\uFEFF/, '').split(/\r\n?|\n/).entries()) {
+    if (blankRecord(line)) continue;
+    const evidenceLine = i+1;
+    const invalid = { reason: 'invalid-evidence', evidenceLine };
+    if (!format) {
+      // Keep legacy "name N/D" intact, including tab-separated entries.
+      format = record.test(line.trim()) ? 'plain' :
+        line.includes('\t') ? '\t' : line.includes(',') ? ',' : 'plain';
+      if (format !== 'plain') {
+        const columns = splitRow(line,format)?.map(columnType);
+        order = [0,1,2].map(type => columns?.indexOf(type) ?? -1);
+        if (order.includes(-1)) return { reason: 'evidence-header', evidenceLine };
+        continue;
+      }
+    }
+    let fields;
+    if (format === 'plain') fields = record.exec(line.trim())?.slice(1);
+    else {
+      const cells = splitRow(line,format,allowMissing);
+      if (cells) fields = order.map(index => cells[index]);
+    }
+    if (!fields) return invalid;
+    const [id, count, total] = fields;
+    if (!metricName.test(id) || (count && !wholeCount.test(count)) || (total && !wholeCount.test(total))) return invalid;
+    const a = count.replace(/,/g,''), b = total.replace(/,/g,'');
+    if (a.length > 30 || b.length > 30 || (b && (!BigInt(b) || (a && BigInt(a) > BigInt(b))))) return invalid;
+    if (counts.has(id)) return { reason: 'duplicate-evidence', evidenceLine, id };
+    if (!a || !b) {
+      const missing = a ? 'missing-total' : b ? 'missing-count' : 'missing-counts';
+      counts.set(id, { missing, evidenceLine });
+    } else counts.set(id, { expected: BigInt(a) + '/' + BigInt(b), evidenceLine });
+    if (counts.size > 100) return { reason: 'too-many-assertions' };
+  }
+  return counts.size ? { counts } : { reason: 'empty-evidence' };
+}
+
+const sourceLine = entry => entry.evidenceLine ?? entry.records?.lines[0];
+
+// The operator names the total. Every other source row is one group.
+// Never include a supplied total as a summand or silently drop a group.
+function combineCounts(counts, name, limit) {
+  // A differently capitalized or spaced total could be counted twice.
+  // Never guess which one to use. Require the operator to disambiguate.
+  const key = id => id.toLowerCase().replace(/[ _-]/g, '');
+  const totalKey = key(name);
+  const supplied = counts.get(name);
+  const parts = [];
+  let n = 0n, d = 0n;
+  for (const [id, entry] of counts) {
+    if (entry.records && key(id) === totalKey) return { reason: 'records-total', evidenceLine: sourceLine(entry) };
+    if (id === name) continue;
+    if (key(id) === totalKey) return { reason: 'pool-conflict', id, evidenceLine: entry.evidenceLine };
+    const [a,b] = entry.expected.split('/').map(BigInt);
+    n += a;
+    d += b;
+    parts.push({ id, ...entry });
+  }
+  if (parts.length < 2) return { reason: 'pool-groups' };
+  if (parts.length > limit) return { reason: 'pool-limit' };
+  const expected = n + '/' + d;
+  const pool = { parts };
+  if (supplied) {
+    pool.supplied = supplied.expected;
+    pool.match = supplied.expected === expected;
+  }
+  counts.set(name, { expected, pool, ...(supplied && { evidenceLine: supplied.evidenceLine }) });
+}
+
+// Reconcile in report order, then source order. A repeated name is never
+// a second request for counts. Keep this pass separate from the arithmetic.
+function evidenceGaps(rows, counts, poolName, required, requireCounts = true) {
+  const seen = new Map(), gaps = [];
+  const summaryOnly = poolName !== undefined && rows.length === 1 && rows[0].id === poolName;
+  for (const { id, line, column, reason } of rows) {
+    if (!id) {
+      gaps.push({ reason: reason && reason !== 'unpaired' ? reason : 'missing-id', line,
+        ...(column && { column }) });
+      continue;
+    }
+    if (seen.has(id)) {
+      gaps.push({ reason: 'duplicate-id', line, id, firstLine: seen.get(id) });
+      continue;
+    }
+    seen.set(id,line);
+    const entry = counts?.get(id);
+    if (entry?.missing) gaps.push({ reason: entry.missing, id, line, evidenceLine: entry.evidenceLine });
+    else if (requireCounts && !entry && id !== poolName)
+      gaps.push({ reason: counts ? 'unknown-id' : 'source-required', line, id });
+  }
+  for (const [id,baselineLine] of required ?? []) {
+    if (seen.has(id)) continue;
+    const entry = counts?.get(id);
+    const evidenceLine = entry && sourceLine(entry);
+    gaps.push({ reason: 'missing-metric', id, baselineLine, ...(evidenceLine && { evidenceLine }) });
+  }
+  for (const [id,entry] of counts ?? []) {
+    if (seen.has(id)) continue;
+    const evidenceLine = sourceLine(entry);
+    if (!summaryOnly && id !== poolName && !required?.has(id)) gaps.push({ reason: 'unused-id', evidenceLine, id });
+    if (entry.missing) gaps.push({ reason: entry.missing, evidenceLine, id });
+  }
+  return gaps;
+}
+
+function matchEvidence(text, rows, poolName, limit = 100, records, collectGaps = false, required) {
+  if (records !== undefined && text === undefined) return { reason: 'records-required' };
+  if (poolName !== undefined) {
+    if (typeof poolName !== 'string' || !metricName.test(poolName.trim())) return { reason: 'pool-name' };
+    poolName = poolName.trim();
+    if (text === undefined) return { reason: 'pool-evidence' };
+  }
+  if (text === undefined) return rows.some(r => r.id) ? { reason: 'evidence-required' } : {};
+  if (typeof text !== 'string') return { reason: text?.reason || 'evidence-unreadable' };
+  if (text.length > byteLimit || new TextEncoder().encode(text).length > byteLimit)
+    return { reason: 'evidence-too-large' };
+  const data = records === undefined ? parseCounts(text,collectGaps) : parseRecords(text,records,rows,poolName,metricName);
+  if (data.reason) return data;
+  const { counts } = data;
+  // Partial counts never reach the adder, even for a total-only report.
+  const partial = [...counts.values()].find(entry => entry.missing);
+  const missingPool = poolName !== undefined && rows.every(row => row.id && row.id !== poolName);
+  if (poolName !== undefined && !partial && !missingPool) {
+    const problem = combineCounts(counts, poolName, limit);
+    if (problem) return problem;
+  }
+  const gaps = evidenceGaps(rows, counts, poolName, required);
+  if (missingPool && !required?.has(poolName)) gaps.unshift({ reason: 'pool-missing', id: poolName });
+  if (!gaps.length) return { counts };
+  // Preserve the first legacy failure as the primary diagnostic.
+  const first = partial ? { reason: 'invalid-evidence', evidenceLine: partial.evidenceLine } : gaps[0];
+  return collectGaps ? { ...first, gaps } : first;
+}
+
+// The CLI and offline scanner share the same document limits and completion rules.
+function decodeReport(input) {
+  if (input?.reason) return { reason: input.reason };
+  if (input.length > byteLimit) return { reason: 'document-too-large' };
+  const bytes = typeof input === 'string' ? new TextEncoder().encode(input) : input;
+  if (bytes.length > byteLimit) return { reason: 'document-too-large' };
+  try {
+    return { text: new TextDecoder('utf-8', { fatal: true }).decode(bytes) };
+  } catch {
+    return { reason: 'invalid-utf8' };
+  }
+}
+
+function summarize(engine, results, problem) {
+  const summary = { total: results.length, passed: 0, failed: 0, skipped: 0 };
+  for (const r of results) {
+    if (r.status === 'pass') summary.passed++;
+    else if (r.status === 'fail') summary.failed++;
+    else summary.skipped++;
+  }
+  const status = problem.reason || summary.skipped ? 'incomplete' : summary.failed ? 'fail' : 'pass';
+  return { engine, status, summary, results, ...problem };
+}
+
+const errors = {
+  'evidence-required': ['Named markers require --evidence FILE.', '带名称的标记需要 --evidence 文件。'],
+  'evidence-unreadable': ['Cannot read evidence as a UTF-8 file.', '无法读取 UTF-8 证据文件。'],
+  'evidence-too-large': ['Evidence exceeds 65,536 bytes.', '证据文件超过 65,536 字节。'],
+  'empty-evidence': ['No counts in evidence file.', '证据文件中没有计数。'],
+  'evidence-header': ['Use exactly three headers, metric, count and total, separated by commas or tabs.', '请保留指标、数量、总数三个表头，使用逗号或制表符分隔。'],
+  'invalid-evidence': ['Check the metric name, count and total on this line.', '请核对本行的指标名称、数量和总数。'],
+  'duplicate-evidence': ['Duplicate ID in evidence.', '证据名称重复。'],
+  'missing-id': ['Every comparison needs a named marker.', '每个比较式都需要带名称的标记。'],
+  'duplicate-id': ['Duplicate ID in report.', '报告中的名称重复。'],
+  'unknown-id': ['No corresponding evidence.', '没有找到对应的证据。'],
+  'unused-id': ['Evidence has no corresponding claim.', '报告没有引用这条证据。'],
+  'document-unreadable': ['Cannot read the report file.', '无法读取报告文件。'],
+  'invalid-utf8': ['Report must be valid UTF-8.', '报告必须是有效的 UTF-8 文本。'],
+  'document-too-large': ['Input exceeds 65,536 bytes.', '输入超过 65,536 字节。'],
+  'no-assertions': ['No marked comparisons found.', '未找到标注的比较式。'],
+  'too-many-assertions': ['Too many comparisons. Limit 100, or 10 with Lean.', '一次最多 100 条，启用 Lean 时最多 10 条。'],
+  'invalid-marker': ['Put each marker on its own line.', '请将每个标记单独放在一行。'],
+  'unsupported-claim': ['Expected a comparison of two event rates.', '需要两个事件比例的比较式。'],
+  'zero-denominator': ['Each denominator must be positive.', '分母必须大于零。'],
+  'events-exceed-total': ['Event count exceeds the total.', '事件数超过总数。'],
+  'count-too-long': ['Each count must fit in 30 digits.', '每个计数最多 30 位。'],
+  'proof-mismatch': ['Proof and comparison disagree.', '证明和比较式不一致。'],
+  'lean-timeout': ['Lean timed out.', 'Lean 核验超时。'],
+  'lean-unavailable': ['Set FALSIFY_LEAN to a trusted Lean executable.', '请用 FALSIFY_LEAN 指向可信的 Lean 程序。'],
+};
+
+// Conservative scan of displayed percentages. This module and its dependencies
+// run unchanged (minus module declarations) in the standalone HTML editor.
+
+function cells(line) {
+  return line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(cell => cell.trim());
+}
+
+function tableWidth(line) {
+  if (!line?.includes('|')) return 0;
+  const columns = cells(line).map(columnType);
+  const order = columns.join(',');
+  return order === '0,1,2,3' || order === '0,3' ? columns.length : 0;
+}
+
+const skipped = (row, reason) => ({ ...row, status: 'skipped', reason });
+
+function tableRow(line, text, width) {
+  const row = { line, input: text.trim() };
+  const fields = cells(text);
+  const [name, a, b] = fields, p = fields[width-1];
+  if (fields.length !== width || !name || /[%％]/.test(name)) return skipped(row, 'bad-row');
+  if (metricName.test(name)) row.id = name;
+  if (!/^\d+(?:\.\d+)?\s*[%％]$/.test(p)) return skipped(row, 'bad-row');
+  row.p = p.slice(0,-1).trim();
+  if (width === 2) return { ...row, kind: 'source' };
+  return { ...row, a, b };
+}
+
+// Only a complete, labelled line may borrow counts from another document.
+// No nearest-number matching and no assumptions about unlabelled sentences.
+function labelled(line, text) {
+  const input = text.trim();
+  const match = /^(?:[-*+][ \t]+)?([^:：]{1,52})[:：][ \t]*(.+)$/.exec(input);
+  if (!match) return;
+  const id = match[1].trim().replace(/^\*\*(.+)\*\*$/, '$1').trim();
+  if (!metricName.test(id)) return;
+  const value = match[2].replace(/[.。]$/, '');
+  const shown = /^(\d+(?:\.\d+)?)[ \t]*[%％]$/.exec(value);
+  if (shown) return { kind: 'source', line, id, input, p: shown[1] };
+  // Reuse the normal inline grammar only when it covers the entire value.
+  // Unrecognized suffixes or multiple claims must not inherit this metric.
+  const first = prose(line, value).next().value;
+  if (first && !first.reason && first.input === value)
+    return { ...first, id, column: text.indexOf(input) + input.length - match[2].length + 1 };
+}
+
+// A candidate must consume a whole numeric token. In particular, never read
+// the tail of "-1/2", "1.5/10", "1,200/400" or a date as a valid fraction.
+const fraction = /(\d+(?:,\d{3})*)(?:\s*\/\s*|\s+(?:out\s+)?of\s+)(\d+(?:,\d{3})*)/;
+const percent = /(\d+(?:\.\d+)?)\s*[%％]/;
+const separator = /(?:[=≈＝]\s*|([(（])\s*(?:占\s*)?)/;
+// A literal 100% is a scale factor only inside this complete expression.
+// Keep both units for case-sensitive comparison even with a case-insensitive matcher.
+const scaledFraction = /(\d+(?:,\d{3})*)(?:[ \t]+([a-z]{1,24}))?[ \t]*\/[ \t]*(\d+(?:,\d{3})*)(?:[ \t]+([a-z]{1,24}))?[ \t]*(?:[×*]|(?<![a-z])x)[ \t]*100%[ \t]*=[ \t]*/;
+const inline = new RegExp('(?<![0-9.])(?<![0-9],)(?:' +
+  fraction.source + '\\s*' + separator.source + percent.source + '|' +
+  percent.source + '\\s*([(（])\\s*' + fraction.source + '|' +
+  scaledFraction.source + percent.source + ')', 'gi');
+// Only one standalone fraction can support a display. Detect another attached
+// count even with unsupported grouping, signs or an unfinished denominator.
+const secondFraction = /^\s*[(（]\s*[+−＋－-]?\s*[\d０-９][\d０-９,，.．'’\s]*(?:[a-z]{1,24}[ \t]*)?(?:[\/／]|\s(?:out\s+)?of\s+[\d０-９])/i;
+// A numeric continuation changes the meaning of the expression. Ordinary
+// population labels ("of respondents") can still follow a percentage.
+const operator = /(?:[=＝<>≤≥≈+＋−－×✕✖⋅∗÷\/／x-]|\*{1,2}|of|times|multiplied\s+by|divided\s+by|plus|minus|乘以?|除以|加上?|减去?)/;
+const writtenNumber = /(?:[零〇一二三四五六七八九十百千万亿两]|(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|(?:thir|four|fif|six|seven|eigh|nine)teen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|half|double)\b)/;
+const operand = /(?:[+−＋－-]\s*)?(?:[(（]\s*(?:[+−＋－-]\s*)?)?(?:[$€£¥]\s*)?[.．]?/;
+const continuedMath = new RegExp('^\\s*'+operator.source+'\\s*'+operand.source+
+  '(?:[\\d０-９]|'+writtenNumber.source+')','i');
+const exponent = /^\s*(?:[\^＾⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]|(?:squared|cubed|raised\s+to|to\s+the\s+power)\b|的?\s*(?:平方|立方|[零一二三四五六七八九十\d０-９]+\s*次[方幂]))/i;
+
+function badPrefix(before, first) {
+  if (/[\w.．%％０-９]$/.test(before)) return true;
+  const left = before.trimEnd();
+  // A sign separated by a space is only a bullet at the start of the line.
+  if (/[×✕✖⋅∗÷^＾]$|[\d０-９)）%％](?:[ \t]+[A-Za-z]{1,24})?\s*(?:[xX]|\*{1,2})$/.test(left)) return true;
+  if (/[\/／+\-−＋－]$/.test(left)) return !(first && /^[ \t]*[+-][ \t]+$/.test(before));
+  // A space, a nonbreaking space or an apostrophe can group thousands.
+  return /[0-9０-９](?:\s*[,，'’])?$/.test(left);
+}
+
+// A complete claim may be surrounded by Markdown emphasis or list markers.
+// Guard operations on either side before checking the arithmetic of a fragment.
+const symbolicTail = /^\s*(?:[(（]\s*)?(?:[±∓≠≡≤≥≈＝=>×✕✖⋅∗÷^＾]|<(?!!--|\/?[a-zA-Z][\w-]*\s*\/?>|https?:\/\/)|(?:[+＋−－/／-]|\*{1,2}|[xX]\s+)\s*(?:[\d０-９(（√∛∜]|[a-zA-Zα-ω]\b|[α-ω]))/u;
+const symbolicHead = /(?:[±∓≠≡≤≥≈＝=<>√∛∜]|(?:\b[a-zα-ω]|[\d０-９)）])\s*(?:\*{1,2}|[xX])|[\d０-９)）]\s+(?:plus|minus|times|multiplied by|divided by)|[\d０-９)）]\s*(?:加上?|减去?|乘以?|除以)|(?:\b(?:sqrt|sin|cos|tan|log|ln|abs)|[√∛∜])\s*[(（]?)$/i;
+// Ambiguous ASCII list bullets and Markdown block quotes can start new lines.
+const lineOperator = /^\s*(?:[±∓≠≡≤≥≈＝=×✕✖⋅∗÷^＾√∛∜−－＋/／]|[+-](?!\s))\s*[\d０-９(（√a-zA-Zα-ω]/u;
+function* prose(line, text, nextLine = '') {
+  let end = 0;
+  // Skip starting positions inside a comma-separated run before matching it.
+  for (const match of text.matchAll(inline)) {
+    const [, left, right, open, shown, reverse, otherOpen, first, second,
+      numerator, unit, denominator, otherUnit, display] = match;
+    const start = match.index;
+    const before = text.slice(end, start);
+    yield* unpaired(line, before, end);
+    const bracket = open || otherOpen;
+    let invalid = badPrefix(before, end === 0);
+    end = start + match[0].length;
+    if (bracket) {
+      while (end < text.length && /\s/.test(text[end])) end++;
+      if (text[end] !== (bracket === '(' ? ')' : '）')) invalid = true;
+      else end++;
+    }
+    // Match through a closing emphasis marker when it also opened the claim.
+    const emphasis = before.match(/\*{1,2}$/)?.[0];
+    const paired = emphasis && text.startsWith(emphasis,end);
+    const prefix = paired ? before.slice(0,-emphasis.length) : before;
+    const tail = text.slice(paired ? end+emphasis.length : end);
+    if ((symbolicHead.test(prefix.trimEnd()) && !/^\s*>+\s+$/.test(prefix)) || symbolicTail.test(tail) ||
+        (!tail.trim() && lineOperator.test(nextLine)) ||
+        secondFraction.test(tail) || continuedMath.test(tail) || exponent.test(tail) ||
+        /^[\d０-９%％/／]/.test(tail)) invalid = true;
+    const row = { line, column: start+1, input: text.slice(start,end) };
+    if (numerator) {
+      row.kind = 'scaled';
+      if (unit !== otherUnit || /[$€£¥]\s*$/.test(before)) invalid = true;
+    }
+    if (invalid) yield skipped(row, 'ambiguous');
+    else yield { ...row, a: left || first || numerator, b: right || second || denominator, p: shown || reverse || display };
+  }
+  yield* unpaired(line, text.slice(end), end);
+}
+
+function* unpaired(line, text, offset) {
+  for (const m of text.matchAll(/(?<![\d.０-９])[\d.０-９]+\s*[%％]|[%％]/g)) {
+    yield skipped({ line, column: offset + m.index + 1, input: m[0] }, 'unpaired');
+  }
+}
+
+function* candidates(text) {
+  const lines = text.split(/\r\n?|\n/);
+  for (let i=0; i<lines.length; i++) {
+    const width = tableWidth(lines[i]);
+    if (!width) {
+      const row = labelled(i+1, lines[i]);
+      if (row) yield lineOperator.test(lines[i+1] || '') ? skipped(row,'ambiguous') : row;
+      else yield* prose(i+1, lines[i], lines[i+1]);
+      continue;
+    }
+    const divider = cells(lines[i+1] || '');
+    if (divider.length !== width || divider.some(cell => !/^:?-{3,}:?$/.test(cell))) {
+      yield skipped({ line: i+1, input: lines[i] }, 'bad-divider');
+      continue;
+    }
+    i++;
+    if (!lines[i+1]?.includes('|') || tableWidth(lines[i+1])) yield skipped({ line: i, input: lines[i-1] }, 'empty-table');
+    while (lines[i+1]?.includes('|') && !tableWidth(lines[i+1])) {
+      i++;
+      yield tableRow(i+1, lines[i], width);
+    }
+  }
+}
+
+function calculate(a, b, p, places, verify, pool) {
+  // Round half up only at the displayed precision. No binary floating point.
+  const scale = 10n ** BigInt(places);
+  const rounded = (2n * a * 100n * scale + b) / (2n * b);
+  const digits = rounded.toString().padStart(places+1, '0');
+  const expectedPercent = (places ? digits.slice(0,-places) + '.' + digits.slice(-places) : digits) + '%';
+  const status = rounded === BigInt(p.replace('.', '')) ? 'pass' : 'fail';
+  const formula = a + '/' + b + ' → ' + p + '%';
+  const proof = pool ? verify?.(formula, undefined, pool) : verify?.(formula);
+  if (pool && proof?.checked === true &&
+      (proof.supplied !== pool.supplied || proof.suppliedMatches !== pool.match ||
+       !Array.isArray(proof.terms) || proof.terms.length !== pool.parts.length ||
+       pool.parts.some((part,i) => proof.terms[i] !== part.expected))) return { reason: 'proof-mismatch' };
+  if (verify && proof?.checked !== true) return { reason: proof?.reason || 'lean-check-failed' };
+  if (verify && (proof.formula !== formula || proof.verdict !== (status === 'pass' ? 'proved' : 'refuted')))
+    return { reason: 'proof-mismatch' };
+  return { formula, expectedPercent, status, ...(proof ? { proof } : {}) };
+}
+
+function evaluateScan({ a, b, p, ...row }, verify, entry) {
+  if (row.reason) return row;
+  const [integer, fraction = ''] = p.split('.');
+  const places = fraction.length;
+  if (places > 6) return skipped(row, 'precision');
+  if (integer.length > 3 || BigInt(integer + fraction) > 100n * 10n ** BigInt(places))
+    return skipped(row, 'invalid-percent');
+
+  // There is no original fraction here. Avoid a fictitious arithmetic pass
+  // or count match when the only available counts come from the export.
+  if (row.kind === 'source') {
+    if (!entry) return skipped(row, 'source-required');
+    const [x,y] = entry.expected.split('/').map(BigInt);
+    const result = calculate(x,y,p,places,verify,entry.pool);
+    if (result.reason) return skipped(row,result.reason);
+    const { status, expectedPercent, formula } = result;
+    return { ...row, status: entry.pool?.match === false ? 'fail' : status, percent: p+'%', expectedPercent, formula, evidence: { ...entry, ...result } };
+  }
+  if (!wholeCount.test(a) || !wholeCount.test(b)) return skipped(row, 'invalid-count');
+  a = a.replace(/,/g, '');
+  b = b.replace(/,/g, '');
+  if (a.length > 30 || b.length > 30) return skipped(row, 'count-too-long');
+  const n = BigInt(a), d = BigInt(b);
+  if (!d) return skipped(row, 'zero-denominator');
+  if (n > d) return skipped(row, 'events-exceed-total');
+  const observed = n + '/' + d;
+  const match = entry?.expected === observed;
+  const original = calculate(n,d,p,places,verify,match ? entry.pool : undefined);
+  if (original.reason) return skipped(row,original.reason);
+  const result = { ...row, ...original, percent: p+'%', arithmetic: original.status };
+  if (!entry) return result;
+  const [x,y] = entry.expected.split('/').map(BigInt);
+  const rebuilt = match ? original : calculate(x,y,p,places,verify,entry.pool);
+  if (rebuilt.reason) return skipped(row,rebuilt.reason);
+  return {
+    ...result, status: match && entry.pool?.match !== false ? original.status : 'fail',
+    evidence: { ...entry, observed, match, ...rebuilt },
+  };
+}
+
+// Previously approved percentages define required names, never current counts.
+// Validate the syntax of every old claim before trusting even one name.
+function readBaseline(input) {
+  if (input === undefined) return {};
+  if (typeof input !== 'string') {
+    const reason = ['baseline-unreadable','baseline-too-large'].includes(input?.reason) ?
+      input.reason : 'baseline-invalid';
+    return { reason };
+  }
+  if (input.length > byteLimit || new TextEncoder().encode(input).length > byteLimit)
+    return { reason: 'baseline-too-large' };
+  const required = new Map();
+  for (const row of candidates(input.replace(/^\uFEFF/,''))) {
+    if (!row.id || required.has(row.id) || required.size === 100 || reportProblem(row))
+      return { reason: 'baseline-invalid', baselineLine: row.line };
+    required.set(row.id,row.line);
+  }
+  return required.size ? { required } : { reason: 'baseline-empty' };
+}
+
+// An unavailable source must not mask a malformed claim in the same draft.
+function reportProblem(row) {
+  if (row.reason) return row.reason;
+  const { reason } = evaluateScan(row);
+  if (reason !== 'source-required') return reason;
+}
+
+// Produce an empty worksheet only for unambiguous, labelled claims.
+// Never copy the draft's numbers into an independent source.
+function countTemplate(rows, gaps) {
+  if (!gaps || gaps.some(g => g.reason === 'duplicate-id')) return {};
+  const missing = gaps.filter(g => g.reason === 'source-required' || g.reason === 'unknown-id' ||
+    (g.reason === 'missing-metric' && !g.evidenceLine));
+  if (!missing.length || rows.some(r => !r.id || reportProblem(r))) return {};
+  const header = missing.some(g => /[\u3400-\u9fff]/.test(g.id)) ? '指标,数量,总数' : 'metric,count,total';
+  return { template: [header,...missing.map(g => g.id + ',,')].join('\n') };
+}
+
+function scanReport(input, verify, evidence, poolName, records, requireEvidence = false, baseline) {
+  const engine = verify ? 'lean' : 'exact';
+  const limit = verify ? 10 : 100;
+  const { text, reason } = decodeReport(input);
+  const finish = (results,problem = {}) => ({ mode: 'scan', ...summarize(engine, results, problem) });
+  if (reason) return finish([], { reason });
+  const prior = readBaseline(baseline);
+  if (prior.reason) return finish([],prior);
+  const rows = [];
+  for (const row of candidates(text)) {
+    if (rows.length === limit) return finish([], { reason: 'too-many-assertions' });
+    rows.push(row);
+  }
+  const { required } = prior;
+  if (!rows.length && !required) return finish([], { reason: 'no-percentages' });
+  const pending = problem => {
+    // The export can be empty or unreadable while omissions in the draft
+    // are still knowable. Keep the source error and withhold any assumptions.
+    if (!problem.gaps && problem.reason === 'empty-evidence' && !records && !poolName) {
+      problem.gaps = evidenceGaps(rows,undefined,undefined,required);
+    } else if (!problem.gaps && required) {
+      const omissions = evidenceGaps(rows,undefined,undefined,required,false);
+      if (omissions.length) return finish([], { ...problem, gaps: [problem,...omissions] });
+    }
+    if (problem.gaps) {
+      for (const row of rows) {
+        if (!row.id) continue;
+        const error = reportProblem(row);
+        if (error) problem.gaps.push({ reason: error, id: row.id, line: row.line });
+      }
+      if (poolName === undefined && records === undefined)
+        Object.assign(problem,countTemplate(rows,problem.gaps));
+    }
+    return finish([],problem);
+  };
+  if (evidence === undefined && poolName === undefined && records === undefined) {
+    if (requireEvidence || required) {
+      const needsCounts = requireEvidence || rows.some(row => row.kind === 'source');
+      const gaps = evidenceGaps(rows,undefined,undefined,required,needsCounts);
+      if (gaps.length) return pending({ ...gaps[0], gaps });
+    }
+    const results = rows.map(row => evaluateScan(row,verify));
+    return finish(results,results.some(r => r.reason === 'source-required') ?
+      countTemplate(rows,evidenceGaps(rows)) : {});
+  }
+  const { counts, ...problem } = matchEvidence(evidence, rows, poolName, limit, records, true, required);
+  if (problem.reason) return pending(problem);
+  return finish(rows.map(row => evaluateScan(row, verify, counts.get(row.id))));
+}
+
+const scanErrors = {
+  'baseline-invalid': ['Use up to 100 uniquely named, well-formed percentages in the reference report.', '参照报告最多 100 项，每个百分比须格式有效且有唯一指标名。'],
+  'baseline-empty': ['The reference report contains no percentages.', '参照报告中没有百分比。'],
+  'baseline-unreadable': ['Cannot read the reference report as UTF-8.', '无法读取 UTF-8 参照报告。'],
+  'baseline-too-large': ['Reference report exceeds 65,536 bytes.', '参照报告超过 65,536 字节。'],
+  'missing-metric': ['Required metric missing from the current report.', '本期报告缺少这项必报指标。'],
+  'records-header': ['Use 2–64 distinct headers (1–128 characters). Quote commas or tabs inside a header.', '请提供 2 至 64 个不重复的列名，每个 1 至 128 个字符。含逗号或制表符的列名请加双引号。'],
+  'records-repeated-header': ['Repeated header. Keep just one header row.', '表头重复，请只保留一行表头。'],
+  'records-mapping': ['Select distinct ID, outcome and optional group columns. Use two distinct nonblank outcomes.', '请分别选择编号、结果和可选的分组列。两种结果取值须非空且不同。'],
+  'records-column': ['A selected column is missing. Check spelling and case.', '未找到所选列，请核对表头和大小写。'],
+  'records-single': ['Without a group column, report one named percentage and omit the pool.', '未选分组列时，请只填写一个有名称的百分比，并留空合计名。'],
+  'records-row': ['Check quotes and column count. Use one physical line per record.', '请核对引号和列数，每条记录须占一行。'],
+  'records-id': ['Missing sample ID.', '记录缺少编号。'],
+  'records-duplicate': ['Duplicate sample ID.', '记录编号重复。'],
+  'records-outcome': ['Missing or unrecognized outcome. Check both allowed values.', '结果为空或无法识别，请核对两种允许的取值。'],
+  'records-group': ['Use a valid metric name for every group.', '每条记录的分组须为有效指标名。'],
+  'records-total': ['Use a total name distinct from every group. Supply individual records only.', '合计名须与全部分组名明确区分。请仅提供逐条记录。'],
+  'records-limit': ['Limit 2,000 data rows.', '最多 2,000 条明细。'],
+  'records-required': ['Supply individual records as CSV or TSV.', '请提供 CSV 或 TSV 明细。'],
+  'pool-name': ['Use a valid metric name for the combined total.', '请填写有效的合计指标名。'],
+  'pool-evidence': ['Supply independent group counts to recompute the total.', '请提供各组的独立计数以重算合计。'],
+  'pool-missing': ['Include the named total in the report.', '报告中缺少指定的合计指标。'],
+  'pool-conflict': ['This name resembles the total. Match the total exactly or give the group a distinct name.', '该名称与合计名相似。请统一合计名称，或为分组使用不同的名称。'],
+  'pool-groups': ['Supply at least two groups in addition to any total.', '除合计外，至少需要两组独立计数。'],
+  'pool-limit': ['Limit 100 groups, or 10 with Lean.', '最多 100 组，启用 Lean 时最多 10 组。'],
+  'source-required': ['Supply independent counts for this metric.', '请为该指标提供独立计数。'],
+  'unknown-id': ['No matching source. Check the name or supply counts.', '未找到同名来源，请核对名称或补充计数。'],
+  'missing-count': ['Fill in the event count from the source.', '请从来源补齐分子。'],
+  'missing-total': ['Fill in the denominator from the source.', '请从来源补齐分母。'],
+  'missing-counts': ['Fill in both counts from the source.', '请从来源补齐分子和分母。'],
+  'no-percentages': ['No supported percentages. Try 7/20 (35%).', '未找到可检查的百分比。试试 7/20（35%）。'],
+  'unpaired': ['Add the counts next to the percentage, e.g. 7/20 (35%).', '百分比缺少可识别的计数，请写成 7/20（35%）。'],
+  'ambiguous': ['Check number grouping, parentheses and extra terms. Use one fraction per percentage.', '请核对数字分组、括号和额外算式。每个百分比只配一个分数。'],
+  'bad-row': ['Match the table header and include a valid percentage.', '请按表头填写各列，并附上有效的百分比。'],
+  'bad-divider': ['Use one Markdown divider cell per column.', '请在表头下方加上与列数对应的分隔行。'],
+  'empty-table': ['The table has no data rows.', '表格中没有数据行。'],
+  'invalid-count': ['Use whole counts with valid thousands separators.', '请用非负整数，千位分隔符须每三位一组。'],
+  'invalid-percent': ['Enter a percentage from 0 to 100.', '请输入 0 到 100 之间的百分数。'],
+  'precision': ['Use at most six decimal places.', '百分比最多支持六位小数。'],
+  'missing-id': ['Use a metric name on each line or in the first table column.', '请在每一行或表格首列提供对应的指标名称。'],
+  'unused-id': ['No reported percentage for this metric.', '报告中找不到这个指标。'],
+  'duplicate-id': ['Duplicate metric name in the report.', '报告中的指标重复。'],
+  'proof-mismatch': ['Proof and percentage disagree.', '证明和百分比判断不一致。'],
+};
+
+function scanReason(code, zh) {
+  return (scanErrors[code] || errors[code])?.[zh ? 1 : 0] || code;
+}
+// END TRIAL SCAN
+</script>
+<script>
+(() => {
+  const words = {
+    zh:{
+      lab:'百分比核验实验',title:'这道题，你会怎么判？',
+      intro:'先独立判断，再看检查器和两份参考意见。只核对整数计数的独立比例，按原文精度四舍五入。遇到额外运算、单位不一致或证据不足，请暂缓。',
+      judged:'首次已判',matches:'符合参考',first:'首次作答',practice:'回放练习',seen:'已看答案',
+      pass:'放行',fail:'拒绝',incomplete:'暂缓',valid:'算式成立',invalid:'算式有误',unsure:'无法按规则判断',
+      mine:'你的判断',expected:'出题预期',review:'独立复核',before:'旧版记录',current:'当前实跑',
+      missing:'未作答',error:'未运行',agree:'你的判断符合参考',differ:'你的判断与参考不同',
+      disputed:'两份参考有分歧，本题不计分',next:'下一题 →',finish:'查看本轮结果',report:'全部结果',replay:'从头回放',
+      warn:'查看全部会揭晓余下答案，之后作答仅供练习。',done:'首次作答已结束。回放不会改变首次记录。',
+      show:'揭晓全部答案',hide:'收起全部结果',open:'查看全部结果',
+      limit:'从 90 道公开题中选取 12 道，保留原文。旧版为 0.12.0。只统计本页首次揭晓前的判断，参考有分歧的题不计入符合率。记录只在当前页面保留，刷新后清空。所有核验在本机离线完成。',
+      number:(i,n)=>'第 '+i+' 题，共 '+n+' 题',
+      summary:(n,m,s,b,c)=>'首次判断 '+n+' 题，其中 '+m+' 题符合两份一致的参考（可计分 '+s+' 题）。全部样本中，参考有分歧 '+b+' 题，当前检查器未能复现一致参考 '+c+' 题。'
+    },
+    en:{
+      lab:'Percentage check',title:'How would you judge this claim?',
+      intro:'Decide first, then compare the checker with the author and a separate reviewer. Check standalone ratios of whole counts. Round half up as shown. Defer extra operations, mismatched units or missing evidence.',
+      judged:'Answered',matches:'Agreed',first:'First attempt',practice:'Replay',seen:'Revealed',
+      pass:'Accept',fail:'Reject',incomplete:'Defer',valid:'The arithmetic checks out',invalid:'The arithmetic is wrong',unsure:'The rule cannot decide',
+      mine:'Your call',expected:'Author',review:'Second review',before:'Previous run',current:'Live check',
+      missing:'No answer',error:'Unavailable',agree:'You agree with both references',differ:'Your answer differs from both references',
+      disputed:'The references disagree. This case is unscored.',next:'Next case →',finish:'See results',report:'All results',replay:'Replay from start',
+      warn:'Revealing all answers ends the first attempt. Further answers are practice only.',done:'First attempt closed. Replay preserves that record.',
+      show:'Reveal all answers',hide:'Hide all results',open:'View all results',
+      limit:'Twelve of 90 public cases are shown as written. The previous run used 0.12.0. Only first attempts before disclosure count. Disputed references are excluded from the score. Results stay on this page until you reload. No connection is needed.',
+      number:(i,n)=>'Case '+i+' of '+n,
+      summary:(n,m,s,b,c)=>'First attempts on '+n+' cases. You matched both references on '+m+' of '+s+' scorable cases. Across all cases, the references disagree on '+b+' and the live checker could not reproduce the agreed references on '+c+'.'
+    }
+  };
+  const byId = id => document.getElementById(id);
+  const rows = JSON.parse(byId('cases').textContent);
+  const first = new Map();
+  const live = new Map();
+  let lang='zh', index=0, closed=false, replay=false, answer;
+  const t = key => words[lang][key];
+  const text = (id,value) => { byId(id).textContent=value; };
+  function node(tag,value) {
+    const el=document.createElement(tag);
+    if (value !== undefined) el.textContent=value;
+    return el;
+  }
+  function check(input) {
+    if (!live.has(input)) {
+      try { live.set(input,scanReport(input).status); }
+      catch { live.set(input,'error'); }
+    }
+    return live.get(input);
+  }
+  const agreed = row => row.expected===row.review;
+  function decisions(list,row,value,ids) {
+    list.replaceChildren();
+    for (const [key,status] of Object.entries({
+      mine:value || 'missing',expected:row.expected,review:row.review,before:row.before,current:check(row.input)
+    })) {
+      const cell=node('div'), item=node('dd',t(status));
+      item.dataset.value=status;
+      if (ids) item.id=key;
+      cell.append(node('dt',t(key)),item);
+      list.append(cell);
+    }
+  }
+  function renderReport(matched,eligible) {
+    const count = rows.filter(row=>!agreed(row)).length;
+    const errors = rows.filter(row=>agreed(row) && check(row.input)!==row.expected).length;
+    text('overview',t('summary')(first.size,matched,eligible,count,errors));
+    const list=byId('results');
+    list.replaceChildren();
+    for (const row of rows) {
+      const block=node('section'), dl=node('dl');
+      block.dataset.id=row.id;
+      const tag=node('b',row.group+' · '+row.id);
+      const heading=node('div');
+      heading.className='row';
+      heading.append(tag,node('span',agreed(row) ? '' : t('disputed')));
+      decisions(dl,row,first.get(row.id),false);
+      block.append(heading,node('code',row.input),dl,node('small',row.note[lang]));
+      list.append(block);
+    }
+  }
+  function render() {
+    document.documentElement.lang=lang==='zh'?'zh-CN':'en';
+    document.title=t('title')+' · falsify';
+    document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=t(el.dataset.t);});
+    text('lang',lang==='zh'?'English':'中文');
+    byId('lang').lang=lang==='zh'?'en':'zh-CN';
+    const score=rows.filter(row=>first.has(row.id) && agreed(row));
+    const matched=score.filter(row=>first.get(row.id)===row.expected).length;
+    text('answered',first.size);
+    text('total',rows.length);
+    text('eligible',score.length);
+    text('matched',matched);
+    text('mode',t(replay?'practice':closed?'seen':'first'));
+    byId('fill').style.width=(100*first.size/rows.length)+'%';
+    const row=rows[index];
+    text('number',t('number')(index+1,rows.length));
+    text('item',row.group+' · '+row.id);
+    text('question',row.input);
+    byId('choices').hidden=!!answer || (closed && !replay);
+    byId('answers').hidden=!answer && !(closed && !replay);
+    if (!byId('answers').hidden) {
+      text('outcome',t(!agreed(row)?'disputed':!answer?'seen':answer===row.expected?'agree':'differ'));
+      decisions(byId('decisions'),row,answer,true);
+      text('note',row.note[lang]);
+      text('next',t(index===rows.length-1 || (closed && !replay)?'finish':'next'));
+    } else {
+      byId('decisions').replaceChildren();
+      text('note','');
+      text('outcome','');
+    }
+    const open=!byId('report').hidden;
+    byId('all').setAttribute('aria-expanded',String(open));
+    text('all',t(open?'hide':closed || first.size===rows.length?'open':'show'));
+    text('warning',t(closed || first.size===rows.length?'done':'warn'));
+    if (open) renderReport(matched,score.length);
+    else byId('results').replaceChildren();
+  }
+  function showReport() {
+    closed=true;
+    replay=false;
+    answer=first.get(rows[index].id);
+    byId('report').hidden=false;
+    render();
+    byId('report-title').focus();
+  }
+  for (const verdict of ['pass','fail','incomplete']) {
+    byId(verdict).addEventListener('click',()=>{
+      if (answer || (closed && !replay)) return;
+      answer=verdict;
+      if (!closed) first.set(rows[index].id,answer);
+      render();
+      byId('outcome').focus();
+    });
+  }
+  byId('next').addEventListener('click',()=>{
+    if (index===rows.length-1 || (closed && !replay)) return showReport();
+    index++;
+    answer=undefined;
+    render();
+    byId('question').focus();
+  });
+  byId('lang').addEventListener('click',()=>{lang=lang==='zh'?'en':'zh';render();});
+  byId('all').addEventListener('click',()=>{
+    if (byId('report').hidden) return showReport();
+    byId('report').hidden=true;
+    render();
+  });
+  byId('replay').addEventListener('click',()=>{
+    replay=true;
+    index=0;
+    answer=undefined;
+    byId('report').hidden=true;
+    render();
+    byId('question').focus();
+  });
+  render();
+})();
+</script>
+</body>
+</html>

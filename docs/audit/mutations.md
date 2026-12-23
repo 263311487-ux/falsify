@@ -65,7 +65,7 @@ node tests/mutate.mjs
 python -B tests/mutation-oracle.py
 ```
 
-The Python check derives labels separately for all 320 candidate inputs and 28 additional cases using exact fractions and explicit scope rules. With both historical commits available in Git, `node tests/replay-audit.mjs` also compares the previous reviewer to the current one.
+The Python check derives labels separately for all 320 candidate inputs and 28 additional cases using exact fractions and explicit scope rules. With `affe8f3`, `6f5c922` and `8bb96d8` available in Git, `node tests/replay-audit.mjs` also compares the previous reviewer to the current one.
 
 ## 中文
 
@@ -125,4 +125,4 @@ node tests/mutate.mjs
 python -B tests/mutation-oracle.py
 ```
 
-最后一条命令用精确分数和明确的适用范围独立核对 320 条候选和另外 28 条题的标签。拥有包含 `affe8f3` 和 `6f5c922` 的 Git 历史时，可运行 `node tests/replay-audit.mjs` 重现修订前后的结果。
+最后一条命令用精确分数和明确的适用范围独立核对 320 条候选和另外 28 条题的标签。拥有包含 `affe8f3`、`6f5c922` 和 `8bb96d8` 的 Git 历史时，可运行 `node tests/replay-audit.mjs` 重现修订前后的结果。

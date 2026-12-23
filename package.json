@@ -1,6 +1,6 @@
 {
   "name": "falsify-skill",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "description": "The scientific thinking protocol for AI agents — falsify before you believe. A heuristic coach and five-stage skill (axioms → hypothesis → adversarial → verify → converge), with dated, source-linked historical eval reports; it is guidance, not a guarantee of correct reasoning.",
   "keywords": [
     "falsify",
@@ -67,8 +67,9 @@
     "url": "https://github.com/263311487-ux/falsify/issues"
   },
   "scripts": {
-    "test": "node tests/regression.mjs && node tests/deterministic-eval.mjs && node tests/adherence.mjs && node tests/paired.mjs && node tests/lean-rate.mjs && node tests/claim-alignment.mjs && node tests/cohorts.mjs && node tests/decomposition.mjs && node tests/threshold.mjs && node tests/weights.mjs && node tests/report.mjs && node tests/evidence.mjs && node tests/replay-cases.mjs && node tests/scan.mjs && node tests/scan-page.mjs && node tests/source.mjs && node tests/mcp.mjs && node tests/pool.mjs && node tests/records.mjs && node tests/records-sample.mjs && node tests/gaps.mjs && node tests/change.mjs && node tests/change-page.mjs && node tests/replay-finance.mjs && node tests/review.mjs && node tests/review-page.mjs && node tests/replay-review.mjs && node tests/finance-review.mjs && node tests/replay-sentences.mjs && node tests/replay-annual.mjs && node tests/audit.mjs && node tests/mutate.mjs && node tests/audit-page.mjs",
+    "test": "node tests/regression.mjs && node tests/deterministic-eval.mjs && node tests/adherence.mjs && node tests/paired.mjs && node tests/lean-rate.mjs && node tests/claim-alignment.mjs && node tests/cohorts.mjs && node tests/decomposition.mjs && node tests/threshold.mjs && node tests/weights.mjs && node tests/report.mjs && node tests/evidence.mjs && node tests/replay-cases.mjs && node tests/scan.mjs && node tests/scan-page.mjs && node tests/source.mjs && node tests/mcp.mjs && node tests/pool.mjs && node tests/records.mjs && node tests/records-sample.mjs && node tests/gaps.mjs && node tests/change.mjs && node tests/change-page.mjs && node tests/replay-finance.mjs && node tests/review.mjs && node tests/review-page.mjs && node tests/replay-review.mjs && node tests/finance-review.mjs && node tests/replay-sentences.mjs && node tests/replay-annual.mjs && node tests/audit.mjs && node tests/mutate.mjs && node tests/trial.mjs && node tests/trial-page.mjs && node tests/audit-page.mjs",
     "test:package": "node tests/package-smoke.mjs",
+    "eval:trial": "node bin/falsify-skill.mjs --trial",
     "eval:mutate": "node bin/falsify-skill.mjs --mutate",
     "eval:audit": "node bin/falsify-skill.mjs --audit",
     "eval:deterministic": "node tests/deterministic-eval.mjs",
