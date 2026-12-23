@@ -37,6 +37,7 @@ jobs:
       - name: Scan the sample report and cross-check percentage rounding
         run: |
           node bin/falsify-skill.mjs --scan --file docs/weekly-revised.md --evidence docs/weekly-counts.txt
+          python tests/paired-oracle.py
           python tests/explore-oracle.py
           python tests/discover-oracle.py
           python tests/scan-oracle.py

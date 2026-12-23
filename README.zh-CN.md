@@ -6,7 +6,7 @@
 
 [English](README.md) · [安装给智能体](#安装给智能体) · [周报检查](docs/report.md#中文) · [调研依据](docs/research.md) · [评测说明](evals/README.md) · [更新记录](CHANGELOG.md)
 
-**[下载 0.16.0 预览版](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)** 可使用数列与探索实验室、自检、报告核对和 MCP。GitHub 默认分支和 npm 正式版 0.9.2 提供教练提示。
+**[下载 0.16.1 预览版](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)** 可使用配对实验、数列与探索实验室、自检、报告核对和 MCP。GitHub 默认分支和 npm 正式版 0.9.2 提供教练提示。
 
 ## 先选你用的 AI
 
@@ -15,6 +15,12 @@
 - **ChatGPT、Claude、Gemini、DeepSeek**　选择“纯聊天”，粘贴提示词，补上要检验的判断即可。
 - **智能体**　支持上传技能目录的客户端可用[纯 Markdown 技能包](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/evidence-gaps/assets/falsify-skill.zip)，也可[选择单个安装目标](docs/hosts.md#中文)。Codex 与 Hermes 已在 Windows 隔离环境实测技能发现。其他入口分开标注了文档依据、兼容路径和通用方式。
 - **本地工具**　运行 `node bin/falsify-skill.mjs --probe`，用合成输入测试三项工具。宿主实际是否调用，需要另看会话记录。
+
+## 同一个 AI，用上 falsify 后会判断得更好吗？
+
+把[配对实验](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/evidence-gaps/docs/paired.html)保存为 `paired.html`，双击离线打开。在第 13 题把 CDe 换成 AeF，看看哪组能确定答案。点“自己测一轮”，可以用相同模型的不同会话比较两种或三种提示。
+
+[这次测试](evals/paired/switches/README.md#中文)中，三个 Codex 会话各用 11 次检验，判断 16 台模拟设备。对照组明确解决 10 题，完整技能和短提示词组各 9 题，**都没有达到改进目标**。各组暂缓的题都有理由。两次检验不同，换一条同样符合历史记录的规律，结果就可能反过来。实验记录列出了短提示词组的一次流程偏差和结论范围。
 
 ## 1、2、4、8、16。什么证据会让你放弃 32？
 
@@ -46,7 +52,7 @@
 
 在预览版目录用 Node.js 16+ 运行 `node tests/explore-live.mjs`。只用英文和空格，无法分清程序限制的是字节、UTF-16 编码单元，还是 Unicode 码点。系统先选表情符号，再选汉字，调用本地程序实测，最后只剩按 UTF-8 字节计数的解释。另换一组字符复测，65,536 字节通过，65,537 字节超限。这是对已知规格的复查。
 
-**这套协议能让智能体做出更好的决定吗？** [两轮小规模配对实验](evals/exploration/results.md#中文)都没观察到额外收益。每轮两组都是 10/10，基线已经满分。
+[此前两轮小规模配对实验](evals/exploration/results.md#中文)都没观察到额外收益。每轮两组都是 10/10，基线已经满分。
 
 ## 如果核验的人先看过答案，你还会相信这次检验吗？
 
@@ -116,7 +122,7 @@ node bin/falsify-skill.mjs --review --file docs/review/refunds.txt
 
 ![报告写着退款率 50%，原始订单只有 2/5 退款，检查页显示 40% 并可跳回第 3、5 行](assets/scan-zh.png)
 
-想用命令行，解压后进入项目目录，用 Node.js 16+ 运行下面两条命令，无需安装依赖。第一条显示 `0.16.0`，第二条用五笔订单核对修订后的 40%，通过时返回 0。
+想用命令行，解压后进入项目目录，用 Node.js 16+ 运行下面两条命令，无需安装依赖。第一条显示 `0.16.1`，第二条用五笔订单核对修订后的 40%，通过时返回 0。
 
 ```sh
 node bin/falsify-skill.mjs --version

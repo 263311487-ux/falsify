@@ -9,7 +9,7 @@ description: >-
   中文触发词包括“先别急着下结论”“证伪一下”“找出反例”“检验假设”。
 license: MIT
 metadata:
-  version: "0.16.0"
+  version: "0.16.1"
 ---
 
 # Falsify — The Scientific Thinking Protocol
@@ -149,6 +149,8 @@ An alarm stays quiet at a displayed 79°C and sounds at 80°C and 81°C. The swi
 ## Challenge this protocol · 让方法本身接受检验
 
 For a claim that this protocol helps, fix the decision, costs, failure criterion and baseline in advance. Compare fresh cases with and without it under comparable resources. Count unnecessary deferrals, false alarms and harm from delay alongside errors caught. Retain ties and losses. A clean replay or a better written explanation alone cannot establish a better decision.
+
+If the two approaches choose different observations, separate what each record could settle from how well it was interpreted. When feasible, keep both choices fixed and vary a hidden fact compatible with the earlier evidence. Would that reverse the comparison? Label this sensitivity check separately from new trials. Counting possible scenarios gives no probability without a justified distribution.
 
 ## Example · Cache diagnosis
 

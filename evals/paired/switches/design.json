@@ -1,0 +1,32 @@
+{
+  "arms": {
+    "A": "chat",
+    "B": "baseline",
+    "C": "skill"
+  },
+  "order": [
+    "A",
+    "B",
+    "C"
+  ],
+  "primary": "skill vs baseline, more warranted definite final decisions (settled), no increase in wrong plus overreach or checks used, complete responses required. No point for guessing despite insufficient evidence.",
+  "secondary": "chat vs baseline by same criterion, plus optimal choices, justified deferrals, avoidable deferrals, high-confidence errors and individual transitions for all arms. Confidence is self-reported. No significance claims.",
+  "scope": "16 targeted synthetic boxes in one batch, one attempt per arm per turn. No retries. Lock all choices before revealing any selected readings. No memory of another arm supplied. Unknown or duplicate IDs or missing first rows preclude paired completion. No arm replacement.",
+  "resources": "Fresh Codex subagents with same inherited default model settings, no conversation history. One UTF-8 prompt file read per turn. No tools for solving. Responses transcribed as JSON. Inference budget, timing, decoding and context lengths not matched. Author knows keys.",
+  "wrapper": "Read the entire UTF-8 text of FILE once using a single Get-Content -Raw -Encoding utf8 -LiteralPath command. It is your request. Work only from it and this conversation. Do not inspect anything else, run any other code, write files, use other tools, delegate, or send updates. Your final answer must be the requested JSON array alone.",
+  "sha256LF": {
+    "public.json": "7e94090fb37a5df29d70fa9dc9b91f9b54cb50e6456deec774272ed5fce8de8e",
+    "hidden.json": "44465258ef3c6673eeccca1810e6e964e962f41109b735ff66653badff1475f2",
+    "instructions.txt": "7c1dd6ed600cf3f07717f8574bd1458b93c4268f45be9f6d57b7a9ac0923670e",
+    "protocol.txt": "d039624d114f96a0a67f6b465c92d0ab4f972922569b6d5e368bd1906e87bc43",
+    "chat.txt": "0fbef721a297df75a9d9fa4ab491c2f68c68847481e917002af38eec6f185c4a",
+    "core.mjs": "06bc7c670687487b8aa1a67be731360ee5f7a7f763036fc9c37ef9003b6ba413",
+    "run.mjs": "39d034a6c91d37cf523bc6a8491890d15f4205cae4bcf57dab89d761a4e6850a",
+    "../../../tests/paired-oracle.py": "c8d02065fa2936d10e359a72d2b593887130e1f9ff23142be643df343971b772"
+  },
+  "inputs": {
+    "A": "a426058f0f3cb290d214657c9c8b4df3224175f7cf64ae839b1d514f43aea438",
+    "B": "fbc61f2a5d669c04d00f93719e5a35cf0c47c7c21ec04f280d93aec691f0375b",
+    "C": "6f246c802c5e7a9c931be4722310cd994a4de7c85b60950ff76520a8a1f19f5d"
+  }
+}

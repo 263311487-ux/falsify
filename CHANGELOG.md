@@ -7,6 +7,12 @@
 - **README / 元数据 / 落地页等用户可见面的实质更新算 bump（patch）**——用户看到的产物变了，就该有版本。
 - 保持时间倒序；`Distribution log` 是按轮次记录的透明档案。
 
+## 0.16.1 (unreleased)
+
+- Add a bilingual [paired experiment](docs/paired.html) for comparing the same model across fresh sessions. Lock the choices before giving each session its own observations. Export individual outcomes and inspect how a different hidden rule could reverse the comparison.
+- [Record a three-session pilot](evals/paired/switches/README.md) on 16 simulated boxes. Neither the full 0.16.0 protocol nor the short prompt improved the primary count. Preserve all responses and record an extra message sent to the short condition.
+- Check all 256 choices independently. Add a comparison check to the protocol, case 17 and rubric. Keep the earlier prompts and scorer frozen.
+
 ## 0.16.0 (unreleased)
 
 - Add [host setup](docs/hosts.md), 14 profiles including chat and legacy formats, a Markdown-only package, local file checks and a stdio probe. Keep the existing two-client installer. Test skill discovery with Codex and Hermes in isolated Windows directories.

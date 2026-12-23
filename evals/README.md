@@ -4,6 +4,8 @@ Historical reports are author-run development measurements of adherence, not acc
 
 ## Current checks
 
+[The same model chose its own probes](paired/switches/README.md) on 16 synthetic boxes. Baseline settled 10, the full 0.16.0 protocol and the English short prompt settled 9 each. No arm erred on the evidence it saw. Neither met the improvement criterion. The short condition had a procedural deviation. Run `npm run eval:switches`, verify with `node tests/paired-switches.mjs` and `python -B tests/paired-oracle.py`, or open the [offline experiment](../docs/paired.html).
+
 [Changing the representation](discovery/adapt/README.md) increased exact answers from 8 to 15 on a targeted 20-case synthetic set. A retrospective replay equalized readings. Test the solver and the [host integration](../docs/hosts.md) separately. A successful host probe or a correct deterministic forecast supplies no score for agent behavior.
 
 [Two rule discovery studies](discovery/README.md) compare query strategies on 12 and 20 synthetic sequences. Correct answers stayed flat. A farther probe caught two errors on new cases and deferred both. Run `node tests/discover-eval.mjs` to check both stored reports, `python -B tests/discover-oracle.py` to enumerate small plans and `node tests/discover-live.mjs` to measure a known JSON size boundary.

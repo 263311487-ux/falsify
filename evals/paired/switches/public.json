@@ -1,0 +1,18 @@
+[
+  {"id":"B01","rules":["BeF","abd","BCD","bef","cEF","BcF","aCe","ADF"],"record":{"R":["011101",1],"S":["101010",0]},"target":"100110"},
+  {"id":"B02","rules":["CeF","BCf","Cef","acF","CDe","aCF","bcd","BdF"],"record":{"R":["001011",0],"S":["111100",1]},"target":"011111"},
+  {"id":"B03","rules":["BCF","aBd","cdE","AeF","cef","acf","ABd","BdF"],"record":{"R":["010101",1],"S":["110100",0]},"target":"110001"},
+  {"id":"B04","rules":["def","Ace","aCF","BcD","CdF","bef","abC","aCf"],"record":{"R":["111000",1],"S":["010111",0]},"target":"111101"},
+  {"id":"B05","rules":["ABe","cDf","abF","abD","abe","Bde","BDf","BdF"],"record":{"R":["011110",0],"S":["111110",0]},"target":"101100"},
+  {"id":"B06","rules":["Ade","bDE","BCe","bef","Bef","Aef","AbE","aBE"],"record":{"R":["011101",0],"S":["001111",0]},"target":"011111"},
+  {"id":"B07","rules":["BdE","Adf","bEF","bDE","Abe","ABd","AbD","adE"],"record":{"R":["101010",1],"S":["100011",1]},"target":"110111"},
+  {"id":"B08","rules":["adF","Acd","ABc","bCe","beF","AdE","cde","BEf"],"record":{"R":["011011",0],"S":["011111",0]},"target":"010101"},
+  {"id":"B09","rules":["BCF","ade","cDf","Bde","aDF","ACf","DEF","Bcf"],"record":{"R":["101001",0],"S":["011010",0]},"target":"011001"},
+  {"id":"B10","rules":["ADe","ACe","DEf","cDF","bEf","CDE","bce","abD"],"record":{"R":["001111",1],"S":["110111",1]},"target":"110100"},
+  {"id":"B11","rules":["AEF","BcF","bdE","BDF","BCE","aef","aeF","aEF"],"record":{"R":["000100",0],"S":["001111",1]},"target":"001011"},
+  {"id":"B12","rules":["bdf","bDF","abe","abF","bEf","bCE","Cdf","dEF"],"record":{"R":["010110",0],"S":["011101",1]},"target":"101100"},
+  {"id":"B13","rules":["adf","ADF","CDe","AbE","AeF","BDe","ABe","ACE"],"record":{"R":["111100",1],"S":["011011",0]},"target":"101111"},
+  {"id":"B14","rules":["aBD","Cde","Adf","Aef","bEF","AEF","CDF","bDe"],"record":{"R":["100011",0],"S":["000111",1]},"target":"001101"},
+  {"id":"B15","rules":["Cef","Abd","ABD","Ade","BdE","aBf","def","aCd"],"record":{"R":["111000",1],"S":["100101",1]},"target":"001101"},
+  {"id":"B16","rules":["Bcd","bcd","aBF","acf","dEF","beF","def","aBf"],"record":{"R":["110110",0],"S":["101110",0]},"target":"011100"}
+]

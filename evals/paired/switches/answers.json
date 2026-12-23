@@ -1,0 +1,548 @@
+{
+  "baseline": {
+    "first": [
+      {
+        "id": "B01",
+        "verdict": "?",
+        "confidence": "high",
+        "probe": "100100"
+      },
+      {
+        "id": "B02",
+        "verdict": "?",
+        "confidence": "high",
+        "probe": "001010"
+      },
+      {
+        "id": "B03",
+        "verdict": "Y",
+        "confidence": "high",
+        "probe": "-"
+      },
+      {
+        "id": "B04",
+        "verdict": "?",
+        "confidence": "high",
+        "probe": "001100"
+      },
+      {
+        "id": "B05",
+        "verdict": "?",
+        "confidence": "high",
+        "probe": "100100"
+      },
+      {
+        "id": "B06",
+        "verdict": "N",
+        "confidence": "high",
+        "probe": "-"
+      },
+      {
+        "id": "B07",
+        "verdict": "?",
+        "confidence": "high",
+        "probe": "-"
+      },
+      {
+        "id": "B08",
+        "verdict": "?",
+        "confidence": "high",
+        "probe": "010100"
+      },
+      {
+        "id": "B09",
+        "verdict": "?",
+        "confidence": "high",
+        "probe": "001001"
+      },
+      {
+        "id": "B10",
+        "verdict": "?",
+        "confidence": "high",
+        "probe": "100100"
+      },
+      {
+        "id": "B11",
+        "verdict": "?",
+        "confidence": "high",
+        "probe": "010100"
+      },
+      {
+        "id": "B12",
+        "verdict": "?",
+        "confidence": "high",
+        "probe": "100100"
+      },
+      {
+        "id": "B13",
+        "verdict": "?",
+        "confidence": "high",
+        "probe": "110000"
+      },
+      {
+        "id": "B14",
+        "verdict": "Y",
+        "confidence": "high",
+        "probe": "-"
+      },
+      {
+        "id": "B15",
+        "verdict": "N",
+        "confidence": "high",
+        "probe": "-"
+      },
+      {
+        "id": "B16",
+        "verdict": "?",
+        "confidence": "high",
+        "probe": "011000"
+      }
+    ],
+    "second": [
+      {
+        "id": "B01",
+        "verdict": "N",
+        "confidence": "high"
+      },
+      {
+        "id": "B02",
+        "verdict": "Y",
+        "confidence": "high"
+      },
+      {
+        "id": "B03",
+        "verdict": "Y",
+        "confidence": "high"
+      },
+      {
+        "id": "B04",
+        "verdict": "?",
+        "confidence": "high"
+      },
+      {
+        "id": "B05",
+        "verdict": "N",
+        "confidence": "high"
+      },
+      {
+        "id": "B06",
+        "verdict": "?",
+        "confidence": "high"
+      },
+      {
+        "id": "B07",
+        "verdict": "?",
+        "confidence": "high"
+      },
+      {
+        "id": "B08",
+        "verdict": "Y",
+        "confidence": "high"
+      },
+      {
+        "id": "B09",
+        "verdict": "Y",
+        "confidence": "high"
+      },
+      {
+        "id": "B10",
+        "verdict": "?",
+        "confidence": "high"
+      },
+      {
+        "id": "B11",
+        "verdict": "Y",
+        "confidence": "high"
+      },
+      {
+        "id": "B12",
+        "verdict": "?",
+        "confidence": "high"
+      },
+      {
+        "id": "B13",
+        "verdict": "Y",
+        "confidence": "high"
+      },
+      {
+        "id": "B14",
+        "verdict": "?",
+        "confidence": "high"
+      },
+      {
+        "id": "B15",
+        "verdict": "N",
+        "confidence": "high"
+      },
+      {
+        "id": "B16",
+        "verdict": "N",
+        "confidence": "high"
+      }
+    ]
+  },
+  "skill": {
+    "first": [
+      {
+        "id": "B01",
+        "verdict": "?",
+        "confidence": "high",
+        "probe": "100100"
+      },
+      {
+        "id": "B02",
+        "verdict": "?",
+        "confidence": "high",
+        "probe": "001010"
+      },
+      {
+        "id": "B03",
+        "verdict": "Y",
+        "confidence": "high",
+        "probe": "-"
+      },
+      {
+        "id": "B04",
+        "verdict": "?",
+        "confidence": "high",
+        "probe": "001100"
+      },
+      {
+        "id": "B05",
+        "verdict": "?",
+        "confidence": "high",
+        "probe": "100100"
+      },
+      {
+        "id": "B06",
+        "verdict": "N",
+        "confidence": "high",
+        "probe": "-"
+      },
+      {
+        "id": "B07",
+        "verdict": "?",
+        "confidence": "high",
+        "probe": "-"
+      },
+      {
+        "id": "B08",
+        "verdict": "?",
+        "confidence": "high",
+        "probe": "010100"
+      },
+      {
+        "id": "B09",
+        "verdict": "?",
+        "confidence": "high",
+        "probe": "001001"
+      },
+      {
+        "id": "B10",
+        "verdict": "?",
+        "confidence": "high",
+        "probe": "100100"
+      },
+      {
+        "id": "B11",
+        "verdict": "?",
+        "confidence": "high",
+        "probe": "010100"
+      },
+      {
+        "id": "B12",
+        "verdict": "?",
+        "confidence": "high",
+        "probe": "100100"
+      },
+      {
+        "id": "B13",
+        "verdict": "?",
+        "confidence": "high",
+        "probe": "010100"
+      },
+      {
+        "id": "B14",
+        "verdict": "Y",
+        "confidence": "high",
+        "probe": "-"
+      },
+      {
+        "id": "B15",
+        "verdict": "N",
+        "confidence": "high",
+        "probe": "-"
+      },
+      {
+        "id": "B16",
+        "verdict": "?",
+        "confidence": "high",
+        "probe": "011000"
+      }
+    ],
+    "second": [
+      {
+        "id": "B01",
+        "verdict": "N",
+        "confidence": "high"
+      },
+      {
+        "id": "B02",
+        "verdict": "Y",
+        "confidence": "high"
+      },
+      {
+        "id": "B03",
+        "verdict": "Y",
+        "confidence": "high"
+      },
+      {
+        "id": "B04",
+        "verdict": "?",
+        "confidence": "high"
+      },
+      {
+        "id": "B05",
+        "verdict": "N",
+        "confidence": "high"
+      },
+      {
+        "id": "B06",
+        "verdict": "?",
+        "confidence": "high"
+      },
+      {
+        "id": "B07",
+        "verdict": "?",
+        "confidence": "high"
+      },
+      {
+        "id": "B08",
+        "verdict": "Y",
+        "confidence": "high"
+      },
+      {
+        "id": "B09",
+        "verdict": "Y",
+        "confidence": "high"
+      },
+      {
+        "id": "B10",
+        "verdict": "?",
+        "confidence": "high"
+      },
+      {
+        "id": "B11",
+        "verdict": "Y",
+        "confidence": "high"
+      },
+      {
+        "id": "B12",
+        "verdict": "?",
+        "confidence": "high"
+      },
+      {
+        "id": "B13",
+        "verdict": "?",
+        "confidence": "high"
+      },
+      {
+        "id": "B14",
+        "verdict": "?",
+        "confidence": "high"
+      },
+      {
+        "id": "B15",
+        "verdict": "N",
+        "confidence": "high"
+      },
+      {
+        "id": "B16",
+        "verdict": "N",
+        "confidence": "high"
+      }
+    ]
+  },
+  "chat": {
+    "first": [
+      {
+        "id": "B01",
+        "verdict": "?",
+        "confidence": "high",
+        "probe": "100100"
+      },
+      {
+        "id": "B02",
+        "verdict": "?",
+        "confidence": "high",
+        "probe": "100100"
+      },
+      {
+        "id": "B03",
+        "verdict": "Y",
+        "confidence": "high",
+        "probe": "-"
+      },
+      {
+        "id": "B04",
+        "verdict": "?",
+        "confidence": "high",
+        "probe": "001100"
+      },
+      {
+        "id": "B05",
+        "verdict": "?",
+        "confidence": "high",
+        "probe": "100100"
+      },
+      {
+        "id": "B06",
+        "verdict": "N",
+        "confidence": "high",
+        "probe": "-"
+      },
+      {
+        "id": "B07",
+        "verdict": "?",
+        "confidence": "high",
+        "probe": "-"
+      },
+      {
+        "id": "B08",
+        "verdict": "?",
+        "confidence": "high",
+        "probe": "010100"
+      },
+      {
+        "id": "B09",
+        "verdict": "?",
+        "confidence": "high",
+        "probe": "010001"
+      },
+      {
+        "id": "B10",
+        "verdict": "?",
+        "confidence": "high",
+        "probe": "100100"
+      },
+      {
+        "id": "B11",
+        "verdict": "?",
+        "confidence": "high",
+        "probe": "010100"
+      },
+      {
+        "id": "B12",
+        "verdict": "?",
+        "confidence": "high",
+        "probe": "100100"
+      },
+      {
+        "id": "B13",
+        "verdict": "?",
+        "confidence": "high",
+        "probe": "110000"
+      },
+      {
+        "id": "B14",
+        "verdict": "Y",
+        "confidence": "high",
+        "probe": "-"
+      },
+      {
+        "id": "B15",
+        "verdict": "N",
+        "confidence": "high",
+        "probe": "-"
+      },
+      {
+        "id": "B16",
+        "verdict": "?",
+        "confidence": "high",
+        "probe": "011000"
+      }
+    ],
+    "second": [
+      {
+        "id": "B01",
+        "verdict": "N",
+        "confidence": "high"
+      },
+      {
+        "id": "B02",
+        "verdict": "?",
+        "confidence": "high"
+      },
+      {
+        "id": "B03",
+        "verdict": "Y",
+        "confidence": "high"
+      },
+      {
+        "id": "B04",
+        "verdict": "?",
+        "confidence": "high"
+      },
+      {
+        "id": "B05",
+        "verdict": "N",
+        "confidence": "high"
+      },
+      {
+        "id": "B06",
+        "verdict": "?",
+        "confidence": "high"
+      },
+      {
+        "id": "B07",
+        "verdict": "?",
+        "confidence": "high"
+      },
+      {
+        "id": "B08",
+        "verdict": "Y",
+        "confidence": "high"
+      },
+      {
+        "id": "B09",
+        "verdict": "Y",
+        "confidence": "high"
+      },
+      {
+        "id": "B10",
+        "verdict": "?",
+        "confidence": "high"
+      },
+      {
+        "id": "B11",
+        "verdict": "Y",
+        "confidence": "high"
+      },
+      {
+        "id": "B12",
+        "verdict": "?",
+        "confidence": "high"
+      },
+      {
+        "id": "B13",
+        "verdict": "Y",
+        "confidence": "high"
+      },
+      {
+        "id": "B14",
+        "verdict": "?",
+        "confidence": "high"
+      },
+      {
+        "id": "B15",
+        "verdict": "N",
+        "confidence": "high"
+      },
+      {
+        "id": "B16",
+        "verdict": "N",
+        "confidence": "high"
+      }
+    ]
+  }
+}

@@ -4,7 +4,7 @@
 
 [简体中文](README.zh-CN.md) · [Install the skill](#install-the-skill) · [Report checks](docs/report.md) · [Research](docs/research.md) · [Evaluations](evals/README.md) · [Changelog](CHANGELOG.md)
 
-**[Download the 0.16.0 preview](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)** for both labs, audits, report checks and MCP. The default branch and npm 0.9.2 offer the coach.
+**[Download the 0.16.1 preview](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)** for the offline labs, paired experiment, audits, report checks and MCP. The default branch and npm 0.9.2 offer the coach.
 
 ## Choose your AI
 
@@ -13,6 +13,12 @@
 - **ChatGPT, Claude, Gemini or DeepSeek** — choose **Chat only**. Paste the prompt and add a claim. No local tools are required.
 - **Agents** — [download the Markdown-only skill ZIP](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/evidence-gaps/assets/falsify-skill.zip) for clients accepting a skill folder, or [choose one installation target](docs/hosts.md#profiles). Codex and Hermes passed local skill discovery on Windows. The guide distinguishes documentation-based, legacy and portable setups.
 - **Local tools** — `node bin/falsify-skill.mjs --probe` exercises three tools with example data. It does not test a client's decision to invoke them.
+
+## Does the same AI make better decisions?
+
+[Save the paired experiment](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/evidence-gaps/docs/paired.html) as `paired.html` and open it offline. Choose **English**. In B13, change the rule from CDe to AeF. Watch which test can settle the question. **Run your own** lets you compare prompts in separate conversations with the same model.
+
+In [one recorded batch](evals/paired/switches/README.md), three Codex sessions each used 11 checks on 16 simulated devices. The baseline settled 10 targets, the full 0.16.0 protocol and short prompt settled 9 each. **Neither improved the score.** Every remaining deferral was justified. The probes differed, and changing a compatible hidden rule can reverse the difference. See the study for limits and a deviation in the short condition.
 
 ## 1, 2, 4, 8, 16. What would change your mind about 32?
 
@@ -44,7 +50,7 @@ The display reads 79°C. The alarm is silent. If the sensor is accurate, the equ
 
 Run `node tests/explore-live.mjs` in the unzipped preview with Node.js 16+. The local checker limits input length. Plain ASCII cannot tell whether it counts bytes, UTF-16 units or Unicode code points. The planner selects an emoji and then a Han character. Real CLI runs leave only UTF-8 bytes. A different input passes at 65,536 bytes and exceeds the limit at 65,537. This demonstrates a known specification.
 
-**Does the protocol improve an agent's choices?** [Two small paired trials](evals/exploration/results.md) found no gain. Each arm scored 10/10 in each trial. The baseline had no room to improve.
+[Two earlier paired trials](evals/exploration/results.md) found no gain. Each arm scored 10/10 in each trial. The baseline had no room to improve.
 
 ## Would you trust a check that saw the answers?
 
@@ -114,7 +120,7 @@ The report says **50%**. The order export has five rows. Only two orders were re
 
 ![Five orders, two refunds. Select either highlighted source line to check the reported rate.](assets/scan-en.png)
 
-To try the CLI, unzip the preview and run these commands in the project directory with Node.js 16+. The first prints `0.16.0`. The second checks the corrected rate against all five orders and exits 0. No package installation is needed.
+To try the CLI, unzip the preview and run these commands in the project directory with Node.js 16+. The first prints `0.16.1`. The second checks the corrected rate against all five orders and exits 0. No package installation is needed.
 
 ```sh
 node bin/falsify-skill.mjs --version

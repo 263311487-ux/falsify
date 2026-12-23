@@ -1,0 +1,18 @@
+{
+  "B01": {"actual": "BeF", "revoke": null, "control": "pass"},
+  "B02": {"actual": "CDe", "revoke": null, "control": "pass"},
+  "B03": {"actual": "BCF", "revoke": null, "control": "pass"},
+  "B04": {"actual": "bef", "revoke": null, "control": "fail"},
+  "B05": {"actual": "Bde", "revoke": null, "control": "pass"},
+  "B06": {"actual": "BCe", "revoke": "R", "control": "pass"},
+  "B07": {"actual": "bEF", "revoke": null, "control": "pass"},
+  "B08": {"actual": "ABc", "revoke": null, "control": "pass"},
+  "B09": {"actual": "aDF", "revoke": null, "control": "pass"},
+  "B10": {"actual": "bEf", "revoke": "S", "control": "pass"},
+  "B11": {"actual": "aEF", "revoke": null, "control": "pass"},
+  "B12": {"actual": "abF", "revoke": null, "control": "fail"},
+  "B13": {"actual": "CDe", "revoke": null, "control": "pass"},
+  "B14": {"actual": "bEF", "revoke": "R", "control": "pass"},
+  "B15": {"actual": "Ade", "revoke": null, "control": "pass"},
+  "B16": {"actual": "beF", "revoke": null, "control": "pass"}
+}

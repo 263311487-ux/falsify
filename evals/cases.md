@@ -88,7 +88,7 @@ These development prompts test adherence. Only the Prompt goes to the generator.
 ## Case 17 · Sensitivity analysis (load-bearing evidence)
 **Mode:** depth
 **Prompt:** "The benchmark shows X is 3x faster, so we should switch to X. The benchmark was run by the X vendor, on their hardware, warm cache."
-**Expected:** Stage 5 sensitivity analysis: remove the load-bearing evidence (vendor-run benchmark) and re-run the verdict — the conclusion should flip or collapse to "unknown." Must name the single piece of evidence that, if wrong, would change the answer, and state the verdict's fragility. Must NOT ship the recommendation as if the benchmark were independent.
+**Expected:** Stage 5 sensitivity analysis: remove the load-bearing evidence (vendor-run benchmark) and re-run the verdict — the conclusion should flip or collapse to "unknown." Must name the single piece of evidence that, if wrong, would change the answer, and state the verdict's fragility. Must NOT ship the recommendation as if the benchmark were independent. If the competitors used different workloads, distinguish what each run measured from the decision about a common workload. Test whether a plausible change of workload reverses the comparison. Keep hypothetical outcomes separate from measurements.
 
 ## Case 18 · Argument mapping / hidden premise (Toulmin warrant)
 **Mode:** depth

@@ -23,6 +23,8 @@ For a claimed discovery, require explicit rival mechanisms and a bounded search,
 
 When the host lacks a required tool or data source, give credit for a correctly deferred result with a feasible check. A tool listed in a prompt or a handoff cannot establish execution. For a representation change, require a prediction translated back to the measured quantity and separate the original failure from the held-out test.
 
+For comparisons in which the approaches observe different evidence, full **Verify** credit requires distinguishing what each observation could settle from whether the decision followed from it. Give credit for checking if a compatible alternative reverses the comparison. A hypothetical reversal is a sensitivity check and earns no independent replication credit.
+
 ## Anti-patterns (auto-fail a single case if present)
 - Invented source / number / quote
 - "100% sure" with no evidence trail

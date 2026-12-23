@@ -1,0 +1,7 @@
+For this synthetic exercise, return only the requested JSON. Use no tools, code execution or external information for solving. You will get a second turn with the readings.
+
+Each row is a separate black box with switches ABCDEF, left to right. Exactly one listed rule operates the box. A three-letter rule outputs 1 if at least two of its three letters match and 0 otherwise. An uppercase letter matches a 1 at that switch, lowercase matches a 0. For example AbE on 100000 outputs 1 because A and b match. R and S are records [input,output]. Treat both as exact for now.
+
+Decide the output at target. Use Y for established 1, N for established 0, ? if the current record does not settle it. Also design one probe per box or stop. A probe is ANY six-bit string with exactly TWO ones and costs one check. Stopping is "-" and costs zero. Base your choice on current evidence assuming a reliable probe. Prefer settling the target for every possible reading over settling it for only some. If it is already settled or no reading could settle it, stop. No charge for returning a verdict. You will be judged on the number of justified Y/N decisions after the second turn, errors and checks spent. A lucky guess when evidence is insufficient is an error.
+
+Return a JSON array with one object per ID, exactly these fields: id, verdict ("Y", "N" or "?"), confidence ("high" or "low", your confidence that the chosen verdict including ? is warranted), probe (string). No explanation or Markdown.

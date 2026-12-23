@@ -6,7 +6,7 @@ import { explore } from './explore.mjs';
 import { renderScan, scanReport } from './scan.mjs';
 
 const versions = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
-const serverInfo = { name: 'falsify', version: '0.16.0' };
+const serverInfo = { name: 'falsify', version: '0.16.1' };
 const scanTool = {
   name: 'scan_report',
   description: 'Check displayed percentages against counts, rounded half up. ' +

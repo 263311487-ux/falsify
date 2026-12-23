@@ -10,6 +10,8 @@ For an importer that accepts a ZIP with a single skill directory, use [the porta
 
 ![Offline guide showing the installation preview and local tool check](../assets/hosts-en.png)
 
+To check behavior in a chat, try the [offline paired experiment](paired.html). Use separate sessions with the same model and settings. The [recorded trial](../evals/paired/switches/README.md) used the 0.16.0 text in the prompt. It did not test automatic skill selection.
+
 ## Try one project
 
 Run these examples in an unpacked preview with Node.js 16+. Replace the quoted path with an existing project. Choose a single host ID from the table.
@@ -76,6 +78,8 @@ For the Copilot harness in VS Code, choose `copilot` for `mcpServers`. The older
 支持导入单个技能目录压缩包的客户端可用[轻量技能包](../assets/falsify-skill.zip)。其中只有思考协议、两份参考资料和两个模板，不含可执行程序。若客户端不能导入，仍可在[离线指南](hosts.html)里复制提示词。
 
 ![接入指南中的安装位置和本地工具检查](../assets/hosts-zh.png)
+
+想看同一款 AI 加上提示后表现如何，打开[离线配对实验](paired.html)，用相同模型和设置分别开新会话。[已记录的试验](../evals/paired/switches/README.md#中文)直接提供了 0.16.0 的文字内容，未测试客户端自动选择技能。
 
 ### 选择宿主和范围
 
