@@ -80,4 +80,26 @@ for (const [report, dir, count] of [[control, '', 12], [fresh, 'followup/', 20]]
     }
   }
 }
-console.log('Discovery: both frozen reports reproduced, paired controls verified (12 replay, 20 fresh).');
+const initial = replay('adapt/run.mjs','adapt/first.json');
+const matched = replay('adapt/matched.mjs','adapt/matched.json');
+const indistinguishable = JSON.parse(read('adapt/hidden.json'));
+const [left,right] = ['T05','T17'].map(id=>indistinguishable[id].values);
+assert.deepEqual(left.slice(0,-2),right.slice(0,-2));
+assert.notDeepEqual(left.slice(-2),right.slice(-2));
+assert.equal(matched.retrospective,true);
+assert.deepEqual(matched.offsets,[1,4]);
+for (const r of [initial,matched]) {
+  assert.deepEqual(r.changed,['T02','T04','T07','T08','T10','T12','T18']);
+  assert.equal(r.improved,true);
+  assert.deepEqual(r.totals.baseline,{correct:8,wrong:0,defer:12,queries:r===initial?19:40,expansions:13});
+  assert.deepEqual(r.totals.adapt,{correct:15,wrong:0,defer:5,queries:r===initial?33:40,expansions:13});
+  for (const row of r.rows) {
+    for (const arm of [row.baseline,row.adapt]) {
+      assert.ok(arm.trace.length<=2);
+      if (arm.answer) assert.ok(arm.confirmed>0);
+    }
+    if (r.changed.includes(row.id)) assert.deepEqual([row.baseline.verdict,row.adapt.verdict],['defer','correct']);
+    if (r===matched) assert.deepEqual(row.adapt.trace.map(t=>[t.index,t.value]),row.baseline.trace.map(t=>[t.index,t.value]));
+  }
+}
+console.log('PASS three discovery studies and a matched exposure replay');

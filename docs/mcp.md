@@ -4,6 +4,8 @@
 
 Use [`discover_rules`](#discover-rules) to generate competing forecasts for an integer sequence. Use [`compare_hypotheses`](#compare-hypotheses) to choose a test that could rule out a competing explanation. Use [`scan_report`](#check-a-report) to check reported percentages against counts.
 
+[Choose a client](hosts.md) or open the [offline setup guide](hosts.html). Run `node bin/falsify-skill.mjs --probe` for a local protocol check with synthetic inputs.
+
 ## Connect a client
 
 Use Node.js 16+ and a checkout containing `bin/mcp.mjs`. The client starts `node bin/mcp.mjs` as a local [stdio subprocess](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports#stdio). No npm dependencies or server port are required. Configuration is manual. The server leaves your client settings unchanged.
@@ -57,6 +59,8 @@ Keep the prefix and horizon fixed. Resubmit the complete plan with events in ord
 - **Withdraw evidence.** If the source later proves unreliable, append `{"withdraw":"s1"}`. The tool recomputes the history. In the expansion example, the refit loses its basis and `history` records `invalid-expansion`.
 
 `unsupported` means no rule in the search fits the prefix. `conflict` means later evidence excluded every candidate. `indistinguishable` means the remaining indices cannot distinguish the surviving forecasts. Check `purpose` for `distinguish` or `retest`. A null `next` means no further term is recommended.
+
+For [a change in representation](discover/README.md#try-a-different-representation), use `{"expand":"adapt"}` instead of standard expansion. Try the prefix `[7,18,23,30,41,46,53,64,69]` with a six-term horizon. It starts unsupported. Using this event gives a forecast of 76 with `confirmed: 0`. Check `adapted` after a withdrawal.
 
 See the [search bounds and source rules](discover/README.md#evidence-and-revision). A compatible reading can be the only post-fit test even if removing it restores no additional forecast. Inspect `confirmed` and `history` as well as `dependencies`.
 
@@ -293,6 +297,8 @@ asyncio.run(main())
 Codex 的个人配置默认位于 `~/.codex/config.toml`，Windows 下为 `%USERPROFILE%\.codex\config.toml`。已有 `[mcp_servers.falsify]` 时更新原表即可。服务不会自动修改配置。重新加载客户端后，应能看到 `scan_report`、`compare_hypotheses` 和 `discover_rules`。直接启动脚本时，终端会静默等待协议消息。
 
 ### 发现数列规律
+
+若 `canExpand` 为真，用 `{"expand":"adapt"}` 代替普通扩展可以额外检验增量、上下限和比例。试试前缀 `[7,18,23,30,41,46,53,64,69]`，向后看六项。初始搜索未找到规律，更换描述方式后预测 76，复测次数仍为零。
 
 [搜索范围与证据规则](discover/README.md#中文)说明了如何处理复测。同一来源的多次命中不能算独立复核。即使 `dependencies` 为空，撤回来源仍可能使 `confirmed` 降为零。
 

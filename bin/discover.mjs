@@ -36,11 +36,75 @@ function expression(terms) {
       (abs === 1n && s ? '' : String(abs) + (s ? '·' : '')) + s;
   }).join('') || '0';
 }
-function generate(values,end,expanded) {
+// On explicit expansion the observer can also ask to change coordinates.
+// Infer integer changes from the training prefix, then sum them to make
+// predictions in the original units. add() rechecks every training value.
+function generateChanges(values,add) {
+  const delta = values.slice(1).map((x,i) => x-values[i]);
+  const count = delta.length;
+  const use = (formula,change) => add('increments','x(n) = x(n−1) + (' + formula + ')',1,
+    (series,i) => series[i-1]+change(i+1));
+  // Repeat a full cycle of changes. Require two complete cycles.
+  for (let p=1; 2*p<=count; p++) {
+    const pattern = delta.slice(0,p);
+    use('Δ cycle [' + pattern.join(', ') + '] from n=2', n => pattern[(n-2)%p]);
+  }
+  if (count<5) return;
+  // Fit a change in slope at the first departure from a constant increment.
+  // Two distinct rival mechanisms: a step, or a decimal-width effect.
+  const base = delta[0];
+  const pivot = delta.findIndex(x => x!==base);
+  if (pivot>=3) {
+    const offset = delta[pivot]-base;
+    const boundary = pivot+2;
+    use(expression([[base,''],[offset,'I(n≥'+boundary+')']]),
+      n => base + (n>=boundary ? offset : 0n));
+    if (boundary===10) use(expression([[base,''],[offset,'(digits(n)−1)']]),
+      n => base + offset*BigInt(String(n).length-1));
+    // A step may stop partway through a final increment at a hard limit.
+    const cap = values[boundary-1];
+    if ((base>0n && delta[pivot]>=0n && delta[pivot]<base) ||
+        (base<0n && delta[pivot]<=0n && delta[pivot]>base)) {
+      const name = base>0n ? 'min' : 'max';
+      add('saturation','x(n) = ' + name + '(' + expression([[1n,'x(n−1)'],[base,'']]) + ', ' + cap + ')',
+        1,(s,i) => {
+          const y = s[i-1]+base;
+          return (base>0n ? y>cap : y<cap) ? cap : y;
+        });
+    }
+  }
+  // Rounded proportional change with a small denominator. Exact signed
+  // division is essential when negative readings are possible.
+  for (let q=2n;q<=10n;q++) for (let p=1n;p<=2n*q;p++) {
+    let a=p,b=q;
+    while (b) [a,b]=[b,a%b];
+    if (a!==1n) continue; // Reduced fractions only.
+    for (const ceil of [false,true]) {
+      const scale = x => {
+        const y=p*x, r=y%q;
+        return y/q + (ceil && r>0n ? 1n : !ceil && r<0n ? -1n : 0n);
+      };
+      if (scale(values[0])!==values[1]) continue;
+      const fn=ceil?'ceil':'floor';
+      add('ratio','x(n) = '+fn+'('+p+'·x(n−1)/'+q+')',1,(s,i)=>scale(s[i-1]));
+    }
+  }
+}
+
+// The live byte example extends only the step and digit rules beyond the
+// regular horizon. Both are fitted without seeing the later measurements.
+export function forecastIncrements(prefix,end) {
+  requireField(Array.isArray(prefix) && prefix.length>=3 && prefix.length<=16 && [...prefix].every(prefixValue) &&
+    Number.isInteger(end) && end>prefix.length && end<=1000,'Invalid increment forecast');
+  return generate(prefix.map(x=>BigInt(x)),end,true,true,true);
+}
+
+function generate(values,end,expanded,adapt=false,incrementsOnly=false) {
   const start = values.length;
   const rules = new Map();
   // Equivalent forecasts get one vote within the entire declared horizon.
   function add(family,formula,seed,predict) {
+    if (incrementsOnly && family!=='increments') return;
     const series = values.slice(0,seed);
     for (let i=seed; i<end; i++) {
       const x = predict(series,i);
@@ -56,6 +120,10 @@ function generate(values,end,expanded) {
     }
     const predictions = Object.fromEntries(forecast.map((x,i) => [start+i+1,x]));
     rules.set(key,{id:(expanded ? 'R' : 'H') + (rules.size+1),family,formula,predictions,aliases:[]});
+  }
+  if (incrementsOnly) {
+    generateChanges(values,add);
+    return [...rules.values()];
   }
   const span = expanded ? 6n : 3n;
   for (let a = -span; a <= span; a++) {
@@ -81,6 +149,7 @@ function generate(values,end,expanded) {
     }
   }
   if (expanded) {
+    if (adapt) generateChanges(values,add);
     for (let m=2n; m<=64n; m++) {
       if (values.some(v => v < 0n || v >= m)) continue;
       const step = (values[1]-values[0]+m)%m;
@@ -116,7 +185,7 @@ function validateDiscovery(plan) {
   let expanded = false;
   for (const e of events) {
     if (fields(e,['expand'])) {
-      requireField(!expanded && e.expand === true, 'Only one expansion is allowed');
+      requireField(!expanded && (e.expand === true || e.expand === 'adapt'), 'Only one expansion is allowed');
       expanded = true;
       continue;
     }
@@ -175,7 +244,7 @@ function discoveryState(plan, invalid, expansion) {
       else {
         prior = {status:state(),fitThrough:values.length,candidates,remaining:before};
         values = data;
-        candidates = generate(values,end,true);
+        candidates = generate(values,end,true,e.expand==='adapt');
         survivors = candidates;
         for (const row of valid.values()) {
           refitSources.add(row.source);
@@ -216,7 +285,7 @@ function discoveryState(plan, invalid, expansion) {
   return {
     status, next, purpose:next===null ? null : contrast ? 'distinguish' : 'retest',
     canExpand:!events.some(e => e.expand) && mayExpand(training()),
-    expanded:!!prior,fitThrough:values.length,candidates,remaining:ids(survivors),history,
+    expanded:!!prior,adapted:!!prior && events.some(e=>e.expand==='adapt'),fitThrough:values.length,candidates,remaining:ids(survivors),history,
     dependencies:[],witness,confirmed:survivors.length ? confirmed : 0,prior,ranking,
     refitSources:[...refitSources],sources:[...new Set(used.map(e => e.source))]
   };

@@ -19,6 +19,12 @@ Before the next observation, record the conditions, measurement method, toleranc
 | Leading explanation | | |
 | Strongest rival | | |
 
+### Handoff · 跨宿主交接
+
+- Available tools and permissions, actual tool results, pending checks
+- Original units, alternative representation, translated prediction
+- Evidence used for design, withdrawn sources, first unseen test
+
 ### Candidate generators · 候选生成规则
 
 Which processes could have produced these observations? What families did we omit? Which different rules agree on every available test? Record the fitted inputs and the first genuinely unseen test separately.

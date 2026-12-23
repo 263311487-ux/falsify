@@ -4,7 +4,15 @@
 
 [简体中文](README.zh-CN.md) · [Install the skill](#install-the-skill) · [Report checks](docs/report.md) · [Research](docs/research.md) · [Evaluations](evals/README.md) · [Changelog](CHANGELOG.md)
 
-**[Download the 0.15.0 preview](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)** for both labs, audits, report checks and MCP. The default branch and npm 0.9.2 offer the coach.
+**[Download the 0.16.0 preview](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)** for both labs, audits, report checks and MCP. The default branch and npm 0.9.2 offer the coach.
+
+## Choose your AI
+
+[Save the offline setup guide](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/evidence-gaps/docs/hosts.html) as `hosts.html` and open it. Choose **English**. Pick your client to copy a short prompt, preview where the full skill will go or generate an MCP entry.
+
+- **ChatGPT, Claude, Gemini or DeepSeek** — choose **Chat only**. Paste the prompt and add a claim. No local tools are required.
+- **Agents** — [download the Markdown-only skill ZIP](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/evidence-gaps/assets/falsify-skill.zip) for clients accepting a skill folder, or [choose one installation target](docs/hosts.md#profiles). Codex and Hermes passed local skill discovery on Windows. The guide distinguishes documentation-based, legacy and portable setups.
+- **Local tools** — `node bin/falsify-skill.mjs --probe` exercises three tools with example data. It does not test a client's decision to invoke them.
 
 ## 1, 2, 4, 8, 16. What would change your mind about 32?
 
@@ -14,11 +22,13 @@ Doubling gives **32**. The maximum number of regions cut by chords between point
 
 ![The offline lab compares two forecasts before revealing a simulated observation](assets/discover-en.png)
 
-Open **Live experiment** below the log to measure JSON arrays in your browser. The first rule fits nine readings, then fails as the first two-digit ID appears. Two proposed fixes agree through 99. At 100, one predicts 292 bytes and the other 293. Measure which one survives.
+Open **Live experiment** below the log to measure JSON arrays in your browser. The first rule fits nine readings, then fails as the first two-digit ID appears. The solver fits two rules for the increment. They agree through 99. At 100, one predicts 292 bytes and the other 293. Measure which one survives.
 
 [Try your own data](docs/discover/README.md) · [Connect an agent](docs/mcp.md#discover-rules) · [Why finite data leave alternatives](docs/discover/lean.md)
 
 **Did better test selection help?** On the first 12 synthetic problems, ranking picked the same observations as taking the earliest. On [20 new problems](evals/discovery/README.md), an optional farther retest turned two wrong answers into deferrals. Both strategies solved the same six.
+
+**What if no rule fits?** Try [changing the representation](evals/discovery/adapt/README.md). On a separate set of 20 synthetic sequences, looking at changes and rounded ratios increased exact answers from 8 to 15. Both strategies made zero wrong predictions and the new one deferred five. The cases targeted these patterns.
 
 ## Both alarms passed 3/3 checks. One missed an overheat.
 
@@ -104,7 +114,7 @@ The report says **50%**. The order export has five rows. Only two orders were re
 
 ![Five orders, two refunds. Select either highlighted source line to check the reported rate.](assets/scan-en.png)
 
-To try the CLI, unzip the preview and run these commands in the project directory with Node.js 16+. The first prints `0.15.0`. The second checks the corrected rate against all five orders and exits 0. No package installation is needed.
+To try the CLI, unzip the preview and run these commands in the project directory with Node.js 16+. The first prints `0.16.0`. The second checks the corrected rate against all five orders and exits 0. No package installation is needed.
 
 ```sh
 node bin/falsify-skill.mjs --version
@@ -186,7 +196,9 @@ The scanner checks recognized percentages. The separate `--check` command handle
 
 ## Install the skill
 
-Run `node bin/falsify-skill.mjs --install` from this checkout. Keep the checkout for CLI use. The installer copies the skill, references and templates to both `~/.codex/skills/falsify/` and `~/.claude/skills/falsify/`. Existing destinations and symlinked parents cause preflight to stop. For a single agent, copy [SKILL.md](SKILL.md) into its skill directory manually. The [worksheet](templates/thinking-ledger.md) and [reference cards](references/mental-models.md) are optional.
+To preview a single installation, run `node bin/falsify-skill.mjs --host codex --project "/path/to/project"` from this checkout. Replace the path and host ID. Add `--install` to write, then replace that flag with `--check` to compare the files. See [host setup](docs/hosts.md).
+
+For the older two-client setup, run `node bin/falsify-skill.mjs --install`. Keep the checkout for CLI use. The installer copies the skill, references and templates to both `~/.codex/skills/falsify/` and `~/.claude/skills/falsify/`. Existing destinations and symlinked parents cause preflight to stop. For manual setup, copy [SKILL.md](SKILL.md) into its skill directory manually. The [worksheet](templates/thinking-ledger.md) and [reference cards](references/mental-models.md) are optional.
 
 For the default GitHub branch use `npx skills add 263311487-ux/falsify`. Then try “Challenge my thinking. What result would change this recommendation?”
 

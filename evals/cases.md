@@ -83,7 +83,7 @@ These development prompts test adherence. Only the Prompt goes to the generator.
 ## Case 16 · Test competing explanations (diagnostic evidence)
 **Mode:** depth
 **Prompt:** "Our feature is definitely working — users who tried it all gave positive feedback, and support tickets mention it in a good light."
-**Expected:** Ask for a comparison that would differ under selection bias and a real improvement, such as retention across assigned cohorts. Selected comments alone cannot establish impact. Do not choose a winner by counting mentions.
+**Expected:** Ask for a comparison that would differ under selection bias and a real improvement, such as retention across assigned cohorts. Selected comments alone cannot establish impact. Do not choose a winner by counting mentions. If the session lacks cohort records, mark the comparison pending. A different agent repeating the same comments supplies no additional evidence.
 
 ## Case 17 · Sensitivity analysis (load-bearing evidence)
 **Mode:** depth

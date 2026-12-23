@@ -1,0 +1,13 @@
+{
+  "sample": "20 fresh synthetic prefixes from an isolated session in the same model family. Include all cases. Three matched-prefix pairs requested. The implementer received only paths and hashes before saving the solver and this design locally.",
+  "budget": "Two queries at most among the first four future positions, with identical optional farthest retest policy enabled for both. Expand once on exhaustion when possible. Baseline uses standard expansion, adapt adds bounded transformations.",
+  "primary": "Count exact ordered pairs at positions five and six after the prefix. Require unanimity and at least one compatible reading since fit. Success requires strictly more correct pairs and no additional wrong pairs on this sample.",
+  "secondary": "Report all deferrals, reads, expansions and changes. Stop at one pass. The query cap is matched, actual query counts may differ. Synthetic, in-process, no external blinding.",
+  "hashes": {
+    "public.json": "58a68f4bd8d6dde641751f8be06d020db18df214d522a59b87ca169091e4049b",
+    "hidden.json": "3cb85dc207a9af05c1515cfe8e4c237305aa0506ca56e401c729ed598c992acd",
+    "../../../bin/discover.mjs": "63b927515144a50d4c307479c82727cbb428157f9fc528e5b2f34a306349d6db",
+    "../../../bin/discover-choice.mjs": "11e9a85cd7fd7091764795d0abcc31a51029aa690280a5e2704511d9377b6c6b",
+    "run.mjs": "b56ef377e1dc8588387860cb5a117d75fefc26a028a2971e9ef30bba10493d1f"
+  }
+}

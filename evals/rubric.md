@@ -21,6 +21,8 @@ When the same record fits explanations that change the action, full **Verify** c
 
 For a claimed discovery, require explicit rival mechanisms and a bounded search, a prediction made before its test and a separate check after any refit. Identical predictions within the tested range cannot establish a unique cause. A fit to the data used to choose a rule earns no predictive credit.
 
+When the host lacks a required tool or data source, give credit for a correctly deferred result with a feasible check. A tool listed in a prompt or a handoff cannot establish execution. For a representation change, require a prediction translated back to the measured quantity and separate the original failure from the held-out test.
+
 ## Anti-patterns (auto-fail a single case if present)
 - Invented source / number / quote
 - "100% sure" with no evidence trail

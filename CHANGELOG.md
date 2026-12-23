@@ -7,6 +7,13 @@
 - **README / 元数据 / 落地页等用户可见面的实质更新算 bump（patch）**——用户看到的产物变了，就该有版本。
 - 保持时间倒序；`Distribution log` 是按轮次记录的透明档案。
 
+## 0.16.0 (unreleased)
+
+- Add [host setup](docs/hosts.md), 14 profiles including chat and legacy formats, a Markdown-only package, local file checks and a stdio probe. Keep the existing two-client installer. Test skill discovery with Codex and Hermes in isolated Windows directories.
+- Update the protocol, ledger, case 16 and rubric to distinguish actual host capabilities, pending tests and handoffs. Use portable skill metadata.
+- [Try a change of representation](docs/discover/README.md) after forecasts fail. Fit increment patterns, limits and rounded ratios. Select the first differing array length in the JSON measurement demo.
+- [Compare on 20 synthetic cases](evals/discovery/adapt/README.md). The additional rules raised exact answers from 8 to 15. Report the unequal number of observations and a retrospective replay with equal exposure. Keep the previous solver for historical replay.
+
 ## 0.15.0 (unreleased)
 
 - Teach the [skill](SKILL.md) to generate rival rules, group identical forecasts, challenge the search limits and test revisions on fresh evidence. Update the [ledger](templates/thinking-ledger.md), case 28 and the rubric.

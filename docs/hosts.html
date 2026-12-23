@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>接入指南 · falsify</title>
+<style>
+:root{--ink:#142e39;--paper:#f6f6f0;--quiet:#52646b;--line:#d4dbd7;--green:#006451;--wash:#e1f4eb;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+main{width:min(93%,1096px);margin:auto;padding:14px 0 34px}
+header,footer,.row,.brand,.controls,.entry{display:flex;align-items:center;gap:12px}
+header,footer,.row,.entry{justify-content:space-between}
+header,footer,.row,.controls{flex-wrap:wrap}
+header{margin-bottom:14px}
+.brand{font:700 23px var(--mono);gap:10px}
+.brand span{font:500 14px system-ui;color:var(--quiet);padding-left:12px;border-left:1px solid var(--line)}
+button,select{font:inherit;color:inherit;background:white;border:1px solid #a6b6b5;min-height:44px;border-radius:7px;padding:7px 13px;max-width:100%;cursor:pointer}
+button{font-weight:600;font-size:14px}
+button:hover{background:#f1fcf5;border-color:var(--green)}
+.primary{background:var(--green);border-color:var(--green);color:white}
+.primary:hover{background:#054e43}
+:focus-visible{outline:3px solid #2d76cc;outline-offset:3px}
+h1,h2,h3,p,pre{margin:0}
+h1,h2,h3{text-wrap:balance;line-height:1.3}
+h1{font-size:clamp(26px,3.2vw,38px);margin:8px 0}
+h2{font-size:20px}
+h3{font-size:15px}
+p{text-wrap:pretty}
+small,.note,footer,summary{font-size:14px;color:var(--quiet)}
+small{display:block}
+#hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center;gap:30px;background:var(--ink);color:white;padding:26px 32px;border-radius:14px}
+#hero p{color:#d2e4e7;font-size:15px}
+#hero select option{font-size:16px}
+#hero label,.eyebrow{font:600 14px/1.5 var(--mono);color:#94edcc}
+#host{display:block;width:100%;font-size:18px;color:var(--ink);font-weight:600;margin-top:8px;min-height:50px}
+#host:focus-visible{outline-color:#94edcc}
+#chatTip{margin-top:6px;font-size:13px;color:#cee1e5}
+#summary{display:flex;align-items:center;gap:14px;padding:15px 4px}
+#proof{color:var(--green);flex:none;font-weight:700;font-size:14px}
+#evidence{border-left:1px solid #bacac7;padding-left:14px}
+.panel{border:1px solid var(--line);border-radius:12px;background:white;padding:20px 23px}
+.panel>p{margin-top:6px}
+#prompt{font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif;background:var(--wash);border-left:3px solid #248b74;padding:13px 18px;margin-top:12px}
+pre,code{font:14px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}
+pre{user-select:text}
+#example{margin-top:12px}
+#example strong{color:var(--green);font-size:14px}
+#try{margin-left:8px}
+#local{margin-top:22px}
+#local>p{margin:4px 0 13px}
+#paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(405px,100%),1fr));gap:14px;align-items:start}
+#paths h2{display:flex;align-items:center;gap:10px}
+#paths h2 svg{flex:none;color:var(--green)}
+.controls{gap:6px 18px;margin:8px 0 0}
+.controls label{display:flex;align-items:center;gap:7px;font-size:15px;min-height:44px;cursor:pointer}
+input{width:19px;height:19px;margin:0;accent-color:var(--green)}
+.destination{margin:3px 0 9px;color:var(--quiet)}
+.destination code{font-weight:600;color:var(--ink)}
+#config{display:block}
+.command,details{border-top:1px solid var(--line);padding-top:13px;margin-top:13px}
+.entry{margin-top:7px;background:#f3f6f5;padding:8px 10px 8px 12px;border-radius:7px}
+.entry button{flex:none;align-self:start;padding:6px 10px;border-color:#c1d0cc;color:var(--green)}
+.entry button:hover{border-color:var(--green)}
+.cap{font:600 14px/1 var(--mono);color:var(--green);margin-right:9px}
+summary{cursor:pointer;font-weight:600;min-height:36px;color:var(--green);padding:5px 0}
+summary:hover{text-decoration:underline}
+#snippet{padding:12px 14px;background:#f3f6f5;border-radius:7px;margin:6px 0}
+.feedback:not(:empty){display:block;margin-top:5px;font-size:14px;color:var(--green)}
+.feedback.manual{color:#8e421d}
+#confirm{background:#edf1ef;border-left:3px solid #9bacaa;margin-top:14px;padding:14px 18px}
+footer{padding-top:16px}
+@media(max-width:760px){
+ #hero{grid-template-columns:1fr;gap:16px;padding:21px}
+ .panel{padding:17px}
+ #summary{display:block;padding:12px 2px}
+ #evidence{padding-left:0;border:none}
+ #paths{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:480px){
+ main{width:94%;padding-top:9px}
+ .brand{font-size:19px;gap:7px}
+ .brand span{padding-left:8px;font-size:13px}
+ header{gap:5px}
+ button{padding:6px 10px}
+ #hero{padding:18px 16px}
+ .panel{padding:14px}
+ #prompt{padding:12px 13px}
+ #try{display:block;margin:3px 0 0}
+ :lang(zh-CN) h1{font-size:clamp(21px,6.7vw,26px)}
+ .entry{display:block;padding:10px}
+ .entry button{display:block;margin:8px 0 0 auto}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="brand">
+  <svg viewBox="0 0 32 32" width="28" height="28" fill="none" aria-hidden="true"><path d="M3 3h24v26H3z" fill="#142e39"/><path d="M9 10h12m-12 6h7m-7 6h5" stroke="white" stroke-width="2.5"/><path d="m16 20 4 4L31 9" stroke="#16977c" stroke-width="4"/></svg>
+  falsify <span data-en="Setup guide">接入指南</span>
+ </div>
+ <button id="lang" lang="en">English</button>
+</header>
+<section id="hero">
+ <div>
+  <span class="eyebrow" data-en="FALSIFY  /  GET STARTED">FALSIFY　/　快速开始</span>
+  <h1 data-en="Ask your AI to challenge a claim">让 AI 先找反例，再下结论</h1>
+  <p data-en="Try a prompt first. Choose your app for optional local setup.">复制提示词就能试用。选择你用的客户端，还能查看适用的本地接入方式。</p>
+ </div>
+ <div>
+  <label for="host" data-en="Where do you use AI?">你在哪里使用 AI？</label>
+  <select id="host" aria-describedby="chatTip"></select>
+  <small id="chatTip" data-en="Using a web chat? Select “Chat only”.">只在网页里对话？选择「纯聊天」。</small>
+ </div>
+</section>
+<section id="summary" aria-live="polite">
+ <strong id="proof"></strong>
+ <p id="evidence" class="note"></p>
+</section>
+<article id="first" class="panel">
+ <div class="row">
+  <div>
+   <h2 data-en="Paste this into a new chat">贴到一段新对话里</h2>
+   <small data-en="Add your own claim and any evidence you already have.">补上你想检验的判断，以及手头已有的证据。</small>
+  </div>
+  <button data-copy="prompt" class="primary"></button>
+ </div>
+ <pre id="prompt" tabindex="0"></pre>
+ <div class="feedback" role="status"></div>
+ <p id="example" class="note"><strong data-en="Example claim">试试这个判断</strong><span id="try" data-en="“The next number after 1, 2, 4, 8, 16 must be 32.”">“1、2、4、8、16 的下一项一定是 32。”</span></p>
+ <details id="chatCli" hidden>
+  <summary data-en="Get this prompt from a local checkout">从本地仓库获取同一段提示词</summary>
+  <small data-en="Optional. Run from the falsify repository root using Node.js 16+.">可选。在 falsify 仓库根目录使用 Node.js 16 及以上版本。</small>
+  <div class="entry"><pre id="chatCommand" tabindex="0"></pre><button data-copy="chatCommand"></button></div>
+  <div class="feedback" role="status"></div>
+ </details>
+</article>
+<section id="local">
+ <h2 id="localTitle"></h2>
+ <p class="note" data-en="Use Node.js 16+ in the falsify repository root. Review each command before running it. This page never runs commands or reads your settings.">在 falsify 仓库根目录使用 Node.js 16 及以上版本。执行前逐条核对命令。本页不执行命令，也不读取你的配置。</p>
+ <div id="paths">
+  <article id="skill" class="panel">
+   <h2>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM14 3v5h5M9 12h6M9 16h4"/></svg>
+    <span data-en="Install the skill">安装技能</span>
+   </h2>
+   <p class="note" data-en="Give your agent the full protocol in SKILL.md. Choose a scope to preview the destination.">让客户端读取 SKILL.md 中的完整思考步骤。选择安装范围，先核对目标目录。</p>
+   <div class="controls">
+    <label><input type="radio" name="scope" id="project" value="project"><span data-en="Project">当前项目</span></label>
+    <label><input type="radio" name="scope" id="other" value="other"><span data-en="Other project">其他项目</span></label>
+    <label><input type="radio" name="scope" id="user" value="user"><span data-en="User">当前用户</span></label>
+   </div>
+   <small id="scopeNote"></small>
+   <div class="destination"><span class="note" data-en="Directory ">目标目录 </span><code id="destination"></code></div>
+   <div class="command">
+    <h3><span class="cap">01</span><span data-en="Preview without writing">预览，不写入</span></h3>
+    <div class="entry"><pre id="preview" tabindex="0"></pre><button data-copy="preview"></button></div>
+    <div class="feedback" role="status"></div>
+   </div>
+   <div class="command">
+    <h3><span class="cap">02</span><span data-en="Write files after preflight">预检通过后写入文件</span></h3>
+    <div class="entry"><pre id="install" tabindex="0"></pre><button data-copy="install"></button></div>
+    <div class="feedback" role="status"></div>
+   </div>
+   <div class="command">
+    <h3><span class="cap">03</span><span data-en="Verify installed files">核对已安装文件</span></h3>
+    <div class="entry"><pre id="check" tabindex="0"></pre><button data-copy="check"></button></div>
+    <div class="feedback" role="status"></div>
+   </div>
+  </article>
+  <article id="mcp" class="panel">
+   <h2>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v5m8-5v5M5 8h14v3a7 7 0 0 1-14 0zM12 18v3"/></svg>
+    <span data-en="Connect MCP tools">接入 MCP 工具</span>
+   </h2>
+   <p class="note" data-en="Use local tools for competing predictions, hypothesis tests and report checks.">用本地工具比较数列预测、检验竞争假设、核对报告数据。</p>
+   <div class="command">
+    <h3 data-en="Test the local stdio server">测试本地 stdio 服务</h3>
+    <div class="entry"><pre id="probe" tabindex="0">node bin/falsify-skill.mjs --probe</pre><button data-copy="probe"></button></div>
+    <div class="feedback" role="status"></div>
+    <small data-en="Exercises the tools without launching a client.">直接测试工具，不会启动客户端。</small>
+   </div>
+   <div class="command">
+    <h3 data-en="Print configuration with local paths">按本机路径生成配置</h3>
+    <div class="entry"><pre id="generate" tabindex="0"></pre><button data-copy="generate"></button></div>
+    <div class="feedback" role="status"></div>
+    <small data-en="Prints a snippet only. Review it and merge the entry into your existing configuration by hand.">命令只打印配置片段。核对后手动合并对应条目，保留其他配置。</small>
+    <p class="destination"><span class="note" data-en="Configuration target">配置位置</span><code id="config"></code></p>
+   </div>
+   <details id="format" open>
+    <summary data-en="Example format with placeholder paths">示例格式，路径仅作占位</summary>
+    <pre id="snippet" tabindex="0"></pre>
+   </details>
+  </article>
+ </div>
+ <p id="confirm" class="note"></p>
+</section>
+<footer><strong>falsify</strong><span data-en="Offline guide · No credentials required">离线指南 · 无需输入任何密钥</span></footer>
+</main>
+<script>
+// BEGIN HOSTS
+// Shared with the offline guide. Paths are relative to the selected scope.
+const profile = (id,label,project,user,kind,config,evidence='docs') =>
+  ({id,label,project,user,kind,config,evidence});
+const hosts = [
+  profile('codex','OpenAI Codex','.agents/skills/falsify','.codex/skills/falsify','toml','CODEX_HOME/config.toml','probe'),
+  profile('claude','Claude Code','.claude/skills/falsify','.claude/skills/falsify','stdio','.mcp.json'),
+  profile('copilot','GitHub Copilot','.github/skills/falsify','.copilot/skills/falsify','stdio','.mcp.json'),
+  profile('vscode','VS Code · Local (legacy)','.github/skills/falsify','.copilot/skills/falsify','vscode','.vscode/mcp.json','legacy'),
+  profile('gemini','Gemini CLI','.gemini/skills/falsify','.gemini/skills/falsify','stdio','.gemini/settings.json'),
+  profile('hermes','Hermes Agent','.hermes/skills/falsify','.hermes/skills/falsify',null,null,'probe'),
+  profile('cursor','Cursor','.cursor/skills/falsify','.cursor/skills/falsify','stdio','.cursor/mcp.json','legacy'),
+  profile('opencode','OpenCode V2','.opencode/skills/falsify','.config/opencode/skills/falsify','opencode','opencode.jsonc'),
+  profile('opencode-v1','OpenCode V1','.opencode/skills/falsify','.config/opencode/skills/falsify','opencode-v1','opencode.json','legacy'),
+  profile('devin','Devin Local','.devin/skills/falsify','.config/devin/skills/falsify','stdio','.devin/mcp_config.json'),
+  profile('windsurf','Windsurf','.windsurf/skills/falsify',null,null,null,'legacy'),
+  profile('desktop','Claude Desktop',null,null,'stdio','claude_desktop_config.json','portable'),
+  profile('agents','Agent Skills','.agents/skills/falsify','.agents/skills/falsify',null,null,'portable'),
+  profile('chat','Chat only',null,null,null,null,'portable'),
+];
+
+const prompts = {
+  zh:'请按 falsify 协议审查我接下来的判断。简单问题直接回答。遇到重要或不确定的问题，区分观测、假设和转述，提出能解释同一证据的竞争机制。先写下不同预测和推翻条件，再选能分清它们的检验。只用实际可用且获授权的工具，未执行就标明待检验。检查能否识别已知错误、放过正确对照，撤回失效来源支持的结论。若所有预测都错，保留失败，尝试改换描述方式，再用未参与修正的新证据复测。简要给出结论、依据、局限和什么会改变结论。用我的语言回答。',
+  en:'Use falsify on my next claim. Answer simple questions directly. For important or uncertain decisions, separate observations, assumptions and reports. Find a rival mechanism consistent with the record. State divergent predictions and rejection conditions before choosing a discriminating test. Use only available, authorized tools. Mark unrun checks as pending. Check that the test catches a known error and preserves a valid control. Withdraw conclusions that depend on invalid sources. If all forecasts fail, preserve the failure, try another representation and retest with evidence held out from the revision. Give a concise verdict, evidence, limits and what would change it. Use my language.',
+};
+
+function snippet(kind,node,server) {
+  const json = value => JSON.stringify(value,null,2);
+  const local = {type:'local',command:[node,server]};
+  const entry = {type:'stdio',command:node,args:[server]};
+  switch (kind) {
+    case 'toml':
+      return '[mcp_servers.falsify]\ncommand = ' + JSON.stringify(node) + '\nargs = ' + JSON.stringify([server]);
+    case 'stdio': return json({mcpServers:{falsify:entry}});
+    case 'vscode': return json({servers:{falsify:entry}});
+    case 'opencode': return json({mcp:{servers:{falsify:{...local,protocol:'legacy'}}}});
+    case 'opencode-v1': return json({mcp:{falsify:local}});
+    default: throw Error('No stdio profile for this host');
+  }
+}
+// END HOSTS
+(() => {
+  const $ = id => document.getElementById(id);
+  const controls = [...document.querySelectorAll('button[data-copy]')];
+  let en = false;
+  const t = (zh,english) => en ? english : zh;
+  const current = () => hosts.find(host => host.id === $('host').value);
+  const command = () => 'node bin/falsify-skill.mjs --host ' + current().id;
+  let copyId = 0;
+
+  function clearFeedback() {
+    copyId++;
+    for (const node of document.querySelectorAll('.feedback')) node.textContent = '';
+  }
+
+  async function copy(button) {
+    clearFeedback();
+    const id = copyId;
+    const node = $(button.dataset.copy);
+    const output = button.closest('.command,details,article').querySelector('.feedback');
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(node.textContent);
+      copied = true;
+    } catch {
+      if (id !== copyId) return;
+      // file:// may lack clipboard permissions. Keep the full selection if
+      // the browser also rejects the legacy copy action.
+      node.focus();
+      const selection = window.getSelection();
+      selection.selectAllChildren(node);
+      try { copied = document.execCommand('copy'); } catch {}
+      if (copied) {
+        selection.removeAllRanges();
+        button.focus();
+      }
+    }
+    if (id !== copyId) return;
+    output.classList.toggle('manual',!copied);
+    output.textContent = copied ? t('已复制','Copied')
+      : t('已选中全文。请用系统复制功能或按 Ctrl+C / ⌘C。','Text selected. Use Copy or press Ctrl+C / ⌘C.');
+  }
+
+  function scope() {
+    clearFeedback();
+    const host = current();
+    if (!host.project && !host.user) return;
+    const user = $('user').checked;
+    const other = $('other').checked;
+    const suffix = user ? ' --user' : other ? ' --project "/path/to/project"' : '';
+    const path = user ? host.user : host.project;
+    $('scopeNote').textContent = user
+      ? t('相对用户主目录。以预览显示的实际路径为准。','Relative to your home directory. Check the resolved path in the preview.')
+      : other
+        ? t('把每条命令中的 /path/to/project 换成已有项目的绝对路径，保留引号。','Replace /path/to/project in each command with the absolute path of an existing project. Keep the quotes.')
+        : t('默认目标是 falsify 仓库本身。要在自己的项目里使用，请选「其他项目」。','The default target is this falsify checkout. Choose “Other project” to use your own repository.');
+    if (host.id === 'hermes') {
+      if (user) {
+        $('scopeNote').textContent = t('Hermes 使用 HERMES_HOME 或系统默认目录，Windows 通常使用 %LOCALAPPDATA%/hermes。以预览结果为准。','Hermes uses HERMES_HOME or its platform default, typically %LOCALAPPDATA%/hermes on Windows. Check the preview for the resolved path.');
+      } else {
+        $('scopeNote').textContent += t(' Hermes 需要受信任的 Git 仓库，并启用项目技能发现。',' Hermes requires a trusted Git repository with project skill discovery enabled.');
+      }
+    }
+    if (user && host.id === 'codex') {
+      $('scopeNote').textContent += t(' 自定义 CODEX_HOME 可能改变技能目录。',' A custom CODEX_HOME can change the skill directory.');
+    }
+    const home = {hermes:'HERMES_HOME',codex:'CODEX_HOME'}[host.id];
+    $('destination').textContent = user && home ? home + '/skills/falsify'
+      : (user ? '~/' : other ? '/path/to/project/' : './') + path;
+    $('preview').textContent = command() + suffix;
+    $('install').textContent = command() + suffix + ' --install';
+    $('check').textContent = command() + suffix + ' --check';
+  }
+
+  function render(resetScope) {
+    const host = current();
+    document.documentElement.lang = t('zh-CN','en');
+    document.title = t('接入指南','Setup guide') + ' · falsify';
+    $('lang').textContent = t('English','中文');
+    $('lang').lang = t('en','zh-CN');
+    for (const node of document.querySelectorAll('[data-en]')) {
+      node.dataset.zh ??= node.textContent;
+      node.textContent = t(node.dataset.zh,node.dataset.en);
+    }
+    const chat = host.id === 'chat';
+    $('host').querySelector('[value="chat"]').textContent = t('纯聊天','Chat only');
+    $('prompt').textContent = prompts[t('zh','en')];
+    $('chatCli').hidden = !chat;
+    $('chatCommand').textContent = 'node bin/falsify-skill.mjs --host chat --prompt ' + t('zh','en');
+    const [proof,evidence] = {
+      probe:[t('已验证技能发现','Skill discovery tested'),t('已在隔离环境验证客户端能发现技能。是否调用、如何回答仍需在自己的会话中检查。','The client found the skill in an isolated test. Check actual invocation and answers in your own session.')],
+      docs:[t('依据文档','Documented setup'),t('接入方式来自客户端文档。请在本机验证技能或工具是否可用。','Based on client documentation. Verify that the skill or tools appear on your machine.')],
+      legacy:[t('兼容路径','Legacy path'),t('这是兼容旧版的接入方式。使用前核对当前客户端是否仍支持。','This setup uses a legacy path. Check support in your current client version.')],
+      portable:[t('通用方式','Portable setup'),t('请确认你的客户端支持相应目录或配置格式。','Check that your client supports the listed directory or configuration format.')],
+    }[host.evidence];
+    $('proof').textContent = chat ? t('纯文本','Text only') : proof;
+    $('proof').dataset.evidence = host.evidence;
+    $('evidence').textContent = chat
+      ? t('在 ChatGPT、Gemini、Claude 或 DeepSeek 中直接粘贴。无需安装。提示词本身不会启用本地工具。','Paste directly into ChatGPT, Gemini, Claude or DeepSeek. No installation needed. A prompt alone does not enable local tools.')
+      : evidence;
+    const skill = !!(host.project || host.user);
+    $('local').hidden = chat || (!skill && !host.kind);
+    $('localTitle').textContent = t(host.label + ' 的本地接入方式','Local setup for ' + host.label);
+    $('skill').hidden = !skill;
+    $('project').parentNode.hidden = $('other').parentNode.hidden = !host.project;
+    $('user').parentNode.hidden = !host.user;
+    if (resetScope && skill) $(host.project ? 'project' : 'user').checked = true;
+    scope();
+    $('mcp').hidden = !host.kind;
+    $('config').textContent = host.config || '';
+    $('generate').textContent = host.kind ? command() + ' --mcp' : '';
+    $('snippet').textContent = host.kind ? snippet(host.kind,'/path/to/node','/path/to/falsify/bin/mcp.mjs') : '';
+    $('confirm').textContent = t('重新加载客户端，', 'Reload your client. ')
+      + (skill ? t('查看技能列表中是否有 falsify。','Look for falsify in the skill list. ') : '')
+      + (host.kind ? t('若配置了 MCP，检查工具列表中是否有 discover_rules、compare_hypotheses 和 scan_report。','For MCP, look for discover_rules, compare_hypotheses and scan_report. ') : '')
+      + t('实际调用以会话记录为准。','Check the session log for actual use.');
+    const names = {
+      prompt:t('提示词','prompt'),preview:t('预览命令','preview command'),install:t('安装命令','install command'),
+      check:t('检查命令','check command'),probe:t('测试命令','probe command'),generate:t('配置命令','configuration command'),
+      chatCommand:t('提示词命令','prompt command')
+    };
+    for (const button of controls) {
+      const id = button.dataset.copy;
+      button.textContent = id === 'prompt' ? t('复制提示词','Copy prompt') : t('复制','Copy');
+      button.setAttribute('aria-label',t('复制','Copy ') + names[id]);
+    }
+  }
+
+  for (const host of hosts) $('host').add(new Option(host.label,host.id));
+  $('host').value = 'codex';
+  $('host').onchange = () => render(true);
+  $('lang').onclick = () => { en = !en; render(false); };
+  for (const input of document.querySelectorAll('input[name=scope]')) input.onchange = scope;
+  for (const button of controls) button.onclick = () => copy(button);
+  render(true);
+})();
+</script>
+</body>
+</html>

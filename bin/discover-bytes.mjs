@@ -1,5 +1,6 @@
-// A known boundary in the local runtime. The second representation is
-// supplied by the experimenter and frozen before the new measurements.
+// A known boundary in the local runtime. Fit competing increment rules
+// on lengths 1..10 before choosing the next diagnostic measurement.
+import { forecastIncrements } from './discover.mjs';
 function measureBytes(n, ascending) {
   const data = Array.from({length:n}, (_,i) => ascending ? i+1 : i%9+1);
   const json = JSON.stringify(data);
@@ -7,14 +8,6 @@ function measureBytes(n, ascending) {
   const decoded = JSON.parse(json);
   if (decoded.length !== n || decoded.some((v,i) => v !== data[i]))
     throw Error('JSON round trip failed');
-  return bytes;
-}
-
-// For n positive integers, two brackets plus n−1 commas cost n+1 bytes.
-// Count decimal widths by how many values reach each next power of ten.
-function widthForecast(n) {
-  let bytes = 2*n+1;
-  for (let place=10; place<=n; place*=10) bytes += n-place+1;
   return bytes;
 }
 
@@ -42,16 +35,25 @@ export function runBytes(solve) {
   }
   const ascending = run(true);
   if (ascending.state.status !== 'unsupported') throw Error('Review the changed search bounds');
-  // Both revised rules fit readings 1..10. Test a local patch (one extra
-  // byte per item from 10 on) against the full decimal-width rule.
-  const revision = [11,12,13,99,100,101].map(index => {
-    const patch = 2*index+1 + Math.max(0,index-9);
-    const digits = widthForecast(index);
+  // Revisit the same failure in a separate search. Do not credit earlier
+  // observations as new evidence. These diagnostics never affect the fit.
+  const training = [...ascending.plan.prefix,...ascending.trials.map(t=>Number(t.observed))];
+  const rules = forecastIncrements(training,128);
+  const step = rules.find(h=>h.formula.includes('I(n≥'));
+  const width = rules.find(h=>h.formula.includes('digits(n)'));
+  if (rules.length!==2 || !step || !width) throw Error('Review the generated increment rules');
+  const contrast = Object.keys(step.predictions).map(Number)
+    .find(n=>step.predictions[n]!==width.predictions[n]);
+  if (!contrast) throw Error('No discriminating test in range');
+  const revision = [11,12,13,contrast-1,contrast,contrast+1].map(index => {
+    const patch = Number(step.predictions[index]);
+    const digits = Number(width.predictions[index]);
     const observed = measureBytes(index,true);
     return {index,patch,digits,observed};
   });
   const cycling = run(false);
   return {measurement:'UTF-8 bytes of JSON.stringify(array)',source:'local-json',
-    scope:'Known boundary, one runtime. Revised rules supplied by the experimenter.',
+    scope:'Known boundary, one runtime. Fitted with predefined increment rules.',
+    contrast,formulas:[step.formula,width.formula],
     ascending,cycling,revision};
 }

@@ -128,7 +128,15 @@ const [, last, huge, unsupported] = session(initialize(latest), ready,
 assert.equal(last.result.structuredContent.candidates[0].predictions['24'], '0');
 assert.equal(huge.result.structuredContent.status, 'conflict');
 assert.equal(unsupported.result.structuredContent.status, 'unsupported');
+const adaptPlan = {version:1,prefix:[7,18,23,30,41,46,53,64,69],horizon:6,events:[{expand:'adapt'}]};
+const [, adapted] = session(initialize(latest),ready,discover(1,{plan:adaptPlan}));
+const changed = adapted.result.structuredContent;
+assert.equal(changed.adapted,true);
+assert.equal(changed.confirmed,0);
+assert.equal(changed.prior.status,'unsupported');
+assert.equal(changed.candidates[0].predictions[10],'76');
 const badDiscovery = [
+  {plan:{...adaptPlan,events:[{expand:'other'}]}},
   {}, { plan: null }, { plan: sequence, file: 'PrivateProse' },
   { plan: { ...sequence, code: 'PrivateProse' } }, { plan: { ...sequence, horizon: 9 } },
   { plan: { ...sequence, prefix: [1, 2, 1.5] } }, { plan: { ...sequence, prefix: [1, 2, 1000000001] } },

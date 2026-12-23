@@ -25,6 +25,7 @@ jobs:
       - name: Consistency gate (copies, versions, package files)
         run: |
           python .github/check_consistency.py
+          python scripts/skill_zip.py --check
       - name: Check README mentions install
         run: grep -q "npx skills add" README.md && echo "README install OK"
       - name: Deterministic core and CLI regression tests

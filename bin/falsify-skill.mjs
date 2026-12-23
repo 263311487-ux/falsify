@@ -7,15 +7,14 @@
 //   falsify-skill --check           → check an assertion or marked report on stdin
 //   falsify-skill --demo             → run through the built-in examples
 
-import { mkdirSync, copyFileSync, readFileSync, lstatSync, readdirSync } from "node:fs";
-import { homedir } from "node:os";
+import { readFileSync } from "node:fs";
+import { runHost, installLegacy } from "./host-cli.mjs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createInterface } from "node:readline";
 import { checkClaim } from "./falsify-core.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const skillSrc = join(__dirname, "..", "SKILL.md");
 
 const NO_COLOR = Object.prototype.hasOwnProperty.call(process.env, "NO_COLOR") || !process.stdout.isTTY || process.argv.includes("--no-color");
 const C = NO_COLOR
@@ -46,47 +45,8 @@ const STAGES = {
 };
 
 function install() {
-  const targets = [
-    { label: "Codex", dir: join(homedir(), ".codex", "skills", "falsify") },
-    { label: "Claude Code", dir: join(homedir(), ".claude", "skills", "falsify") },
-  ];
-  try {
-    // Preflight both destinations before writing; preserve existing user skills.
-    for (const t of targets) {
-      const ancestors = [];
-      let current = t.dir;
-      while (current !== homedir() && current !== dirname(current)) {
-        ancestors.unshift(current);
-        current = dirname(current);
-      }
-      for (const destination of ancestors) {
-        try {
-          const stat = lstatSync(destination);
-          if (stat.isSymbolicLink()) throw new Error("symlink destination: " + destination);
-          if (!stat.isDirectory()) throw new Error("non-directory destination ancestor: " + destination);
-          if (destination === t.dir) throw new Error("already exists: " + destination + "; move it aside before installing");
-        } catch (e) { if (e.code !== "ENOENT") throw e; }
-      }
-    }
-    function copyTree(src, dest) {
-      mkdirSync(dest, { recursive: true });
-      for (const item of readdirSync(src, { withFileTypes: true })) {
-        const from = join(src, item.name), to = join(dest, item.name);
-        if (item.isDirectory()) copyTree(from, to);
-        else copyFileSync(from, to, 1); // COPYFILE_EXCL
-      }
-    }
-    for (const t of targets) {
-      mkdirSync(t.dir, { recursive: true });
-      copyFileSync(skillSrc, join(t.dir, "SKILL.md"), 1);
-      for (const dir of ["references", "templates"]) copyTree(join(__dirname, "..", dir), join(t.dir, dir));
-      console.log(`✔ installed falsify → ${t.label} (${join(t.dir, "SKILL.md")})`);
-    }
-    console.log("\nfalsify is ready. Trigger it with: 先别急着下结论 / falsify this / doubt check");
-  } catch (e) {
-    console.error("Installation failed: " + e.message);
-    process.exitCode = 1;
-  }
+  try { installLegacy(); }
+  catch (e) { console.error("Installation failed: " + e.message); process.exitCode = 1; }
 }
 
 function render(r) {
@@ -144,6 +104,10 @@ async function interactive() {
 }
 
 const HELP = `Usage: falsify-skill [--json] [--no-color] [--] <claim>
+       falsify-skill --hosts [--json]
+       falsify-skill --host ID [--project PATH | --user] [--install | --check] [--json]
+       falsify-skill --host ID --mcp | --prompt zh|en
+       falsify-skill --probe [--json]
        falsify-skill --discover [--file PLAN.json | "1,2,4,8,16"] [--json] [--far]
        falsify-skill --discover bytes [--json] | template | append PLAN EVENT
        falsify-skill --explore [--file PLAN.json] [--json]
@@ -213,7 +177,13 @@ const HELP = `Usage: falsify-skill [--json] [--no-color] [--] <claim>
              See docs/weights.md for minimum shares across 2-6 channels.
   --against <statement>  Check a labeled translation against the original text before --lean.
   --demo     Local examples, no API key
-  --install  Install the skill and resources without replacing existing destinations
+  --hosts    List supported skill locations, stdio formats and evidence levels.
+  --host     Preview one destination. Defaults to the current project.
+             --check compares the files (2 if different or missing).
+             --mcp prints a snippet without editing the client. --prompt prints text.
+  --probe    Test three bundled tools locally. No AI client or model is invoked.
+  --install  With --host, install only there. Alone, install to both legacy user
+             locations for Codex and Claude Code. Existing destinations are preserved.
   -v, --version  Print the installed package version
   -h, --help     Show this help
 
@@ -236,6 +206,11 @@ async function main() {
   let literal = false, statement, evidencePath, reportPath, poolName, baselinePath, steps;
   const mapping = {};
   const args = process.argv.slice(2);
+  if (args[0] === "--host" || args[0] === "--hosts") return runHost(args);
+  if (args[0] === "--probe") {
+    const {runProbe} = await import("./probe.mjs");
+    return runProbe(args.slice(1));
+  }
   if (args[0] === "--discover") {
     if (args.length === 2 && ["--help","-h"].includes(args[1])) return console.log(HELP);
     const {runDiscover} = await import("./discover-cli.mjs");

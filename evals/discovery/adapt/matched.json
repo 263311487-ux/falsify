@@ -1,0 +1,1235 @@
+{
+  "retrospective": true,
+  "offsets": [
+    1,
+    4
+  ],
+  "totals": {
+    "baseline": {
+      "correct": 8,
+      "wrong": 0,
+      "defer": 12,
+      "queries": 40,
+      "expansions": 13
+    },
+    "adapt": {
+      "correct": 15,
+      "wrong": 0,
+      "defer": 5,
+      "queries": 40,
+      "expansions": 13
+    }
+  },
+  "improved": true,
+  "changed": [
+    "T02",
+    "T04",
+    "T07",
+    "T08",
+    "T10",
+    "T12",
+    "T18"
+  ],
+  "rows": [
+    {
+      "id": "T01",
+      "baseline": {
+        "trace": [
+          {
+            "index": 11,
+            "forecasts": [
+              "239"
+            ],
+            "value": "239"
+          },
+          {
+            "index": 14,
+            "forecasts": [
+              "281"
+            ],
+            "value": "281"
+          }
+        ],
+        "status": "narrowed",
+        "expanded": false,
+        "expandedAfter": null,
+        "confirmed": 2,
+        "families": [
+          "affine"
+        ],
+        "answer": [
+          "295",
+          "309"
+        ],
+        "verdict": "correct"
+      },
+      "adapt": {
+        "trace": [
+          {
+            "index": 11,
+            "forecasts": [
+              "239"
+            ],
+            "value": "239"
+          },
+          {
+            "index": 14,
+            "forecasts": [
+              "281"
+            ],
+            "value": "281"
+          }
+        ],
+        "status": "narrowed",
+        "expanded": false,
+        "expandedAfter": null,
+        "confirmed": 2,
+        "families": [
+          "affine"
+        ],
+        "answer": [
+          "295",
+          "309"
+        ],
+        "verdict": "correct"
+      },
+      "target": [
+        "295",
+        "309"
+      ]
+    },
+    {
+      "id": "T02",
+      "baseline": {
+        "trace": [
+          {
+            "index": 10,
+            "forecasts": [],
+            "value": "76"
+          },
+          {
+            "index": 13,
+            "forecasts": [],
+            "value": "99"
+          }
+        ],
+        "status": "unsupported",
+        "expanded": true,
+        "expandedAfter": 0,
+        "confirmed": 0,
+        "families": [],
+        "answer": null,
+        "verdict": "defer"
+      },
+      "adapt": {
+        "trace": [
+          {
+            "index": 10,
+            "forecasts": [
+              "76"
+            ],
+            "value": "76"
+          },
+          {
+            "index": 13,
+            "forecasts": [
+              "99"
+            ],
+            "value": "99"
+          }
+        ],
+        "status": "narrowed",
+        "expanded": true,
+        "expandedAfter": 0,
+        "confirmed": 2,
+        "families": [
+          "increments"
+        ],
+        "answer": [
+          "110",
+          "115"
+        ],
+        "verdict": "correct"
+      },
+      "target": [
+        "110",
+        "115"
+      ]
+    },
+    {
+      "id": "T03",
+      "baseline": {
+        "trace": [
+          {
+            "index": 9,
+            "forecasts": [
+              "108"
+            ],
+            "value": "108"
+          },
+          {
+            "index": 12,
+            "forecasts": [
+              "180"
+            ],
+            "value": "180"
+          }
+        ],
+        "status": "narrowed",
+        "expanded": false,
+        "expandedAfter": null,
+        "confirmed": 2,
+        "families": [
+          "polynomial"
+        ],
+        "answer": [
+          "208",
+          "238"
+        ],
+        "verdict": "correct"
+      },
+      "adapt": {
+        "trace": [
+          {
+            "index": 9,
+            "forecasts": [
+              "108"
+            ],
+            "value": "108"
+          },
+          {
+            "index": 12,
+            "forecasts": [
+              "180"
+            ],
+            "value": "180"
+          }
+        ],
+        "status": "narrowed",
+        "expanded": false,
+        "expandedAfter": null,
+        "confirmed": 2,
+        "families": [
+          "polynomial"
+        ],
+        "answer": [
+          "208",
+          "238"
+        ],
+        "verdict": "correct"
+      },
+      "target": [
+        "208",
+        "238"
+      ]
+    },
+    {
+      "id": "T04",
+      "baseline": {
+        "trace": [
+          {
+            "index": 13,
+            "forecasts": [],
+            "value": "23"
+          },
+          {
+            "index": 16,
+            "forecasts": [],
+            "value": "28"
+          }
+        ],
+        "status": "unsupported",
+        "expanded": true,
+        "expandedAfter": 0,
+        "confirmed": 0,
+        "families": [],
+        "answer": null,
+        "verdict": "defer"
+      },
+      "adapt": {
+        "trace": [
+          {
+            "index": 13,
+            "forecasts": [
+              "23"
+            ],
+            "value": "23"
+          },
+          {
+            "index": 16,
+            "forecasts": [
+              "28"
+            ],
+            "value": "28"
+          }
+        ],
+        "status": "narrowed",
+        "expanded": true,
+        "expandedAfter": 0,
+        "confirmed": 2,
+        "families": [
+          "increments"
+        ],
+        "answer": [
+          "30",
+          "32"
+        ],
+        "verdict": "correct"
+      },
+      "target": [
+        "30",
+        "32"
+      ]
+    },
+    {
+      "id": "T05",
+      "baseline": {
+        "trace": [
+          {
+            "index": 11,
+            "forecasts": [],
+            "value": "74"
+          },
+          {
+            "index": 14,
+            "forecasts": [],
+            "value": "92"
+          }
+        ],
+        "status": "unsupported",
+        "expanded": true,
+        "expandedAfter": 0,
+        "confirmed": 0,
+        "families": [],
+        "answer": null,
+        "verdict": "defer"
+      },
+      "adapt": {
+        "trace": [
+          {
+            "index": 11,
+            "forecasts": [],
+            "value": "74"
+          },
+          {
+            "index": 14,
+            "forecasts": [],
+            "value": "92"
+          }
+        ],
+        "status": "unsupported",
+        "expanded": true,
+        "expandedAfter": 0,
+        "confirmed": 0,
+        "families": [],
+        "answer": null,
+        "verdict": "defer"
+      },
+      "target": [
+        "100",
+        "106"
+      ]
+    },
+    {
+      "id": "T06",
+      "baseline": {
+        "trace": [
+          {
+            "index": 12,
+            "forecasts": [
+              "555"
+            ],
+            "value": "555"
+          },
+          {
+            "index": 15,
+            "forecasts": [
+              "2351"
+            ],
+            "value": "2351"
+          }
+        ],
+        "status": "narrowed",
+        "expanded": false,
+        "expandedAfter": null,
+        "confirmed": 2,
+        "families": [
+          "recurrence"
+        ],
+        "answer": [
+          "3804",
+          "6155"
+        ],
+        "verdict": "correct"
+      },
+      "adapt": {
+        "trace": [
+          {
+            "index": 12,
+            "forecasts": [
+              "555"
+            ],
+            "value": "555"
+          },
+          {
+            "index": 15,
+            "forecasts": [
+              "2351"
+            ],
+            "value": "2351"
+          }
+        ],
+        "status": "narrowed",
+        "expanded": false,
+        "expandedAfter": null,
+        "confirmed": 2,
+        "families": [
+          "recurrence"
+        ],
+        "answer": [
+          "3804",
+          "6155"
+        ],
+        "verdict": "correct"
+      },
+      "target": [
+        "3804",
+        "6155"
+      ]
+    },
+    {
+      "id": "T07",
+      "baseline": {
+        "trace": [
+          {
+            "index": 13,
+            "forecasts": [],
+            "value": "19"
+          },
+          {
+            "index": 16,
+            "forecasts": [],
+            "value": "28"
+          }
+        ],
+        "status": "unsupported",
+        "expanded": true,
+        "expandedAfter": 0,
+        "confirmed": 0,
+        "families": [],
+        "answer": null,
+        "verdict": "defer"
+      },
+      "adapt": {
+        "trace": [
+          {
+            "index": 13,
+            "forecasts": [
+              "19"
+            ],
+            "value": "19"
+          },
+          {
+            "index": 16,
+            "forecasts": [
+              "28"
+            ],
+            "value": "28"
+          }
+        ],
+        "status": "narrowed",
+        "expanded": true,
+        "expandedAfter": 0,
+        "confirmed": 2,
+        "families": [
+          "increments"
+        ],
+        "answer": [
+          "24",
+          "28"
+        ],
+        "verdict": "correct"
+      },
+      "target": [
+        "24",
+        "28"
+      ]
+    },
+    {
+      "id": "T08",
+      "baseline": {
+        "trace": [
+          {
+            "index": 9,
+            "forecasts": [
+              "-11"
+            ],
+            "value": "2"
+          },
+          {
+            "index": 12,
+            "forecasts": [],
+            "value": "1"
+          }
+        ],
+        "status": "conflict",
+        "expanded": true,
+        "expandedAfter": 0,
+        "confirmed": 0,
+        "families": [],
+        "answer": null,
+        "verdict": "defer"
+      },
+      "adapt": {
+        "trace": [
+          {
+            "index": 9,
+            "forecasts": [
+              "-11",
+              "2"
+            ],
+            "value": "2"
+          },
+          {
+            "index": 12,
+            "forecasts": [
+              "1"
+            ],
+            "value": "1"
+          }
+        ],
+        "status": "narrowed",
+        "expanded": true,
+        "expandedAfter": 0,
+        "confirmed": 2,
+        "families": [
+          "ratio"
+        ],
+        "answer": [
+          "1",
+          "1"
+        ],
+        "verdict": "correct"
+      },
+      "target": [
+        "1",
+        "1"
+      ]
+    },
+    {
+      "id": "T09",
+      "baseline": {
+        "trace": [
+          {
+            "index": 12,
+            "forecasts": [
+              "16"
+            ],
+            "value": "16"
+          },
+          {
+            "index": 15,
+            "forecasts": [
+              "8"
+            ],
+            "value": "8"
+          }
+        ],
+        "status": "narrowed",
+        "expanded": true,
+        "expandedAfter": 0,
+        "confirmed": 2,
+        "families": [
+          "modular"
+        ],
+        "answer": [
+          "19",
+          "30"
+        ],
+        "verdict": "correct"
+      },
+      "adapt": {
+        "trace": [
+          {
+            "index": 12,
+            "forecasts": [
+              "16"
+            ],
+            "value": "16"
+          },
+          {
+            "index": 15,
+            "forecasts": [
+              "8"
+            ],
+            "value": "8"
+          }
+        ],
+        "status": "narrowed",
+        "expanded": true,
+        "expandedAfter": 0,
+        "confirmed": 2,
+        "families": [
+          "modular"
+        ],
+        "answer": [
+          "19",
+          "30"
+        ],
+        "verdict": "correct"
+      },
+      "target": [
+        "19",
+        "30"
+      ]
+    },
+    {
+      "id": "T10",
+      "baseline": {
+        "trace": [
+          {
+            "index": 13,
+            "forecasts": [],
+            "value": "54"
+          },
+          {
+            "index": 16,
+            "forecasts": [],
+            "value": "66"
+          }
+        ],
+        "status": "unsupported",
+        "expanded": true,
+        "expandedAfter": 0,
+        "confirmed": 0,
+        "families": [],
+        "answer": null,
+        "verdict": "defer"
+      },
+      "adapt": {
+        "trace": [
+          {
+            "index": 13,
+            "forecasts": [
+              "54"
+            ],
+            "value": "54"
+          },
+          {
+            "index": 16,
+            "forecasts": [
+              "66"
+            ],
+            "value": "66"
+          }
+        ],
+        "status": "narrowed",
+        "expanded": true,
+        "expandedAfter": 0,
+        "confirmed": 2,
+        "families": [
+          "increments"
+        ],
+        "answer": [
+          "71",
+          "75"
+        ],
+        "verdict": "correct"
+      },
+      "target": [
+        "71",
+        "75"
+      ]
+    },
+    {
+      "id": "T11",
+      "baseline": {
+        "trace": [
+          {
+            "index": 10,
+            "forecasts": [
+              "4"
+            ],
+            "value": "4"
+          },
+          {
+            "index": 13,
+            "forecasts": [
+              "9"
+            ],
+            "value": "9"
+          }
+        ],
+        "status": "narrowed",
+        "expanded": false,
+        "expandedAfter": null,
+        "confirmed": 2,
+        "families": [
+          "periodic"
+        ],
+        "answer": [
+          "4",
+          "6"
+        ],
+        "verdict": "correct"
+      },
+      "adapt": {
+        "trace": [
+          {
+            "index": 10,
+            "forecasts": [
+              "4"
+            ],
+            "value": "4"
+          },
+          {
+            "index": 13,
+            "forecasts": [
+              "9"
+            ],
+            "value": "9"
+          }
+        ],
+        "status": "narrowed",
+        "expanded": false,
+        "expandedAfter": null,
+        "confirmed": 2,
+        "families": [
+          "periodic"
+        ],
+        "answer": [
+          "4",
+          "6"
+        ],
+        "verdict": "correct"
+      },
+      "target": [
+        "4",
+        "6"
+      ]
+    },
+    {
+      "id": "T12",
+      "baseline": {
+        "trace": [
+          {
+            "index": 10,
+            "forecasts": [],
+            "value": "698"
+          },
+          {
+            "index": 13,
+            "forecasts": [],
+            "value": "1107"
+          }
+        ],
+        "status": "unsupported",
+        "expanded": true,
+        "expandedAfter": 0,
+        "confirmed": 0,
+        "families": [],
+        "answer": null,
+        "verdict": "defer"
+      },
+      "adapt": {
+        "trace": [
+          {
+            "index": 10,
+            "forecasts": [
+              "698"
+            ],
+            "value": "698"
+          },
+          {
+            "index": 13,
+            "forecasts": [
+              "1107"
+            ],
+            "value": "1107"
+          }
+        ],
+        "status": "narrowed",
+        "expanded": true,
+        "expandedAfter": 0,
+        "confirmed": 2,
+        "families": [
+          "ratio"
+        ],
+        "answer": [
+          "1291",
+          "1506"
+        ],
+        "verdict": "correct"
+      },
+      "target": [
+        "1291",
+        "1506"
+      ]
+    },
+    {
+      "id": "T13",
+      "baseline": {
+        "trace": [
+          {
+            "index": 9,
+            "forecasts": [
+              "1025"
+            ],
+            "value": "1025"
+          },
+          {
+            "index": 12,
+            "forecasts": [
+              "8193"
+            ],
+            "value": "8193"
+          }
+        ],
+        "status": "narrowed",
+        "expanded": false,
+        "expandedAfter": null,
+        "confirmed": 2,
+        "families": [
+          "affine"
+        ],
+        "answer": [
+          "16385",
+          "32769"
+        ],
+        "verdict": "correct"
+      },
+      "adapt": {
+        "trace": [
+          {
+            "index": 9,
+            "forecasts": [
+              "1025"
+            ],
+            "value": "1025"
+          },
+          {
+            "index": 12,
+            "forecasts": [
+              "8193"
+            ],
+            "value": "8193"
+          }
+        ],
+        "status": "narrowed",
+        "expanded": false,
+        "expandedAfter": null,
+        "confirmed": 2,
+        "families": [
+          "affine"
+        ],
+        "answer": [
+          "16385",
+          "32769"
+        ],
+        "verdict": "correct"
+      },
+      "target": [
+        "16385",
+        "32769"
+      ]
+    },
+    {
+      "id": "T14",
+      "baseline": {
+        "trace": [
+          {
+            "index": 11,
+            "forecasts": [
+              "239"
+            ],
+            "value": "239"
+          },
+          {
+            "index": 14,
+            "forecasts": [
+              "281"
+            ],
+            "value": "247"
+          }
+        ],
+        "status": "conflict",
+        "expanded": true,
+        "expandedAfter": 2,
+        "confirmed": 0,
+        "families": [],
+        "answer": null,
+        "verdict": "defer"
+      },
+      "adapt": {
+        "trace": [
+          {
+            "index": 11,
+            "forecasts": [
+              "239"
+            ],
+            "value": "239"
+          },
+          {
+            "index": 14,
+            "forecasts": [
+              "281"
+            ],
+            "value": "247"
+          }
+        ],
+        "status": "conflict",
+        "expanded": true,
+        "expandedAfter": 2,
+        "confirmed": 0,
+        "families": [],
+        "answer": null,
+        "verdict": "defer"
+      },
+      "target": [
+        "247",
+        "247"
+      ]
+    },
+    {
+      "id": "T15",
+      "baseline": {
+        "trace": [
+          {
+            "index": 12,
+            "forecasts": [
+              "364"
+            ],
+            "value": "364"
+          },
+          {
+            "index": 15,
+            "forecasts": [
+              "680"
+            ],
+            "value": "680"
+          }
+        ],
+        "status": "narrowed",
+        "expanded": false,
+        "expandedAfter": null,
+        "confirmed": 2,
+        "families": [
+          "polynomial"
+        ],
+        "answer": [
+          "816",
+          "969"
+        ],
+        "verdict": "correct"
+      },
+      "adapt": {
+        "trace": [
+          {
+            "index": 12,
+            "forecasts": [
+              "364"
+            ],
+            "value": "364"
+          },
+          {
+            "index": 15,
+            "forecasts": [
+              "680"
+            ],
+            "value": "680"
+          }
+        ],
+        "status": "narrowed",
+        "expanded": false,
+        "expandedAfter": null,
+        "confirmed": 2,
+        "families": [
+          "polynomial"
+        ],
+        "answer": [
+          "816",
+          "969"
+        ],
+        "verdict": "correct"
+      },
+      "target": [
+        "816",
+        "969"
+      ]
+    },
+    {
+      "id": "T16",
+      "baseline": {
+        "trace": [
+          {
+            "index": 11,
+            "forecasts": [],
+            "value": "3"
+          },
+          {
+            "index": 14,
+            "forecasts": [],
+            "value": "3"
+          }
+        ],
+        "status": "unsupported",
+        "expanded": true,
+        "expandedAfter": 0,
+        "confirmed": 0,
+        "families": [],
+        "answer": null,
+        "verdict": "defer"
+      },
+      "adapt": {
+        "trace": [
+          {
+            "index": 11,
+            "forecasts": [],
+            "value": "3"
+          },
+          {
+            "index": 14,
+            "forecasts": [],
+            "value": "3"
+          }
+        ],
+        "status": "unsupported",
+        "expanded": true,
+        "expandedAfter": 0,
+        "confirmed": 0,
+        "families": [],
+        "answer": null,
+        "verdict": "defer"
+      },
+      "target": [
+        "4",
+        "1"
+      ]
+    },
+    {
+      "id": "T17",
+      "baseline": {
+        "trace": [
+          {
+            "index": 11,
+            "forecasts": [],
+            "value": "74"
+          },
+          {
+            "index": 14,
+            "forecasts": [],
+            "value": "92"
+          }
+        ],
+        "status": "unsupported",
+        "expanded": true,
+        "expandedAfter": 0,
+        "confirmed": 0,
+        "families": [],
+        "answer": null,
+        "verdict": "defer"
+      },
+      "adapt": {
+        "trace": [
+          {
+            "index": 11,
+            "forecasts": [],
+            "value": "74"
+          },
+          {
+            "index": 14,
+            "forecasts": [],
+            "value": "92"
+          }
+        ],
+        "status": "unsupported",
+        "expanded": true,
+        "expandedAfter": 0,
+        "confirmed": 0,
+        "families": [],
+        "answer": null,
+        "verdict": "defer"
+      },
+      "target": [
+        "108",
+        "114"
+      ]
+    },
+    {
+      "id": "T18",
+      "baseline": {
+        "trace": [
+          {
+            "index": 13,
+            "forecasts": [],
+            "value": "67"
+          },
+          {
+            "index": 16,
+            "forecasts": [],
+            "value": "68"
+          }
+        ],
+        "status": "unsupported",
+        "expanded": true,
+        "expandedAfter": 0,
+        "confirmed": 0,
+        "families": [],
+        "answer": null,
+        "verdict": "defer"
+      },
+      "adapt": {
+        "trace": [
+          {
+            "index": 13,
+            "forecasts": [
+              "67"
+            ],
+            "value": "67"
+          },
+          {
+            "index": 16,
+            "forecasts": [
+              "68"
+            ],
+            "value": "68"
+          }
+        ],
+        "status": "narrowed",
+        "expanded": true,
+        "expandedAfter": 0,
+        "confirmed": 2,
+        "families": [
+          "increments"
+        ],
+        "answer": [
+          "84",
+          "53"
+        ],
+        "verdict": "correct"
+      },
+      "target": [
+        "84",
+        "53"
+      ]
+    },
+    {
+      "id": "T19",
+      "baseline": {
+        "trace": [
+          {
+            "index": 9,
+            "forecasts": [
+              "-55"
+            ],
+            "value": "-55"
+          },
+          {
+            "index": 12,
+            "forecasts": [
+              "64"
+            ],
+            "value": "64"
+          }
+        ],
+        "status": "narrowed",
+        "expanded": false,
+        "expandedAfter": null,
+        "confirmed": 2,
+        "families": [
+          "recurrence"
+        ],
+        "answer": [
+          "-67",
+          "70"
+        ],
+        "verdict": "correct"
+      },
+      "adapt": {
+        "trace": [
+          {
+            "index": 9,
+            "forecasts": [
+              "-55"
+            ],
+            "value": "-55"
+          },
+          {
+            "index": 12,
+            "forecasts": [
+              "64"
+            ],
+            "value": "64"
+          }
+        ],
+        "status": "narrowed",
+        "expanded": false,
+        "expandedAfter": null,
+        "confirmed": 2,
+        "families": [
+          "recurrence"
+        ],
+        "answer": [
+          "-67",
+          "70"
+        ],
+        "verdict": "correct"
+      },
+      "target": [
+        "-67",
+        "70"
+      ]
+    },
+    {
+      "id": "T20",
+      "baseline": {
+        "trace": [
+          {
+            "index": 13,
+            "forecasts": [],
+            "value": "56"
+          },
+          {
+            "index": 16,
+            "forecasts": [],
+            "value": "74"
+          }
+        ],
+        "status": "unsupported",
+        "expanded": true,
+        "expandedAfter": 0,
+        "confirmed": 0,
+        "families": [],
+        "answer": null,
+        "verdict": "defer"
+      },
+      "adapt": {
+        "trace": [
+          {
+            "index": 13,
+            "forecasts": [
+              "54"
+            ],
+            "value": "56"
+          },
+          {
+            "index": 16,
+            "forecasts": [],
+            "value": "74"
+          }
+        ],
+        "status": "conflict",
+        "expanded": true,
+        "expandedAfter": 0,
+        "confirmed": 0,
+        "families": [],
+        "answer": null,
+        "verdict": "defer"
+      },
+      "target": [
+        "80",
+        "86"
+      ]
+    }
+  ]
+}

@@ -6,7 +6,7 @@ import { explore } from './explore.mjs';
 import { renderScan, scanReport } from './scan.mjs';
 
 const versions = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
-const serverInfo = { name: 'falsify', version: '0.15.0' };
+const serverInfo = { name: 'falsify', version: '0.16.0' };
 const scanTool = {
   name: 'scan_report',
   description: 'Check displayed percentages against counts, rounded half up. ' +
@@ -132,7 +132,8 @@ const discoverTool = {
             independent: { type: 'boolean', description: 'True only for independent evidence.' },
           }),
           shape({ withdraw: { ...identifier, description: 'Retract all observations from a previously observed source.' } }),
-          shape({ expand: { type: 'boolean', enum: [true] } }),
+          shape({ expand: { oneOf: [{type:'boolean',enum:[true]},{type:'string',enum:['adapt']}],
+            description:'true widens the search. Use "adapt" to also test changes, saturation and rounded ratios.' } }),
         ] },
       },
     }),
@@ -239,7 +240,7 @@ function compare({ plan, ...extra }) {
 // One representative formula per forecast. Prediction keys are one-based indices.
 // Keep the derived numbers, omit the raw prefix, event values and alias lists.
 const discoveryFields = [
-  'status', 'next', 'purpose', 'canExpand', 'expanded', 'fitThrough', 'candidates', 'remaining', 'history',
+  'status', 'next', 'purpose', 'canExpand', 'expanded', 'adapted', 'fitThrough', 'candidates', 'remaining', 'history',
   'dependencies', 'witness', 'confirmed', 'prior', 'ranking', 'refitSources', 'sources',
   'id', 'family', 'formula', 'predictions', 'index', 'source', 'reason', 'used', 'excluded',
   'first', 'alternative', 'guaranteed', 'possible', ...Array.from({ length: 21 }, (_, i) => String(i + 4)),

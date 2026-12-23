@@ -39,7 +39,15 @@ try {
   assert.deepEqual(demo.prefix,[1,2,4,8,16]);
   const far = JSON.parse(run(executable,[...pre,'--discover','--file',join(installed,'docs/discover/stress.json'),'--far','--json']));
   assert.equal(far.selected,11);
-  for (const test of ['discover','discover-page','discover-live','discover-eval'])
+  assert.equal(JSON.parse(run(executable,[...pre,'--probe','--json'])).ok,true);
+  const hostProject=join(project,'host project');
+  mkdirSync(hostProject);
+  for (const [action,status] of [['--install','installed'],['--check','current']]) {
+    const report=JSON.parse(run(executable,[...pre,'--host','codex','--project',hostProject,action,'--json']));
+    assert.equal(report.status,status);
+  }
+  assert.ok(run(executable,[...pre,'--host','codex','--mcp']).includes('mcp_servers.falsify'));
+  for (const test of ['discover','discover-page','discover-live','discover-eval','adapt','hosts-page','probe'])
     run(process.execPath,[join(installed,'tests',test+'.mjs')]);
   const cache = JSON.parse(run(executable,[...pre,'--explore','--file',join(installed,'docs/explore/cache.json'),'--json']));
   assert.deepEqual(cache.remaining,['cache']);
@@ -111,6 +119,7 @@ try {
   assert.equal(report.status, 'pass');
   for (const file of ['docs/admissions/README.md','docs/admissions/draft.md','docs/admissions/revised.md',
     'docs/audit.html','docs/audit/README.md','bin/audit.mjs','tests/audit-oracle.py',
+    'assets/falsify-skill.zip','docs/hosts.html','docs/hosts.md','bin/hosts.mjs','bin/host-cli.mjs','bin/probe.mjs','tests/hosts-offline.cjs',
     'bin/discover.mjs','bin/discover-cli.mjs','bin/discover-choice.mjs','docs/discover.html',
     'docs/discover/README.md','docs/discover/Prefix.lean','docs/discover/lean.md',
     'evals/discovery/README.md','tests/discover-oracle.py','tests/discover-offline.cjs',

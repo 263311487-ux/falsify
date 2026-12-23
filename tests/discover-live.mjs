@@ -6,6 +6,9 @@ import { runBytes } from '../bin/discover-bytes.mjs';
 
 const report = runBytes(discover);
 const {cycling,ascending,revision} = report;
+assert.equal(report.contrast,100);
+assert.match(report.formulas[0],/I\(n≥10\)/);
+assert.match(report.formulas[1],/digits/);
 for (const scenario of [cycling,ascending]) {
   const {plan,rule,trials,state} = scenario;
   const measured = n => Buffer.byteLength(JSON.stringify(

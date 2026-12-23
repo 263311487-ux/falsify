@@ -1,6 +1,8 @@
 # Does the choice of observation change the forecast?
 
-[中文](#中文) · [Sequence lab](../../docs/discover.html) · [Solver](../../bin/discover.mjs)
+[中文](#中文) · [Sequence lab](../../docs/discover.html) · [Archived solver](solver-0.15.0.mjs) · [New study of representations](adapt/README.md)
+
+The current replay imports a byte-identical copy of the original solver. Only the import locations and their corresponding manifest paths and runner hashes changed. The [original files](https://github.com/263311487-ux/falsify/tree/37e1063492069d651ba2883279c13118765de986/evals/discovery) and the unchanged first reports remain available.
 
 **On 20 fresh sequences, probing farther turned two wrong forecasts into deferrals. Both strategies got the same six cases right.** The first study found no benefit from ranking the observations.
 

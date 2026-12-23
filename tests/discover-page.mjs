@@ -7,7 +7,7 @@ import { discover } from '../bin/discover.mjs';
 
 const read = file => readFileSync(new URL('../'+file,import.meta.url),'utf8').replace(/\r\n/g,'\n');
 const page = read('docs/discover.html');
-const engine = ['bin/discover.mjs','bin/discover-choice.mjs','bin/discover-bytes.mjs'].map(file => read(file).replace(/^export /gm,'').trim()).join('\n\n');
+const engine = ['bin/discover.mjs','bin/discover-choice.mjs','bin/discover-bytes.mjs'].map(file => read(file).replace("import { forecastIncrements } from './discover.mjs';\n",'').replace(/^export /gm,'').trim()).join('\n\n');
 const plan = JSON.parse(read('docs/discover/demo.json'));
 const dial = JSON.parse(read('docs/discover/dial.json'));
 assert.deepEqual(JSON.parse(page.split('id="dialPlan">')[1].split('</script>')[0]),dial);

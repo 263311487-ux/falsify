@@ -4,6 +4,8 @@ Historical reports are author-run development measurements of adherence, not acc
 
 ## Current checks
 
+[Changing the representation](discovery/adapt/README.md) increased exact answers from 8 to 15 on a targeted 20-case synthetic set. A retrospective replay equalized readings. Test the solver and the [host integration](../docs/hosts.md) separately. A successful host probe or a correct deterministic forecast supplies no score for agent behavior.
+
 [Two rule discovery studies](discovery/README.md) compare query strategies on 12 and 20 synthetic sequences. Correct answers stayed flat. A farther probe caught two errors on new cases and deferred both. Run `node tests/discover-eval.mjs` to check both stored reports, `python -B tests/discover-oracle.py` to enumerate small plans and `node tests/discover-live.mjs` to measure a known JSON size boundary.
 
 [Two paired decision pilots](exploration/results.md) compared the same synthetic cases with and without the protocol. Each found a ceiling at 10/10 in both arms. Replay with `node tests/explore-pilot.mjs`. The second pilot followed the first result. Costs cover the offered checks alone.

@@ -6,7 +6,15 @@
 
 [English](README.md) · [安装给智能体](#安装给智能体) · [周报检查](docs/report.md#中文) · [调研依据](docs/research.md) · [评测说明](evals/README.md) · [更新记录](CHANGELOG.md)
 
-**[下载 0.15.0 预览版](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)** 可使用数列与探索实验室、自检、报告核对和 MCP。GitHub 默认分支和 npm 正式版 0.9.2 提供教练提示。
+**[下载 0.16.0 预览版](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)** 可使用数列与探索实验室、自检、报告核对和 MCP。GitHub 默认分支和 npm 正式版 0.9.2 提供教练提示。
+
+## 先选你用的 AI
+
+把[离线接入指南](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/evidence-gaps/docs/hosts.html)保存为 `hosts.html` 后打开。选好客户端，就能复制提示词、预览安装目录或生成 MCP 配置。
+
+- **ChatGPT、Claude、Gemini、DeepSeek**　选择“纯聊天”，粘贴提示词，补上要检验的判断即可。
+- **智能体**　支持上传技能目录的客户端可用[纯 Markdown 技能包](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/evidence-gaps/assets/falsify-skill.zip)，也可[选择单个安装目标](docs/hosts.md#中文)。Codex 与 Hermes 已在 Windows 隔离环境实测技能发现。其他入口分开标注了文档依据、兼容路径和通用方式。
+- **本地工具**　运行 `node bin/falsify-skill.mjs --probe`，用合成输入测试三项工具。宿主实际是否调用，需要另看会话记录。
 
 ## 1、2、4、8、16。什么证据会让你放弃 32？
 
@@ -16,11 +24,13 @@
 
 ![离线页面在模拟观测前展示两种预测和检验方法](assets/discover-zh.png)
 
-展开实验记录下方的“本机实测”。连续编号的 JSON 数组，前九次都符合规律，第十次突然多占了一个字节。两条修正规则一直到第 99 项都吻合，到第 100 项分别预测 292 和 293 字节。让浏览器测一次就能分清。
+展开实验记录下方的“本机实测”。连续编号的 JSON 数组，前九次都符合规律，第十次突然多占了一个字节。程序改看每步增量，拟合出的两条规则一直到第 99 项都吻合，到第 100 项分别预测 292 和 293 字节。让浏览器测一次就能分清。
 
 [换自己的数据](docs/discover/README.md#中文) · [让智能体调用](docs/mcp.md#发现数列规律) · [为什么前几项不能唯一确定下一项](docs/discover/lean.md#证明范围)
 
 **换一种检验方法有用吗？** 首轮 12 道合成题，按区分能力排序和顺序观测选中了完全相同的位置。另用 [20 道新题](evals/discovery/README.md#中文)测试可选的远期复测，两道错答变为暂缓。两种策略答对的仍是相同的 6 道。
+
+**找不到规律时，换一种描述有用吗？** 在[另一批 20 道合成题](evals/discovery/adapt/README.md#中文)中，额外尝试增量、比例取整等规则后，答对数从 8 道增至 15 道。两组都没有错答，新方法暂缓 5 道。这批题有意包含这类规律。
 
 ## 两台报警器都通过了 3/3 项检验，其中一台漏报了
 
@@ -106,7 +116,7 @@ node bin/falsify-skill.mjs --review --file docs/review/refunds.txt
 
 ![报告写着退款率 50%，原始订单只有 2/5 退款，检查页显示 40% 并可跳回第 3、5 行](assets/scan-zh.png)
 
-想用命令行，解压后进入项目目录，用 Node.js 16+ 运行下面两条命令，无需安装依赖。第一条显示 `0.15.0`，第二条用五笔订单核对修订后的 40%，通过时返回 0。
+想用命令行，解压后进入项目目录，用 Node.js 16+ 运行下面两条命令，无需安装依赖。第一条显示 `0.16.0`，第二条用五笔订单核对修订后的 40%，通过时返回 0。
 
 ```sh
 node bin/falsify-skill.mjs --version
@@ -188,9 +198,11 @@ node bin/falsify-skill.mjs --check "8/800 低于 10/1000"
 
 ## 安装给智能体
 
-请保留源码目录以便运行命令行工具。在该目录运行 `node bin/falsify-skill.mjs --install`，会把技能、参考卡和模板分别安装到 Codex 和 Claude Code 的个人技能目录。遇到已有目标目录或指向其他位置的符号链接，程序会在写入前停止。
+只装一个宿主时，在解压目录运行 `node bin/falsify-skill.mjs --host codex --project "/项目路径"` 预览。换成[对应宿主编号和已有项目路径](docs/hosts.md#中文)。加 `--install` 安装，再把该选项换成 `--check` 核对。请保留源码目录以便运行命令行工具。
 
-只装一个平台时，把 [SKILL.md](SKILL.md) 放入该平台的技能目录即可。[证据记录模板](templates/thinking-ledger.md)和[参考卡](references/mental-models.md)可按需附带。安装 GitHub 默认分支可用 `npx skills add 263311487-ux/falsify`。[线上演示](https://263311487-ux.github.io/falsify/)和 `npx falsify-skill@latest` 可能与本分支版本不同。
+旧的双宿主安装方式仍然可用。在该目录运行 `node bin/falsify-skill.mjs --install`，会把技能、参考卡和模板分别安装到 Codex 和 Claude Code 的个人技能目录。遇到已有目标目录或指向其他位置的符号链接，程序会在写入前停止。
+
+手动安装时，把 [SKILL.md](SKILL.md) 放入该平台的技能目录即可。[证据记录模板](templates/thinking-ledger.md)和[参考卡](references/mental-models.md)可按需附带。安装 GitHub 默认分支可用 `npx skills add 263311487-ux/falsify`。[线上演示](https://263311487-ux.github.io/falsify/)和 `npx falsify-skill@latest` 可能与本分支版本不同。
 
 ## 用一次缓存排查理解协议
 

@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
-import { discover } from '../../bin/discover.mjs';
+import { discover } from './solver-0.15.0.mjs';
 
 const read = name => readFileSync(new URL(name,import.meta.url),'utf8').replace(/\r\n/g,'\n');
 const design = JSON.parse(read('design.json'));

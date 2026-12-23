@@ -17,6 +17,7 @@ function render(plan, s) {
     lines.push(label + (row.source ? row.source + ' · ' : '') + row.reason +
       (row.excluded.length ? ' · excluded ' + row.excluded.join(', ') : ''));
   }
+  if (s.adapted) lines.push('Included increment patterns, limits and rounded ratios.');
   if (s.expanded) lines.push('Refit through n = ' + s.fitThrough + ' · previous search ' + s.prior.status);
   lines.push('Remaining forecast groups · ' + (s.remaining.join(', ') || 'none'));
   if (s.selected !== null) {
@@ -31,7 +32,7 @@ function render(plan, s) {
   if (s.status === 'conflict') lines.push('All groups failed. Review the readings and the search limits.');
   if (s.status === 'unsupported') lines.push('No generated rule fits the training prefix.');
   if (s.status === 'indistinguishable') lines.push('No untried position separates the remaining groups.');
-  if (s.canExpand) lines.push('An explicit expansion is available. Reserve a fresh test.');
+  if (s.canExpand) lines.push('Expand with {"expand":true} or try new representations with {"expand":"adapt"}. Reserve a fresh test.');
   lines.push('Matches since fit · ' + s.confirmed + (s.matchSources.length ? ' · sources ' + s.matchSources.join(', ') : ''));
   if (s.dependencies.length) lines.push('Candidate set or refit depends on · ' + s.dependencies.join(', '));
   const w = s.witness;
@@ -57,7 +58,8 @@ export async function runDiscover(args, readStdin) {
       'Ascending IDs · length / predicted / observed'];
     for (const r of ascending.trials) rows.push('  ' + [r.index,r.predicted,r.observed].join(' / '));
     rows.push('After expansion · ' + ascending.state.status,
-      'Two supplied revisions · length / one extra byte from 10 / decimal widths / observed');
+      'First disagreement · ' + result.contrast, ...result.formulas,
+      'Fitted rules · length / step / decimal widths / observed');
     for (const r of revision) rows.push('  ' + [r.index,r.patch,r.digits,r.observed].join(' / '));
     return console.log(files[0] === '--json' ? JSON.stringify(result,null,2) : rows.join('\n'));
   }

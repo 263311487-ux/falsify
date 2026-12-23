@@ -76,11 +76,25 @@ The `witness` gives two compatible continuations with different values at a spec
 - Expand only when `canExpand` is true. Expansion requires exhaustion, an unused position and a contiguous training prefix within the input limits. Earlier sparse readings also constrain the new groups. Keep `prior` and reset the match count. A withdrawal can make the refit invalid. Check `history` for `invalid-expansion`. Keep the old record and create a fresh plan for a different search.
 - `confirmed` counts compatible readings since the fit if a group survives. Multiple readings can come from one source. The CLI lists these sources in `matchSources`. `dependencies` tracks sources whose removal restores groups or changes whether a refit holds. The count can fall to zero while the same group survives. No field establishes truth or estimates its probability.
 
+## Try a different representation
+
+With `canExpand` true, use [`{"expand":"adapt"}`](adapt.json) in place of `{"expand":true}`. It includes standard expansion and also tries the following. Either choice uses the one expansion. The response sets `adapted` only while the revised fit is valid.
+
+- Repeat a cycle of consecutive changes, requiring two full cycles in the training data. Translate back by adding each change to the previous value.
+- With at least five changes and at least three equal initial changes, try a new constant increment from the first break. If the break is at position 10, also try an increment linear in the number of decimal digits of the index. For a smaller final step in the same direction or a stop, test a fixed upper or lower limit at that reading.
+- With at least five changes, multiply the previous value by a reduced positive fraction up to 2, denominator 2–10, rounding down or up. Test all training values with signed integer arithmetic.
+
+Try [the example](changes.json) with **Also test changes, limits and ratios** or in a UTF-8 shell. The answer after refitting is still untested. The next prediction is 76. [Inspect the study](../../evals/discovery/adapt/README.md) to see how a genuine disagreement can remain invisible for every eligible test.
+
+```sh
+node bin/falsify-skill.mjs --discover append docs/discover/changes.json docs/discover/adapt.json | node bin/falsify-skill.mjs --discover --file - --json
+```
+
 ## A real measurement
 
 Open **Live experiment** below the log or run `--discover bytes --json`. The program measures the UTF-8 length of compact JSON arrays in one runtime. Cycling digits 1–9 fit all eight new readings. Ascending IDs follow the same pattern through nine items. At ten the model predicts 21 bytes and measures 22. The expanded search has no fit.
 
-The experimenter then supplies two rules. A local patch adds one byte per item starting at 10. A second rule counts the brackets, commas and decimal widths. Both give 289 at 99 items. At 100, the patch gives 292 and the width rule gives **293**, matching the measurement. This is a known boundary. The solver did not invent the new representation. The [paired trials](../../evals/discovery/README.md) address a different question about selection on unseen synthetic inputs.
+The program then fits increment rules to the first ten readings. One step rule adds an extra byte per item starting at 10. A second increases the increment with the decimal width of the index. They agree within the normal eight positions. This demonstration extends only these incremental forecasts through 128, finds their first disagreement at 100 and measures there and at adjacent lengths. Both give 289 at 99 items. At 100 the step gives 292 and the width rule gives **293**, matching the measurement. This is a known boundary and the experimenter supplied the rule families. The [paired trials](../../evals/discovery/README.md) address a different question about selection on unseen synthetic inputs.
 
 ## 中文
 
@@ -98,7 +112,7 @@ The experimenter then supplies two rules. A local patch adds one byte per item s
 
 展开实验记录下方的“本机实测”，或运行上面的 `--discover bytes`。程序测量两种紧凑 JSON 数组的 UTF-8 字节数。循环使用 1 至 9 的数组，八次新预测都吻合。连续编号的数组在第十项预测 21 字节，实测 22 字节。扩大搜索后仍找不到规则。
 
-演示作者另给两条规则。第一条从 10 开始，每个数多计一字节。第二条统计方括号、逗号和十进制位数。长度 99 时两者都预测 289 字节。到 100 时分别预测 292 和 293，实测 **293**。这个边界事先已知，观测来自同一运行环境。更换描述方式这一步由人提供。[两轮合成试验](../../evals/discovery/README.md#中文)另行检验了选取观测位置的效果。
+程序改看前十次实测的增量，拟合出两条规则。第一条从 10 开始，每个数多计一字节。第二条让增量随编号的十进制位数变化。接下来八项的预测相同。演示把增量预测延长至 128，找到首次分歧的第 100 项，再实际测量。长度 99 时两者都预测 289 字节。到 100 时分别预测 292 和 293，实测 **293**。设计者事先知道这个边界，提供了可选的规则类型。观测来自同一运行环境。[两轮合成试验](../../evals/discovery/README.md#中文)另行检验了选取观测位置的效果。
 
 ### 搜索范围和限制
 
@@ -106,7 +120,13 @@ The experimenter then supplies two rules. A local patch adds one byte per item s
 
 所有候选都失败或没有找到候选，且仍能复测时，检查 `canExpand`。允许显式扩展一次。斜率改为 −6 到 6，插值最高七次，周期最长 L−1，二阶系数扩到 −4 至 4。加入模数为 2 至 64 的固定非零步长循环，要求已看到回绕。扩展只用通过对照且连续的前缀重新拟合，长度和取值仍受输入限制。跳过空缺后取得的读数也会筛选新候选。已见过的数据都不算新检验。可在 `prior` 回看原有预测。
 
-整个检验范围内预测相同的公式合为一组，其他写法见 `aliases`。优先选最坏情况下能排除最多组的位置，再看命中某个预测时最多能排除几组，最后取较早位置。例如 0、0、1、2 的五组候选在第五项有两组重合，第六项就能全部分开。拟合后已有命中且没有可区分的位置时，可用 `--far` 改测最远可读项。命令行 JSON 中 `next` 是默认位置，`selected` 是实际推荐位置。跳过的项保持未知。对有噪声、需要比较区间或检验成本的问题，请用[探索实验室](../explore/README.md#中文)。
+另一种扩展方式是用 [`{"expand":"adapt"}`](adapt.json) 替代普通扩展，或在网页点“同时检验增量、上下限和比例”。两种方式共用一次扩展机会。可导入[增量示例](changes.json)试用，新预测为 76。新规则除常规扩展外还包括以下几类。
+
+- 重复增量，要求已有两个完整周期。逐步累加，还原为原始单位。
+- 至少五个增量，且前三个相同时，从第一次变化起尝试新的固定增量。若第一次变化在第十项，另试随序号十进制位数变化的增量。若同向减速或停止，再试上限或下限。
+- 至少五个增量时，尝试把上一项乘以不大于 2 的正既约分数，再向上或向下取整。分母限于 2 至 10。
+
+[查看新试验](../../evals/discovery/adapt/README.md#中文)。整个检验范围内预测相同的公式合为一组，其他写法见 `aliases`。优先选最坏情况下能排除最多组的位置，再看命中某个预测时最多能排除几组，最后取较早位置。例如 0、0、1、2 的五组候选在第五项有两组重合，第六项就能全部分开。拟合后已有命中且没有可区分的位置时，可用 `--far` 改测最远可读项。命令行 JSON 中 `next` 是默认位置，`selected` 是实际推荐位置。跳过的项保持未知。对有噪声、需要比较区间或检验成本的问题，请用[探索实验室](../explore/README.md#中文)。
 
 `witness` 展示不受上述限制的两种延续。仅为数学构造，把其他空缺临时填零，给目标项赋两个不同的值，分别插值。检验范围已用完时可展示范围外的下一项。构造不参与计分。[Lean 证明](lean.md#证明范围)说明了为什么有限整数前缀不能唯一决定下一项。
 

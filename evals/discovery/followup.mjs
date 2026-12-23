@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
-import { discover } from '../../bin/discover.mjs';
+import { discover } from './solver-0.15.0.mjs';
 import { chooseObservation } from '../../bin/discover-choice.mjs';
 
 const read = file => readFileSync(new URL(file,import.meta.url),'utf8').replace(/\r\n/g,'\n');
