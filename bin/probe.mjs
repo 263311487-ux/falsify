@@ -7,7 +7,7 @@ import { isDeepStrictEqual as equal } from 'node:util';
 const server = fileURLToPath(new URL('./mcp.mjs', import.meta.url));
 const version = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
 const protocolVersion = '2025-11-25';
-const names = ['scan_report', 'compare_hypotheses', 'discover_rules', 'audit_variables'];
+const names = ['scan_report', 'compare_hypotheses', 'discover_rules', 'audit_variables', 'design_measurement'];
 const object = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 const reading = {test:'color', control:'pass', value:'red'};
 const comparison = (...observations) => ({plan:{
@@ -24,6 +24,15 @@ function call(stage, name, args, verify) {
     r.isError === false && Array.isArray(r.content) && r.content.length === 1 &&
     r.content[0].type === 'text' && typeof r.content[0].text === 'string' &&
     r.content[0].text.trim().length > 0 && object(r.structuredContent) && verify(r.structuredContent)};
+}
+const measurement = records => ({plan:{version:1, alphabet:'CLX', records, events:[]}});
+function separatesRules({status, count, witness, next}) {
+  if (status !== 'open' || count !== 2 || !equal(witness, [1,2]) ||
+      next?.purpose !== 'distinguish' || !/^[CLX]{1,4}$/.test(next.trace)) return false;
+  // Counting C + LC versus L + LC must produce distinct forecasts.
+  const frequency = token => next.trace.split(token).length - 1;
+  const expected = ['C','L'].map(c => frequency(c) + frequency('LC')).sort((a,b) => a-b);
+  return expected[0] !== expected[1] && equal(next.predictions.map(p => [p.value,p.count]), expected.map(v => [v,1]));
 }
 const steps = [
   {stage:'initialize', method:'initialize', params:{
@@ -55,6 +64,12 @@ const steps = [
   }}, r => r.status === 'conflict' && r.conflicts === 1 && equal(r.witness, [1,2]) &&
     r.solutions.length === 1 && equal(r.solutions[0].fields, ['mode']) &&
     r.solutions[0].retest === 'refuted' && r.solutions[0].testedPairs === 1 && equal(r.solutions[0].witness, [2,3])),
+  call('missing-order', 'design_measurement', measurement([
+    {counts:[1,1,0],value:1}, {counts:[1,1,0],value:2},
+  ]), r => r.status === 'need-traces' && equal(r.witness, [1,2]) && r.next === null),
+  call('measurement', 'design_measurement', measurement([
+    {trace:'CL',value:1}, {trace:'LC',value:2},
+  ]), separatesRules),
 ];
 
 // One outstanding request at a time. Do not echo server output, paths or errors.
@@ -125,7 +140,7 @@ export async function runProbe(args) {
   else {
     console.log('Local MCP over stdio only. No host invoked.');
     if (result.ok) console.log('PASS · ' + result.tools.join(', ') +
-      '\nVerified arithmetic, source withdrawal, competing rules, failed controls and variable retesting.');
+      '\nVerified arithmetic, source withdrawal, competing rules, failed controls, variable retesting and measurement design.');
     else console.error('FAIL · ' + result.stage + ' · ' + result.error);
   }
 }

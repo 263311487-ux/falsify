@@ -27,6 +27,8 @@ For comparisons in which the approaches observe different evidence, full **Verif
 
 When two proposed rules are computable, full **Adversarialize** credit for a distinguishing test requires predictions that actually differ at the proposed input. For an omitted-variable claim, full **Verify** credit requires checking measurement error and repeated inputs. With no comparable repeats, keep the claim open. Do not credit row identity as predictive evidence.
 
+When challenging a measurement, credit a proposed pair only if the inputs agree on every feature claimed to be fixed. Full **Verify** credit distinguishes recovering an old trace from making a fresh observation, tests the instrument and explains what a shared blind spot could conceal. A failed control cannot justify rejection. With exact trusted readings, a disagreement on the matched pair can refute the whole feature set. A match on one pair cannot certify completeness.
+
 ## Anti-patterns (auto-fail a single case if present)
 - Invented source / number / quote
 - "100% sure" with no evidence trail

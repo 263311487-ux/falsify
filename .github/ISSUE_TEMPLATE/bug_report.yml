@@ -25,6 +25,6 @@ body:
     id: version
     attributes:
       label: falsify-skill version
-      placeholder: "0.17.0"
+      placeholder: "0.18.0"
     validations:
       required: true

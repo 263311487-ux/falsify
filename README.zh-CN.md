@@ -6,7 +6,7 @@
 
 [English](README.md) · [安装给智能体](#安装给智能体) · [周报检查](docs/report.md#中文) · [调研依据](docs/research.md) · [评测说明](evals/README.md) · [更新记录](CHANGELOG.md)
 
-**[下载 0.17.0 预览版](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)** 可使用配对实验、数列与探索实验室、自检、报告核对和 MCP。GitHub 默认分支和 npm 正式版 0.9.2 提供教练提示。
+**[下载 0.18.0 预览版](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)** 可使用配对实验、数列与探索实验室、自检、报告核对和 MCP。GitHub 默认分支和 npm 正式版 0.9.2 提供教练提示。
 
 ## 先选你用的 AI
 
@@ -14,7 +14,15 @@
 
 - **ChatGPT、Claude、Gemini、DeepSeek**　选择“纯聊天”，粘贴提示词，补上要检验的判断即可。
 - **智能体**　支持上传技能目录的客户端可用[纯 Markdown 技能包](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/evidence-gaps/assets/falsify-skill.zip)，也可[选择单个安装目标](docs/hosts.md#中文)。Codex 与 Hermes 已在 Windows 隔离环境实测技能发现。其他入口分开标注了文档依据、兼容路径和通用方式。
-- **本地工具**　运行 `node bin/falsify-skill.mjs --probe`，用合成输入测试四项工具。宿主实际是否调用，需要另看会话记录。
+- **本地工具**　运行 `node bin/falsify-skill.mjs --probe`，用合成输入测试五项工具。宿主实际是否调用，需要另看会话记录。
+
+## 复测通过，测法本身还可能漏掉什么？
+
+把[测量实验室](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/evidence-gaps/docs/measure.html)保存为 `measure.html`，双击离线打开。两条记录各有一次回车、一次换行。为什么浏览器分别读出一次和两次换行？点“查看原始顺序”，看程序如何找出规律、选出推翻它的新输入。还可以故意让仪器漏读回车。
+
+运行 `node bin/falsify-skill.mjs --measure breaks`，或让智能体用 `design_measurement` [分析自己的事件序列](docs/measure.md#中文)。程序会尝试组合单字符和相邻字符对的计数，再找出所有这些计数都相同的两条新输入，挑战整套测法。
+
+[等次数比较](evals/discovery/measure.md#中文)中，主动选题与预先优化的固定选题都答对了范围内的 232 道题。遇到需要统计三连的规律，主动组复测通过后仍有 **84 个误判**。[针对性追加两次测量](evals/discovery/blind-pairs.md#中文)让它们全部转为暂缓。换成 416 道含四连的题，仍有 144 个误判。
 
 ## 两条规律都错了怎么办？
 
@@ -130,7 +138,7 @@ node bin/falsify-skill.mjs --review --file docs/review/refunds.txt
 
 ![报告写着退款率 50%，原始订单只有 2/5 退款，检查页显示 40% 并可跳回第 3、5 行](assets/scan-zh.png)
 
-想用命令行，解压后进入项目目录，用 Node.js 16+ 运行下面两条命令，无需安装依赖。第一条显示 `0.17.0`，第二条用五笔订单核对修订后的 40%，通过时返回 0。
+想用命令行，解压后进入项目目录，用 Node.js 16+ 运行下面两条命令，无需安装依赖。第一条显示 `0.18.0`，第二条用五笔订单核对修订后的 40%，通过时返回 0。
 
 ```sh
 node bin/falsify-skill.mjs --version

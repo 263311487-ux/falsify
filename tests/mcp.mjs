@@ -10,6 +10,7 @@ const call = (id, args) => req(id, 'tools/call', { name: 'scan_report', argument
 const compare = (id, args) => req(id, 'tools/call', { name: 'compare_hypotheses', arguments: args });
 const discover = (id, args) => req(id, 'tools/call', { name: 'discover_rules', arguments: args });
 const audit = (id, args) => req(id, 'tools/call', { name: 'audit_variables', arguments: args });
+const measure = (id, args) => req(id, 'tools/call', { name: 'design_measurement', arguments: args });
 const initialize = protocolVersion => req(0, 'initialize', {
   protocolVersion, clientInfo: { name: 'test', version: '1' }, capabilities: {},
 });
@@ -50,7 +51,7 @@ assert.equal(init.protocolVersion, latest);
 assert.equal(init.serverInfo.version, pkg.version);
 assert.deepEqual(init.capabilities, { tools: {} });
 assert.deepEqual(pong, {});
-assert.deepEqual(listed.tools.map(t => t.name), ['scan_report', 'compare_hypotheses', 'discover_rules', 'audit_variables']);
+assert.deepEqual(listed.tools.map(t => t.name), ['scan_report', 'compare_hypotheses', 'discover_rules', 'audit_variables', 'design_measurement']);
 const [{ inputSchema, annotations }] = listed.tools;
 assert.deepEqual(inputSchema.required, ['report']);
 assert.deepEqual(Object.keys(inputSchema.properties).sort(), ['baseline', 'evidence', 'pool', 'records', 'report', 'requireEvidence']);
@@ -69,6 +70,123 @@ assert.deepEqual(recordSchema.dependentRequired, { yes: ['no'], no: ['yes'] });
 assert.equal(inputSchema.additionalProperties, false);
 assert.equal(annotations.readOnlyHint, true);
 assert.equal(annotations.openWorldHint, false);
+
+const measurementTool = listed.tools[4];
+assert.deepEqual(measurementTool.annotations, annotations);
+assert.deepEqual(measurementTool.inputSchema.required, ['plan']);
+assert.equal(measurementTool.inputSchema.additionalProperties, false);
+const measurementPlan = measurementTool.inputSchema.properties.plan;
+assert.deepEqual(measurementPlan.required, ['version', 'alphabet', 'records', 'events']);
+assert.equal(measurementPlan.additionalProperties, false);
+const { alphabet, records: traces, events: tests } = measurementPlan.properties;
+assert.deepEqual([alphabet.minLength, alphabet.maxLength, traces.minItems, traces.maxItems, tests.maxItems], [2,4,2,32,12]);
+assert.deepEqual(traces.items.oneOf.map(s => s.required), [['trace','value'],['counts','value']]);
+assert.deepEqual(tests.items.required, ['trace','control','value']);
+assert.ok([...traces.items.oneOf, tests.items].every(s => s.additionalProperties === false));
+assert.deepEqual(tests.items.properties.control.enum, ['pass','fail','unknown']);
+assert.equal(traces.items.oneOf[0].properties.trace.maxLength, 16);
+assert.equal(tests.items.properties.trace.maxLength, 4);
+const auditPair = measurementPlan.properties.challenge;
+assert.equal(auditPair.maxItems, 2);
+assert.deepEqual(auditPair.items, {
+  ...tests.items, properties:{...tests.items.properties, trace:{...tests.items.properties.trace, minLength:8, maxLength:8}},
+});
+const pairPlan = JSON.parse(readFileSync(new URL('../docs/measure-challenge.json', import.meta.url), 'utf8'));
+const firstReading = { trace:'AAABBABB', control:'pass', value:2 };
+const secondReading = { trace:'AABAABBB', control:'pass', value:3 };
+
+const ordered = {
+  version: 1, alphabet: 'CLX', records: [{trace:'CL',value:1},{trace:'LC',value:2}], events: [],
+};
+const counts = ordered.records.map(({value}) => ({counts:[1,1,0],value}));
+const withOrder = (id, changes = {}) => measure(id, {plan:{...ordered, ...changes}});
+for (const version of [latest, '2025-06-18', '2025-03-26', '2024-11-05']) {
+  const read = ({ result }) => {
+    assert.equal(result.isError, false);
+    const old = version < '2025-06-18';
+    assert.equal('structuredContent' in result, !old);
+    assert.equal(result.content.length, old ? 2 : 1);
+    const payload = old ? JSON.parse(result.content[1].text) : result.structuredContent;
+    assert.ok(result.content[0].text.includes(payload.status));
+    return payload;
+  };
+  const [missing, fit, impossible] = session(initialize(version), ready,
+    withOrder(1, {records:counts}), withOrder(2),
+    withOrder(3, {records:[ordered.records[0], {trace:'CL', value:2}]})).slice(1).map(read);
+  assert.deepEqual([missing.status, missing.witness, missing.next], ['need-traces', [1,2], null]);
+  assert.deepEqual([impossible.status, impossible.next], ['same-trace-conflict', null]);
+  assert.deepEqual([fit.status, fit.witness, fit.count, fit.next.purpose], ['open', [1,2], 2, 'distinguish']);
+  const {trace} = fit.next;
+  assert.match(trace, /^[CLX]{1,4}$/);
+  // The two simplest rules differ only in counting C versus L.
+  const freq = token => trace.split(token).length - 1;
+  assert.notEqual(freq('C'), freq('L'));
+  const value = freq('C') + freq('LC');
+  const event = control => ({events:[{trace, control, value}]});
+  const [pass, fail, unknown, replay] = session(initialize(version), ready,
+    withOrder(1, event('pass')), withOrder(2, event('fail')),
+    withOrder(3, event('unknown')), withOrder(4)).slice(1).map(read);
+  assert.deepEqual([pass.status, pass.count, pass.retests, pass.next.purpose], ['pending', 1, 0, 'retest']);
+  assert.deepEqual([pass, fail, unknown].map(r => r.history[0].used), [true, false, false]);
+  assert.deepEqual(pass.history[0].predictions, fit.next.predictions);
+  assert.deepEqual([fail.count, unknown.count], [2, 2]);
+  assert.deepEqual(fit, replay);
+  // Replay a revision on fresh readings through both result transports.
+  const readings = [['C',1],['CCXL',3],['LXL',2],['L',1]];
+  const actions = readings.map(([trace,value]) => ({trace, value, control:'pass'}));
+  const [changed, selected, checked] = session(initialize(version), ready,
+    ...[2,3,4].map(n => withOrder(n, {events:actions.slice(0,n)}))).slice(1).map(read);
+  assert.equal(changed.history[1].predictions[0].value, 2);
+  assert.equal(changed.history[1].revised, true);
+  assert.deepEqual([changed.status, changed.count], ['open', 5]);
+  assert.deepEqual([selected.status, selected.retests], ['pending', 0]);
+  assert.deepEqual([checked.status, checked.retests, checked.candidates], ['survived', 1, ['+C+L-CL']]);
+
+  // A mismatch can eliminate the rule. Only a trusted split eliminates the family.
+  const {challenge, ...before} = pairPlan;
+  const a = firstReading, b = secondReading;
+  const challengeCall = (id, ...readings) => measure(id, {plan:{...before, challenge:readings}});
+  const responses = session(initialize(version), ready, measure(1, {plan:before}), measure(2, {plan:pairPlan}),
+    challengeCall(3, a), challengeCall(4, a, b), challengeCall(5, a, {...b, control:'fail'}),
+    challengeCall(6, {...a, control:'unknown', value:null}, b), challengeCall(7, a, {...b, value:2}),
+    challengeCall(8, {...a, value:3}), challengeCall(9, {...a, value:3}, b),
+  ).slice(1);
+  assert.match(responses[0].result.content[0].text, /"challenge": \[\]/);
+  for (const {result} of responses.slice(1)) assert.doesNotMatch(result.content[0].text, /survived|undefined|rules? fit/);
+  const [prior, ...current] = responses.map(read);
+  assert.equal(prior.status, 'survived');
+  assert.deepEqual(current.map(r => r.status), [
+    'challenge-pending','challenge-pending','family-refuted','inconclusive',
+    'rule-refuted','challenge-matched','rule-refuted','rule-refuted',
+  ]);
+  for (const r of current) {
+    assert.deepEqual(r.prior, prior);
+    assert.equal(r.next, null);
+    assert.deepEqual(r.challenge.traces, [a.trace, b.trace]);
+    assert.equal(r.challenge.prediction, 2);
+    assert.equal(r.challenge.split, r.status === 'family-refuted');
+    assert.equal(r.challenge.nextTrace, r.challenge.traces[r.challenge.observations.length] ?? null);
+  }
+  assert.deepEqual(current[3].challenge.observations.map(o => o.used), [true,false]);
+}
+
+const badMeasurements = [
+  {}, { plan: null }, { plan: ordered, file:'PrivateProse' },
+  ...[null, [secondReading], [firstReading, firstReading], [firstReading, secondReading, firstReading],
+    [{...firstReading, value:null}], [{...firstReading, control:'bad'}], [{...firstReading, file:'PrivateProse'}],
+  ].map(challenge => ({plan:{...pairPlan,challenge}})),
+  ...[{alphabet:'CC'}, {events:null}, {extra:'PrivateLabel'}, {challenge:[]}, {records:counts, challenge:[]},
+    {records:[counts[0], ordered.records[1]]}, {records:[counts[0], {counts:[1,0],value:1}]},
+    {records:[ordered.records[0], {trace:'ABC',value:1}]},
+    {events:[{trace:'CL',control:'pass',value:1}]},
+    {events:[{trace:'C',control:'pass',value:null}]},
+  ].map(changes => ({plan:{...ordered,...changes}})),
+];
+const [, ...measurementErrors] = session(initialize(latest), ready,
+  ...badMeasurements.map((args, i) => measure(i + 1, args)), withOrder('again'));
+assert.equal(measurementErrors.pop().result.structuredContent.status, 'open');
+assert.equal(measurementErrors.length, badMeasurements.length);
+assert.ok(measurementErrors.every(({result}) => result.isError && !result.structuredContent && result.content.length === 1));
 
 const variableTool = listed.tools[3];
 assert.deepEqual(variableTool.annotations, annotations);
@@ -640,4 +758,4 @@ assert.deepEqual(invalid.map(r => r.error?.code ?? (r.result.isError ? 'tool' : 
   'tool', 'tool', 'tool', 'tool',
   -32700, -32700, -32600, -32600, 'recovered',
 ]);
-console.log('PASS stdio MCP versions, variable audits, rule discovery, hypothesis comparisons, counts, records, pooling, evidence gaps, privacy and frame recovery.');
+console.log('PASS stdio MCP versions, measurement design, variable audits, rule discovery, hypothesis comparisons, counts, records, pooling, evidence gaps, privacy and frame recovery.');

@@ -5,9 +5,10 @@ import { discover } from './discover.mjs';
 import { explore } from './explore.mjs';
 import { renderScan, scanReport } from './scan.mjs';
 import { auditVariables } from './variables.mjs';
+import { designMeasurement } from './measure.mjs';
 
 const versions = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
-const serverInfo = { name: 'falsify', version: '0.17.0' };
+const serverInfo = { name: 'falsify', version: '0.18.0' };
 const scanTool = {
   name: 'scan_report',
   description: 'Check displayed percentages against counts, rounded half up. ' +
@@ -172,11 +173,61 @@ const variableTool = {
     }),
   }),
 };
+const trace = { type: 'string', pattern: '^[A-Z]+$', minLength: 1, maxLength: 16 };
+const traceObservation = (minLength, maxLength) => shape({
+  trace: { ...trace, minLength, maxLength },
+  control: { type: 'string', enum: ['pass', 'fail', 'unknown'] },
+  value: { oneOf: [measurement, { type: 'null' }], description: 'A passing control requires an exact integer.' },
+});
+const measureTool = {
+  name: 'design_measurement',
+  description: 'Find compact counting rules on ordered symbol traces and suggest a fresh trace to test. ' +
+    'Supply counts alone to detect when order is missing. Search up to three signed symbol or adjacent-pair counts. ' +
+    'With one shortest fit, add challenge: [] to test for blind spots using two traces with identical counts. ' +
+    'The server only plans and replays tests. Use non-sensitive data, as results can reveal traces and readings. ' +
+    'Inline plan only. No code execution, file or network access.',
+  inputSchema: shape({
+    plan: shape({
+      version: { type: 'integer', enum: [1] },
+      alphabet: {
+        type: 'string', pattern: '^[A-Z]+$', minLength: 2, maxLength: 4,
+        description: 'Distinct uppercase ASCII symbols. Their order defines the counts vector.',
+      },
+      records: {
+        type: 'array', minItems: 2, maxItems: 32,
+        description: 'Supply traces over the alphabet for every row, or counts for every row. Each row covers 1–16 symbols.',
+        items: { oneOf: [
+          shape({ trace, value: measurement }),
+          shape({
+            counts: {
+              type: 'array', minItems: 2, maxItems: 4, items: { type: 'integer', minimum: 0, maximum: 16 },
+              description: 'One count for each symbol in alphabet order, summing to 1–16.',
+            },
+            value: measurement,
+          }),
+        ] },
+      },
+      events: {
+        type: 'array', maxItems: 12,
+        description: 'Start with []. Resubmit the entire plan. For traces, each test must match the previous next.trace. With counts, keep events empty.',
+        items: traceObservation(1, 4),
+      },
+    }, {
+      challenge: {
+        type: 'array', maxItems: 2,
+        description: 'Optional after one shortest fit. Start with [] and keep records and events fixed. ' +
+          'Append readings for challenge.nextTrace in order. Read the current top-level status. The prior report is historical.',
+        items: traceObservation(8, 8),
+      },
+    }),
+  }),
+};
 const tools = new Map([
   [scanTool.name, { schema: scanTool, run: scan, failure: 'Scan failed' }],
   [compareTool.name, { schema: compareTool, run: compare, failure: 'Comparison failed' }],
   [discoverTool.name, { schema: discoverTool, run: discoverRules, failure: 'Discovery failed' }],
   [variableTool.name, { schema: variableTool, run: checkVariables, failure: 'Variable audit failed' }],
+  [measureTool.name, { schema: measureTool, run: planMeasurement, failure: 'Measurement design failed' }],
 ]);
 const annotations = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const object = x => x !== null && typeof x === 'object' && !Array.isArray(x);
@@ -320,6 +371,40 @@ function checkVariables({ plan, ...extra }) {
     const count = state => solutions.filter(s => s.retest === state).length;
     return summary + `Field sets on retest (${count('refuted')} refuted, ${count('survived')} survived, ` +
       `${count('pending')} pending). Consistency cannot establish causation.`;
+  });
+}
+
+function planMeasurement({ plan, ...extra }) {
+  if (Object.keys(extra).length || !object(plan))
+    return { isError: true, content: [text('Supply only an inline measurement plan object.')] };
+  let result;
+  try {
+    result = designMeasurement(plan);
+  } catch {
+    return { isError: true, content: [text('Invalid measurement plan. Check alphabet, traces or counts, integer readings, test order and optional challenge. Request the challenge only with one shortest fit.')] };
+  }
+  return success(JSON.stringify(result), ({ status, count, next, challenge }) => {
+    if (challenge) {
+      const finding = {
+        'challenge-pending': 'The matched test is unfinished.',
+        'rule-refuted': 'A trusted reading contradicts the rule. This does not establish a split.',
+        'family-refuted': 'The two trusted readings differ despite identical symbol and adjacent-pair counts. Review the measurement method.',
+        'inconclusive': 'The comparison needs two trusted readings. Check the controls.',
+        'challenge-matched': 'Both readings match. Other blind spots may remain.',
+      }[status];
+      const action = challenge.nextTrace ?
+        ` Test ${challenge.nextTrace} separately. The original prediction for both traces was ${challenge.prediction}.` : '';
+      return `${status}. ${finding}${action} The prior report is historical.`;
+    }
+    if (status === 'need-traces') return status + '. Obtain ordered traces before testing order-sensitive rules.';
+    if (status === 'same-trace-conflict') return status + '. Check for measurement error or missing information beyond the trace.';
+    if (status === 'out-of-family') return status + '. Review the measurements and the limits of the rule family.';
+    const summary = count === 1 ? 'One rule fits with the fewest terms. Add "challenge": [] for a matched test.' :
+      `${count} rules fit with the fewest terms.`;
+    if (!next) return `${status}. ${summary} Review the evidence and search limits.`;
+    const purpose = next.purpose === 'distinguish' ? 'distinguish the rules' : 'retest the leading rule';
+    const predictions = next.predictions.map(p => p.value).join(', ');
+    return `${status}. ${summary} Test ${next.trace} to ${purpose}. Forecasts include ${predictions}. This call ran no test.`;
   });
 }
 

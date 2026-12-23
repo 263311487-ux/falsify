@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "alphabet": "AB",
+  "records": [
+    {
+      "trace": "AB",
+      "value": 0
+    },
+    {
+      "trace": "BA",
+      "value": 0
+    }
+  ],
+  "events": [
+    {
+      "trace": "AA",
+      "value": 0,
+      "control": "pass"
+    },
+    {
+      "trace": "BB",
+      "value": 1,
+      "control": "pass"
+    },
+    {
+      "trace": "A",
+      "value": 0,
+      "control": "pass"
+    }
+  ],
+  "challenge": []
+}

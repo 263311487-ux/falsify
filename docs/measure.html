@@ -1,0 +1,850 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>换行实验 · falsify</title>
+<style>
+:root{--ink:#142e39;--muted:#4b636b;--rule:#cedbd8;--green:#006554;--mint:#daf2e7;--red:#923d1d;--paper:#fff;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#f6f6f0;color:var(--ink);font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+main{max-width:1090px;margin:auto;padding:12px 26px 32px}
+header,.row,.brand,.actions,.track,.tape,.output,.reading,.meter,.forecast{display:flex;align-items:center;gap:12px}
+header,.row,.track,.meter,.forecast{justify-content:space-between}
+header{padding-bottom:11px;border-bottom:1px solid var(--rule)}
+.brand{font:700 23px var(--mono);gap:9px}
+.brand svg{width:25px;height:25px;color:var(--green)}
+button{min-height:44px;cursor:pointer;padding:9px 17px;background:var(--paper);border:1px solid #9bb1af;border-radius:8px;color:var(--ink);font:600 15px/1.4 system-ui,"Microsoft YaHei",sans-serif}
+button:hover{background:#e6f4ee;border-color:var(--green)}
+header button{font-size:14px;background:transparent;padding:8px 13px}
+#reset{border-color:transparent}
+#primary{color:white;background:var(--green);border-color:var(--green);display:flex;justify-content:center;align-items:center;gap:18px}
+#primary:hover{background:#014f43}
+#primary::after{content:"→";font:23px/1 var(--mono)}
+:focus-visible{outline:3px solid #286acc;outline-offset:3px}
+[hidden]{display:none!important}
+p,h1,h2,h3{margin:0}
+p{text-wrap:pretty}
+h1,h2,h3{text-wrap:balance;line-height:1.35}
+h1{font-size:clamp(25px,3.4vw,37px);margin:26px 0 8px}
+h2{font-size:clamp(20px,2vw,23px)}
+h3,summary{font-size:16px}
+#intro{color:var(--muted);margin-bottom:23px}
+#desk{display:grid;grid-template-columns:40% 60%;border-radius:15px;background:var(--paper);border:1px solid var(--rule)}
+aside,#stage,#journal{padding:24px 28px}
+aside{background:#edf3f2;border-radius:14px 0 0 14px;border-right:1px solid var(--rule)}
+#stage{display:flex;flex-direction:column;gap:14px;scroll-margin-top:14px}
+#stage h2:focus{outline:0}
+small,#legend,#scope,#method,#calibration,footer{font-size:14px;color:var(--muted)}
+small{display:block}
+#records{margin:14px 0 10px}
+.track{padding:14px 0;border-top:1px solid #c4d5d2}
+.track:last-child{border-bottom:1px solid #c4d5d2}
+.track::before{content:"";height:1px;flex:1;background:#a3bcb7;order:2}
+.output{order:3;gap:6px;font-size:14px}
+.output strong{font:700 28px/1.2 var(--mono)}
+.tape{gap:5px;font:600 16px var(--mono)}
+.tape span{display:grid;place-items:center;min-width:36px;height:37px;padding:0 7px;border:1px solid #b8cfce;border-radius:6px;background:white}
+.tape .C{background:#cee5ff;border-color:#afcbeb;color:#15426a}
+.tape .L{background:#ffebbc;border-color:#ead199;color:#663e05}
+.meter{margin-top:17px;border-top:1px solid #c4d5d2;padding-top:15px;align-items:flex-start}
+#legend{margin-bottom:10px}
+#calibration{margin-top:7px}
+#scope{margin-top:11px}
+summary{cursor:pointer;color:var(--green);font-weight:600;padding:7px 0}
+code,.figure,.serial{font:600 16px/1.4 var(--mono)}
+.serial{font-size:14px;color:var(--green)}
+#feedback{border-left:3px solid var(--green);background:#ebf7f0;padding:10px 14px;font-size:15px}
+#feedback.alert,#error,.alert{color:var(--red)}
+#feedback.alert{border-color:var(--red);background:#fff2e9}
+#play{background:var(--ink);color:white;border-radius:9px;padding:14px 17px}
+#play small{color:#c9dbdc}
+#play .row{flex-wrap:wrap}
+#play .tape{color:var(--ink);gap:3px}
+#play .tape span{font-size:19px}
+#play .figure{color:#99efd1;font-size:24px}
+#forecasts:not(:empty){margin-top:10px;border-top:1px solid #436069}
+.forecast{gap:9px;font-size:14px;margin-top:8px}
+.forecast b{font:600 18px var(--mono);color:#99efd1}
+.forecast span{color:#d0e0e2;margin-left:auto}
+.actions{gap:9px;flex-wrap:wrap}
+#history{margin-top:11px;width:100%;border-collapse:collapse;table-layout:fixed;font-size:15px;text-align:left}
+th{font-weight:600}
+th,td{padding:10px 7px;border-top:1px solid var(--rule)}
+td:last-child,th:last-child{width:29%}
+#journal{background:white;border:1px solid var(--rule);border-radius:14px;margin-top:15px}
+#journal .row{flex-wrap:wrap}
+#method{margin-top:16px}
+footer{padding-top:15px}
+@media(max-width:900px){
+  main{padding-inline:18px}
+  aside,#stage,#journal{padding:20px}
+  .tape{font-size:14px;gap:4px}
+  .tape span{min-width:31px;padding:0 5px}
+  .track{gap:8px}
+}
+@media(max-width:745px){
+  #desk{grid-template-columns:1fr}
+  aside{border-radius:14px 14px 0 0;border-right:0;border-bottom:1px solid var(--rule)}
+  #desk.active aside{order:2;border-radius:0 0 14px 14px;border-top:1px solid var(--rule);border-bottom:0}
+  h1{margin-top:17px}
+  #intro{margin-bottom:14px}
+  #records{margin:10px 0 8px}
+  .track{padding:9px 0}
+  .meter{margin-top:11px;padding-top:11px}
+  #legend{margin-bottom:0}
+  .actions button{flex:1 1 auto}
+  #stage{gap:12px}
+  #play{padding:12px}
+}
+@media(max-width:460px){
+  body{font-size:15px}
+  main{padding:8px 12px 18px}
+  header{gap:4px;padding-bottom:7px}
+  header button{padding:6px 8px}
+  .brand{font-size:19px;gap:5px}
+  .brand svg{width:20px}
+  .actions{gap:5px}
+  aside,#stage,#journal{padding:15px}
+  #history{font-size:13px}
+  td,th{padding:8px 2px}
+  code{font-size:15px}
+  .row{gap:8px}
+}
+#pairLab{background:white;border:1px solid var(--rule);border-radius:14px;margin-top:18px;padding:clamp(15px,2.6vw,28px)}
+#pairLab .row{flex-wrap:wrap}
+#pairLab h2{margin:4px 0 7px}
+#pairLab p{font-size:15px}
+#pairLab #pairIntro{color:var(--muted);margin-bottom:14px}
+#pairLab button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+#pairLab .actions{gap:7px}
+#pairTask{margin-top:14px}
+#pairBench{display:grid;grid-template-columns:1.1fr 1fr;gap:22px;align-items:start;margin:13px 0}
+#pairTape{display:grid;gap:10px}
+#pairTape>div{background:#edf3f2;padding:12px 15px;border-radius:9px}
+#pairTape .tape{display:grid;grid-template-columns:repeat(8,1fr);margin:7px 0}
+#pairTape .tape span{min-width:0;font-size:18px;padding:0}
+#pairTape .hit{background:#ffebbc;border-color:#dbb054;color:#663e05;border-bottom-width:3px}
+#pairTape strong{font:700 19px var(--mono)}
+#pairCounts{width:100%;table-layout:fixed;border-collapse:collapse;font:600 15px var(--mono);text-align:center;margin-top:10px}
+#pairCounts td,#pairCounts th{width:auto;padding:9px 0}
+#pairCounts thead{color:var(--muted)}
+#pairCounts th:first-child{width:18%;font-size:14px}
+#pairCaption{padding-top:7px}
+#pairResult{border-left:3px solid var(--green);background:#ebf7f0;padding:10px 14px;margin:14px 0}
+#pairResult.alert{border-color:var(--red);background:#fff2e9}
+#pairRead{background:var(--green);color:white;border-color:var(--green)}
+#pairRead:hover{background:#014f43}
+#pairLimits{border-top:1px solid var(--rule);margin-top:16px;padding-top:11px}
+@media(max-width:745px){
+  #pairBench{grid-template-columns:1fr;gap:14px}
+  #pairTape>div{padding:10px}
+  #pairCounts th:first-child{font-size:12px}
+  #pairLab button{padding:8px 10px;font-size:14px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3"><path d="M2 5h20M2 12h13M2 19h7M21 11v8h-7m4-4-4 4 4 4"/></svg>falsify</div>
+  <div class="actions"><button id="reset">重新开始</button><button id="lang" lang="en">English</button></div>
+</header>
+<h1 id="question">同样的字符，为什么换行次数不同？</h1>
+<p id="intro"></p>
+<noscript>请开启 JavaScript 来进行离线实验。 Enable JavaScript to run this offline experiment.</noscript>
+<div id="desk">
+  <aside>
+    <h2 id="source"></h2>
+    <div id="records"></div>
+    <p id="legend"></p>
+    <div id="instrument" hidden>
+      <div class="meter"><h3 id="audit"></h3></div>
+      <p id="calibration"></p>
+      <details><summary id="checklist"></summary><p id="scope"></p></details>
+    </div>
+  </aside>
+  <section id="stage" aria-labelledby="heading">
+    <div class="row"><span id="phase" class="serial"></span><small id="stat"></small></div>
+    <h2 tabindex="-1" id="heading"></h2>
+    <p id="feedback" role="status" hidden></p>
+    <p id="why"></p>
+    <div id="play" hidden>
+      <div class="row"><div id="preview"></div><div id="trace" class="tape"></div></div>
+      <div id="forecasts"></div>
+    </div>
+    <small id="hint"></small>
+    <p id="error" role="alert" hidden></p>
+    <div class="actions"><button id="primary" hidden></button><button id="fault" hidden></button></div>
+  </section>
+</div>
+<section id="journal" hidden>
+  <div class="row"><h2 id="log"></h2><small id="lognote"></small></div>
+  <table id="history" aria-labelledby="log"><thead><tr></tr></thead><tbody></tbody></table>
+</section>
+<details id="method"><summary id="methodTitle"></summary><p id="limits"></p></details>
+<section id="pairLab" aria-labelledby="pairTitle">
+  <div class="serial" id="pairLabel"></div>
+  <h2 id="pairTitle"></h2>
+  <p id="pairIntro"></p>
+  <div class="actions"><button id="triples"></button><button id="quads"></button></div>
+  <p id="pairTask"></p>
+  <details id="pairMethod"><summary id="pairLog"></summary><small id="pairHistory"></small></details>
+  <div id="pairBench">
+    <div id="pairTape"></div>
+    <div>
+      <h3 id="pairHeading"></h3>
+      <table id="pairCounts" aria-labelledby="pairHeading"><thead><tr></tr></thead><tbody></tbody></table>
+      <small id="pairCaption"></small>
+    </div>
+  </div>
+  <p id="pairResult" role="status"></p>
+  <div class="actions"><button id="pairRead"></button><button id="pairReset"></button></div>
+  <small id="pairLimits"></small>
+</section>
+<footer></footer>
+</main>
+<script>
+'use strict';
+// BEGIN MEASUREMENT
+// Exact, finite search over event counts. No user-supplied expressions run.
+// A trace is a sequence, not a set. Count overlapping adjacent pairs.
+function keys(row, names) {
+  return row !== null && typeof row === 'object' && !Array.isArray(row) &&
+    Object.keys(row).length === names.length && names.every(k => Object.prototype.hasOwnProperty.call(row,k));
+}
+
+function validate(plan) {
+  const required=['version','alphabet','records','events'];
+  if ((!keys(plan,required) && !keys(plan,[...required,'challenge'])) || plan.version!==1)
+    throw Error('Expected version 1, alphabet, records and events');
+  const {alphabet,records,events}=plan;
+  const audit=Object.prototype.hasOwnProperty.call(plan,'challenge');
+  if (audit && (!Array.isArray(plan.challenge) || plan.challenge.length>2))
+    throw Error('Use zero to two readings for the optional challenge');
+  if (typeof alphabet!=='string' || !/^[A-Z]{2,4}$/.test(alphabet) || new Set(alphabet).size!==alphabet.length)
+    throw Error('Supply 2–4 distinct uppercase ASCII symbols');
+  if (!Array.isArray(records) || records.length<2 || records.length>32 || !Array.isArray(events) || events.length>12)
+    throw Error('Expected 2–32 original records and at most 12 events');
+  const exact=n=>Number.isInteger(n) && Math.abs(n)<=1e9;
+  const trace=s=>typeof s==='string' && s.length>=1 && s.length<=16 && [...s].every(c=>alphabet.includes(c));
+  const counts=a=>Array.isArray(a) && a.length===alphabet.length && [...a].every(n=>exact(n) && n>=0) &&
+    a.reduce((x,y)=>x+y,0)>=1 && a.reduce((x,y)=>x+y,0)<=16;
+  const raw=keys(records[0],['trace','value']);
+  const field=raw?'trace':'counts';
+  for (const r of records) {
+    if (!keys(r,[field,'value']) || !exact(r.value) || !(raw?trace(r.trace):counts(r.counts)))
+      throw Error('Use exact integer outputs and either all traces or all aligned counts, length 1–16');
+  }
+  if (!raw && (events.length || audit)) throw Error('Obtain traces before proposing experiments');
+  for (const e of events.concat(audit?plan.challenge:[])) {
+    if (!keys(e,['trace','control','value']) || !trace(e.trace) || !['pass','fail','unknown'].includes(e.control) ||
+        !(exact(e.value) || (e.control!=='pass' && e.value===null)))
+      throw Error('Each event needs a trace, control and exact integer reading or null on failed or unknown control');
+  }
+  return raw;
+}
+
+function collision(rows,key) {
+  const first=new Map();
+  for (const [i,row] of rows.entries()) {
+    const k=key(row);
+    if (!first.has(k)) first.set(k,i);
+    else if (rows[first.get(k)].value!==row.value) return [first.get(k)+1,i+1];
+  }
+  return null;
+}
+
+function words(symbols,depth) {
+  let level=[''];
+  const result=[];
+  for (let i=0;i<depth;i++) {
+    level=level.flatMap(prefix=>symbols.map(s=>prefix+s));
+    result.push(...level);
+  }
+  return result;
+}
+
+function counter(patterns) {
+  const index=new Map(patterns.map((p,i)=>[p,i]));
+  return trace=>{
+    const counts=patterns.map(()=>0);
+    for (let i=0;i<trace.length;i++) {
+      counts[index.get(trace[i])]++;
+      if (i) counts[index.get(trace.slice(i-1,i+1))]++;
+    }
+    return counts;
+  };
+}
+
+// Signed, one-based indices. Each pattern occurs at most once in a rule.
+function predict(rule,counts) {
+  let value=0;
+  for (const term of rule) value+=term>0 ? counts[term-1] : -counts[-term-1];
+  return value;
+}
+
+function fit(patterns,examples) {
+  const fits=[];
+  function extend(prefix,start) {
+    if (prefix.length && examples.every(r=>predict(prefix,r.counts)===r.value)) fits.push(prefix);
+    if (prefix.length===3) return;
+    for (let i=start;i<=patterns.length;i++) {
+      extend([...prefix,i],i+1);
+      extend([...prefix,-i],i+1);
+    }
+  }
+  extend([],1);
+  return fits.sort((a,b)=>a.length-b.length);
+}
+
+function groups(rules,counts) {
+  const sizes=new Map();
+  for (const rule of rules) {
+    const value=predict(rule,counts);
+    sizes.set(value,(sizes.get(value)??0)+1);
+  }
+  return sizes;
+}
+
+// Among equally short fits, minimize the largest group that could remain.
+// If only one leads, use the broader family to challenge the lone favorite.
+function choose(leaders,fits,pool,seen,name) {
+  const rivals=leaders.length===1 ? fits : leaders;
+  let best=null;
+  for (const trial of pool) {
+    if (seen.has(trial.trace)) continue;
+    const score=Math.max(...groups(rivals,trial.counts).values());
+    if (!best || score<best.score) best={...trial,score};
+    if (score===1) break;
+  }
+  if (!best || (leaders.length>1 && best.score===leaders.length)) return null;
+  const {trace,counts}=best;
+  const sizes=groups(leaders,counts);
+  return {
+    trace,purpose:leaders.length>1?'distinguish':'retest',
+    worst:Math.max(...sizes.values()),allWorst:Math.max(...groups(fits,counts).values()),
+    predictions:[...sizes].sort(([a],[b])=>a-b).map(([value,count])=>({
+      value,count,example:name(leaders.find(rule=>predict(rule,counts)===value))
+    }))
+  };
+}
+
+// Hold every input to the search fixed while varying a feature it cannot
+// see. Search binary subalphabets so the cost stays bounded with 4 symbols.
+function blindPair(alphabet,seen,count) {
+  let best=null;
+  for (let i=0;i<alphabet.length;i++) for (let j=i+1;j<alphabet.length;j++) {
+    const symbols=[alphabet[i],alphabet[j]];
+    const triples=words(symbols,3).filter(s=>s.length===3);
+    const groups=new Map();
+    for (const t of words(symbols,8)) {
+      if (t.length!==8 || seen.has(t)) continue;
+      const reading=count(t);
+      const key=reading.join(',');
+      const raw=new Map(triples.map(s=>[s,0]));
+      for (let k=0;k<t.length-2;k++) {
+        const triple=t.slice(k,k+3);
+        raw.set(triple,raw.get(triple)+1);
+      }
+      if (!groups.has(key)) groups.set(key,[]);
+      const group=groups.get(key);
+      for (const other of group) {
+        const changed=triples.filter(s=>other.raw.get(s)!==raw.get(s));
+        if (!changed.length || (best && best.changed.length>=changed.length)) continue;
+        best={traces:[other.trace,t],changed,reading};
+        if (changed.length===8) return best;
+      }
+      group.push({trace:t,raw});
+    }
+  }
+  return best;
+}
+
+function challengeReport(report,plan,seen,count,rule) {
+  if (!rule) throw Error('Choose a unique shortest rule before the optional challenge');
+  const pair=blindPair(plan.alphabet,seen,count);
+  if (!pair) throw Error('No fresh matched pair available');
+  const {traces,changed,reading}=pair;
+  const prediction=predict(rule,reading);
+  const observations=plan.challenge.map((event,i)=>{
+    if (traces[i]!==event.trace) throw Error('Use the two proposed challenge traces in order');
+    return {...event,used:event.control==='pass'};
+  });
+  const used=observations.filter(o=>o.used);
+  const refuted=used.some(o=>o.value!==prediction);
+  // A single mismatch can defeat the leader. Only unequal trusted readings
+  // on both traces can defeat every function of the shared features.
+  const split=used.length===2 && used[0].value!==used[1].value;
+  const pending=observations.length<2;
+  const status=split?'family-refuted':refuted?'rule-refuted':pending?'challenge-pending':
+    used.length<2?'inconclusive':'challenge-matched';
+  const challenge={traces,changed,prediction,observations,split,
+    nextTrace:pending?traces[observations.length]:null};
+  return {status,challenge,prior:report,next:null};
+}
+
+function designMeasurement(plan) {
+  const raw=validate(plan);
+  const {alphabet,records,events}=plan;
+  const patterns=words([...alphabet],2);
+  const count=counter(patterns);
+  const witness=collision(records,r=>(raw?count(r.trace).slice(0,alphabet.length):r.counts).join(','));
+  const history=[];
+  const base={witness,history,terms:null,count:0,total:0,candidates:[],next:null,retests:0};
+  if (!raw) return {...base,status:'need-traces'};
+  const conflict=collision(records,r=>r.trace);
+  if (conflict) {
+    if (events.length || plan.challenge) throw Error('No probe is available on contradictory traces');
+    return {...base,status:'same-trace-conflict',conflict};
+  }
+
+  const seen=new Set(records.map(r=>r.trace));
+  const pool=words([...alphabet],4).map(trace=>({trace,counts:count(trace)}));
+  const name=rule=>rule.map(t=>(t>0?'+':'-')+patterns[Math.abs(t)-1]).join('');
+  let fits=fit(patterns,records.map(r=>({counts:count(r.trace),value:r.value})));
+  let retests=0;
+  for (let i=0;i<=events.length;i++) {
+    const terms=fits[0]?.length??null;
+    const leaders=fits.filter(rule=>rule.length===terms);
+    const next=fits.length && i<12 ? choose(leaders,fits,pool,seen,name) : null;
+    if (i===events.length) {
+      let status;
+      if (!fits.length) status='out-of-family';
+      else if (!next) status=i===12 || pool.every(t=>seen.has(t.trace))
+        ? 'exhausted' : 'indistinguishable';
+      else if (leaders.length>1) status='open';
+      else status=retests?'survived':'pending';
+      const report={...base,status,terms,count:leaders.length,total:fits.length,retests,
+        candidates:leaders.slice(0,12).map(name),next};
+      if (!plan.challenge) return report;
+      return challengeReport(report,plan,seen,count,leaders.length===1 ? leaders[0] : null);
+    }
+    const event=events[i];
+    if (!next || event.trace!==next.trace) throw Error('Event '+(i+1)+' must match the recommended fresh trace');
+    seen.add(event.trace);
+    const used=event.control==='pass';
+    const matched=next.predictions.find(p=>p.value===event.value)?.count??0;
+    const revised=used && matched===0;
+    if (used) {
+      const counts=count(event.trace);
+      fits=fits.filter(rule=>predict(rule,counts)===event.value);
+      // A probe that selected a new leader is development evidence for it.
+      retests=leaders.length===1 && matched ? retests+1 : 0;
+    }
+    history.push({...next,terms,count:leaders.length,control:event.control,value:event.value,
+      used,eliminated:used?leaders.length-matched:0,revised,remaining:fits.length});
+  }
+}
+// This known target tests the search and the instrument. The search receives
+// only labeled examples. Calibration, discovery and validation lengths differ.
+function decodeTrace(trace) {
+  return trace.replace(/C/g,'\r').replace(/L/g,'\n').replace(/X/g,'x');
+}
+
+async function calibrated(meter,checks) {
+  for (const [trace,expected] of checks)
+    if (await meter(trace)!==expected) return false;
+  return true;
+}
+
+const weakChecks=[['XXXXX',0],['XLXXX',1]];
+const fullChecks=[...weakChecks,['XXCXX',1],['XCLXX',1],['XLCXX',2]];
+const dropCR=meter=>trace=>meter(trace.replace(/C/g,''));
+
+async function startBreaks(meter) {
+  if (!await calibrated(meter,fullChecks)) throw Error('Initial line reader failed calibration');
+  const fault=dropCR(meter);
+  const audit={
+    weakMissed:await calibrated(fault,weakChecks),
+    strongCaught:!await calibrated(fault,fullChecks)
+  };
+  const records=[];
+  for (const trace of ['CL','LC']) records.push({trace,value:await meter(trace)});
+  const plan={version:1,alphabet:'CLX',records,events:[]};
+  const summary=designMeasurement({...plan,records:records.map(({value})=>({counts:[1,1,0],value}))});
+  return {plan,summary,report:designMeasurement(plan),audit};
+}
+
+async function stepBreaks(plan,meter,fault=false) {
+  const {next}=designMeasurement(plan);
+  if (!next) throw Error('No available probe');
+  const read=fault?dropCR(meter):meter;
+  const value=await read(next.trace);
+  const control=await calibrated(read,fullChecks)?'pass':'fail';
+  const updated={...plan,events:[...plan.events,{trace:next.trace,value,control}]};
+  return {plan:updated,report:designMeasurement(updated),control};
+}
+
+// Use the selected expression, never the known target formula, for forecasts.
+async function verifyBreaks(report,meter) {
+  if (report.total!==1 || !report.retests || report.candidates.length!==1)
+    throw Error('First retest a unique counting rule');
+  const rule=report.candidates[0];
+  if (!/^(?:[+-][CLX]{1,2}){1,3}$/.test(rule)) throw Error('Invalid counting rule');
+  const terms=rule.match(/[+-][CLX]{1,2}/g);
+  const reserved=['C','L','X'];
+  let rows=[''];
+  for (let i=0;i<6;i++) rows=rows.flatMap(s=>reserved.map(c=>s+c));
+  const forecasts=rows.map(trace=>{
+    let prediction=0;
+    for (const term of terms)
+      for (let i=0;i<trace.length;i++)
+        if (trace.startsWith(term.slice(1),i)) prediction+=term[0]==='+'?1:-1;
+    return {trace,prediction};
+  });
+  if (!await calibrated(meter,fullChecks)) throw Error('Line reader failed calibration');
+  let matched=0,failure=null;
+  for (const {trace,prediction} of forecasts) {
+    const value=await meter(trace);
+    if (prediction===value) matched++;
+    else failure??={trace,prediction,value};
+  }
+  return {rule,total:rows.length,matched,failure};
+}
+
+async function breakTrial(meter) {
+  const {plan,summary,report:initial,audit}=await startBreaks(meter);
+  let state={plan,report:initial};
+  while (state.report.next && !(state.report.total===1 && state.report.retests)) {
+    state=await stepBreaks(state.plan,meter);
+  }
+  const {report}=state;
+  const check=report.total===1 && report.retests ? await verifyBreaks(report,meter) : null;
+  // Separate counterfactual replay. It cannot affect the main run.
+  const faulty=initial.next ? (await stepBreaks(plan,meter,true)).report : null;
+  return {summary,initial,audit,plan:state.plan,report,check,faulty};
+}
+// END MEASUREMENT
+
+async function meter(trace) {
+  const t=document.createElement('textarea');
+  t.value=decodeTrace(trace);
+  return t.value.split('\n').length-1;
+}
+
+const $=id=>document.getElementById(id);
+let english=false, session, revealed=false, checked, busy=false, failed=false;
+const t=(cn,en)=>english?en:cn;
+const write=(id,cn,en)=>$(id).textContent=t(cn,en);
+function node(tag,text,style='') {
+  const el=document.createElement(tag);
+  el.textContent=text;
+  el.className=style;
+  return el;
+}
+
+function frame() {
+  document.documentElement.lang=english?'en':'zh-CN';
+  document.title=t('换行实验','Line break experiment')+' · falsify';
+  write('lang','English','中文');
+  $('lang').lang=english?'zh-CN':'en';
+  write('reset','重新开始','Reset');
+  write('question','同样的字符，为什么换行次数不同？','Same characters. Why different line breaks?');
+  write('intro','用浏览器自带的文本框当测量仪。先推测它如何处理换行，再用新输入挑战自己的推测。',
+    'Use a browser text box as a measuring instrument. Predict how it handles line breaks, then challenge the prediction with fresh inputs.');
+  write('source',revealed?'原始输入 · 从左向右读':'旧记录 · 只保留数量',
+    revealed?'Raw inputs · read left to right':'Old records · counts only');
+  write('legend','C 表示回车（CR），L 表示换行符（LF），X 表示普通字母 x。',
+    'C stands for carriage return (CR), L for line feed (LF) and X for the letter x.');
+  $('instrument').hidden=!revealed;
+  write('audit','测量仪自检','Checking the instrument');
+  write('checklist','查看对照样本','Inspect the controls');
+  write('scope','先用 XXXXX 和 XLXXX，预期分别为 0、1。再加 XXCXX、XCLXX 和 XLCXX，预期分别为 1、1、2。每次测量都要通过全部对照。对照不参与公式筛选。',
+    'First test XXXXX and XLXXX, expecting 0 and 1. Add XXCXX, XCLXX and XLCXX, expecting 1, 1 and 2. Every reading must pass all controls. They never enter the formula search.');
+  write('log','实验记录','Lab notes');
+  write('lognote','只记录每轮最短公式的预测','Forecasts from the shortest rules at each step');
+  write('methodTitle','测量方法与边界','Method and limits');
+  write('limits','程序将 C、L、X 转成真实字符，写入浏览器文本框，读回后统计换行符的个数。搜索只组合一至三项单字符或相邻字符对的计数，每项只能加或减一次，重叠也计数。新输入最长四个字符，优先让最坏情况下留下的候选尽量少。最短公式只剩一条时，会用所有仍相容的公式选择输入。五字符的对照和六字符的复测都来自同一个浏览器，不能据此推断其他系统的行为。',
+    'Write decoded characters into a browser text box and count LF characters read back. Combine one to three counts of symbols or adjacent pairs, each added or subtracted once. Overlaps count. Probes use at most four characters and minimize the largest surviving group among the shortest rules. If only one leads, all compatible rules guide probe selection. Five-character controls and six-character checks share one browser. Results need not transfer to other systems.');
+  document.querySelector('footer').textContent=t('完全离线 · 无需安装 · 重新开始会清空本页实验记录。','Runs offline without installation. Reset clears this experiment.');
+  $('error').hidden=!failed;
+  if (failed) write('error','本次实验未能完成。请检查浏览器并重新开始，不要采信未通过对照的读数。',
+    'This run could not finish. Check the browser and reset. Discard readings without passing controls.');
+}
+
+function showRecords() {
+  const {plan,audit}=session;
+  $('records').replaceChildren(...plan.records.map(({trace,value})=>{
+    const line=node('div','','track');
+    const tape=node('div','','tape');
+    if (revealed) tape.append(...[...trace].map(c=>node('span',c,c)));
+    else tape.append(...[...plan.alphabet].map(c=>node('span',c+'×'+[...trace].filter(x=>x===c).length)));
+    const output=node('div','','output');
+    output.append(node('strong',value),t('次换行',value===1?'break':'breaks'));
+    line.append(tape,output);
+    return line;
+  }));
+  if (audit.weakMissed && audit.strongCaught)
+    write('calibration','故意让仪器漏掉所有 C。只测不含 C 的样本时，故障逃过了检查。加入含 C 的样本才发现问题。',
+      'We made the reader drop every C. Controls without C missed the fault. Adding samples containing C caught it.');
+  else write('calibration','故障对照结果异常，暂缓判断。','Fault checks were inconclusive. Defer judgment.');
+}
+
+function outcome(h) {
+  if (!h.used) return t('对照失败，弃用','Control failed, skipped');
+  if (h.revised) return t('最短公式全部失败','All shortest rules failed');
+  if (h.eliminated) return t('排除 '+h.eliminated+' 条','Ruled out '+h.eliminated);
+  return t('复测相符','Retest matched');
+}
+function notes(history) {
+  $('journal').hidden=!history.length;
+  const head=t(['输入','预测','实测','结果'],['Input','Forecast','Read','Result']);
+  const table=$('history');
+  table.tHead.rows[0].replaceChildren(...head.map(text=>node('th',text)));
+  table.tBodies[0].replaceChildren(...history.map(h=>{
+    const row=node('tr','',h.revised||!h.used?'alert':'');
+    row.append(node('th',h.trace),node('td',h.predictions.map(p=>p.value).join(' / ')),
+      node('td',h.value??'—'),node('td',outcome(h)));
+    return row;
+  }));
+}
+function feedback(last) {
+  $('feedback').hidden=!last;
+  if (!last) return;
+  const prefix=last.trace+t(' 实测 ',' measured ')+last.value+t('。','. ');
+  $('feedback').classList.toggle('alert',last.revised||!last.used);
+  if (!last.used) write('feedback',prefix+'仪器漏掉了 C，对照失败。保留全部公式，换一个输入再测。',
+    prefix+'The reader dropped C and failed calibration. Keep all rules and switch to another input.');
+  else if (last.revised) {
+    const prediction=last.predictions[0];
+    write('feedback',prefix+prediction.example+' 预测 '+prediction.value+'，被推翻。改查仍符合记录的更长公式。',
+      prefix+prediction.example+' predicted '+prediction.value+' and failed. Reconsider longer rules that still fit.');
+  } else write('feedback',prefix+outcome(last)+'。',prefix+outcome(last)+'.');
+}
+
+// Separate synthetic experiment. Only exact simulated readings reach the search.
+// Freeze the shortest rule after three probes, then validate it without refitting.
+function occurrences(trace,pattern) {
+  return [...trace].filter((_,i)=>trace.startsWith(pattern,i)).length;
+}
+function preparePair(quad=false) {
+  const extra=quad?'AAAA':'BBB';
+  const term=quad?'A':'BB';
+  const simulate=trace=>occurrences(trace,term)+occurrences(trace,extra);
+  const observe=trace=>({trace,value:simulate(trace),control:'pass'});
+  const records=['AB','BA'].map(trace=>({trace,value:simulate(trace)}));
+  const plan={version:1,alphabet:'AB',records,events:[]};
+  for (let i=0;i<3;i++) plan.events.push(observe(designMeasurement(plan).next.trace));
+  const rule=designMeasurement(plan).candidates[0];
+  const validation='ABBAAB';
+  const forecast=occurrences(validation,rule.slice(1));
+  const actual=simulate(validation);
+  return {quad,extra,term,plan:{...plan,challenge:[]},rule,observe,validation,forecast,actual};
+}
+let pair=preparePair();
+
+function renderPair() {
+  const {quad,extra,term,plan,rule,validation,forecast,actual}=pair;
+  const {challenge,status}=designMeasurement(plan);
+  const {traces,observations,changed,prediction,nextTrace}=challenge;
+  write('pairLabel','模拟实验 · 检查测法','Simulation · testing the method');
+  write('pairTitle','换一种测法，能看见自己的盲区吗？','Can a new test expose what the first one missed?');
+  write('pairIntro','这次用已知公式模拟读数。让程序找两条新输入，保持它能看到的六项计数不变，尽量改变它看不到的三连字符。',
+    'Here a known formula simulates readings. The program chooses two new inputs, holding all six visible counts fixed while changing as many hidden triple counts as possible.');
+  write('triples','数 BB 和 BBB','Count BB and BBB');
+  write('quads','数 A 和 AAAA','Count A and AAAA');
+  $('triples').setAttribute('aria-pressed',String(!quad));
+  $('quads').setAttribute('aria-pressed',String(quad));
+  write('pairTask','出题公式为 +'+extra+'+'+term+'，重叠也计数。程序只看到旧读数，留下了 '+rule+'。两条新输入都预测为 '+prediction+'。',
+    'The simulator uses +'+extra+'+'+term+', including overlaps. The search saw only prior readings and retained '+rule+'. It predicts '+prediction+' for both new inputs.');
+  write('pairLog','查看原公式如何通过复测','How the rule passed a retest');
+  const old=[...plan.records,...plan.events].map(r=>r.trace+' → '+r.value).join(' · ');
+  write('pairHistory',old+'。固定公式后再测 '+validation+'，预测 '+forecast+'，模拟读数 '+actual+'。这条复测不参与筛选。',
+    old+'. On '+validation+', the fixed rule predicted '+forecast+' and the simulator returned '+actual+'. This check did not affect selection.');
+  const labels=t(['甲','乙'],['I','II']);
+  $('pairTape').replaceChildren(...traces.map((trace,i)=>{
+    const row=node('div','');
+    const tape=node('div','','tape');
+    const at=trace.indexOf(extra);
+    tape.append(...[...trace].map((c,k)=>node('span',c,at>=0 && k>=at && k<at+extra.length?'hit':'')));
+    const metric=node('div','','row');
+    metric.append(node('small',t('模拟读数','Simulated reading')),
+      node('strong',observations[i]?.value??'—',observations[i] && observations[i].value!==prediction?'alert':''));
+    row.append(node('small',labels[i]+' · '+extra+' × '+occurrences(trace,extra)),tape,metric);
+    return row;
+  }));
+  write('pairHeading','逐项核对六个计数','Compare all six counts');
+  const features=['A','B','AA','AB','BA','BB'];
+  const table=$('pairCounts');
+  table.tHead.rows[0].replaceChildren(...[t('输入','Input'),...features].map(s=>node('th',s)));
+  table.tBodies[0].replaceChildren(...traces.map((trace,i)=>{
+    const row=node('tr','');
+    row.append(node('th',labels[i]),...features.map(s=>node('td',occurrences(trace,s))));
+    return row;
+  }));
+  write('pairCaption','两行完全相同。只靠这六个数，任何确定性公式都必须给出相同答案。这对输入改变了 '+changed.length+' 种三连的次数。',
+    'The rows match. Every deterministic rule using only these six counts must give the same answer twice. This pair changes '+changed.length+' triple counts.');
+  $('pairResult').classList.toggle('alert',status==='family-refuted' || !!pair.fixed);
+  $('pairResult').dataset.status=status;
+  if (status==='family-refuted')
+    write('pairResult','读数不同。仅凭这六个数的所有确定性公式都失败了。我们知道缺少信息，还不能据此选出正确的新公式。',
+      'The readings differ. Every deterministic rule using only these six counts fails. The pair reveals missing information without identifying a replacement rule.');
+  else if (pair.fixed)
+    write('pairResult','配对漏判了。另测 '+pair.fixed.trace+' 时，'+rule+' 预测 '+pair.fixed.prediction+'，模拟读数为 '+pair.fixed.value+'。五个重叠的 AAAA 都被漏掉了。',
+      'The pair missed the error. On '+pair.fixed.trace+', '+rule+' predicted '+pair.fixed.prediction+' and the simulator returned '+pair.fixed.value+'. It missed five overlapping AAAA patterns.');
+  else if (status==='challenge-matched')
+    write('pairResult','两个读数都符合预测。两条输入都没有 AAAA，这次检验没有触及四连。再试一条固定输入 AAAAAAAA。',
+      'Both readings match. Neither input contains AAAA, so this test never exercised the extra term. Try a fixed input, AAAAAAAA.');
+  else if (observations.length)
+    write('pairResult','第一条符合预测。第二条有完全相同的六项计数，读数也会一样吗？',
+      'The first reading matched. The second input has identical counts. Will its reading match too?');
+  else write('pairResult','预测已经固定，分别读取两条输入的模拟结果。','The forecast is fixed. Read each simulated result in turn.');
+  $('pairRead').hidden=!!pair.fixed || status==='family-refuted';
+  write('pairRead',nextTrace?'模拟读取'+labels[observations.length]:'再测 AAAAAAAA',
+    nextTrace?'Read input '+labels[observations.length]:'Test AAAAAAAA');
+  write('pairReset','重做这道题','Reset this case');
+  write('pairLimits','这项检验是在看到三连题的误判后设计的。另测 416 道含四连的构造题，配对后仍误判 144 道，其余 272 道暂缓。不能据此估计真实世界的错误率。',
+    'This test was designed after seeing failures on triples. In a separate set of 416 constructed cases with four-symbol patterns, the pair left 144 errors and 272 deferrals. These counts do not estimate real-world error rates.');
+}
+
+$('pairRead').onclick=()=>{
+  const {plan,observe,rule}=pair;
+  const {challenge:{nextTrace},status}=designMeasurement(plan);
+  if (nextTrace) plan.challenge.push(observe(nextTrace));
+  else if (status==='challenge-matched') {
+    const trace='AAAAAAAA';
+    const prediction=occurrences(trace,rule.slice(1));
+    pair.fixed={...observe(trace),prediction};
+  }
+  renderPair();
+  if ($('pairRead').hidden) $('pairReset').focus({preventScroll:true});
+};
+for (const id of ['triples','quads','pairReset']) $(id).onclick=()=>{
+  const quad=id==='pairReset'?pair.quad:id==='quads';
+  if (id==='pairReset' || quad!==pair.quad) pair=preparePair(quad);
+  renderPair();
+};
+
+function render() {
+  frame();
+  renderPair();
+  $('desk').classList.toggle('active',revealed);
+  $('primary').hidden=!session || failed || !!checked;
+  $('fault').hidden=true;
+  $('play').hidden=true;
+  $('feedback').hidden=true;
+  $('journal').hidden=true;
+  $('stat').textContent='';
+  if (!revealed) {
+    $('history').tBodies[0].replaceChildren();
+    $('forecasts').replaceChildren();
+    $('trace').replaceChildren();
+    $('feedback').textContent='';
+  }
+  if (!session) {
+    for (const id of ['phase','heading','why','hint']) $(id).textContent='';
+    return;
+  }
+  showRecords();
+  const {summary,report}=session;
+  if (!revealed) {
+    write('phase','测量起点','Starting point');
+    write('heading','数量相同，读数却不同','The counts agree, the readings disagree');
+    if (summary.status==='need-traces' && summary.witness)
+      write('why','两行都有一个 C 和一个 L。只看数量，任何固定算法都得给出相同答案。现在却测得一次和两次换行，数量里缺了什么？',
+        'Both inputs contain one C and one L. A fixed rule using only those counts must return the same answer twice. We measured one break and two. What did we lose?');
+    write('hint','这里另存了原始输入，可以查回顺序。如果只剩下数量，就得重新采集。',
+      'A separate log retained the original order. Without it, we would need new observations.');
+    write('primary','查看原始顺序','Reveal the order');
+    return;
+  }
+  const {history,next,total,count,retests}=report;
+  notes(history);
+  feedback(history[history.length-1]);
+  write('phase','第 '+(history.length+1)+' 步','Step '+(history.length+1));
+  write('stat','仍相容 '+total+' 条 · 最短 '+count+' 条',total+' compatible · '+count+' shortest');
+  $('play').hidden=false;
+  $('forecasts').replaceChildren();
+  $('trace').replaceChildren();
+  if (retests && total===1) {
+    write('phase',checked?'复测结果':'扩大复测',checked?'Results':'Wider test');
+    write('heading',checked?(checked.failure?'发现新的反例':'六字符输入全部吻合'):'用更长的输入再检验',
+      checked?(checked.failure?'A new counterexample':'All six-character inputs matched'):'Test longer inputs');
+    write('why','给每个 C 和 L 各计一次，再扣掉紧邻的 CL 对。CL 合为一次，LC 仍是两次。',
+      'Count C and L, then subtract each adjacent CL. Order matters. CL gives one break, LC gives two.');
+    $('preview').replaceChildren(node('small',t('固定公式','Fixed rule')),node('code',report.candidates[0]));
+    $('trace').append(node('span',checked?checked.matched+' / '+checked.total:'3⁶ = 729','figure'));
+    $('trace').className='reading';
+    if (checked?.failure) {
+      const {trace,prediction,value}=checked.failure;
+      write('hint',trace+' 预测 '+prediction+'，实测 '+value+'。需修正公式。',trace+' predicted '+prediction+' and measured '+value+'. Revise the rule.');
+    } else if (checked) write('hint','先固定预测，再用同一浏览器测完全部六字符输入。这个有限范围内没有发现反例。改变字符集或测量仪后仍需重测。',
+      'Forecasts were fixed before this browser measured all six-character inputs. No counterexample appeared in this finite set. Test again if the alphabet or instrument changes.');
+    else write('hint','一条新输入与公式相符。现在锁定公式，对从未用于筛选的全部六字符输入先预测、再实测。',
+      'One fresh input matched. Freeze the rule, forecast every unused six-character input, then measure them all.');
+    write('primary','实测 729 种输入','Measure all 729 inputs');
+    return;
+  }
+  if (!next) {
+    $('play').hidden=true;
+    $('primary').hidden=true;
+    write('heading','目前没有可用的新检验','No further test available');
+    write('why','检查测量条件或扩大搜索范围。','Check the instrument or widen the search.');
+    $('hint').textContent='';
+    return;
+  }
+  const tie=next.purpose==='distinguish';
+  write('heading',tie?'哪条公式经得起新输入？':'挑战当前最短公式',
+    tie?'Which rule survives a new input?':'Challenge the shortest rule');
+  if (!history.length || !history.some(h=>h.used)) write('why','原始输入是 CL 和 LC。试着数相邻字符对，例如 L 后紧跟 C 就把 LC 计一次。两条最短公式都符合旧读数，却给出了不同预测。',
+    'The inputs were CL and LC. Try counting neighbors. LC counts each L immediately followed by C. Both shortest rules fit the old readings but predict different results.');
+  else if (tie) write('why','同一预测可能来自多条公式。下面每种预测各列一个例子。新输入能让最短公式分成几组。',
+    'Some rules agree. Each forecast below shows one example from its group. The next input splits the shortest rules.');
+  else if (total>1) write('why','还有更长的公式也符合现有读数。先试一个能把这些候选分开的输入，看看最短公式能否过关。',
+    'Longer rules also fit. Test an input that separates the alternatives and see whether the shortest one holds.');
+  else write('why','只剩一条公式。用于筛选它的读数不能再算作复测，需要一条新输入。',
+    'One rule remains. The reading that selected it cannot double as a retest. Try a fresh input.');
+  $('preview').replaceChildren(node('small',t('下一条输入','Next input')));
+  $('trace').className='tape';
+  $('trace').append(...[...next.trace].map(c=>node('span',c,c)));
+  for (const p of next.predictions) {
+    const line=node('div','','forecast');
+    line.append(node('code',p.example),node('span',t((p.count>1?p.count+' 条 · ':'')+'预测',
+      (p.count>1?p.count+' rules · ':'')+(p.count>1?'predict':'predicts'))),node('b',p.value));
+    $('forecasts').append(line);
+  }
+  write('hint','预测已写下。点击实测后，浏览器会读回文本并核对仪器。',
+    'Forecasts are fixed. Measure to read the text back and check the instrument.');
+  write('primary','实测 '+next.trace,'Measure '+next.trace);
+  $('fault').hidden=!!history.length || failed;
+  write('fault','试试漏掉 C 的仪器','Try the faulty reader');
+}
+
+async function update(action) {
+  if (busy) return;
+  busy=true;
+  try {
+    if (action==='reset' || action==='start') {
+      if (action==='reset') {
+        pair=preparePair();
+        $('pairMethod').open=false;
+      }
+      revealed=false;
+      failed=false;
+      checked=null;
+      session=null;
+      $('records').replaceChildren();
+      $('instrument').querySelector('details').open=false;
+      session=await startBreaks(meter);
+    } else if (!revealed) revealed=true;
+    else if (session.report.total===1 && session.report.retests)
+      checked=await verifyBreaks(session.report,meter);
+    else Object.assign(session,await stepBreaks(session.plan,meter,action==='fault'));
+  } catch {failed=true;}
+  finally {busy=false;}
+  render();
+  if (action!=='start' && action!=='reset') {
+    $('heading').focus({preventScroll:true});
+    if ($('stage').getBoundingClientRect().top<0 || $('stage').getBoundingClientRect().bottom>innerHeight)
+      $('stage').scrollIntoView({block:'start'});
+  }
+}
+
+$('lang').onclick=()=>{english=!english;render();};
+for (const id of ['reset','primary','fault']) $(id).onclick=()=>update(id);
+update('start');
+</script>
+</body>
+</html>

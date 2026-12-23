@@ -7,6 +7,12 @@
 - **README / 元数据 / 落地页等用户可见面的实质更新算 bump（patch）**——用户看到的产物变了，就该有版本。
 - 保持时间倒序；`Distribution log` 是按轮次记录的透明档案。
 
+## 0.18.0 (unreleased)
+
+- [Design measurements from ordered records](docs/measure.md) with `--measure` and the local MCP tool `design_measurement`. Search a finite family, select a new trace, preserve failed predictions and separate a revision from its retest.
+- [Challenge the whole measurement](docs/measure.html) with matched traces, a faulty reader and fresh line-break measurements. Include [proofs](docs/Measurements.lean) of information loss, probe discrimination and the counting identity.
+- Publish the [equal-budget comparison](evals/discovery/measure.md) and [follow-up](evals/discovery/blind-pairs.md), including errors after validation and cases missed by the revised test. Update the standalone protocol, case 28 and rubric.
+
 ## 0.17.0 (unreleased)
 
 - [Propose and test formulas](evals/paired/laws/README.md) with no candidate menu. Record a three-session tie on eight simulated devices. Preserve the failed hypotheses, probes and 640 reserved inputs per arm. Explore the [offline law lab](docs/laws.html).

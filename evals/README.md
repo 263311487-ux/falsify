@@ -4,6 +4,8 @@ Historical reports are author-run development measurements of adherence, not acc
 
 ## Current checks
 
+[Measurement design](discovery/measure.md) compares three probe schedules under equal reading budgets. Both adaptive and optimized fixed schedules solved 232 in-family tasks. On 208 tasks containing triples the adaptive schedule retained 84 wrong rules. [A targeted follow-up](discovery/blind-pairs.md) caught those errors with two additional readings but missed 144 of 416 cases with four-symbol patterns. Run `npm run eval:measure`, `npm run eval:blind-pairs` and `python -B tests/measure-oracle.py`. [Measure real line breaks](../docs/measure.md) separately. These tests score a deterministic search and its blind spots.
+
 [Propose your own laws](paired/laws/README.md) supplied eight scenarios without candidate formulas. The baseline, full 0.16.1 protocol and short prompt each recovered from two failed hypotheses on the same box and solved all eight. No improvement on the primary score. Run `npm run eval:laws` to replay and `python -B tests/laws-oracle.py` to recompute all forecasts. [Audit additional fields](../docs/variables.md) separately with `python -B tests/variables-oracle.py` on 1,224 plans.
 
 [The same model chose its own probes](paired/switches/README.md) on 16 synthetic boxes. Baseline settled 10, the full 0.16.0 protocol and the English short prompt settled 9 each. No arm erred on the evidence it saw. Neither met the improvement criterion. The short condition had a procedural deviation. Run `npm run eval:switches`, verify with `node tests/paired-switches.mjs` and `python -B tests/paired-oracle.py`, or open the [offline experiment](../docs/paired.html).

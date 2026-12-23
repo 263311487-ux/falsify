@@ -176,7 +176,7 @@ footer{padding-top:16px}
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v5m8-5v5M5 8h14v3a7 7 0 0 1-14 0zM12 18v3"/></svg>
     <span data-en="Connect MCP tools">接入 MCP 工具</span>
    </h2>
-   <p class="note" data-en="Use local tools for competing predictions, hypothesis tests and report checks.">用本地工具比较数列预测、检验竞争假设、核对报告数据。</p>
+   <p class="note" data-en="Design measurements, check variables, compare predictions, test hypotheses and review reports.">用本地工具设计测法、检查变量、比较预测、检验假设、核对报告。</p>
    <div class="command">
     <h3 data-en="Test the local stdio server">测试本地 stdio 服务</h3>
     <div class="entry"><pre id="probe" tabindex="0">node bin/falsify-skill.mjs --probe</pre><button data-copy="probe"></button></div>
@@ -355,7 +355,7 @@ function snippet(kind,node,server) {
     $('snippet').textContent = host.kind ? snippet(host.kind,'/path/to/node','/path/to/falsify/bin/mcp.mjs') : '';
     $('confirm').textContent = t('重新加载客户端，', 'Reload your client. ')
       + (skill ? t('查看技能列表中是否有 falsify。','Look for falsify in the skill list. ') : '')
-      + (host.kind ? t('若配置了 MCP，检查工具列表中是否有 audit_variables、discover_rules、compare_hypotheses 和 scan_report。','For MCP, look for audit_variables, discover_rules, compare_hypotheses and scan_report. ') : '')
+      + (host.kind ? t('若配置了 MCP，检查工具列表中是否有 design_measurement、audit_variables、discover_rules、compare_hypotheses 和 scan_report。','For MCP, look for design_measurement, audit_variables, discover_rules, compare_hypotheses and scan_report. ') : '')
       + t('实际调用以会话记录为准。','Check the session log for actual use.');
     const names = {
       prompt:t('提示词','prompt'),preview:t('预览命令','preview command'),install:t('安装命令','install command'),

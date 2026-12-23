@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "alphabet": "CLX",
+  "records": [
+    {"trace": "CL", "value": 1},
+    {"trace": "LC", "value": 2}
+  ],
+  "events": []
+}

@@ -4,7 +4,7 @@
 
 [简体中文](README.zh-CN.md) · [Install the skill](#install-the-skill) · [Report checks](docs/report.md) · [Research](docs/research.md) · [Evaluations](evals/README.md) · [Changelog](CHANGELOG.md)
 
-**[Download the 0.17.0 preview](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)** for the offline labs, paired experiment, audits, report checks and MCP. The default branch and npm 0.9.2 offer the coach.
+**[Download the 0.18.0 preview](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)** for the offline labs, paired experiment, audits, report checks and MCP. The default branch and npm 0.9.2 offer the coach.
 
 ## Choose your AI
 
@@ -12,7 +12,15 @@
 
 - **ChatGPT, Claude, Gemini or DeepSeek** — choose **Chat only**. Paste the prompt and add a claim. No local tools are required.
 - **Agents** — [download the Markdown-only skill ZIP](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/evidence-gaps/assets/falsify-skill.zip) for clients accepting a skill folder, or [choose one installation target](docs/hosts.md#profiles). Codex and Hermes passed local skill discovery on Windows. The guide distinguishes documentation-based, legacy and portable setups.
-- **Local tools** — `node bin/falsify-skill.mjs --probe` exercises four tools with example data. It does not test a client's decision to invoke them.
+- **Local tools** — `node bin/falsify-skill.mjs --probe` exercises five tools with example data. It does not test a client's decision to invoke them.
+
+## Can a test miss the very thing that matters?
+
+[Save the measurement lab](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/evidence-gaps/docs/measure.html) as `measure.html`, open it offline and choose **English**. The browser sees one carriage return and one line feed in each input. Why does one give a single break and the other two? Reveal the order, then watch the search propose a rule and find the input that breaks it. Try a reader that drops carriage returns.
+
+Run `node bin/falsify-skill.mjs --measure breaks` or use [your own event traces](docs/measure.md) with `design_measurement`. The search builds sums of symbol and adjacent-pair counts. A matched test can challenge the whole representation.
+
+In a [controlled comparison](evals/discovery/measure.md), adaptive and optimized fixed probes both solved 232 in-family cases. When the true rules counted triples, the adaptive search kept **84 wrong answers** after a successful retest. [Two extra measurements](evals/discovery/blind-pairs.md) turned all 84 into deferrals. This repair targeted a known failure and still missed 144 of 416 cases with four-symbol patterns.
 
 ## What if both forecasts fail?
 
@@ -128,7 +136,7 @@ The report says **50%**. The order export has five rows. Only two orders were re
 
 ![Five orders, two refunds. Select either highlighted source line to check the reported rate.](assets/scan-en.png)
 
-To try the CLI, unzip the preview and run these commands in the project directory with Node.js 16+. The first prints `0.17.0`. The second checks the corrected rate against all five orders and exits 0. No package installation is needed.
+To try the CLI, unzip the preview and run these commands in the project directory with Node.js 16+. The first prints `0.18.0`. The second checks the corrected rate against all five orders and exits 0. No package installation is needed.
 
 ```sh
 node bin/falsify-skill.mjs --version

@@ -1,8 +1,8 @@
-# Discover rules, compare hypotheses and check reports with MCP
+# Test predictions and check reports with MCP
 
 [中文](#中文) · [Scanner formats](scan.md) · [Server](../bin/mcp.mjs) · [Tests](../tests/mcp.mjs)
 
-Use [`audit_variables`](variables.md) to find conflicting rows and retest additional fields. Use [`discover_rules`](#discover-rules) to generate competing forecasts for an integer sequence. Use [`compare_hypotheses`](#compare-hypotheses) to choose a test that could rule out a competing explanation. Use [`scan_report`](#check-a-report) to check reported percentages against counts.
+Use [`design_measurement`](#design-a-measurement) to find counting rules for ordered traces and plan a test. Use [`audit_variables`](variables.md) to find conflicting rows and retest additional fields. Use [`discover_rules`](#discover-rules) to generate competing forecasts for an integer sequence. Use [`compare_hypotheses`](#compare-hypotheses) to choose a test that could rule out a competing explanation. Use [`scan_report`](#check-a-report) to check reported percentages against counts.
 
 [Choose a client](hosts.md) or open the [offline setup guide](hosts.html). Run `node bin/falsify-skill.mjs --probe` for a local protocol check with synthetic inputs.
 
@@ -33,7 +33,45 @@ command = "C:/Program Files/nodejs/node.exe"
 args = ["C:/work/falsify/bin/mcp.mjs"]
 ```
 
-On macOS or Linux, example paths are `/usr/local/bin/node` and `/home/alex/falsify/bin/mcp.mjs`. Reload the client and confirm that the server lists `scan_report`, `compare_hypotheses`, `discover_rules` and `audit_variables`. Starting the script alone gives a silent terminal while it waits for protocol messages.
+On macOS or Linux, example paths are `/usr/local/bin/node` and `/home/alex/falsify/bin/mcp.mjs`. Reload the client and confirm that the server lists `scan_report`, `compare_hypotheses`, `discover_rules`, `audit_variables` and `design_measurement`. Starting the script alone gives a silent terminal while it waits for protocol messages.
+
+## Design a measurement
+
+Suppose `C` represents a carriage return, `L` a line feed and `X` plain text. How can two strings with one `C` and one `L` have different numbers of line breaks? Try `design_measurement` with just the totals.
+
+```json
+{"plan":{"version":1,"alphabet":"CLX","records":[{"counts":[1,1,0],"value":1},{"counts":[1,1,0],"value":2}],"events":[]}}
+```
+
+The response is `need-traces`. Rows 1 and 2 have identical counts. No calculation on those counts can recover the order. Retrieve the original sequences or collect new observations with order preserved. If the original traces really were `CL` and `LC`, send this second call.
+
+```json
+{"plan":{"version":1,"alphabet":"CLX","records":[{"trace":"CL","value":1},{"trace":"LC","value":2}],"events":[]}}
+```
+
+The result is `open`. Two rules tie for fewest terms. Both count adjacent `LC` pairs. One adds the number of `C` symbols, the other adds the number of `L` symbols. The suggested `next.trace` puts these predictions in conflict. Record the forecasts, test the trace separately and check the controls. Resubmit the full plan with one event per test, using the suggested trace, `control` (`pass`, `fail` or `unknown`) and an integer `value` or `null` for missing data. Passing requires an integer. Do not fill in an unmeasured outcome from a prediction.
+
+This tool plans tests and replays supplied results. See [measurement design](measure.md) for the search limits. To run the local line-break experiment, use `node bin/falsify-skill.mjs --measure breaks`.
+
+### Challenge the measurement method
+
+When `count` is 1, resubmit the plan with `"challenge": []`. This asks whether even the best test of the original rules could miss a difference. The two proposed traces have identical symbol counts and identical adjacent-pair counts. Some triple counts differ. Record the shared forecast in `challenge.prediction` before measuring either trace. Keep `records` and `events` fixed. Append results to `challenge` in the order given by `challenge.nextTrace`, using the same control and value fields as ordinary events.
+
+Try [this plan](measure-challenge.json) as `plan`. It models a process that adds the counts of overlapping `BB` and `BBB` occurrences. The shortest rule counts only `BB` and predicts 2 for each trace. The process returns 2 on `AAABBABB` and 3 on `AABAABBB`. Replay these simulated readings by replacing the empty challenge array.
+
+```json
+[{"trace":"AAABBABB","control":"pass","value":2},{"trace":"AABAABBB","control":"pass","value":3}]
+```
+
+Check the **top-level status**. The earlier `survived` result in `prior` is historical. Top-level `next` stays null during the challenge.
+
+| Status | Meaning |
+|---|---|
+| `challenge-pending` | The pair is incomplete. Check `challenge.nextTrace` for the next test. |
+| `rule-refuted` | One trusted mismatch suffices. Check `challenge.nextTrace` in case the second test remains. |
+| `family-refuted` | Two trusted readings differ. No deterministic function of the shared counts fits both. Investigate other measurements and check for noise. |
+| `inconclusive` | Both events arrived, but a control failed or remains unchecked and no trusted mismatch was found. |
+| `challenge-matched` | Both trusted readings matched. This pair leaves other possible blind spots untested. |
 
 ## Audit variables
 
@@ -233,7 +271,9 @@ Keep the file within 2,000 samples, 64 columns and 100 groups. Use one physical 
 
 ## Privacy and protocol
 
-All four tools run locally. The server has no network, file-reading tool, Lean backend or installation action. The client receives the original arguments and may log or send them to a model. Share only authorized data.
+All five tools run locally. The server has no network, file-reading tool, Lean backend or installation action. The client receives the original arguments and may log or send them to a model. Share only authorized data.
+
+`design_measurement` returns the search result, including proposed traces, predictions and test history, which can reveal the supplied data. `audit_variables` returns field IDs, counts and row numbers. Use non-sensitive examples.
 
 `discover_rules` omits the raw prefix and event values. **Derived formulas, integer predictions, witness values, rule IDs and source IDs are returned.** These can reveal or reproduce the original numbers. Use only non-sensitive data and IDs.
 
@@ -254,14 +294,19 @@ An unknown version gets a proposal for `2025-11-25`. Only `2025-03-26` accepts b
 
 From the repository root, run `node tests/mcp.mjs`. It launches real server processes and checks negotiation, tool calls, evidence lines, omitted text and recovery after malformed messages.
 
-The following optional client example was tested with the [Python MCP SDK](https://github.com/modelcontextprotocol/python-sdk) (`mcp` 2.3.0). Run it from the repository root in an environment with that SDK available. The printed `FAIL` is the expected finding for this draft.
+The following optional client example was tested with the [Python MCP SDK](https://github.com/modelcontextprotocol/python-sdk) (`mcp` 2.3.0). Run it from the repository root in an environment with that SDK available. The client uses Python’s universal newline reader to measure each suggested trace after printing the forecasts. It then simulates the matched challenge using a known triple-count rule. The printed `FAIL` at the end is the expected finding for a draft percentage.
 
 ```python
 import asyncio
+import io
 import json
 from pathlib import Path
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
+
+def breaks(trace):
+    text = trace.translate(str.maketrans("CLX", "\r\nx"))
+    return io.StringIO(text, newline=None).read().count("\n")
 
 async def main():
     server = StdioServerParameters(command="node", args=[str(Path("bin/mcp.mjs").resolve())])
@@ -269,7 +314,33 @@ async def main():
         async with ClientSession(reader, writer) as client:
             await client.initialize()
             tools = await client.list_tools()
-            assert [t.name for t in tools.tools] == ["scan_report", "compare_hypotheses", "discover_rules", "audit_variables"]
+            assert [t.name for t in tools.tools] == ["scan_report", "compare_hypotheses", "discover_rules", "audit_variables", "design_measurement"]
+            traces = {"version": 1, "alphabet": "CLX", "events": [],
+                      "records": [{"trace": t, "value": breaks(t)} for t in ["CL", "LC"]]}
+            for _ in range(5):
+                design = await client.call_tool("design_measurement", {"plan": traces})
+                print(design.content[0].text, flush=True)
+                data = design.structured_content
+                if data["status"] == "survived" or data["next"] is None:
+                    break
+                trace = data["next"]["trace"]
+                if [breaks(t) for t in ["X", "CL", "LC"]] != [0, 1, 2]:
+                    raise ValueError("Newline controls failed")
+                reading = breaks(trace)
+                print(trace, reading)
+                traces["events"].append({"trace": trace, "control": "pass", "value": reading})
+            assert data["status"] == "survived" and data["candidates"] == ["+C+L-CL"]
+            pair = json.loads(Path("docs/measure-challenge.json").read_text(encoding="utf-8"))
+            for _ in range(3):
+                result = await client.call_tool("design_measurement", {"plan": pair})
+                print(result.content[0].text, flush=True)
+                trace = result.structured_content["challenge"]["nextTrace"]
+                if trace is None:
+                    break
+                # Simulated process. Count overlapping occurrences.
+                value = sum(trace.startswith(word, i) for word in ("BB", "BBB") for i in range(len(trace)))
+                pair["challenge"].append({"trace": trace, "control": "pass", "value": value})
+            assert result.structured_content["status"] == "family-refuted"
             demo = json.loads(Path("docs/discover/demo.json").read_text(encoding="utf-8"))
             rules = await client.call_tool("discover_rules", {"plan": demo})
             assert rules.structured_content["next"] == 6
@@ -292,13 +363,29 @@ asyncio.run(main())
 
 ## 中文
 
-智能体可以调用 [`audit_variables`](variables.md#中文) 检查同一组输入有不同输出时还缺哪些字段。也可以调用 `discover_rules` 为整数数列提出不同规律，调用 `compare_hypotheses` 比较解释、选择下一项检验，也可以调用 `scan_report` 检查报告中的百分比。四项工具都在本地运行，需要 Node.js 16+ 和包含 `bin/mcp.mjs` 的项目目录，无需安装 npm 依赖。
+智能体可以用 [`design_measurement`](#设计新测法) 从有序记录里寻找计数规律，设计下一次检验。也可以调用 [`audit_variables`](variables.md#中文) 检查同一组输入有不同输出时还缺哪些字段。也可以调用 `discover_rules` 为整数数列提出不同规律，调用 `compare_hypotheses` 比较解释、选择下一项检验，也可以调用 `scan_report` 检查报告中的百分比。五项工具都在本地运行，需要 Node.js 16+ 和包含 `bin/mcp.mjs` 的项目目录，无需安装 npm 依赖。
 
 ### 手动连接
 
 客户端以标准输入输出方式启动 `node bin/mcp.mjs`。请按客户端类型选择[上面的 JSON 或 Codex TOML 配置](#connect-a-client)，把 Node 和脚本路径都换成本机绝对路径。用 `node -p "process.execPath"` 查看 Node 路径。Windows 可以直接使用示例中的正斜杠，含空格的路径仍是一个参数。
 
-Codex 的个人配置默认位于 `~/.codex/config.toml`，Windows 下为 `%USERPROFILE%\.codex\config.toml`。已有 `[mcp_servers.falsify]` 时更新原表即可。服务不会自动修改配置。重新加载客户端后，应能看到 `scan_report`、`compare_hypotheses`、`discover_rules` 和 `audit_variables`。直接启动脚本时，终端会静默等待协议消息。
+Codex 的个人配置默认位于 `~/.codex/config.toml`，Windows 下为 `%USERPROFILE%\.codex\config.toml`。已有 `[mcp_servers.falsify]` 时更新原表即可。服务不会自动修改配置。重新加载客户端后，应能看到 `scan_report`、`compare_hypotheses`、`discover_rules`、`audit_variables` 和 `design_measurement`。直接启动脚本时，终端会静默等待协议消息。
+
+### 设计新测法
+
+把回车、换行、普通字符分别记作 `C`、`L`、`X`。调用 `design_measurement` 时先传入[第一个示例](#design-a-measurement)。两条记录都是一次回车、一次换行，实际读到的换行次数却不同。工具会返回 `need-traces`。从总次数无法还原顺序，需要找回原记录或重新采集。
+
+如果原记录确为 `CL` 和 `LC`，再传第二个示例。返回 `open`，两个最简公式都统计相邻的 `LC`，一个再加 `C` 的次数，另一个再加 `L` 的次数。先记下它们对 `next.trace` 的不同预测，再另行实测并检查对照。每次将对应的 `trace`、`control` 和 `value` 作为一条事件追加到 `events`，重交完整计划。对照通过（`pass`）时须有整数读数。对照失败（`fail`）或未经检查（`unknown`）时可以用 `null` 表示缺失。
+
+工具只设计检验、回放已有读数。搜索范围见[测量说明](measure.md#中文)。在本机运行换行实验请用 `node bin/falsify-skill.mjs --measure breaks`。
+
+#### 挑战测法本身
+
+只有一条最简规律时，保留原计划的 `records` 和 `events`，增加 `"challenge": []` 再提交。工具选出两个长度为 8 的序列。每种符号和相邻符号对出现的次数完全相同，连续三个符号的组合次数有变化。先记下共同预测 `challenge.prediction`，再按 `challenge.nextTrace` 的顺序测量，将包含 `trace`、`control` 和 `value` 的读数依次追加到 `challenge`。
+
+将[示例](measure-challenge.json)作为 `plan`。模拟过程按允许重叠的方式统计 `BB` 和 `BBB` 的次数并相加。当前规律只数 `BB`，两次都预测 2。模拟读数为 2 和 3。按[英文示例](#challenge-the-measurement-method)回放后，顶层 `status` 变为 `family-refuted`。任何只用原有计数的确定性函数都无法区分这两项输入。`prior` 保留挑战前的历史结论，顶层 `next` 为 `null`。
+
+只要一次可信读数与预测不符就可以推翻该规律（`rule-refuted`），要推翻整类测法则需两次可信读数不同。把第二次对照改成 `fail`，结果为 `inconclusive`。两次可信读数都符合预测时返回 `challenge-matched`，仍可能有其他盲区。
 
 ### 发现数列规律
 
@@ -479,7 +566,9 @@ Codex 的个人配置默认位于 `~/.codex/config.toml`，Windows 下为 `%USER
 
 ### 隐私、协议与测试
 
-四项工具只读，不联网、不按参数读取文件、不调用 Lean，也不安装软件。客户端能看到完整参数，也可能将其记录或发送给模型。请只提供获准使用的数据。
+五项工具只读，不联网、不按参数读取文件、不调用 Lean，也不安装软件。客户端能看到完整参数，也可能将其记录或发送给模型。请只提供获准使用的数据。
+
+`design_measurement` 返回建议测试的序列、预测和检验记录，可能透露原始数据。`audit_variables` 返回字段编号、计数和行号。请用非敏感样例。
 
 `discover_rules` 的回复省略原始前缀和事件值，**会返回推导公式、整数预测、`witness` 数值、规则编号和来源编号**。这些信息可能透露原始数字，甚至足以还原数据。请只使用不敏感的数值和编号。
 
@@ -489,4 +578,4 @@ Codex 的个人配置默认位于 `~/.codex/config.toml`，Windows 下为 `%USER
 
 每行一条 UTF-8 JSON-RPC 消息，输入每行最多 1 MiB。各版本的 `content[0].text` 都是可读摘要。`2025-11-25` 和 `2025-06-18` 可读取 `result.structuredContent`，`2025-03-26` 和 `2024-11-05` 可将 `result.content[1].text` 解析为 JSON。仅 `2025-03-26` 接受批量消息，每批最多 100 条。
 
-在仓库根目录运行 `node tests/mcp.mjs`，可用真实子进程验证握手、调用、行号、输出范围和异常消息后的恢复。[上方 Python 示例](#test-locally)已用 MCP Python SDK 2.3.0 实测。打印 `FAIL` 表示正确识别出了样例里的错误百分比。
+在仓库根目录运行 `node tests/mcp.mjs`，可用真实子进程验证握手、调用、行号、输出范围和异常消息后的恢复。[上方 Python 示例](#test-locally)已用 MCP Python SDK 2.3.0 实测。示例先打印预测，再用 Python 通用换行模式实际读入建议序列。最后打印 `FAIL` 表示正确识别出了报告里的错误百分比。

@@ -25,14 +25,15 @@ assert.equal(report.ok, true);
 assert.equal(report.scope, 'local-stdio');
 assert.equal(report.hostInvoked, false);
 assert.equal(report.serverVersion, pkg.version);
-assert.deepEqual(report.tools, ['scan_report','compare_hypotheses','discover_rules','audit_variables']);
+assert.deepEqual(report.tools, ['scan_report','compare_hypotheses','discover_rules','audit_variables','design_measurement']);
 assert.deepEqual(report.checks, ['initialize','tools/list','arithmetic','comparison','withdrawal',
-  'discovery','failed-control','variables']);
+  'discovery','failed-control','variables','missing-order','measurement']);
 const human = run();
 assert.equal(human.status, 0, human.stderr);
 assert.match(human.stdout, /No host invoked/);
 assert.match(human.stdout, /PASS/);
 assert.match(human.stdout, /audit_variables/);
+assert.match(human.stdout, /design_measurement/);
 for (const args of [['--json', '--json'], ['--file', marker], [marker]]) {
   const bad = run(...args);
   assert.equal(bad.status, 1);
@@ -79,6 +80,11 @@ await fault('failed-control', m => { m.result.structuredContent.history[0].used 
 await fault('variables', m => { m.result.structuredContent.solutions[0].retest = 'survived'; });
 await fault('variables', m => { m.result.structuredContent.witness = null; });
 await fault('variables', m => { m.result.structuredContent.solutions[0].witness = [1,3]; });
+
+await fault('missing-order', m => { m.result.structuredContent.next = {trace:'C'}; });
+await fault('measurement', m => { m.result.structuredContent.count = 1; });
+await fault('measurement', m => { m.result.structuredContent.next.predictions[0].value += 10; });
+await fault('measurement', m => { m.result.structuredContent.next.trace = 'XCL'; });
 
 const timeout = await probe((exe, _, opts) => spawn(exe, ['-e', 'setInterval(()=>{},1000)'], opts), 100);
 assert.equal(timeout.ok, false);
