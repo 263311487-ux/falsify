@@ -19,6 +19,16 @@ Before the next observation, record the conditions, measurement method, toleranc
 | Leading explanation | | |
 | Strongest rival | | |
 
+### Candidate generators · 候选生成规则
+
+Which processes could have produced these observations? What families did we omit? Which different rules agree on every available test? Record the fitted inputs and the first genuinely unseen test separately.
+
+| Rule and assumptions | Fit data | Chosen input and prediction | Observation | Retained or rejected |
+|---|---|---|---|---|
+| | | | | |
+
+If all fail, record the old predictions, the new search space, and what evidence was used to choose it. Test on a fresh input.
+
 ### Same record, different action · 相同证据下的不同决策
 
 Which fact could change the action without changing the observed record? What is established in both worlds?

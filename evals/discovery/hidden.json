@@ -1,0 +1,208 @@
+{
+  "M01": {
+    "rule": "A tank starts with 11 liters at the first reading and gains 7 liters between successive readings.",
+    "values": [
+      11,
+      18,
+      25,
+      32,
+      39,
+      46,
+      53,
+      60,
+      67,
+      74,
+      81,
+      88
+    ]
+  },
+  "M02": {
+    "rule": "Count all tiles in the first n rows of a staircase, starting at n = 1 and placing exactly r tiles in row r.",
+    "values": [
+      1,
+      3,
+      6,
+      10,
+      15,
+      21,
+      28,
+      36,
+      45,
+      55,
+      66
+    ]
+  },
+  "M03": {
+    "rule": "The first batch contains 3 parts and every subsequent batch contains three times as many parts as its predecessor.",
+    "values": [
+      3,
+      9,
+      27,
+      81,
+      243,
+      729,
+      2187,
+      6561,
+      19683,
+      59049
+    ]
+  },
+  "M04": {
+    "rule": "A three-phase controller repeats the signed readings 12, -4, 8 in that order, starting at 12.",
+    "values": [
+      12,
+      -4,
+      8,
+      12,
+      -4,
+      8,
+      12,
+      -4,
+      8,
+      12,
+      -4,
+      8,
+      12
+    ]
+  },
+  "M05": {
+    "rule": "The first two orders contain 2 and 5 units, respectively, and each later order equals the sum of the previous two orders.",
+    "values": [
+      2,
+      5,
+      7,
+      12,
+      19,
+      31,
+      50,
+      81,
+      131,
+      212,
+      343,
+      555
+    ]
+  },
+  "M06": {
+    "rule": "A lift starts at floor 4 on the first reading, then alternates going up 5 floors and down 3 floors, beginning with the ascent.",
+    "values": [
+      4,
+      9,
+      6,
+      11,
+      8,
+      13,
+      10,
+      15,
+      12,
+      17,
+      14,
+      19,
+      16
+    ]
+  },
+  "M07": {
+    "rule": "At the end of minute n, starting at n = 1, count complete turns of a wheel that started at zero and turns steadily at 7 revolutions per 3 minutes.",
+    "values": [
+      2,
+      4,
+      7,
+      9,
+      11,
+      14,
+      16,
+      18,
+      21,
+      23,
+      25,
+      28,
+      30,
+      32
+    ]
+  },
+  "M08": {
+    "rule": "A dial numbered 0 through 49 starts at 11 on the first reading and advances 7 positions between readings, wrapping from 49 to 0.",
+    "values": [
+      11,
+      18,
+      25,
+      32,
+      39,
+      46,
+      3,
+      10,
+      17,
+      24,
+      31,
+      38
+    ]
+  },
+  "M09": {
+    "rule": "At stage n, starting at n = 1, count the unit cubes in a solid cube with side length n.",
+    "values": [
+      1,
+      8,
+      27,
+      64,
+      125,
+      216,
+      343,
+      512,
+      729,
+      1000,
+      1331,
+      1728
+    ]
+  },
+  "M10": {
+    "rule": "Count all tiles in the first n rows, starting at n = 1 and placing the smaller of r and 7 tiles in row r.",
+    "values": [
+      1,
+      3,
+      6,
+      10,
+      15,
+      21,
+      28,
+      35,
+      42,
+      49,
+      56
+    ]
+  },
+  "M11": {
+    "rule": "A hopper starts with 250 pellets on the first reading and retains two thirds of its previous count, rounded down, at each subsequent reading.",
+    "values": [
+      250,
+      166,
+      110,
+      73,
+      48,
+      32,
+      21,
+      14,
+      9,
+      6,
+      4,
+      2
+    ]
+  },
+  "M12": {
+    "rule": "For each strip length n starting at 1, count the positive integer block lengths that tile the strip exactly with identical blocks and no remainder.",
+    "values": [
+      1,
+      2,
+      2,
+      3,
+      2,
+      4,
+      2,
+      4,
+      3,
+      4,
+      2,
+      6,
+      2,
+      4
+    ]
+  }
+}

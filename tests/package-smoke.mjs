@@ -35,6 +35,12 @@ try {
   assert.deepEqual(readdirSync(home),[]);
   run(executable,[...pre,'--install']);
   for(const agent of ['.codex','.claude']) for(const file of ['SKILL.md','references/mental-models.md','references/bias-catalog.md','templates/thinking-ledger.md','templates/report-review.md']) assert.equal(readFileSync(join(home,agent,'skills/falsify',file),'utf8'),readFileSync(join(root,file),'utf8'));
+  const demo = JSON.parse(run(executable,[...pre,'--discover','template']));
+  assert.deepEqual(demo.prefix,[1,2,4,8,16]);
+  const far = JSON.parse(run(executable,[...pre,'--discover','--file',join(installed,'docs/discover/stress.json'),'--far','--json']));
+  assert.equal(far.selected,11);
+  for (const test of ['discover','discover-page','discover-live','discover-eval'])
+    run(process.execPath,[join(installed,'tests',test+'.mjs')]);
   const cache = JSON.parse(run(executable,[...pre,'--explore','--file',join(installed,'docs/explore/cache.json'),'--json']));
   assert.deepEqual(cache.remaining,['cache']);
   for (const test of ['explore.mjs','explore-page.mjs','explore-alarm.mjs','explore-live.mjs','explore-pilot.mjs'])
@@ -105,6 +111,9 @@ try {
   assert.equal(report.status, 'pass');
   for (const file of ['docs/admissions/README.md','docs/admissions/draft.md','docs/admissions/revised.md',
     'docs/audit.html','docs/audit/README.md','bin/audit.mjs','tests/audit-oracle.py',
+    'bin/discover.mjs','bin/discover-cli.mjs','bin/discover-choice.mjs','docs/discover.html',
+    'docs/discover/README.md','docs/discover/Prefix.lean','docs/discover/lean.md',
+    'evals/discovery/README.md','tests/discover-oracle.py','tests/discover-offline.cjs',
     'bin/explore.mjs','bin/explore-cli.mjs','docs/explore.html','docs/explore/README.md',
     'docs/explore/Boundary.lean','tests/explore-oracle.py','tests/explore-offline.cjs',
     'bin/trial.mjs','bin/trial-cli.mjs','docs/trial.html','docs/trial/README.md','tests/trial-oracle.py',

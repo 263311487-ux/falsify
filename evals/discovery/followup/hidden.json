@@ -1,0 +1,354 @@
+{
+  "N01": {
+    "rule": "A reading log starts at page 26 and advances by seven pages per evening.",
+    "values": [
+      26,
+      33,
+      40,
+      47,
+      54,
+      61,
+      68,
+      75,
+      82,
+      89,
+      96
+    ]
+  },
+  "N02": {
+    "rule": "A shelf holds 17 notebooks at the first count and receives alternating deliveries of five and eight notebooks, starting with five.",
+    "values": [
+      17,
+      22,
+      30,
+      35,
+      43,
+      48,
+      56,
+      61,
+      69,
+      74,
+      82,
+      87
+    ]
+  },
+  "N03": {
+    "rule": "A packing line completes eleven boxes every seven minutes at a uniform rate, and the count records only whole boxes completed at the end of each minute starting with minute one.",
+    "values": [
+      1,
+      3,
+      4,
+      6,
+      7,
+      9,
+      11,
+      12,
+      14,
+      15,
+      17,
+      18,
+      20,
+      22
+    ]
+  },
+  "N04": {
+    "rule": "A clearance rack starts with 243 items and sells one fifth of the remaining stock each day, rounding the number sold down to a whole item.",
+    "values": [
+      243,
+      195,
+      156,
+      125,
+      100,
+      80,
+      64,
+      52,
+      42,
+      34,
+      28,
+      23,
+      19
+    ]
+  },
+  "N05": {
+    "rule": "A tank initially holds 23 liters and at each inspection the operator adds 13 liters if the reading is below 55 liters or drains 29 liters otherwise, recording the new level after each action.",
+    "values": [
+      23,
+      36,
+      49,
+      62,
+      33,
+      46,
+      59,
+      30,
+      43,
+      56,
+      27,
+      40,
+      53
+    ]
+  },
+  "N06": {
+    "rule": "A cafe begins by preparing 21 and then 86 sandwiches on its first two days and prepares the average of the last two quantities rounded down on each following day.",
+    "values": [
+      21,
+      86,
+      53,
+      69,
+      61,
+      65,
+      63,
+      64,
+      63,
+      63,
+      63,
+      63
+    ]
+  },
+  "N07": {
+    "rule": "A path begins with nine tiles and the next row adds three tiles, with each subsequent row adding two more tiles than the previous row and the cumulative total recorded after each row.",
+    "values": [
+      9,
+      12,
+      17,
+      24,
+      33,
+      44,
+      57,
+      72,
+      89,
+      108,
+      129
+    ]
+  },
+  "N08": {
+    "rule": "A shuttle first arrives at 39 minutes past the hour and repeats every 17 minutes, with only the minute reading of the clock recorded.",
+    "values": [
+      39,
+      56,
+      13,
+      30,
+      47,
+      4,
+      21,
+      38,
+      55,
+      12,
+      29,
+      46,
+      3
+    ]
+  },
+  "N09": {
+    "rule": "A roll holds 114 meters of ribbon at the first count and each order uses 13 meters or all that remains if less, after which an empty roll stays empty.",
+    "values": [
+      114,
+      101,
+      88,
+      75,
+      62,
+      49,
+      36,
+      23,
+      10,
+      0,
+      0,
+      0
+    ]
+  },
+  "N10": {
+    "rule": "A help desk has 45 open tickets at the first count and the net changes over successive shifts repeat a four-shift cycle of minus five, plus three, minus six and plus eight.",
+    "values": [
+      45,
+      40,
+      43,
+      37,
+      45,
+      40,
+      43,
+      37,
+      45,
+      40,
+      43,
+      37,
+      45,
+      40
+    ]
+  },
+  "N11": {
+    "rule": "A shop has filled 32 orders by Sunday evening and adds nine orders each weekday, four on Saturday and none on Sunday, recording the running total each evening.",
+    "values": [
+      32,
+      41,
+      50,
+      59,
+      68,
+      77,
+      81,
+      81,
+      90,
+      99,
+      108,
+      117,
+      126,
+      130
+    ]
+  },
+  "N12": {
+    "rule": "A print shop starts with a run of 47 flyers and increases each subsequent run by one quarter of the preceding run, rounding the increase up to a whole flyer.",
+    "values": [
+      47,
+      59,
+      74,
+      93,
+      117,
+      147,
+      184,
+      230,
+      288,
+      360,
+      450
+    ]
+  },
+  "N13": {
+    "rule": "A shelf starts with 17 notebooks and receives alternating deliveries of five and eight notebooks starting with five, with any notebooks beyond its capacity of 51 stored elsewhere.",
+    "values": [
+      17,
+      22,
+      30,
+      35,
+      43,
+      48,
+      51,
+      51,
+      51,
+      51,
+      51,
+      51
+    ]
+  },
+  "N14": {
+    "rule": "A housekeeper starts with twelve clean towels on Sunday evening and the daily net changes from Monday through Sunday repeat as plus six, minus two, plus six, minus two, plus six, minus two and minus eight.",
+    "values": [
+      12,
+      18,
+      16,
+      22,
+      20,
+      26,
+      24,
+      16,
+      22,
+      20,
+      26,
+      24,
+      30
+    ]
+  },
+  "N15": {
+    "rule": "A help desk starts with 45 open tickets and the net changes cycle through minus five, plus three, minus six and plus eight, with twelve extra tickets added once just before the ninth count.",
+    "values": [
+      45,
+      40,
+      43,
+      37,
+      45,
+      40,
+      43,
+      37,
+      57,
+      52,
+      55,
+      49,
+      57,
+      52
+    ]
+  },
+  "N16": {
+    "rule": "A clearance rack begins with 243 items and sells one fifth of its stock rounded down each day, with fifteen items added after each sale from day seven onward and the initial count taken on day zero.",
+    "values": [
+      243,
+      195,
+      156,
+      125,
+      100,
+      80,
+      64,
+      67,
+      69,
+      71,
+      72,
+      73,
+      74
+    ]
+  },
+  "N17": {
+    "rule": "A stall opens with a balance of minus 73 dollars and earns four dollars on the first day, with daily earnings rising by three dollars each day and the opening balance recorded before trading.",
+    "values": [
+      -73,
+      -69,
+      -62,
+      -52,
+      -39,
+      -23,
+      -4,
+      18,
+      43,
+      71,
+      102,
+      136
+    ]
+  },
+  "N18": {
+    "rule": "A cart starts seven meters from the left end of a 31-meter aisle and travels eight meters between readings, starting to the right and reversing instantly whenever it reaches either end, with each reading measuring distance from the left end.",
+    "values": [
+      7,
+      15,
+      23,
+      31,
+      23,
+      15,
+      7,
+      1,
+      9,
+      17,
+      25,
+      29,
+      21,
+      13
+    ]
+  },
+  "N19": {
+    "rule": "A path starts with nine tiles and the next four rows add three, five, seven and nine tiles respectively, after which each new row adds nine tiles and the running total is recorded after every row.",
+    "values": [
+      9,
+      12,
+      17,
+      24,
+      33,
+      42,
+      51,
+      60,
+      69,
+      78,
+      87
+    ]
+  },
+  "N20": {
+    "rule": "A warehouse starts with fourteen crates and on day number d starting at one receives d crates plus seven more on days that are not multiples of three, while on multiples of three it receives only d crates and dispatches fifteen, recording the stock at the end of each day.",
+    "values": [
+      14,
+      22,
+      31,
+      19,
+      30,
+      42,
+      33,
+      47,
+      62,
+      56,
+      73,
+      91,
+      88
+    ]
+  }
+}

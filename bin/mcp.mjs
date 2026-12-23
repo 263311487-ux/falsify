@@ -1,11 +1,12 @@
 #!/usr/bin/env node
-// Local MCP over stdio. Both tools operate on inline arguments only.
+// Local MCP over stdio. All tools operate on inline arguments only.
 import { once } from 'node:events';
+import { discover } from './discover.mjs';
 import { explore } from './explore.mjs';
 import { renderScan, scanReport } from './scan.mjs';
 
 const versions = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
-const serverInfo = { name: 'falsify', version: '0.14.0' };
+const serverInfo = { name: 'falsify', version: '0.15.0' };
 const scanTool = {
   name: 'scan_report',
   description: 'Check displayed percentages against counts, rounded half up. ' +
@@ -100,6 +101,48 @@ const compareTool = {
     }),
   }),
 };
+const discoverTool = {
+  name: 'discover_rules',
+  description: 'Generate competing rules for an integer sequence and choose a fresh term to test. ' +
+    'The bounded search cannot establish a unique continuation. Derived formulas, integer predictions, ' +
+    'witness values, rule IDs and source IDs may reveal the data. Use non-sensitive numbers and IDs. ' +
+    'Inline plan only. No code execution, file or network access.',
+  inputSchema: shape({
+    plan: shape({
+      version: { type: 'integer', enum: [1] },
+      prefix: {
+        type: 'array', minItems: 3, maxItems: 16,
+        items: { type: 'integer', minimum: -1000000000, maximum: 1000000000 },
+        description: 'Consecutive terms starting at index 1. Keep later observations in events.',
+      },
+      horizon: { type: 'integer', minimum: 1, maximum: 8, description: 'Number of future terms to forecast.' },
+      events: {
+        type: 'array', maxItems: 17,
+        description: 'Start with []. Replay the full plan. Use each future index once. Expand once only if canExpand is true.',
+        items: { oneOf: [
+          shape({
+            index: { type: 'integer', minimum: 4, maximum: 24, description: 'One-based index within the forecast horizon.' },
+            value: { oneOf: [
+              { ...boundedNumber, type: 'integer' },
+              { type: 'string', pattern: '^(?:0|-?[1-9][0-9]{0,59})$' },
+              { type: 'null' },
+            ] },
+            source: { ...identifier, description: 'Non-sensitive source ID. Reuse it for observations from the same source.' },
+            control: { type: 'string', enum: ['pass', 'fail', 'unknown'] },
+            independent: { type: 'boolean', description: 'True only for independent evidence.' },
+          }),
+          shape({ withdraw: { ...identifier, description: 'Retract all observations from a previously observed source.' } }),
+          shape({ expand: { type: 'boolean', enum: [true] } }),
+        ] },
+      },
+    }),
+  }),
+};
+const tools = new Map([
+  [scanTool.name, { schema: scanTool, run: scan, failure: 'Scan failed' }],
+  [compareTool.name, { schema: compareTool, run: compare, failure: 'Comparison failed' }],
+  [discoverTool.name, { schema: discoverTool, run: discoverRules, failure: 'Discovery failed' }],
+]);
 const annotations = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const object = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 const text = value => ({ type: 'text', text: value });
@@ -193,6 +236,31 @@ function compare({ plan, ...extra }) {
   });
 }
 
+// One representative formula per forecast. Prediction keys are one-based indices.
+// Keep the derived numbers, omit the raw prefix, event values and alias lists.
+const discoveryFields = [
+  'status', 'next', 'purpose', 'canExpand', 'expanded', 'fitThrough', 'candidates', 'remaining', 'history',
+  'dependencies', 'witness', 'confirmed', 'prior', 'ranking', 'refitSources', 'sources',
+  'id', 'family', 'formula', 'predictions', 'index', 'source', 'reason', 'used', 'excluded',
+  'first', 'alternative', 'guaranteed', 'possible', ...Array.from({ length: 21 }, (_, i) => String(i + 4)),
+];
+function discoverRules({ plan, ...extra }) {
+  if (Object.keys(extra).length || !object(plan))
+    return { isError: true, content: [text('Supply only an inline discovery plan object.')] };
+  let result;
+  try {
+    result = discover(plan);
+  } catch {
+    return { isError: true, content: [text('Invalid discovery plan. Check the prefix, horizon, event order, source IDs and exact integer values.')] };
+  }
+  return success(JSON.stringify(result, discoveryFields), ({ status, remaining, next, purpose, canExpand }) => {
+    const action = next !== null ? `Check term ${next} to ${purpose === 'distinguish' ? 'distinguish rules' : 'retest the forecast'}.` :
+      canExpand ? 'Review the evidence before expanding the search.' : 'Review the evidence and search limits.';
+    const count = remaining.length === 1 ? 'One forecast remains.' : `${remaining.length} forecasts remain.`;
+    return `${status}. ${count} ${action} A finite prefix allows other continuations.`;
+  });
+}
+
 function dispatch(message) {
   if (!object(message) || message.jsonrpc !== '2.0')
     return error(undefined, -32600, 'Invalid request');
@@ -226,17 +294,18 @@ function dispatch(message) {
   if (!ready) return error(id, -32002, 'Initialize the session first');
   if (method === 'tools/list') {
     if (params.cursor !== undefined) return invalid('Invalid cursor');
-    const tools = [scanTool, compareTool];
-    return ok({ tools: version === '2024-11-05' ? tools : tools.map(tool => ({ ...tool, annotations })) });
+    return ok({ tools: Array.from(tools.values(), ({ schema }) =>
+      version === '2024-11-05' ? schema : { ...schema, annotations }) });
   }
   if (method !== 'tools/call') return error(id, -32601, 'Method not found');
-  if (params.name !== scanTool.name && params.name !== compareTool.name) return invalid('Unknown tool');
+  const tool = tools.get(params.name);
+  if (!tool) return invalid('Unknown tool');
   if (params.task !== undefined) return invalid('Tasks are unavailable');
   if (params.arguments !== undefined && !object(params.arguments)) return invalid('Invalid arguments');
   try {
-    return ok(params.name === scanTool.name ? scan(params.arguments ?? {}) : compare(params.arguments ?? {}));
+    return ok(tool.run(params.arguments ?? {}));
   } catch {
-    return error(id, -32603, params.name === scanTool.name ? 'Scan failed' : 'Comparison failed');
+    return error(id, -32603, tool.failure);
   }
 }
 

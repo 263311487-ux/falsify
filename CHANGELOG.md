@@ -7,6 +7,13 @@
 - **README / 元数据 / 落地页等用户可见面的实质更新算 bump（patch）**——用户看到的产物变了，就该有版本。
 - 保持时间倒序；`Distribution log` 是按轮次记录的透明档案。
 
+## 0.15.0 (unreleased)
+
+- Teach the [skill](SKILL.md) to generate rival rules, group identical forecasts, challenge the search limits and test revisions on fresh evidence. Update the [ledger](templates/thinking-ledger.md), case 28 and the rubric.
+- Add [integer sequence discovery](docs/discover/README.md) to the offline lab, `--discover` and [MCP](docs/mcp.md#discover-rules). Preserve failed forecasts through one explicit refit. Withdraw a source to recompute its effects.
+- Measure JSON array sizes at two digit boundaries. Cross-check 1,770 plans and [verify six statements in Lean](docs/discover/lean.md) about finite observations and alternative continuations.
+- [Two studies](evals/discovery/README.md) found no gain in correct answers. An optional farther retest turned two wrong answers into deferrals on 20 fresh synthetic cases. Keep the original choice as the default.
+
 ## 0.14.0 (unreleased)
 
 - Put observational limits, active testing, evidence withdrawal and retesting at the center of the [skill](SKILL.md) and [ledger](templates/thinking-ledger.md). Update case 27 and the evaluation rubric.

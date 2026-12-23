@@ -21,7 +21,7 @@ triggers:
   - phrase: "am I thinking about this right"
 license: MIT
 metadata:
-  version: "0.14.0"
+  version: "0.15.0"
 ---
 
 # Falsify — The Scientific Thinking Protocol
@@ -75,6 +75,14 @@ Name a plausible rival, including a measurement error or a combination of causes
 > Under conditions A, H predicts O. The strongest rival predicts R. I will revise if I observe Z using this method. I will defer if the method fails or the outcome fits both.
 
 Set a rejection rule, tolerance for noise and acceptable source quality in advance. Identify a result that would **preserve** a correct answer as well as one that would change it. Use qualitative uncertainty unless a defensible model or calibration sample supports numbers. If scoring probability forecasts, define the event and time window before observing the outcome.
+
+#### From observations to rules · 从现象寻找生成机制
+
+Treat “万物皆代码，底层皆算法” as a research lens. Ask what process could generate the record and under what conditions it would diverge from a rival. Distinguish a rule that reproduces an output from evidence about the actual mechanism. The premise itself remains open to challenge.
+
+When the mechanism is unknown, generate candidates from meaningfully different families. Try a simple recurrence, a counting rule or a repeating process when appropriate. State the search limits. Group rules with identical forecasts over the available tests. Keep their differing assumptions visible. One surviving group can hide many mechanisms.
+
+Before an observation, record the rival predictions, chosen input and what would count as failure. If all fail, check the measurements, then consider changing the representation or search family. Keep the failed forecasts. Everything used to invent, select or refit the revision is development evidence. Test the revision on a new input that was not used for any of those purposes. If the search ends without a fit, qualify the result by the limits of that search.
 
 #### Find the boundary · 找到认知边界
 
@@ -131,6 +139,10 @@ Remove the strongest source and all its derivatives together. If that changes th
 
 After revising a claim or method, keep the failure as a regression case. Make a fresh prediction and retest on independent evidence held out from the revision. Report the replay and fresh result separately. If no fresh test is available, mark it pending. Stop at the agreed decision boundary or when further checks cannot change the action.
 
+## Example · A sequence is not its generator
+
+The numbers 1, 2, 4, 8, 16 fit both doubling and the maximum number of regions made by joining points on a circle. The sixth predictions are 32 and 31. Ask which process produced the numbers or obtain a new observation. If the sixth term is 33, both forecasts fail. Fitting a new curve through all six points earns no predictive credit. Even a successful next forecast cannot rule out unrestricted alternatives.
+
 ## Example · Silent alarm
 
 An alarm stays quiet at a displayed 79°C and sounds at 80°C and 81°C. The switch passed all three checks. At the silent instant it could have been 79°C, or 81°C if the display reads two degrees low. In the second world the device missed an overheat. Replaying the log cannot tell them apart. A calibrated independent probe at the same place and time could. An interval of 79–81°C fits both. A reliable bound of 83–84°C fits neither, yet it establishes that the threshold was crossed. Separate what the observation settles directly from what remains unknown about the cause. Preserve the failure, predict a new reading under a revised explanation and check a held-out record.
@@ -145,7 +157,7 @@ Claim: "The cache is definitely the cause of the stale price." A stale upstream 
 
 ## Compact evidence ledger · 证据记录
 
-For a Depth response, use the shortest form that preserves the evidence. Adapt it to the user's format. If available, use the optional `compare_hypotheses` tool to compare explicit predictions and replay observations, or run `node bin/falsify-skill.mjs --explore` from the preview checkout. Verify independence and controls separately. The longer worksheet in `templates/thinking-ledger.md` and the optional tools in `references/` are supplementary. This file works alone.
+For a Depth response, use the shortest form that preserves the evidence. Adapt it to the user's format. For bounded exact integer sequences, the optional `discover_rules` tool or `--discover` CLI generates candidates. For other problems use the optional `compare_hypotheses` tool to compare explicit predictions and replay observations, or run `node bin/falsify-skill.mjs --explore` from the preview checkout. Verify independence and controls separately. The longer worksheet in `templates/thinking-ledger.md` and the optional tools in `references/` are supplementary. This file works alone.
 
 1. Claim and scope, observed facts, assumptions and reports.
 2. Prediction, competing explanation and rejection rule.

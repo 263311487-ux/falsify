@@ -4,7 +4,21 @@
 
 [简体中文](README.zh-CN.md) · [Install the skill](#install-the-skill) · [Report checks](docs/report.md) · [Research](docs/research.md) · [Evaluations](evals/README.md) · [Changelog](CHANGELOG.md)
 
-**[Download the 0.14.0 preview](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)** for the exploration lab, audits, report checks and MCP. The default branch and npm 0.9.2 offer the coach.
+**[Download the 0.15.0 preview](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)** for both labs, audits, report checks and MCP. The default branch and npm 0.9.2 offer the coach.
+
+## 1, 2, 4, 8, 16. What would change your mind about 32?
+
+Doubling gives **32**. The maximum number of regions cut by chords between points on a circle gives **31**. Both fit the first five terms.
+
+[Save the sequence lab](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/evidence-gaps/docs/discover.html) as `discover.html`, open it offline and choose **English**. Try **Outside 33**. Both predictions fail. Expand the search. A new rule predicts **69** next, with zero fresh tests. Try 69, then withdraw the source for 33.
+
+![The offline lab compares two forecasts before revealing a simulated observation](assets/discover-en.png)
+
+Open **Live experiment** below the log to measure JSON arrays in your browser. The first rule fits nine readings, then fails as the first two-digit ID appears. Two proposed fixes agree through 99. At 100, one predicts 292 bytes and the other 293. Measure which one survives.
+
+[Try your own data](docs/discover/README.md) · [Connect an agent](docs/mcp.md#discover-rules) · [Why finite data leave alternatives](docs/discover/lean.md)
+
+**Did better test selection help?** On the first 12 synthetic problems, ranking picked the same observations as taking the earliest. On [20 new problems](evals/discovery/README.md), an optional farther retest turned two wrong answers into deferrals. Both strategies solved the same six.
 
 ## Both alarms passed 3/3 checks. One missed an overheat.
 
@@ -90,7 +104,7 @@ The report says **50%**. The order export has five rows. Only two orders were re
 
 ![Five orders, two refunds. Select either highlighted source line to check the reported rate.](assets/scan-en.png)
 
-To try the CLI, unzip the preview and run these commands in the project directory with Node.js 16+. The first prints `0.14.0`. The second checks the corrected rate against all five orders and exits 0. No package installation is needed.
+To try the CLI, unzip the preview and run these commands in the project directory with Node.js 16+. The first prints `0.15.0`. The second checks the corrected rate against all five orders and exits 0. No package installation is needed.
 
 ```sh
 node bin/falsify-skill.mjs --version

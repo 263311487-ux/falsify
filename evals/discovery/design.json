@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "sample": "12 synthetic prefixes from a separate same-family session. Both files withheld from implementer until this design and solver were saved locally.",
+  "arms": [
+    "active",
+    "earliest"
+  ],
+  "budget": "At most two distinct queries among the first four unobserved positions. Both arms expand once on exhaustion when possible. Stop if still exhausted.",
+  "ranking": "Active uses the solver ranking restricted to the eligible positions. Earliest uses the earliest unobserved position. Generated rules are grouped by six-term forecast.",
+  "primary": "Correct exact ordered pairs at the last two held-out positions out of 12. Emit a pair only on unanimity of surviving groups. Abstention and wrong each earn zero. Active must strictly exceed earliest for a gain.",
+  "secondary": "Record wrong pairs, deferrals, number of queries and expansions. One paired pass, no tuning. Public replay after collection.",
+  "hashes": {
+    "public.json": "18a544266466610a7c114bc41ff167d702528cf16d78114b1d85235cf8de5b5c",
+    "hidden.json": "91e012e3dde8fe134522f031a440c96a17faf958c2f40a3422274e7de4ceb480",
+    "../../bin/discover.mjs": "1e88174d0976a326c5fde866a947a34ac21edcf1c76523867070fec62e666133",
+    "replay.mjs": "ba830e1ec47a71f41bc87b378dc4e954aab68f88887e5fbe34c48b752d63a370"
+  }
+}

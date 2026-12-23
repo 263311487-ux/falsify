@@ -1,0 +1,712 @@
+{
+  "cases": 12,
+  "totals": {
+    "active": {
+      "correct": 8,
+      "wrong": 1,
+      "defer": 3,
+      "queries": 21,
+      "expansions": 4
+    },
+    "earliest": {
+      "correct": 8,
+      "wrong": 1,
+      "defer": 3,
+      "queries": 21,
+      "expansions": 4
+    }
+  },
+  "paired": {
+    "gained": 0,
+    "lost": 0,
+    "tied": 12,
+    "differentQueries": 0
+  },
+  "improved": false,
+  "rows": [
+    {
+      "id": "M01",
+      "active": {
+        "trace": [
+          {
+            "index": 7,
+            "forecasts": [
+              "53"
+            ],
+            "value": "53"
+          },
+          {
+            "index": 8,
+            "forecasts": [
+              "60"
+            ],
+            "value": "60"
+          }
+        ],
+        "status": "narrowed",
+        "groups": 1,
+        "expanded": false,
+        "answer": [
+          "81",
+          "88"
+        ],
+        "verdict": "correct"
+      },
+      "earliest": {
+        "trace": [
+          {
+            "index": 7,
+            "forecasts": [
+              "53"
+            ],
+            "value": "53"
+          },
+          {
+            "index": 8,
+            "forecasts": [
+              "60"
+            ],
+            "value": "60"
+          }
+        ],
+        "status": "narrowed",
+        "groups": 1,
+        "expanded": false,
+        "answer": [
+          "81",
+          "88"
+        ],
+        "verdict": "correct"
+      },
+      "target": [
+        "81",
+        "88"
+      ]
+    },
+    {
+      "id": "M02",
+      "active": {
+        "trace": [
+          {
+            "index": 6,
+            "forecasts": [
+              "21"
+            ],
+            "value": "21"
+          },
+          {
+            "index": 7,
+            "forecasts": [
+              "28"
+            ],
+            "value": "28"
+          }
+        ],
+        "status": "narrowed",
+        "groups": 1,
+        "expanded": false,
+        "answer": [
+          "55",
+          "66"
+        ],
+        "verdict": "correct"
+      },
+      "earliest": {
+        "trace": [
+          {
+            "index": 6,
+            "forecasts": [
+              "21"
+            ],
+            "value": "21"
+          },
+          {
+            "index": 7,
+            "forecasts": [
+              "28"
+            ],
+            "value": "28"
+          }
+        ],
+        "status": "narrowed",
+        "groups": 1,
+        "expanded": false,
+        "answer": [
+          "55",
+          "66"
+        ],
+        "verdict": "correct"
+      },
+      "target": [
+        "55",
+        "66"
+      ]
+    },
+    {
+      "id": "M03",
+      "active": {
+        "trace": [
+          {
+            "index": 5,
+            "forecasts": [
+              "243",
+              "195"
+            ],
+            "value": "243"
+          },
+          {
+            "index": 6,
+            "forecasts": [
+              "729"
+            ],
+            "value": "729"
+          }
+        ],
+        "status": "narrowed",
+        "groups": 1,
+        "expanded": false,
+        "answer": [
+          "19683",
+          "59049"
+        ],
+        "verdict": "correct"
+      },
+      "earliest": {
+        "trace": [
+          {
+            "index": 5,
+            "forecasts": [
+              "243",
+              "195"
+            ],
+            "value": "243"
+          },
+          {
+            "index": 6,
+            "forecasts": [
+              "729"
+            ],
+            "value": "729"
+          }
+        ],
+        "status": "narrowed",
+        "groups": 1,
+        "expanded": false,
+        "answer": [
+          "19683",
+          "59049"
+        ],
+        "verdict": "correct"
+      },
+      "target": [
+        "19683",
+        "59049"
+      ]
+    },
+    {
+      "id": "M04",
+      "active": {
+        "trace": [
+          {
+            "index": 8,
+            "forecasts": [
+              "-4"
+            ],
+            "value": "-4"
+          },
+          {
+            "index": 9,
+            "forecasts": [
+              "8"
+            ],
+            "value": "8"
+          }
+        ],
+        "status": "narrowed",
+        "groups": 1,
+        "expanded": false,
+        "answer": [
+          "8",
+          "12"
+        ],
+        "verdict": "correct"
+      },
+      "earliest": {
+        "trace": [
+          {
+            "index": 8,
+            "forecasts": [
+              "-4"
+            ],
+            "value": "-4"
+          },
+          {
+            "index": 9,
+            "forecasts": [
+              "8"
+            ],
+            "value": "8"
+          }
+        ],
+        "status": "narrowed",
+        "groups": 1,
+        "expanded": false,
+        "answer": [
+          "8",
+          "12"
+        ],
+        "verdict": "correct"
+      },
+      "target": [
+        "8",
+        "12"
+      ]
+    },
+    {
+      "id": "M05",
+      "active": {
+        "trace": [
+          {
+            "index": 7,
+            "forecasts": [
+              "50"
+            ],
+            "value": "50"
+          },
+          {
+            "index": 8,
+            "forecasts": [
+              "81"
+            ],
+            "value": "81"
+          }
+        ],
+        "status": "narrowed",
+        "groups": 1,
+        "expanded": false,
+        "answer": [
+          "343",
+          "555"
+        ],
+        "verdict": "correct"
+      },
+      "earliest": {
+        "trace": [
+          {
+            "index": 7,
+            "forecasts": [
+              "50"
+            ],
+            "value": "50"
+          },
+          {
+            "index": 8,
+            "forecasts": [
+              "81"
+            ],
+            "value": "81"
+          }
+        ],
+        "status": "narrowed",
+        "groups": 1,
+        "expanded": false,
+        "answer": [
+          "343",
+          "555"
+        ],
+        "verdict": "correct"
+      },
+      "target": [
+        "343",
+        "555"
+      ]
+    },
+    {
+      "id": "M06",
+      "active": {
+        "trace": [
+          {
+            "index": 8,
+            "forecasts": [
+              "15"
+            ],
+            "value": "15"
+          },
+          {
+            "index": 9,
+            "forecasts": [
+              "12"
+            ],
+            "value": "12"
+          }
+        ],
+        "status": "narrowed",
+        "groups": 1,
+        "expanded": false,
+        "answer": [
+          "19",
+          "16"
+        ],
+        "verdict": "correct"
+      },
+      "earliest": {
+        "trace": [
+          {
+            "index": 8,
+            "forecasts": [
+              "15"
+            ],
+            "value": "15"
+          },
+          {
+            "index": 9,
+            "forecasts": [
+              "12"
+            ],
+            "value": "12"
+          }
+        ],
+        "status": "narrowed",
+        "groups": 1,
+        "expanded": false,
+        "answer": [
+          "19",
+          "16"
+        ],
+        "verdict": "correct"
+      },
+      "target": [
+        "19",
+        "16"
+      ]
+    },
+    {
+      "id": "M07",
+      "active": {
+        "trace": [
+          {
+            "expand": true,
+            "previous": "unsupported"
+          },
+          {
+            "index": 9,
+            "forecasts": [
+              "48"
+            ],
+            "value": "21"
+          }
+        ],
+        "status": "conflict",
+        "groups": 0,
+        "expanded": true,
+        "answer": null,
+        "verdict": "defer"
+      },
+      "earliest": {
+        "trace": [
+          {
+            "expand": true,
+            "previous": "unsupported"
+          },
+          {
+            "index": 9,
+            "forecasts": [
+              "48"
+            ],
+            "value": "21"
+          }
+        ],
+        "status": "conflict",
+        "groups": 0,
+        "expanded": true,
+        "answer": null,
+        "verdict": "defer"
+      },
+      "target": [
+        "30",
+        "32"
+      ]
+    },
+    {
+      "id": "M08",
+      "active": {
+        "trace": [
+          {
+            "index": 7,
+            "forecasts": [
+              "53"
+            ],
+            "value": "3"
+          },
+          {
+            "expand": true,
+            "previous": "conflict"
+          },
+          {
+            "index": 8,
+            "forecasts": [
+              "-290",
+              "10"
+            ],
+            "value": "10"
+          }
+        ],
+        "status": "narrowed",
+        "groups": 1,
+        "expanded": true,
+        "answer": [
+          "31",
+          "38"
+        ],
+        "verdict": "correct"
+      },
+      "earliest": {
+        "trace": [
+          {
+            "index": 7,
+            "forecasts": [
+              "53"
+            ],
+            "value": "3"
+          },
+          {
+            "expand": true,
+            "previous": "conflict"
+          },
+          {
+            "index": 8,
+            "forecasts": [
+              "-290",
+              "10"
+            ],
+            "value": "10"
+          }
+        ],
+        "status": "narrowed",
+        "groups": 1,
+        "expanded": true,
+        "answer": [
+          "31",
+          "38"
+        ],
+        "verdict": "correct"
+      },
+      "target": [
+        "31",
+        "38"
+      ]
+    },
+    {
+      "id": "M09",
+      "active": {
+        "trace": [
+          {
+            "index": 7,
+            "forecasts": [
+              "343"
+            ],
+            "value": "343"
+          },
+          {
+            "index": 8,
+            "forecasts": [
+              "512"
+            ],
+            "value": "512"
+          }
+        ],
+        "status": "narrowed",
+        "groups": 1,
+        "expanded": false,
+        "answer": [
+          "1331",
+          "1728"
+        ],
+        "verdict": "correct"
+      },
+      "earliest": {
+        "trace": [
+          {
+            "index": 7,
+            "forecasts": [
+              "343"
+            ],
+            "value": "343"
+          },
+          {
+            "index": 8,
+            "forecasts": [
+              "512"
+            ],
+            "value": "512"
+          }
+        ],
+        "status": "narrowed",
+        "groups": 1,
+        "expanded": false,
+        "answer": [
+          "1331",
+          "1728"
+        ],
+        "verdict": "correct"
+      },
+      "target": [
+        "1331",
+        "1728"
+      ]
+    },
+    {
+      "id": "M10",
+      "active": {
+        "trace": [
+          {
+            "index": 6,
+            "forecasts": [
+              "21"
+            ],
+            "value": "21"
+          },
+          {
+            "index": 7,
+            "forecasts": [
+              "28"
+            ],
+            "value": "28"
+          }
+        ],
+        "status": "narrowed",
+        "groups": 1,
+        "expanded": false,
+        "answer": [
+          "55",
+          "66"
+        ],
+        "verdict": "wrong"
+      },
+      "earliest": {
+        "trace": [
+          {
+            "index": 6,
+            "forecasts": [
+              "21"
+            ],
+            "value": "21"
+          },
+          {
+            "index": 7,
+            "forecasts": [
+              "28"
+            ],
+            "value": "28"
+          }
+        ],
+        "status": "narrowed",
+        "groups": 1,
+        "expanded": false,
+        "answer": [
+          "55",
+          "66"
+        ],
+        "verdict": "wrong"
+      },
+      "target": [
+        "49",
+        "56"
+      ]
+    },
+    {
+      "id": "M11",
+      "active": {
+        "trace": [
+          {
+            "expand": true,
+            "previous": "unsupported"
+          },
+          {
+            "index": 7,
+            "forecasts": [
+              "28"
+            ],
+            "value": "21"
+          }
+        ],
+        "status": "conflict",
+        "groups": 0,
+        "expanded": true,
+        "answer": null,
+        "verdict": "defer"
+      },
+      "earliest": {
+        "trace": [
+          {
+            "expand": true,
+            "previous": "unsupported"
+          },
+          {
+            "index": 7,
+            "forecasts": [
+              "28"
+            ],
+            "value": "21"
+          }
+        ],
+        "status": "conflict",
+        "groups": 0,
+        "expanded": true,
+        "answer": null,
+        "verdict": "defer"
+      },
+      "target": [
+        "4",
+        "2"
+      ]
+    },
+    {
+      "id": "M12",
+      "active": {
+        "trace": [
+          {
+            "expand": true,
+            "previous": "unsupported"
+          },
+          {
+            "index": 9,
+            "forecasts": [
+              "187"
+            ],
+            "value": "3"
+          }
+        ],
+        "status": "conflict",
+        "groups": 0,
+        "expanded": true,
+        "answer": null,
+        "verdict": "defer"
+      },
+      "earliest": {
+        "trace": [
+          {
+            "expand": true,
+            "previous": "unsupported"
+          },
+          {
+            "index": 9,
+            "forecasts": [
+              "187"
+            ],
+            "value": "3"
+          }
+        ],
+        "status": "conflict",
+        "groups": 0,
+        "expanded": true,
+        "answer": null,
+        "verdict": "defer"
+      },
+      "target": [
+        "2",
+        "4"
+      ]
+    }
+  ]
+}

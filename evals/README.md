@@ -4,6 +4,8 @@ Historical reports are author-run development measurements of adherence, not acc
 
 ## Current checks
 
+[Two rule discovery studies](discovery/README.md) compare query strategies on 12 and 20 synthetic sequences. Correct answers stayed flat. A farther probe caught two errors on new cases and deferred both. Run `node tests/discover-eval.mjs` to check both stored reports, `python -B tests/discover-oracle.py` to enumerate small plans and `node tests/discover-live.mjs` to measure a known JSON size boundary.
+
 [Two paired decision pilots](exploration/results.md) compared the same synthetic cases with and without the protocol. Each found a ceiling at 10/10 in both arms. Replay with `node tests/explore-pilot.mjs`. The second pilot followed the first result. Costs cover the offered checks alone.
 
 [Explore competing explanations](../docs/explore/README.md) with `node tests/explore-live.mjs` on the local scanner or `npm run eval:explore` on the simulated alarm. The former invokes the actual CLI on constructed inputs. The latter holds observed records fixed across two worlds. Run `python -B tests/explore-oracle.py` for independent checks on 10,879 small plans.

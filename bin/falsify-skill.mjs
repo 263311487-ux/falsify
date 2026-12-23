@@ -144,6 +144,8 @@ async function interactive() {
 }
 
 const HELP = `Usage: falsify-skill [--json] [--no-color] [--] <claim>
+       falsify-skill --discover [--file PLAN.json | "1,2,4,8,16"] [--json] [--far]
+       falsify-skill --discover bytes [--json] | template | append PLAN EVENT
        falsify-skill --explore [--file PLAN.json] [--json]
        falsify-skill --explore template | challenge PLAN | freeze PLAN | append SNAPSHOT OBSERVATION
        falsify-skill --explore revise SNAPSHOT FRESH_PLAN
@@ -160,6 +162,10 @@ const HELP = `Usage: falsify-skill [--json] [--no-color] [--] <claim>
   Omit the text to read stdin. Use -- before text that looks like an option.
   With no mode, the coach suggests checks. It does not verify a claim.
 
+  --discover Generate competing rules from 3–16 integer observations.
+             Use --far for a distant retest after a match when forecasts agree.
+             0 one forecast group with a match since fit, 1 conflict or error,
+             2 unresolved or untested. See docs/discover/README.md.
   --explore  Compare rival predictions and choose a distinguishing observation.
              Exit 0 for a single survivor with any requested threshold resolved,
              1 for conflict or invalid input, 2 otherwise. Use --file - for stdin.
@@ -230,6 +236,11 @@ async function main() {
   let literal = false, statement, evidencePath, reportPath, poolName, baselinePath, steps;
   const mapping = {};
   const args = process.argv.slice(2);
+  if (args[0] === "--discover") {
+    if (args.length === 2 && ["--help","-h"].includes(args[1])) return console.log(HELP);
+    const {runDiscover} = await import("./discover-cli.mjs");
+    return runDiscover(args.slice(1), readStdin);
+  }
   if (args[0] === "--explore") {
     if (args.length === 2 && ["--help","-h"].includes(args[1])) return console.log(HELP);
     const {runExplore} = await import("./explore-cli.mjs");

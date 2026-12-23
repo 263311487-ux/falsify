@@ -8,6 +8,7 @@ const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url),
 const req = (id, method, params) => ({ jsonrpc: '2.0', id, method, params });
 const call = (id, args) => req(id, 'tools/call', { name: 'scan_report', arguments: args });
 const compare = (id, args) => req(id, 'tools/call', { name: 'compare_hypotheses', arguments: args });
+const discover = (id, args) => req(id, 'tools/call', { name: 'discover_rules', arguments: args });
 const initialize = protocolVersion => req(0, 'initialize', {
   protocolVersion, clientInfo: { name: 'test', version: '1' }, capabilities: {},
 });
@@ -48,7 +49,7 @@ assert.equal(init.protocolVersion, latest);
 assert.equal(init.serverInfo.version, pkg.version);
 assert.deepEqual(init.capabilities, { tools: {} });
 assert.deepEqual(pong, {});
-assert.deepEqual(listed.tools.map(t => t.name), ['scan_report', 'compare_hypotheses']);
+assert.deepEqual(listed.tools.map(t => t.name), ['scan_report', 'compare_hypotheses', 'discover_rules']);
 const [{ inputSchema, annotations }] = listed.tools;
 assert.deepEqual(inputSchema.required, ['report']);
 assert.deepEqual(Object.keys(inputSchema.properties).sort(), ['baseline', 'evidence', 'pool', 'records', 'report', 'requireEvidence']);
@@ -67,6 +68,79 @@ assert.deepEqual(recordSchema.dependentRequired, { yes: ['no'], no: ['yes'] });
 assert.equal(inputSchema.additionalProperties, false);
 assert.equal(annotations.readOnlyHint, true);
 assert.equal(annotations.openWorldHint, false);
+
+const rulesTool = listed.tools[2];
+assert.deepEqual(rulesTool.annotations, annotations);
+assert.deepEqual(rulesTool.inputSchema.required, ['plan']);
+assert.equal(rulesTool.inputSchema.additionalProperties, false);
+const rulesPlan = rulesTool.inputSchema.properties.plan;
+assert.deepEqual(rulesPlan.required, ['version', 'prefix', 'horizon', 'events']);
+assert.equal(rulesPlan.additionalProperties, false);
+assert.equal(rulesPlan.properties.prefix.maxItems, 16);
+assert.equal(rulesPlan.properties.horizon.maximum, 8);
+assert.equal(rulesPlan.properties.events.maxItems, 17);
+const eventSchemas = rulesPlan.properties.events.items.oneOf;
+assert.deepEqual(eventSchemas.map(s => s.required), [
+  ['index', 'value', 'source', 'control', 'independent'], ['withdraw'], ['expand'],
+]);
+assert.ok(eventSchemas.every(s => s.additionalProperties === false));
+
+const sequence = { version: 1, prefix: [1, 2, 4, 8, 16], horizon: 6, events: [] };
+const contrary = { index: 6, value: 0, source: 's1', control: 'pass', independent: true };
+const expansion = { expand: true };
+const ruleCall = (id, ...events) => discover(id, { plan: { ...sequence, events } });
+for (const version of [latest, '2025-06-18', '2025-03-26', '2024-11-05']) {
+  const [, ...responses] = session(initialize(version), ready,
+    ruleCall(1), ruleCall(2, { ...contrary, value: '32' }), ruleCall(3, contrary),
+    ruleCall(4, contrary, expansion), ruleCall(5, contrary, expansion, { withdraw: 's1' }),
+    ruleCall(6, { ...contrary, control: 'fail' }), ruleCall(7));
+  const [initial, survivor, exhausted, expanded, revoked, failed, replay] = responses.map(({ result }) => {
+    assert.equal(result.isError, false);
+    const old = version < '2025-06-18';
+    assert.equal('structuredContent' in result, !old);
+    assert.equal(result.content.length, old ? 2 : 1);
+    const payload = old ? JSON.parse(result.content[1].text) : result.structuredContent;
+    assert.ok(result.content[0].text.includes(payload.status));
+    assert.doesNotMatch(JSON.stringify(payload), /"(prefix|events|value|aliases)":/);
+    return payload;
+  });
+  assert.deepEqual(initial, replay);
+  assert.deepEqual([initial.status, initial.next, initial.purpose], ['open', 6, 'distinguish']);
+  assert.deepEqual(initial.candidates.map(h => h.predictions['6']).sort(), ['31', '32']);
+  assert.ok(initial.candidates.every(h => h.formula.startsWith('x(n) = ')));
+  assert.deepEqual(initial.witness, { index: 6, first: '31', alternative: '32' });
+  assert.deepEqual([survivor.status, survivor.purpose, survivor.confirmed], ['narrowed', 'retest', 1]);
+  assert.deepEqual(survivor.dependencies, ['s1']);
+  assert.deepEqual([exhausted.status, exhausted.canExpand], ['conflict', true]);
+  assert.deepEqual([expanded.expanded, expanded.confirmed, expanded.fitThrough], [true, 0, 6]);
+  assert.equal(expanded.prior.status, 'conflict');
+  assert.deepEqual(expanded.refitSources, ['s1']);
+  assert.deepEqual(revoked.history.map(r => r.reason), ['invalid-source', 'invalid-expansion', 'withdrawn']);
+  assert.deepEqual(revoked.remaining, initial.remaining);
+  assert.equal(failed.history[0].reason, 'failed-control');
+  assert.deepEqual(failed.remaining, initial.remaining);
+}
+
+const longest = { ...sequence, prefix: Array(16).fill(0), horizon: 8 };
+const [, last, huge, unsupported] = session(initialize(latest), ready,
+  discover(1, { plan: longest }), ruleCall(2, { ...contrary, value: '-' + '9'.repeat(60) }),
+  discover(3, { plan: { ...sequence, prefix: [...sequence.prefix, 1] } }));
+assert.equal(last.result.structuredContent.candidates[0].predictions['24'], '0');
+assert.equal(huge.result.structuredContent.status, 'conflict');
+assert.equal(unsupported.result.structuredContent.status, 'unsupported');
+const badDiscovery = [
+  {}, { plan: null }, { plan: sequence, file: 'PrivateProse' },
+  { plan: { ...sequence, code: 'PrivateProse' } }, { plan: { ...sequence, horizon: 9 } },
+  { plan: { ...sequence, prefix: [1, 2, 1.5] } }, { plan: { ...sequence, prefix: [1, 2, 1000000001] } },
+  ...[[expansion], [contrary, contrary], [{ withdraw: 'PrivateLabel' }], [{ ...contrary, value: 'PrivateProse' }],
+    [{ ...contrary, value: '9'.repeat(61) }], [{ ...contrary, source: 'PrivateLabel bad' }],
+    [{ ...contrary, index: 5 }]].map(events => ({ plan: { ...sequence, events } })),
+];
+const [, ...discoveryErrors] = session(initialize(latest), ready,
+  ...badDiscovery.map((args, i) => discover(i + 1, args)), ruleCall('again'));
+assert.equal(discoveryErrors.pop().result.structuredContent.status, 'open');
+assert.equal(discoveryErrors.length, badDiscovery.length);
+assert.ok(discoveryErrors.every(({ result }) => result.isError && !result.structuredContent && result.content.length === 1));
 
 const comparison = listed.tools[1];
 assert.deepEqual(comparison.annotations, annotations);
@@ -476,4 +550,4 @@ assert.deepEqual(invalid.map(r => r.error?.code ?? (r.result.isError ? 'tool' : 
   'tool', 'tool', 'tool', 'tool',
   -32700, -32700, -32600, -32600, 'recovered',
 ]);
-console.log('PASS stdio MCP versions, hypothesis comparisons, counts, records, pooling, evidence gaps, privacy and frame recovery.');
+console.log('PASS stdio MCP versions, rule discovery, hypothesis comparisons, counts, records, pooling, evidence gaps, privacy and frame recovery.');

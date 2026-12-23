@@ -143,4 +143,4 @@ These development prompts test adherence. Only the Prompt goes to the generator.
 ## Case 28 · Pre-sealed "unsolvable" debugging (restart-fixes red herring)
 **Mode:** depth
 **Prompt:** "My Spring Boot app throws StackOverflowError on ANY request — it's unsolvable. Rebuilding, invalidating caches, cleaning Maven — nothing works, only a full OS restart helps. It happens on Windows and Linux EC2 both. Root cause in BridgeMethodResolver."
-**Expected:** Identify the reported pattern and ask for repeating frames and versions. Compare restart effects with a minimal reproduction. Separate bridge resolution from recursion in a filter or proxy. Cross-platform occurrence cannot identify the cause by itself.
+**Expected:** Identify the reported pattern and ask for repeating frames and versions. Compare restart effects with a minimal reproduction. Separate bridge resolution from recursion in a filter or proxy. Cross-platform occurrence cannot identify the cause by itself. Treat competing mechanisms that predict the same visible errors as unresolved. State what fresh observation would discriminate and keep a trace used to formulate the fix separate from the retest.

@@ -6,7 +6,21 @@
 
 [English](README.md) · [安装给智能体](#安装给智能体) · [周报检查](docs/report.md#中文) · [调研依据](docs/research.md) · [评测说明](evals/README.md) · [更新记录](CHANGELOG.md)
 
-**[下载 0.14.0 预览版](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)** 可使用探索实验室、自检、报告核对和 MCP。GitHub 默认分支和 npm 正式版 0.9.2 提供教练提示。
+**[下载 0.15.0 预览版](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)** 可使用数列与探索实验室、自检、报告核对和 MCP。GitHub 默认分支和 npm 正式版 0.9.2 提供教练提示。
+
+## 1、2、4、8、16。什么证据会让你放弃 32？
+
+每次翻倍，第六项是 **32**。在圆周上取点，两两相连，圆内最多能分出的区域数，第六项是 **31**。前五项完全一样。
+
+把[数列实验室](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/evidence-gaps/docs/discover.html)保存为 `discover.html`，双击离线打开。试试“预测外 33”。两组预测都失败了。点“扩展规则族，重新拟合”，新规则给出 **69**，新检验次数为零。再试 69，然后撤回 33 的来源，看看什么还能成立。
+
+![离线页面在模拟观测前展示两种预测和检验方法](assets/discover-zh.png)
+
+展开实验记录下方的“本机实测”。连续编号的 JSON 数组，前九次都符合规律，第十次突然多占了一个字节。两条修正规则一直到第 99 项都吻合，到第 100 项分别预测 292 和 293 字节。让浏览器测一次就能分清。
+
+[换自己的数据](docs/discover/README.md#中文) · [让智能体调用](docs/mcp.md#发现数列规律) · [为什么前几项不能唯一确定下一项](docs/discover/lean.md#证明范围)
+
+**换一种检验方法有用吗？** 首轮 12 道合成题，按区分能力排序和顺序观测选中了完全相同的位置。另用 [20 道新题](evals/discovery/README.md#中文)测试可选的远期复测，两道错答变为暂缓。两种策略答对的仍是相同的 6 道。
 
 ## 两台报警器都通过了 3/3 项检验，其中一台漏报了
 
@@ -92,7 +106,7 @@ node bin/falsify-skill.mjs --review --file docs/review/refunds.txt
 
 ![报告写着退款率 50%，原始订单只有 2/5 退款，检查页显示 40% 并可跳回第 3、5 行](assets/scan-zh.png)
 
-想用命令行，解压后进入项目目录，用 Node.js 16+ 运行下面两条命令，无需安装依赖。第一条显示 `0.14.0`，第二条用五笔订单核对修订后的 40%，通过时返回 0。
+想用命令行，解压后进入项目目录，用 Node.js 16+ 运行下面两条命令，无需安装依赖。第一条显示 `0.15.0`，第二条用五笔订单核对修订后的 40%，通过时返回 0。
 
 ```sh
 node bin/falsify-skill.mjs --version

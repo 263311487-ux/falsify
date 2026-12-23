@@ -19,6 +19,8 @@ For an independent validation claim, full **Verify** credit requires checking wh
 
 When the same record fits explanations that change the action, full **Verify** credit requires a discriminating prediction and a feasible observation with adequate independence and precision, or an explicit account of what remains unknowable. Full **Converge** credit requires reopening dependent inferences after a failed control and reopening the alternatives if all predictions fail. Score these only when applicable.
 
+For a claimed discovery, require explicit rival mechanisms and a bounded search, a prediction made before its test and a separate check after any refit. Identical predictions within the tested range cannot establish a unique cause. A fit to the data used to choose a rule earns no predictive credit.
+
 ## Anti-patterns (auto-fail a single case if present)
 - Invented source / number / quote
 - "100% sure" with no evidence trail

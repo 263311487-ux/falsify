@@ -1,0 +1,904 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>数列实验室 · falsify</title>
+<style>
+:root{--ink:#142e39;--paper:#f6f6f0;--quiet:#52646b;--line:#d4dbd7;--green:#006451;--wash:#e1f4eb;--rust:#963e19;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+main{width:min(93%,1096px);margin:auto;padding:14px 0 36px}
+header,footer,.row,.brand,.actions,.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+header,footer,.row{justify-content:space-between}
+header{margin-bottom:14px}
+.brand{font:700 23px var(--mono)}
+.brand span{font:500 14px system-ui;color:var(--quiet);padding-left:12px;border-left:1px solid var(--line)}
+button,input,textarea{font:inherit;min-height:44px;max-width:100%;color:inherit;background:#fff;padding:7px 13px;border:1px solid #a6b6b5;border-radius:7px}
+button,summary{font-size:14px;cursor:pointer;font-weight:600}
+button:enabled:hover{background:#f1fcf5;border-color:var(--green)}
+.primary{background:var(--green);color:#fff;border-color:var(--green)}
+.primary:enabled:hover{background:#054e43}
+button:disabled{color:#667475;background:transparent;border-color:var(--line);cursor:default}
+:focus-visible{outline:3px solid #2d76cc;outline-offset:3px}
+h1,h2,h3,p,ol{margin:0}
+h1,h2,h3{text-wrap:balance;line-height:1.3}
+h1{font-size:clamp(26px,3.1vw,38px);margin:8px 0 10px}
+h2{font-size:19px}
+h3{font-size:16px}
+p{text-wrap:pretty}
+small,.note,footer,label{font-size:14px;color:var(--quiet)}
+small{display:block}
+summary{color:var(--green);line-height:30px}
+summary:hover{text-decoration:underline}
+.panel{border:1px solid var(--line);border-radius:12px;background:white;padding:19px 22px}
+details.panel{padding:14px 22px}
+details.panel>summary{font-size:16px}
+details[open]>summary{margin-bottom:10px}
+#custom{margin-bottom:14px}
+.controls{margin-top:10px;align-items:end}
+.controls input{display:block;width:100%;margin-top:3px;font-size:16px;color:var(--ink)}
+.grow{flex:1 1 140px}
+#horizon{width:6em}
+[role=alert]:not(:empty){margin-top:9px;color:var(--rust)}
+#hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:24px;align-items:center;border-radius:14px;background:var(--ink);color:white;padding:28px 32px}
+#hero p{color:#d2e4e7;font-size:15px}
+.kicker,.step{font:600 14px/1.4 var(--mono);color:var(--green)}
+.kicker{color:#8fe5c6}
+.step{margin-right:9px}
+#series{list-style:none;display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:0}
+#series li{flex:1 1 42px;text-align:center;font:600 clamp(22px,3vw,36px)/1.8 var(--mono);border-bottom:2px solid #607982;background:#223f4b;border-radius:7px 7px 0 0}
+#series li.long{font-size:18px;flex-basis:auto;padding:4px}
+#series li[aria-current]{border:2px dashed #9fe8c9;color:#9fe8c9;border-radius:7px;background:transparent}
+#series li.unknown:not([aria-current]){color:#bfd5de;background:transparent}
+#farther{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-weight:600;color:var(--green)}
+#stress{width:20px;height:20px;min-height:20px;margin:0;accent-color:var(--green)}
+#draftNote{margin-top:8px;color:var(--rust)}
+#series li.observed{color:var(--ink);background:#9fe8c9;border-color:#9fe8c9}
+#series small{font:500 13px/1.6 var(--mono);color:#bfd5de;margin-top:5px}
+#series li.observed small{color:var(--ink)}
+#result{margin:15px 0;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:18px;scroll-margin-top:12px}
+#count{padding-right:18px;border-right:1px solid var(--line);text-align:center}
+#remaining{font:600 25px var(--mono)}
+#account,#depends,#reason{margin-top:4px}
+#depends,#draft{color:#7d460f}
+#result[data-status=conflict],#result[data-status=unsupported]{background:#fff5e6;border-color:#e4bf8b}
+#result[data-status=narrowed]{background:#eefaf4;border-color:#a3cfbc}
+#expand{margin-top:10px}
+.workbench{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:15px;align-items:start}
+.prediction{border-top:1px solid var(--line);margin-top:14px;padding-top:14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center}
+.prediction p{color:var(--quiet);font-size:14px;margin-top:4px}
+.prediction strong{font:600 30px var(--mono);color:var(--green);text-align:right;max-width:7ch}
+.prediction.out h3,.prediction.out strong{color:#677377}
+.prediction.out strong{text-decoration:line-through}
+.prediction details{grid-column:1/-1}
+code{font:14px/1.55 var(--mono);display:block;margin-bottom:5px}
+#reason{color:var(--quiet)}
+#presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 8px}
+#presets button{font:600 23px var(--mono);padding:12px}
+#presets button:first-child:nth-last-child(odd){grid-column:1/-1}
+#other button{flex:1 1 auto}
+#runtime{margin-top:13px}
+#runtime p,#measure,#measurements{margin-top:10px}
+#runtime table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+#runtime td,#runtime th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:right}
+#runtime th{color:var(--quiet)}
+#runtime td:first-child,#runtime th:first-child{text-align:left}
+#runtime tr.miss{background:#fff1e4;color:#813807;font-weight:700}
+#hint,#manual,#history li,#prior,#editor,#log,#boundary{margin-top:13px}
+#manual,#history li{border-top:1px solid var(--line);padding-top:10px}
+#boundary{padding:14px 20px;border-left:3px solid #248b74;background:var(--wash)}
+#boundary p,#empty{margin-top:6px}
+#history{list-style:none;padding:0}
+#history li{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#history li div{flex:1 1 200px}
+textarea{width:100%;height:16em;margin:10px 0;resize:vertical;font:14px/1.5 var(--mono)}
+input[type=file]{font-size:14px;flex:1 1 250px}
+footer{padding:14px 0 0}
+@media(max-width:830px){
+ #hero{grid-template-columns:1fr;gap:16px;padding:22px}
+ .panel,details.panel{padding:16px}
+}
+@media(max-width:720px){
+ main{width:94%;padding-top:9px}
+ .brand span{display:none}
+ .workbench{grid-template-columns:1fr;gap:12px}
+ #result{grid-template-columns:minmax(0,1fr) auto;gap:10px;margin:12px 0}
+ #count{display:flex;gap:10px;align-items:center;border:none;padding:0}
+ #remaining{font-size:21px}
+ #conclusion{grid-column:1/-1}
+ #undo{grid-area:1/2}
+ .panel,details.panel,#boundary{padding:14px}
+ .prediction strong{font-size:25px;max-width:5ch}
+}
+@media(max-width:470px){
+ .brand{font-size:19px;gap:5px}
+ header,header .actions{gap:6px}
+ button{padding:7px 9px}
+ #hero{padding:18px 14px}
+ #series{gap:5px}
+ #series li{flex-basis:32px}
+ #series small{font-size:12px}
+ header button{padding:7px 6px}
+ .brand{font-size:18px}
+ .brand svg{width:23px;height:23px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="brand">
+  <svg viewBox="0 0 32 32" width="28" height="28" fill="none" aria-hidden="true"><path d="M3 3h24v26H3z" fill="#142e39"/><path d="M9 10h12m-12 6h7m-7 6h5" stroke="white" stroke-width="2.5"/><path d="m16 20 4 4L31 9" stroke="#16977c" stroke-width="4"/></svg>
+  falsify <span data-en="Sequence lab">数列实验室</span>
+ </div>
+ <div class="actions"><button id="edit" aria-controls="custom" aria-expanded="false" data-en="Edit">换数列</button><button id="reset" data-en="Reset">重置</button><button id="lang" lang="en">English</button></div>
+</header>
+<section id="custom" class="panel" hidden>
+ <h2 data-en="Start a new experiment">开始新实验</h2>
+ <p class="note" data-en="Use 3–16 integers from −1 billion to 1 billion. Choose 1–8 future positions. Starting over clears the log.">输入 3 至 16 个整数，范围为 ±10 亿。可向后检验 1 至 8 项。开始新实验将清空记录。</p>
+ <div class="controls">
+  <label class="grow"><span data-en="Known terms, separated by commas">已知项，用逗号分隔</span><input id="prefix" maxlength="300"></label>
+  <label><span data-en="Horizon">检验项数</span><input type="number" id="horizon" min="1" max="8"></label>
+  <button class="primary" id="start" data-en="Start">开始</button><button id="demo" data-en="Restore example">恢复示例</button>
+  <button id="dial" data-en="Try a dial">表盘示例</button>
+ </div>
+ <p role="alert" id="prefixError"></p>
+</section>
+<section id="hero">
+ <div>
+  <b class="kicker" data-en="SIMULATION  /  RULE DISCOVERY">模拟实验　/　寻找规律</b>
+  <h1 id="question"></h1>
+  <p id="context"></p>
+ </div>
+ <ol id="series"></ol>
+</section>
+<section id="result" class="panel" aria-live="polite" aria-atomic="true" tabindex="-1">
+ <div id="count"><strong id="remaining"></strong><small data-en="Groups left">剩余预测组</small></div>
+ <div id="conclusion">
+  <h2 id="verdict"></h2>
+  <p id="account" class="note"></p><p id="depends" class="note"></p>
+  <button id="expand" class="primary" data-en="Expand the search and refit" hidden>扩展规则族，重新拟合</button>
+  <p id="error" role="alert"></p>
+  <button id="draftNote" hidden data-en="Finish the JSON draft to continue">有未应用的 JSON 草稿，点此处理后继续</button>
+ </div>
+ <button id="undo" data-en="Undo">撤销上次</button>
+</section>
+<div class="workbench">
+ <article class="panel">
+  <h2><span class="step">01</span><span id="forecast"></span></h2>
+  <small id="fit"></small>
+  <div id="candidates"></div>
+  <details id="prior" hidden><summary data-en="Earlier predictions that failed">回看失败的预测</summary><div id="previous"></div></details>
+ </article>
+ <article class="panel">
+  <h2><span class="step">02</span><span id="next" aria-live="polite"></span></h2>
+  <p id="reason"></p>
+  <div id="simulate">
+   <label id="farther" hidden><input id="stress" type="checkbox" aria-describedby="reach"><span id="farLabel"></span></label>
+   <small id="reach" data-en="Only if you can read that term directly. Skipped terms stay unknown.">仅在能直接读取该项时使用。跳过的项仍然未知。</small>
+   <div id="presets"></div>
+   <div class="actions" id="other">
+    <button id="outside"></button>
+    <button id="missing" data-en="Missing">未测到</button>
+    <button id="failed" data-en="Failed control">对照失败</button>
+   </div>
+   <small id="hint" data-en="These readings are simulated. Undo a reading to try another outcome.">以上均为模拟读数。可撤销后换一个结果，比较判断如何改变。</small>
+   <details id="manual">
+    <summary data-en="Simulate another integer">模拟其他整数</summary>
+    <div class="controls"><label class="grow"><span id="valueLabel"></span><input id="value" maxlength="61"></label><button id="record" data-en="Simulate">模拟读数</button></div>
+    <p role="alert" id="valueError"></p>
+   </details>
+  </div>
+ </article>
+</div>
+<aside id="boundary">
+ <h2 data-en="Is there a unique continuation?">数列的后续能被唯一确定吗？</h2>
+ <p id="witness"></p>
+ <details>
+  <summary data-en="Construct a competing rule">怎样构造另一条规则？</summary>
+  <p id="proof"></p>
+ </details>
+</aside>
+<section id="log" class="panel">
+ <div class="row"><h2 data-en="Experiment log">实验记录</h2><button id="export" data-en="Export JSON">导出 JSON</button></div>
+ <small id="empty" data-en="Choose a simulated outcome to see which predictions it rules out.">选择一种模拟结果，查看它能排除哪些预测。</small>
+ <ol id="history"></ol>
+</section>
+<details id="runtime" class="panel">
+ <summary data-en="Live experiment · When does a JSON array need another byte?">本机实测 · JSON 数组何时多占一个字节？</summary>
+ <p data-en="Compare two arrays. One cycles through 1 to 9. The other keeps counting. The first five lengths cost 3, 5, 7, 9 and 11 bytes. What happens at 10 items?">两种数组，一种把 1 到 9 循环写入，另一种连续编号。放入前五个数，长度依次是 3、5、7、9、11 字节。写到第 10 个数时会怎样？</p>
+ <p class="note" data-en="Measure compact JSON in this browser. This separate example leaves the simulation above unchanged.">用当前浏览器测量紧凑 JSON 的 UTF-8 字节数。此实验独立运行，保留上面的模拟记录。</p>
+ <button class="primary" id="measure" data-en="Run locally">在本机运行</button>
+ <div id="measurements" aria-live="polite"></div>
+</details>
+<details id="editor" class="panel">
+ <summary data-en="Import or edit a JSON plan">导入或编辑 JSON 计划</summary>
+ <p class="note" data-en="Only the active plan is exported. Apply or discard your draft before continuing the experiment.">只导出当前实验。请先应用或放弃草稿，然后继续实验。</p>
+ <div class="controls"><input id="file" type="file" accept=".json,application/json" aria-label="JSON"></div>
+ <textarea id="json" aria-label="JSON" spellcheck="false"></textarea>
+ <div class="actions"><button id="load" class="primary" data-en="Apply plan">应用计划</button><button id="revert" data-en="Discard draft">放弃草稿</button><span id="draft" hidden data-en="Unsaved draft">未应用草稿</span></div>
+ <p id="loadError" role="alert"></p>
+</details>
+<footer><strong>falsify</strong><span data-en="Runs offline. Export before closing this page.">完全离线运行。关闭页面前请导出实验。</span></footer>
+</main>
+<script type="application/json" id="dialPlan">{"version":1,"prefix":[11,18,25,32,39,46],"horizon":6,"events":[]}</script>
+<script type="application/json" id="plan">{"version":1,"prefix":[1,2,4,8,16],"horizon":6,"events":[]}</script>
+<script>
+// BEGIN DISCOVER
+// Exact integer forecasts. The browser runs the same closed set of rules.
+// No strings from the plan are interpreted as code.
+function requireField(ok, message) {
+  if (!ok) throw Error(message);
+}
+function fields(o, names) {
+  return o && typeof o === 'object' && !Array.isArray(o) &&
+    Object.keys(o).length === names.length &&
+    names.every(k => Object.prototype.hasOwnProperty.call(o,k));
+}
+const prefixValue = x => Number.isSafeInteger(x) && Math.abs(x) <= 1000000000;
+const sourceId = x => typeof x === 'string' && /^[A-Za-z][A-Za-z0-9_.-]{0,31}$/.test(x);
+const exactValue = x => Number.isSafeInteger(x) ||
+  (typeof x === 'string' && /^(?:0|-?[1-9][0-9]{0,59})$/.test(x));
+
+// Newton's forward series on n=1,2,... . Integer arithmetic also handles
+// predictions much larger than the input values.
+function differences(values) {
+  const result = [];
+  for (let row = values; row.length; row = row.slice(1).map((x,i) => x-row[i])) result.push(row[0]);
+  while (result.length > 1 && !result[result.length-1]) result.pop();
+  return result;
+}
+function polynomial(coeffs,n) {
+  let choose = 1n, value = 0n;
+  for (const [i,c] of coeffs.entries()) {
+    if (i) choose = choose * BigInt(n-i) / BigInt(i);
+    value += c * choose;
+  }
+  return value;
+}
+function expression(terms) {
+  return terms.filter(([v]) => v !== 0n).map(([v,s],i) => {
+    const abs = v < 0n ? -v : v;
+    return (v < 0n ? (i ? ' − ' : '−') : i ? ' + ' : '') +
+      (abs === 1n && s ? '' : String(abs) + (s ? '·' : '')) + s;
+  }).join('') || '0';
+}
+function generate(values,end,expanded) {
+  const start = values.length;
+  const rules = new Map();
+  // Equivalent forecasts get one vote within the entire declared horizon.
+  function add(family,formula,seed,predict) {
+    const series = values.slice(0,seed);
+    for (let i=seed; i<end; i++) {
+      const x = predict(series,i);
+      if (i < start && x !== values[i]) return;
+      series.push(x);
+    }
+    const forecast = series.slice(start).map(String);
+    const key = forecast.join(',');
+    const existing = rules.get(key);
+    if (existing) {
+      existing.aliases.push(formula);
+      return;
+    }
+    const predictions = Object.fromEntries(forecast.map((x,i) => [start+i+1,x]));
+    rules.set(key,{id:(expanded ? 'R' : 'H') + (rules.size+1),family,formula,predictions,aliases:[]});
+  }
+  const span = expanded ? 6n : 3n;
+  for (let a = -span; a <= span; a++) {
+    const b = values[1] - a * values[0];
+    add('affine','x(n) = ' + expression([[a,'x(n−1)'],[b,'']]),1,
+      (s,i) => a*s[i-1]+b);
+  }
+  const coeffs = differences(values);
+  if (coeffs.length <= (expanded ? 8 : 5)) {
+    const rhs = expression(coeffs.map((c,j) => [c,j ? 'C(n−1,'+j+')' : '']));
+    add('polynomial','x(n) = ' + rhs,0,(_,i) => polynomial(coeffs,i+1));
+  }
+  for (let p=1; p <= (expanded ? start-1 : Math.floor(start/2)); p++) {
+    add('periodic','x(n) = x(n−'+p+')',p,(s,i) => s[i-p]);
+  }
+  if (start >= 4) {
+    const limit = expanded ? 4n : 2n;
+    for (let a = -limit; a <= limit; a++) for (let b = -limit; b <= limit; b++) {
+      if (!b) continue;
+      const c = values[2] - a*values[1] - b*values[0];
+      const rhs = expression([[a,'x(n−1)'],[b,'x(n−2)'],[c,'']]);
+      add('recurrence','x(n) = ' + rhs,2,(s,i) => a*s[i-1]+b*s[i-2]+c);
+    }
+  }
+  if (expanded) {
+    for (let m=2n; m<=64n; m++) {
+      if (values.some(v => v < 0n || v >= m)) continue;
+      const step = (values[1]-values[0]+m)%m;
+      if (!step || !values.some((v,i) => i && v < values[i-1])) continue;
+      add('modular','x(n) = (x(n−1) + '+step+') mod '+m,1,(s,i) => (s[i-1]+step)%m);
+    }
+  }
+  return [...rules.values()];
+}
+
+function rank(candidates, indices) {
+  const ranked = indices.map(index => {
+    const bins = new Map();
+    for (const h of candidates) {
+      const key = h.predictions[index];
+      bins.set(key,(bins.get(key)||0)+1);
+    }
+    const counts = [...bins.values()];
+    return {index,guaranteed:counts.length ? candidates.length-Math.max(...counts) : 0,
+      possible:counts.length ? candidates.length-Math.min(...counts) : 0};
+  });
+  return ranked.sort((a,b) => b.guaranteed-a.guaranteed || b.possible-a.possible || a.index-b.index);
+}
+
+function validateDiscovery(plan) {
+  requireField(fields(plan,['version','prefix','horizon','events']) && plan.version===1, 'Invalid discovery plan');
+  const {prefix,horizon,events} = plan;
+  requireField(Array.isArray(prefix) && prefix.length>=3 && prefix.length<=16 && [...prefix].every(prefixValue),
+    'Use 3–16 integer terms between −1000000000 and 1000000000');
+  requireField(Number.isInteger(horizon) && horizon>=1 && horizon<=8, 'Horizon must be 1–8');
+  requireField(Array.isArray(events) && events.length<=2*horizon+1, 'Invalid events');
+  const indexes = new Set(), sources = new Map(), invalid = new Set();
+  let expanded = false;
+  for (const e of events) {
+    if (fields(e,['expand'])) {
+      requireField(!expanded && e.expand === true, 'Only one expansion is allowed');
+      expanded = true;
+      continue;
+    }
+    if (fields(e,['withdraw'])) {
+      requireField(sources.has(e.withdraw) && !invalid.has(e.withdraw), 'Unknown or already invalid source');
+      invalid.add(e.withdraw);
+      continue;
+    }
+    requireField(fields(e,['index','value','source','control','independent']), 'Invalid observation fields');
+    requireField(Number.isInteger(e.index) && e.index>prefix.length && e.index<=prefix.length+horizon &&
+      !indexes.has(e.index), 'Observed index must be untried and in the horizon');
+    indexes.add(e.index);
+    requireField(e.value === null || exactValue(e.value), 'Use a safe integer, decimal integer string or null');
+    requireField(['pass','fail','unknown'].includes(e.control), 'Invalid control');
+    requireField(sourceId(e.source) && typeof e.independent === 'boolean' &&
+      (!sources.has(e.source) || sources.get(e.source) === e.independent), 'Invalid or inconsistent source');
+    sources.set(e.source,e.independent);
+    if (e.control === 'fail') invalid.add(e.source);
+  }
+  return invalid;
+}
+
+function discoveryState(plan, invalid, expansion) {
+  const {prefix,horizon,events} = plan;
+  const end = prefix.length+horizon;
+  const tried = new Set(), valid = new Map();
+  const initial = prefix.map(x => BigInt(x));
+  const history = [];
+  let values = initial.slice();
+  let candidates = generate(values,end,false), survivors = candidates;
+  let prior = null, confirmed = 0;
+  const reason = e => !e.independent ? 'shared-source' : e.control==='fail' ? 'failed-control' :
+    invalid.has(e.source) ? 'invalid-source' : e.control==='unknown' ? 'unknown-control' :
+    e.value===null ? 'missing' : 'used';
+  const state = () => !candidates.length ? 'unsupported' : !survivors.length ? 'conflict' :
+    survivors.length===1 ? 'narrowed' : 'open';
+  const ids = group => group.map(h => h.id);
+  function fits(h,e) {
+    return h.predictions[e.index] === String(e.value);
+  }
+  function training() {
+    const data = initial.slice();
+    while (valid.has(data.length+1)) data.push(BigInt(valid.get(data.length+1).value));
+    return data;
+  }
+  const mayExpand = data => !prior && !survivors.length && tried.size<horizon && data.length<=16 &&
+    data.every(x => x >= -1000000000n && x <= 1000000000n);
+  const refitSources = new Set();
+  for (const e of events) {
+    const before = ids(survivors);
+    let code;
+    if (e.expand) {
+      const data = training();
+      // Do not silently train on a different prefix after a later withdrawal.
+      if (!mayExpand(data) || data.length !== expansion) code = 'invalid-expansion';
+      else {
+        prior = {status:state(),fitThrough:values.length,candidates,remaining:before};
+        values = data;
+        candidates = generate(values,end,true);
+        survivors = candidates;
+        for (const row of valid.values()) {
+          refitSources.add(row.source);
+          if (row.index>values.length) survivors = survivors.filter(h => fits(h,row));
+        }
+        confirmed = 0;
+        code = 'expanded';
+      }
+    } else if (e.withdraw) code = 'withdrawn';
+    else {
+      tried.add(e.index);
+      code = reason(e);
+      if (code==='used') {
+        valid.set(e.index,e);
+        survivors = survivors.filter(h => fits(h,e));
+        if (survivors.length) confirmed++;
+      }
+    }
+    const remaining = ids(survivors);
+    history.push({index:e.index??null,source:e.source??e.withdraw??null,reason:code,used:code==='used',
+      remaining,excluded:e.expand ? [] : before.filter(id => !remaining.includes(id))});
+  }
+  const indices = Array.from({length:horizon},(_,i) => prefix.length+i+1).filter(n => !tried.has(n));
+  const ranking = rank(survivors,indices);
+  const contrast = ranking.find(r => r.possible>0);
+  const next = contrast?.index ?? (survivors.length && indices.length ? indices[0] : null);
+  let status = state();
+  if (status==='open' && !contrast) status='indistinguishable';
+  // An explicit pair of unrestricted continuations. Complete any gaps with
+  // zero, interpolate all known terms and perturb just the queried coordinate.
+  const target = next ?? indices[0] ?? end+1;
+  const through = Math.max(target-1,...valid.keys());
+  const data = Array.from({length:through},(_,i) =>
+    initial[i] ?? BigInt(valid.get(i+1)?.value ?? 0));
+  const first = polynomial(differences(data),target);
+  const witness = {index:target,first:String(first),alternative:String(first+1n)};
+  const used = [...valid.values()];
+  return {
+    status, next, purpose:next===null ? null : contrast ? 'distinguish' : 'retest',
+    canExpand:!events.some(e => e.expand) && mayExpand(training()),
+    expanded:!!prior,fitThrough:values.length,candidates,remaining:ids(survivors),history,
+    dependencies:[],witness,confirmed:survivors.length ? confirmed : 0,prior,ranking,
+    refitSources:[...refitSources],sources:[...new Set(used.map(e => e.source))]
+  };
+}
+
+function discover(plan) {
+  const invalid = validateDiscovery(plan);
+  const cut = plan.events.findIndex(e => e.expand);
+  let expansion = null;
+  if (cut >= 0) {
+    const earlier = {...plan,events:plan.events.slice(0,cut)};
+    const before = discoveryState(earlier,validateDiscovery(earlier),null);
+    requireField(before.canExpand,'Expand only after exhaustion with room for a fresh test');
+    expansion = plan.prefix.length;
+    const used = new Set(before.history.filter(r => r.used).map(r => r.index));
+    while (used.has(expansion+1)) expansion++;
+  }
+  const result = discoveryState(plan,invalid,expansion);
+  result.dependencies = result.sources.filter(source => {
+    const replay = discoveryState(plan,new Set([...invalid,source]),expansion);
+    return replay.expanded !== result.expanded || replay.remaining.some(id => !result.remaining.includes(id));
+  });
+  return result;
+}
+
+// Restrict experiments to accessible positions (e.g. keep future labels
+// sealed). On a repeat check, optionally test farther from the fit.
+function chooseObservation(state, last, stress = false) {
+  const choices = state.ranking.filter(r => r.index <= last);
+  if (!state.remaining.length || !choices.length) return null;
+  if (stress && state.confirmed > 0 && !choices[0].possible)
+    return Math.max(...choices.map(r => r.index));
+  return choices[0].index;
+}
+
+// A known boundary in the local runtime. The second representation is
+// supplied by the experimenter and frozen before the new measurements.
+function measureBytes(n, ascending) {
+  const data = Array.from({length:n}, (_,i) => ascending ? i+1 : i%9+1);
+  const json = JSON.stringify(data);
+  const bytes = new TextEncoder().encode(json).length;
+  const decoded = JSON.parse(json);
+  if (decoded.length !== n || decoded.some((v,i) => v !== data[i]))
+    throw Error('JSON round trip failed');
+  return bytes;
+}
+
+// For n positive integers, two brackets plus n−1 commas cost n+1 bytes.
+// Count decimal widths by how many values reach each next power of ten.
+function widthForecast(n) {
+  let bytes = 2*n+1;
+  for (let place=10; place<=n; place*=10) bytes += n-place+1;
+  return bytes;
+}
+
+function runBytes(solve) {
+  function run(ascending) {
+    const prefix = Array.from({length:5}, (_,i) => measureBytes(i+1,ascending));
+    const plan = {version:1,prefix,horizon:8,events:[]};
+    const trials = [];
+    let state = solve(plan);
+    if (state.remaining.length !== 1) throw Error('Expected one initial forecast');
+    const rule = state.candidates.find(h => h.id === state.remaining[0]);
+    while (state.next !== null) {
+      const index = state.next;
+      const predicted = rule.predictions[index];
+      const value = measureBytes(index,ascending);
+      plan.events.push({index,value,source:'local-json',independent:true,control:'pass'});
+      state = solve(plan);
+      trials.push({index,predicted,observed:String(value),status:state.status});
+    }
+    if (state.canExpand) {
+      plan.events.push({expand:true});
+      state = solve(plan);
+    }
+    return {plan,rule,trials,state};
+  }
+  const ascending = run(true);
+  if (ascending.state.status !== 'unsupported') throw Error('Review the changed search bounds');
+  // Both revised rules fit readings 1..10. Test a local patch (one extra
+  // byte per item from 10 on) against the full decimal-width rule.
+  const revision = [11,12,13,99,100,101].map(index => {
+    const patch = 2*index+1 + Math.max(0,index-9);
+    const digits = widthForecast(index);
+    const observed = measureBytes(index,true);
+    return {index,patch,digits,observed};
+  });
+  const cycling = run(false);
+  return {measurement:'UTF-8 bytes of JSON.stringify(array)',source:'local-json',
+    scope:'Known boundary, one runtime. Revised rules supplied by the experimenter.',
+    ascending,cycling,revision};
+}
+// END DISCOVER
+(() => {
+  const $ = id => document.getElementById(id);
+  const demo = JSON.parse($('plan').textContent);
+  const dial = JSON.parse($('dialPlan').textContent);
+  const make = (name, text = '') => {
+    const element = document.createElement(name);
+    element.textContent = text;
+    return element;
+  };
+  let en = false, plan, state, selected, guided = false;
+  const t = (zh, english) => en ? english : zh;
+  const term = n => t('第 ' + n + ' 项', 'term ' + n);
+  const family = key => ({
+    affine:t('一次递推','Affine rule'), recurrence:t('线性递推','Linear recurrence'),
+    polynomial:t('多项式','Polynomial'), periodic:t('周期规则','Periodic rule'),
+    modular:t('模运算','Modular rule'),
+  })[key] || key;
+  const reasons = key => ({
+    used:t('已采用','Used'), withdrawn:t('来源已撤回','Source withdrawn'),
+    'shared-source':t('非独立来源','Shared source'), missing:t('未测到','Missing'),
+    'unknown-control':t('对照未知','Unknown control'), 'failed-control':t('对照失败','Failed control'),
+    'invalid-source':t('来源失效','Invalid source'), expanded:t('已重新拟合','Refitted'),
+    'invalid-expansion':t('拟合依据失效，回到原规则族','Refit invalidated. Original search restored.'),
+  })[key] || key;
+  const serialize = data => JSON.stringify(data, null, 2);
+  const isExample = () => String(plan.prefix) === String(demo.prefix);
+
+  function showSeries() {
+    $('question').textContent = isExample()
+      ? t('五个数都对，第六个呢？','Five terms fit. What comes sixth?')
+      : t('同一段数列，能有几种规律？','How many rules fit this sequence?');
+    $('context').textContent = isExample()
+      ? t('每次翻倍和四次多项式都能解释前五项。试一试，哪种观测能区分它们？','Doubling and a fourth-degree polynomial agree on all five terms. Their first disagreement comes at term six.')
+      : t('在有限的规则族中找出符合已知数列的算法，再用新数据检验预测。','Search a finite set of rules that fit the given terms, then test their predictions on new data.');
+    if (guided) {
+      $('question').textContent = t('表盘会一直加七吗？','Will the dial keep adding seven?');
+      $('context').textContent = t('示例回放 · 第七次读数是 3。用“模拟其他整数”输入它，再扩展规则族。第八次读数 10 能排除什么？','Guided replay. The seventh reading was 3. Enter it under “Simulate another integer”, then expand the search. What can a reading of 10 at position 8 rule out?');
+    }
+    const values = new Map(plan.prefix.map((v, i) => [i+1, v]));
+    state.history.forEach((row,i) => { if (row.used) values.set(row.index,plan.events[i].value); });
+    $('series').replaceChildren();
+    const through = Math.max(...values.keys(), selected || 0, ...state.history.map(r => r.index || 0));
+    for (let i=1;i<=through;i++) {
+      const value = String(values.get(i) ?? '?');
+      const item = make('li');
+      item.className = !values.has(i) ? 'unknown' : i>plan.prefix.length ? 'observed' : '';
+      if (i === selected) item.setAttribute('aria-current','step');
+      if (value.length>3) item.classList.add('long');
+      item.append(make('small','n='+i), make('span',value));
+      $('series').append(item);
+    }
+  }
+
+  function showResult() {
+    const {status, remaining, candidates, confirmed, expanded, dependencies, canExpand} = state;
+    $('result').dataset.status = status;
+    $('remaining').textContent = remaining.length + ' / ' + candidates.length;
+    $('verdict').textContent = ({
+      open:t('仍有不同的预测','Predictions still diverge'),
+      narrowed:t('目前只剩一组预测','One group remains'),
+      conflict:t('这次读数超出了现有预测','The reading falls outside every prediction'),
+      indistinguishable:t('剩余检验无法区分这些规则','Available tests cannot separate the rules'),
+      unsupported:t('当前规则族没有找到匹配','No match in this search'),
+    })[status];
+    const last = state.history.at(-1);
+    const note = last && !last.used && last.reason !== 'expanded' ? reasons(last.reason) + t('。','. ') : '';
+    let account = t('只比较指定范围内的规则。所有待测项都预测相同的规则合为一组。','The search has a fixed scope. Rules with identical forecasts count as one group.');
+    if (confirmed) account = t('拟合后有 ' + confirmed + ' 次有效检验与剩余预测相符。仍可能有其他规律。', confirmed + (confirmed === 1 ? ' matching test' : ' matching tests') + ' since fitting. Other rules may still fit.');
+    if (expanded && !confirmed) account = t('新规则已经用过拟合数据，需用新读数再检验。','These rules have seen the fitting data. Test them against a fresh reading.');
+    if (!remaining.length) account = canExpand
+      ? t('可扩大搜索范围。用于重新拟合的读数不能再充当新证据。','Broaden the search. A reading used for refitting cannot count as a fresh test.')
+      : t('请复核记录，或另选规则族和检验范围。搜索失败不代表没有规律。','Review the log or try another search space. A failed search does not rule out other patterns.');
+    $('account').textContent = note + account;
+    const after = state.history.findIndex(row => row.reason==='expanded')+1;
+    const sources = new Set(state.history.slice(after).filter(row => row.used).map(row => row.source));
+    const details = [];
+    if (confirmed) details.push(t('复测来源 ','Test sources ') + [...sources].join(', '));
+    if (dependencies.length) details.push(t('候选或拟合依赖 ','Groups or fit depend on ') + dependencies.join(', '));
+    $('depends').textContent = details.join(' · ');
+    $('expand').hidden = !canExpand;
+  }
+
+  function groups(node, result, index) {
+    node.replaceChildren();
+    if (!result.candidates.length) node.append(make('small',t('没有可列出的预测。','No predictions to display.')));
+    for (const candidate of result.candidates) {
+      const present = result.remaining.includes(candidate.id);
+      const block = make('div');
+      block.className = 'prediction' + (present ? '' : ' out');
+      const label = make('div');
+      const value = candidate.predictions[index];
+      label.append(make('h3',candidate.id + ' · ' + family(candidate.family) + (present ? '' : t(' · 已排除',' · Ruled out'))));
+      const sample = isExample() && result.fitThrough === 5 && candidate.id.startsWith('H');
+      const formula = sample && candidate.predictions[6] === '31' ? 'x(n) = 1 + C(n, 2) + C(n, 4)'
+        : sample && candidate.predictions[6] === '32' ? 'x(n) = 2 · x(n−1)' : candidate.formula;
+      label.append(make('p',formula));
+      block.append(label, make('strong',value ?? '—'));
+      const details = make('details');
+      details.append(make('summary',t('公式与全部预测','Formulas and forecast')));
+      for (const f of new Set([candidate.formula, ...candidate.aliases])) details.append(make('code',f));
+      for (const [n,prediction] of Object.entries(candidate.predictions)) details.append(make('code','n = ' + n + ' → ' + prediction));
+      block.append(details);
+      node.append(block);
+    }
+  }
+
+  function showPredictions() {
+    const {purpose, fitThrough, expanded, prior, candidates, remaining} = state;
+    const next = selected;
+    const far = chooseObservation(state,plan.prefix.length + plan.horizon,true);
+    $('farther').hidden = $('reach').hidden = purpose !== 'retest' || far === state.next;
+    $('farLabel').textContent = far ? t('跳到' + term(far) + '检验','Probe farther at ' + term(far)) : '';
+    const last = state.history.filter(row => row.used && row.index > fitThrough).at(-1);
+    const index = next ?? last?.index ?? (fitThrough+1);
+    $('forecast').textContent = t('对' + term(index) + '的预测','Predictions for ' + term(index));
+    $('fit').textContent = (expanded ? t('重新拟合','Refitted') : t('初始拟合','Original fit')) + t(' · 用了前 ' + fitThrough + ' 项',' · first ' + fitThrough + ' terms');
+    groups($('candidates'),state,index);
+    $('prior').hidden = !prior;
+    if (prior) {
+      const failed = state.history.slice(0,plan.events.findIndex(e => e.expand)).find(row => row.excluded.length && !row.remaining.length);
+      const index = failed?.index ?? prior.fitThrough+1;
+      groups($('previous'),prior,index);
+      $('previous').prepend(make('small',term(index)));
+    }
+    $('simulate').hidden = !next;
+    $('next').textContent = next ? t('模拟检验' + term(next),'Simulate ' + term(next)) : t('暂时没有下一项检验','No next test');
+    $('valueLabel').textContent = t(term(index) + '的整数，最多 60 位','Integer at ' + term(index) + ', up to 60 digits');
+    $('reason').textContent = next !== state.next
+      ? t('直接检验' + term(next) + '，看这条规律能否延续到更远处。','Test ' + term(next) + ' directly to see whether the rule holds farther out.')
+      : purpose === 'distinguish'
+      ? t('推荐检验这一项。有效读数至少能排除 ' + state.ranking[0].guaranteed + ' 组。','The rules disagree here. A valid reading rules out at least ' + state.ranking[0].guaranteed + (state.ranking[0].guaranteed === 1 ? ' group.' : ' groups.'))
+      : purpose === 'retest' ? t('再测一项，看看剩下的预测会不会失败。','Try a new reading that could overturn the remaining prediction.')
+      : state.canExpand ? t('先扩展规则族，再检查新预测。','Expand the search before testing the new predictions.')
+      : t('可撤销一次操作，或换数列重新实验。','Undo an action or start another sequence.');
+    $('presets').replaceChildren();
+    if (!next) return;
+    const choices = new Set(candidates.filter(c => remaining.includes(c.id)).map(c => c.predictions[next]));
+    for (const value of choices) {
+      const button = make('button',value);
+      button.dataset.prediction = value;
+      button.className = 'primary';
+      button.onclick = () => simulate(value);
+      $('presets').append(button);
+    }
+    let outside = 33;
+    while (candidates.some(c => String(c.predictions[next]) === String(outside))) outside++;
+    $('outside').textContent = t('预测外 ','Outside ') + outside;
+    $('outside').onclick = () => simulate(String(outside));
+    $('failed').onclick = () => simulate(choices.values().next().value, 'fail');
+  }
+  function showLimits() {
+    // A skipped index need not equal the default witness index. Two complete
+    // records with distinct values here always yield two interpolating rules.
+    const w = selected === state.next ? state.witness : {index:selected,first:'0',alternative:'1'};
+    $('boundary').hidden = !w;
+    if (!w) return;
+    const m = w.index-1;
+    const used = state.history.filter(row => row.used);
+    if (used.length + plan.prefix.length !== m || used.some(row => row.index>m)) {
+      $('witness').textContent = t(
+        '存在两条规则符合全部已知数据，在' + term(w.index) + '却分别给出 ' + w.first + ' 和 ' + w.alternative + '。这只是数学构造，不增加任何观测。',
+        'Two rules fit every known value, yet predict ' + w.first + ' and ' + w.alternative + ' at ' + term(w.index) + '. This construction adds no evidence.');
+      $('proof').textContent = t(
+        '为构造例子，把其他空缺暂填为零。将目标项分别设为上述两个数，再对两份完整数列做多项式插值。填入的数值不参与检验。',
+        'For this construction only, fill other gaps with zero. Set the target to each value above and interpolate each completed sequence with a polynomial. The filled values never enter the tests.');
+      return;
+    }
+    $('witness').textContent = t(
+      '只看前 ' + m + ' 项，可以构造两条完全吻合的规则，下一项却分别为 ' + w.first + ' 和 ' + w.alternative + '。这只是数学构造，不增加任何观测。',
+      'Using only the first ' + m + ' terms, two rules can fit perfectly yet predict ' + w.first + ' and ' + w.alternative + ' next. This construction adds no evidence.');
+    $('proof').textContent = t(
+      '用插值多项式 P(n) 穿过这 ' + m + ' 个点。给它加上组合数 C(n−1, ' + m + ')，前 ' + m + ' 项增加 0，第 ' + w.index + ' 项增加 1。乘上任意整数再加，就能改变下一项。',
+      'Interpolate these ' + m + ' points with P(n). Add the binomial coefficient C(n−1, ' + m + '), zero through term ' + m + ' and one at term ' + w.index + '. Scale this addition by any integer to change the next term.');
+  }
+
+  function showLog() {
+    $('history').replaceChildren();
+    $('empty').hidden = !!state.history.length;
+    state.history.forEach((row,i) => {
+      const event = plan.events[i], li = make('li'), content = make('div');
+      const title = event.expand ? t('扩展规则族','Expanded search') : event.withdraw
+        ? t('撤回来源 ','Withdrew ') + event.withdraw
+        : 'n = ' + event.index + ' → ' + (event.value ?? '—') + ' · ' + event.source;
+      content.append(make('b',title));
+      let summary = event.withdraw ? '' : reasons(row.reason);
+      if (row.index && row.used && row.index <= state.fitThrough) summary += t(' · 用于重新拟合',' · Used to refit');
+      if (row.excluded?.length) summary += t(' · 排除 ',' · Excluded ') + row.excluded.join(', ');
+      content.append(make('small',summary));
+      li.append(content);
+      if (row.index && row.used) {
+        const withdraw = make('button', t('撤回来源','Withdraw source'));
+        withdraw.dataset.withdraw = row.source;
+        withdraw.onclick = () => append({withdraw:row.source});
+        li.append(withdraw);
+      }
+      $('history').append(li);
+    });
+  }
+
+  let runtime;
+  function showRuntime() {
+    if (!runtime) return;
+    const {cycling,ascending,revision} = runtime;
+    const box = $('measurements');
+    box.replaceChildren();
+    function table(headings,rows) {
+      const grid = make('table');
+      const head = grid.createTHead().insertRow();
+      for (const title of headings) head.append(make('th',title));
+      const body = grid.createTBody();
+      for (const values of rows) {
+        const row = body.insertRow();
+        for (const x of values) row.insertCell().textContent = x;
+        if (values.slice(1,-1).some(x => x!==values[values.length-1])) row.className = 'miss';
+      }
+      box.append(grid);
+    }
+    box.append(make('p',t(
+      '循环数组的 ' + cycling.state.confirmed + ' 次预测都吻合。连续编号到 10 时多了一位，原预测失效。扩展规则族后仍找不到匹配。',
+      'All ' + cycling.state.confirmed + ' predictions matched for cycling IDs. At 10, ascending IDs gained a digit. Even the wider search found no fit.')));
+    table([t('个数','Items'),t('初始预测','Initial'),t('连续编号实测','Ascending IDs')],
+      ascending.trials.map(r => [r.index,r.predicted,r.observed]));
+    box.append(make('p',t(
+      '换一种描述。本例作者给出两条新规则。补丁假定从第 10 个数起，每个数都多占一字节。按位数计算则把方括号、逗号和每个整数的十进制位数加起来。两者都能解释已有数据。',
+      'The author supplies two revisions. A patch adds one byte per item starting at 10. A width rule counts brackets, commas and all decimal digits. Both fit the first ten readings.')));
+    table([t('个数','Items'),t('补丁','Patch'),t('按位数','Digits'),t('实测','Measured')],
+      revision.map(r => [r.index,r.patch,r.digits,r.observed]));
+    box.append(make('p',t(
+      '到 100 时，两条规则才分开。这里预先知道编号会变长，所有读数都来自同一浏览器。这次演示只能检验这两种解释。',
+      'At 100 the revisions diverge. This example uses a known boundary and one browser. It tests these two explanations only.'),'note'));
+  }
+  $('measure').onclick = () => {
+    runtime = runBytes(discover);
+    showRuntime();
+  };
+
+  function render() {
+    document.documentElement.lang = t('zh-CN','en');
+    document.title = t('数列实验室','Sequence lab') + ' · falsify';
+    $('lang').textContent = t('English','中文');
+    $('lang').lang = t('en','zh-CN');
+    for (const node of document.querySelectorAll('[data-en]')) {
+      node.dataset.zh ??= node.textContent;
+      node.textContent = t(node.dataset.zh,node.dataset.en);
+    }
+    selected = chooseObservation(state,plan.prefix.length + plan.horizon,$('stress').checked);
+    showSeries();
+    showResult();
+    showPredictions();
+    showLimits();
+    showLog();
+    showRuntime();
+    protectDraft();
+  }
+
+  function protectDraft() {
+    const editing = $('json').value !== serialize(plan);
+    $('draft').hidden = $('draftNote').hidden = $('revert').hidden = !editing;
+    $('undo').disabled = editing || !plan.events.length;
+    for (const control of document.querySelectorAll('#reset,#edit,#start,#demo,#dial,#expand,#simulate button,#history button,#file')) {
+      control.disabled = editing;
+    }
+  }
+
+  function edit(on) {
+    $('custom').hidden = !on;
+    $('edit').setAttribute('aria-expanded',String(on));
+    if (on) $('prefix').focus();
+  }
+  function apply(candidate, focus = true, guide = false) {
+    const result = discover(candidate);
+    guided = guide;
+    plan = candidate;
+    state = result;
+    $('prefix').value = plan.prefix.join(', ');
+    $('horizon').value = plan.horizon;
+    $('value').value = '';
+    $('json').value = serialize(plan);
+    $('stress').checked = false;
+    for (const node of document.querySelectorAll('[role=alert]')) node.textContent = '';
+    edit(false);
+    render();
+    if (focus) $('result').focus();
+  }
+  function append(event) {
+    try { apply({...plan,events:[...plan.events,event]},true,guided); }
+    catch (e) { $('error').textContent = e.message; }
+  }
+  function simulate(value, control = 'pass') {
+    const index = selected;
+    // Replaying the published dial uses a single simulated source.
+    if (guided &&
+        plan.events.every(e => e.expand || (e.source === 'dial' && e.control === 'pass' && e.independent))) {
+      return append({index,value,source:'dial',independent:true,control});
+    }
+    let source = 'probe'+index;
+    while (plan.events.some(e => e.source === source || e.withdraw === source)) source += 'x';
+    append({index,value,source,independent:true,control});
+  }
+
+  $('stress').onchange = render;
+  $('edit').onclick = () => edit($('custom').hidden);
+  $('lang').onclick = () => { en = !en; render(); };
+  $('start').onclick = () => {
+    try {
+      const parts = $('prefix').value.trim().split(/\s*[,，]\s*|\s+/);
+      if (parts.some(s => !/^-?\d+$/.test(s))) throw Error(t('请用逗号或空格分隔整数。','Separate integers with commas or spaces.'));
+      apply({version:1,prefix:parts.map(Number),horizon:$('horizon').valueAsNumber,events:[]});
+    } catch (e) { $('prefixError').textContent = e.message; }
+  };
+  $('demo').onclick = () => apply(demo);
+  $('dial').onclick = () => apply(dial,true,true);
+  $('reset').onclick = () => apply({...plan,events:[]},true,guided);
+  $('undo').onclick = () => apply({...plan,events:plan.events.slice(0,-1)},true,guided);
+  $('expand').onclick = () => append({expand:true});
+  $('missing').onclick = () => simulate(null);
+  $('record').onclick = () => {
+    const value = $('value').value.trim();
+    if (!/^(?:0|-?[1-9]\d{0,59})$/.test(value)) {
+      $('valueError').textContent = t('请输入最多 60 位的整数，不加前导零。','Use up to 60 digits without leading zeros.');
+      return;
+    }
+    simulate(value);
+  };
+  $('json').oninput = protectDraft;
+  $('draftNote').onclick = () => { $('editor').open = true; $('json').focus(); };
+  $('revert').onclick = () => {
+    $('json').value = serialize(plan);
+    protectDraft();
+    $('loadError').textContent = '';
+  };
+  $('load').onclick = () => {
+    try {
+      if (new TextEncoder().encode($('json').value).length > 65536) throw Error(t('计划超过 64 KiB。','Plan exceeds 64 KiB.'));
+      apply(JSON.parse($('json').value));
+    } catch (e) { $('loadError').textContent = e.message; }
+  };
+  $('file').onchange = async () => {
+    const file = $('file').files[0];
+    if (!file) return;
+    try {
+      if (file.size > 65536) throw Error(t('计划超过 64 KiB。','Plan exceeds 64 KiB.'));
+      $('json').value = new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+      protectDraft();
+      $('loadError').textContent = '';
+      $('load').focus();
+    } catch (e) { $('loadError').textContent = e.message; }
+    $('file').value = '';
+  };
+  $('export').onclick = () => {
+    const url = URL.createObjectURL(new Blob([serialize(plan)],{type:'application/json'}));
+    const link = make('a');
+    link.href = url;
+    link.download = 'discover.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url),1000);
+  };
+  apply(demo,false);
+})();
+</script>
+</body>
+</html>

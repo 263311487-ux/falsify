@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "prefix": [
+    1,
+    2,
+    4,
+    8,
+    16
+  ],
+  "horizon": 6,
+  "events": []
+}

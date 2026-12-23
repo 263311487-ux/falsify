@@ -1,8 +1,8 @@
-# Compare hypotheses and check reports with MCP
+# Discover rules, compare hypotheses and check reports with MCP
 
 [中文](#中文) · [Scanner formats](scan.md) · [Server](../bin/mcp.mjs) · [Tests](../tests/mcp.mjs)
 
-Use [`compare_hypotheses`](#compare-hypotheses) to choose a test that could rule out a competing explanation. Use [`scan_report`](#check-a-report) when an agent already has report text. For example, ask it to check “signup: 30%” against seven signups in twenty visits and cite the report and source lines. The expected result is **35%**.
+Use [`discover_rules`](#discover-rules) to generate competing forecasts for an integer sequence. Use [`compare_hypotheses`](#compare-hypotheses) to choose a test that could rule out a competing explanation. Use [`scan_report`](#check-a-report) to check reported percentages against counts.
 
 ## Connect a client
 
@@ -31,7 +31,36 @@ command = "C:/Program Files/nodejs/node.exe"
 args = ["C:/work/falsify/bin/mcp.mjs"]
 ```
 
-On macOS or Linux, example paths are `/usr/local/bin/node` and `/home/alex/falsify/bin/mcp.mjs`. Reload the client and confirm that the server lists `scan_report` and `compare_hypotheses`. Starting the script alone gives a silent terminal while it waits for protocol messages.
+On macOS or Linux, example paths are `/usr/local/bin/node` and `/home/alex/falsify/bin/mcp.mjs`. Reload the client and confirm that the server lists `scan_report`, `compare_hypotheses` and `discover_rules`. Starting the script alone gives a silent terminal while it waits for protocol messages.
+
+## Discover rules
+
+What follows 1, 2, 4, 8, 16? Pass the following arguments to `discover_rules`, using the [demo plan](discover/demo.json).
+
+```json
+{
+  "plan": {
+    "version": 1,
+    "prefix": [1, 2, 4, 8, 16],
+    "horizon": 6,
+    "events": []
+  }
+}
+```
+
+The result is `open`. Doubling predicts **32**, while a polynomial matching the same five terms predicts **31**. The recommended `next` index is 6. Look at `candidates` for one representative formula per distinct forecast over the horizon. Each `predictions` object maps one-based indices to exact integer strings. `remaining` identifies surviving forecasts. The two values in `witness` illustrate how unrestricted continuations can disagree while fitting the known terms.
+
+Keep the prefix and horizon fixed. Resubmit the complete plan with events in order. Try these alternative histories separately.
+
+- **Test a prediction.** If a reliable independent source gives 32, use `"events":[{"index":6,"value":"32","source":"s1","control":"pass","independent":true}]`. This gives `narrowed`. One forecast survives the bounded search. Follow `next` to test it again.
+- **Revise the search.** If the sixth term were 0 instead, both forecasts would fail. Change the event value to 0 and check `canExpand`. When true, append `{"expand":true}` once. This widens the rule families and refits on the available consecutive terms. Inspect `prior`, `fitThrough` and `refitSources`. The new fit starts at `confirmed: 0`. Test it on a fresh term.
+- **Withdraw evidence.** If the source later proves unreliable, append `{"withdraw":"s1"}`. The tool recomputes the history. In the expansion example, the refit loses its basis and `history` records `invalid-expansion`.
+
+`unsupported` means no rule in the search fits the prefix. `conflict` means later evidence excluded every candidate. `indistinguishable` means the remaining indices cannot distinguish the surviving forecasts. Check `purpose` for `distinguish` or `retest`. A null `next` means no further term is recommended.
+
+See the [search bounds and source rules](discover/README.md#evidence-and-revision). A compatible reading can be the only post-fit test even if removing it restores no additional forecast. Inspect `confirmed` and `history` as well as `dependencies`.
+
+Use 3–16 prefix integers of absolute value at most 1,000,000,000 and a horizon of 1–8 terms. Each future index can be tried once. Supply a safe integer, a decimal integer string of up to 60 digits without leading zeros, or `null` for missing evidence. Reuse a non-sensitive source ID for readings from the same source. Only independent readings with a `pass` control can exclude forecasts. A `fail` control invalidates the source. Use `unknown` for unchecked controls. The server accepts inline plans only and never executes user-supplied code.
 
 ## Compare hypotheses
 
@@ -196,7 +225,9 @@ Keep the file within 2,000 samples, 64 columns and 100 groups. Use one physical 
 
 ## Privacy and protocol
 
-Both tools run locally. The server has no network, file-reading tool, Lean backend or installation action. The client receives the original arguments and may log or send them to a model. Share only authorized data.
+All three tools run locally. The server has no network, file-reading tool, Lean backend or installation action. The client receives the original arguments and may log or send them to a model. Share only authorized data.
+
+`discover_rules` omits the raw prefix and event values. **Derived formulas, integer predictions, witness values, rule IDs and source IDs are returned.** These can reveal or reproduce the original numbers. Use only non-sensitive data and IDs.
 
 `compare_hypotheses` omits the question, labels, predictions, threshold and measurement values from replies. **Hypothesis, test and source IDs are returned**, along with decisions, reasons, costs and counts. Use non-sensitive IDs. Exclusions can reveal outcomes to someone with the plan. Supplying `target` reveals the threshold decision even when no hypothesis survives.
 
@@ -230,7 +261,11 @@ async def main():
         async with ClientSession(reader, writer) as client:
             await client.initialize()
             tools = await client.list_tools()
-            assert [t.name for t in tools.tools] == ["scan_report", "compare_hypotheses"]
+            assert [t.name for t in tools.tools] == ["scan_report", "compare_hypotheses", "discover_rules"]
+            demo = json.loads(Path("docs/discover/demo.json").read_text(encoding="utf-8"))
+            rules = await client.call_tool("discover_rules", {"plan": demo})
+            assert rules.structured_content["next"] == 6
+            print(rules.content[0].text)
             plan = json.loads(Path("docs/explore/alarm.json").read_text(encoding="utf-8"))
             comparison = await client.call_tool("compare_hypotheses", {"plan": plan})
             assert comparison.structured_content["status"] == "open"
@@ -249,13 +284,34 @@ asyncio.run(main())
 
 ## 中文
 
-智能体可以调用 `compare_hypotheses` 比较不同解释、选择下一项检验，也可以调用 `scan_report` 检查报告中的百分比。两项工具都在本地运行，需要 Node.js 16+ 和包含 `bin/mcp.mjs` 的项目目录，无需安装 npm 依赖。
+智能体可以调用 `discover_rules` 为整数数列提出不同规律，调用 `compare_hypotheses` 比较解释、选择下一项检验，也可以调用 `scan_report` 检查报告中的百分比。三项工具都在本地运行，需要 Node.js 16+ 和包含 `bin/mcp.mjs` 的项目目录，无需安装 npm 依赖。
 
 ### 手动连接
 
 客户端以标准输入输出方式启动 `node bin/mcp.mjs`。请按客户端类型选择[上面的 JSON 或 Codex TOML 配置](#connect-a-client)，把 Node 和脚本路径都换成本机绝对路径。用 `node -p "process.execPath"` 查看 Node 路径。Windows 可以直接使用示例中的正斜杠，含空格的路径仍是一个参数。
 
-Codex 的个人配置默认位于 `~/.codex/config.toml`，Windows 下为 `%USERPROFILE%\.codex\config.toml`。已有 `[mcp_servers.falsify]` 时更新原表即可。服务不会自动修改配置。重新加载客户端后，应能看到 `scan_report` 和 `compare_hypotheses`。直接启动脚本时，终端会静默等待协议消息。
+Codex 的个人配置默认位于 `~/.codex/config.toml`，Windows 下为 `%USERPROFILE%\.codex\config.toml`。已有 `[mcp_servers.falsify]` 时更新原表即可。服务不会自动修改配置。重新加载客户端后，应能看到 `scan_report`、`compare_hypotheses` 和 `discover_rules`。直接启动脚本时，终端会静默等待协议消息。
+
+### 发现数列规律
+
+[搜索范围与证据规则](discover/README.md#中文)说明了如何处理复测。同一来源的多次命中不能算独立复核。即使 `dependencies` 为空，撤回来源仍可能使 `confirmed` 降为零。
+
+1、2、4、8、16 的下一项是什么？把[示例计划](discover/demo.json)放入 `plan`，调用 `discover_rules`。
+
+```json
+{"plan":{"version":1,"prefix":[1,2,4,8,16],"horizon":6,"events":[]}}
+```
+
+首次返回 `open`。每次翻倍的规则预测 **32**，同样符合前五项的一个多项式预测 **31**。`next` 建议查看第 6 项。`candidates` 为预测期内每组不同的预测保留一个代表公式，`predictions` 以从 1 开始的项号为键，精确整数以字符串返回。`remaining` 列出仍符合证据的规则编号。`witness` 的两个数值说明，放开规则范围后，符合已知数据的数列仍能在下一处取不同的值。
+
+保持前缀和预测期不变，按顺序添加事件，每次都提交完整计划。下面两种假设情景可以分别试跑。
+
+- **检验预测。** 假设可靠的独立来源给出 32，填入 `"events":[{"index":6,"value":"32","source":"s1","control":"pass","independent":true}]`。结果为 `narrowed`，当前搜索范围内只剩一种预测。继续用 `next` 建议的新项复核。
+- **修正规则并撤回证据。** 假设第 6 项为 0，两个预测都会落空。将事件里的值改为 0，确认 `canExpand` 为真后，追加一次 `{"expand":true}`。工具扩大搜索范围，用已有的连续项重新拟合。查看 `prior`、`fitThrough` 和 `refitSources`。新拟合的 `confirmed` 从 0 开始，需要新数据检验。如果后来发现来源不可靠，追加 `{"withdraw":"s1"}`。工具重新计算，原来的拟合失去依据，`history` 会记录 `invalid-expansion`。
+
+`unsupported` 表示搜索范围内没有规则符合前缀，`conflict` 表示后续证据排除了所有候选，`indistinguishable` 表示剩余项无法区分候选。`purpose` 为 `distinguish` 时要区分预测，为 `retest` 时要复核预测。`next` 为空表示没有建议的新项。
+
+前缀含 3 至 16 个绝对值不超过 1,000,000,000 的整数，向后预测 1 至 8 项。每个未来项号只能试一次。观测值可用安全整数、最多 60 位且无前导零的十进制整数字符串，缺测时用 `null`。同源数据复用同一非敏感编号。只有独立且对照 `pass` 的有效观测才能排除候选。对照 `fail` 会使该来源失效，未核实时用 `unknown`。服务仅接受内联计划，不执行输入中的代码。
 
 ### 比较假设
 
@@ -413,7 +469,9 @@ Codex 的个人配置默认位于 `~/.codex/config.toml`，Windows 下为 `%USER
 
 ### 隐私、协议与测试
 
-两项工具只读，不联网、不按参数读取文件、不调用 Lean，也不安装软件。客户端能看到完整参数，也可能将其记录或发送给模型。请只提供获准使用的数据。
+三项工具只读，不联网、不按参数读取文件、不调用 Lean，也不安装软件。客户端能看到完整参数，也可能将其记录或发送给模型。请只提供获准使用的数据。
+
+`discover_rules` 的回复省略原始前缀和事件值，**会返回推导公式、整数预测、`witness` 数值、规则编号和来源编号**。这些信息可能透露原始数字，甚至足以还原数据。请只使用不敏感的数值和编号。
 
 `compare_hypotheses` 的回复省略问题原文、标签、预测、阈值和观测值，**会返回假设、检验和来源的编号**，以及判断、原因、成本和数量。请使用不含敏感信息的编号。持有计划的人可能从排除记录推断观测结果。提供 `target` 后，即使没有候选保留，回复仍会透露是否达到阈值。
 
