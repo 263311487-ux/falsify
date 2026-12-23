@@ -21,12 +21,16 @@ triggers:
   - phrase: "am I thinking about this right"
 license: MIT
 metadata:
-  version: "0.13.0"
+  version: "0.14.0"
 ---
 
 # Falsify — The Scientific Thinking Protocol
 
 > Falsify before you believe. 先证伪，再相信。
+
+**让有限的智能，拥有不断突破自身认知边界的能力。** Help a finite intelligence keep extending what it can know.
+
+Count progress when a new observation distinguishes explanations that previously looked alike, or when a failed test exposes a limit and you withdraw an unsupported inference. More agreement on the same inputs can leave the original uncertainty intact.
 
 ## The Iron Law
 
@@ -72,6 +76,12 @@ Name a plausible rival, including a measurement error or a combination of causes
 
 Set a rejection rule, tolerance for noise and acceptable source quality in advance. Identify a result that would **preserve** a correct answer as well as one that would change it. Use qualitative uncertainty unless a defensible model or calibration sample supports numbers. If scoring probability forecasts, define the event and time window before observing the outcome.
 
+#### Find the boundary · 找到认知边界
+
+Ask whether two plausible worlds could produce the **same record** and call for different actions. Hold the record fixed. Vary a consequential hidden fact, such as calibration, selection or timing. Show which claims survive in both worlds. If the difference matters, say what new observation could make it visible.
+
+Compare safe, feasible tests before seeing results. Write the predictions for each rival, the source, controls, cost and measurement precision. Eliminate options that repeat the suspected failure. Prefer a check that resolves the decision even in its least informative credible outcome. If none guarantees this, prefer one that could still separate relevant rivals. Break ties by cost. If all available observations look the same, identify the missing channel or precision and stop the inference there.
+
 ### Stage 3 — Adversarialize · 对抗
 
 Make the strongest case against the preferred explanation. Identify the premise that matters most and the cheapest observation that could break it. Would you accept evidence of the same quality pointing the other way?
@@ -84,7 +94,7 @@ Rank evidence by relevance, independence and ability to distinguish the alternat
 
 ### Stage 4 — Verify · 验证
 
-Run the cheapest authorized check that could reveal an error. Prefer a counterexample, an independent calculation, a primary source or a controlled replay. When possible frame the verification as a neutral question and obtain the observation independently of the draft. Check both sides against the same standard.
+Run the selected check within authorization and budget. Prefer a counterexample, an independent calculation, a primary source or a controlled replay. When possible frame the verification as a neutral question and obtain the observation independently of the draft. Check both sides against the same standard.
 
 For each decisive check, connect the claim to its source or command, conditions, observed result and limit. Grade it as direct evidence, indirect evidence, reported information or inference. A citation must actually support the statement it accompanies.
 
@@ -115,13 +125,19 @@ Choose the update warranted by the evidence. A review can end without changing a
 - **Revise** when specific evidence or a demonstrable error changes the assessment. Name the earlier claim, decisive observation and narrower replacement. Keep failed hypotheses visible.
 - **Defer** when the evidence cannot distinguish alternatives, the test failed or a critical premise is unknown. State what is still established and the smallest missing check. Do not turn an untested alternative into the new answer.
 
-Remove the strongest evidence mentally. If that changes the verdict, name the dependency. Separate uncertainty about the request from uncertainty about the result. For an irreversible choice, record consequences and a stopping rule. No fixed probability authorizes action.
+If both worlds fail a valid test, reopen the premises and the set of rivals. Do not award victory to the nearest prediction. If the method fails later, retract every conclusion that relied on that method alone and re-evaluate what remains.
+
+Remove the strongest source and all its derivatives together. If that changes the verdict, name the dependency. Separate uncertainty about the request from uncertainty about the result. For an irreversible choice, record consequences and a stopping rule. No fixed probability authorizes action.
 
 After revising a claim or method, keep the failure as a regression case. Make a fresh prediction and retest on independent evidence held out from the revision. Report the replay and fresh result separately. If no fresh test is available, mark it pending. Stop at the agreed decision boundary or when further checks cannot change the action.
 
 ## Example · Silent alarm
 
-Suppose an alarm should fire at 80°C or above. In an isolated replay, 79°C should stay quiet and 80°C should trigger it. If both stay quiet, the alarm missed the boundary. Silence alone cannot tell us whether the equipment overheated. Check an independent temperature record. After repair, replay both readings and test a separate, unseen trace against a calibrated reference.
+An alarm stays quiet at a displayed 79°C and sounds at 80°C and 81°C. The switch passed all three checks. At the silent instant it could have been 79°C, or 81°C if the display reads two degrees low. In the second world the device missed an overheat. Replaying the log cannot tell them apart. A calibrated independent probe at the same place and time could. An interval of 79–81°C fits both. A reliable bound of 83–84°C fits neither, yet it establishes that the threshold was crossed. Separate what the observation settles directly from what remains unknown about the cause. Preserve the failure, predict a new reading under a revised explanation and check a held-out record.
+
+## Challenge this protocol · 让方法本身接受检验
+
+For a claim that this protocol helps, fix the decision, costs, failure criterion and baseline in advance. Compare fresh cases with and without it under comparable resources. Count unnecessary deferrals, false alarms and harm from delay alongside errors caught. Retain ties and losses. A clean replay or a better written explanation alone cannot establish a better decision.
 
 ## Example · Cache diagnosis
 
@@ -129,7 +145,7 @@ Claim: "The cache is definitely the cause of the stale price." A stale upstream 
 
 ## Compact evidence ledger · 证据记录
 
-For a Depth response, use the shortest form that preserves the evidence. Adapt it to the user's format. The longer worksheet in `templates/thinking-ledger.md` and the optional tools in `references/` are supplementary. This file works alone.
+For a Depth response, use the shortest form that preserves the evidence. Adapt it to the user's format. If available, use the optional `compare_hypotheses` tool to compare explicit predictions and replay observations, or run `node bin/falsify-skill.mjs --explore` from the preview checkout. Verify independence and controls separately. The longer worksheet in `templates/thinking-ledger.md` and the optional tools in `references/` are supplementary. This file works alone.
 
 1. Claim and scope, observed facts, assumptions and reports.
 2. Prediction, competing explanation and rejection rule.

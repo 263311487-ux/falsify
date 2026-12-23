@@ -1,0 +1,5 @@
+{
+  "test": "reference",
+  "value": [80.8, 81.2],
+  "control": "pass"
+}

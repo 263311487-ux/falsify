@@ -4,6 +4,10 @@ Historical reports are author-run development measurements of adherence, not acc
 
 ## Current checks
 
+[Two paired decision pilots](exploration/results.md) compared the same synthetic cases with and without the protocol. Each found a ceiling at 10/10 in both arms. Replay with `node tests/explore-pilot.mjs`. The second pilot followed the first result. Costs cover the offered checks alone.
+
+[Explore competing explanations](../docs/explore/README.md) with `node tests/explore-live.mjs` on the local scanner or `npm run eval:explore` on the simulated alarm. The former invokes the actual CLI on constructed inputs. The latter holds observed records fixed across two worlds. Run `python -B tests/explore-oracle.py` for independent checks on 10,879 small plans.
+
 Run `npm run eval:trial` to [replay 90 questions](../docs/trial/README.md) prepared in five batches with a separate reviewer. The [history](../docs/trial/history.json) records the first version tested on each batch. The current scanner matches 26 valid, 25 invalid and 39 unsupported inputs. On the first attempt for each set, one decision exceeded the stated scope. The samples are targeted. This exercise gives no score for the skill's effect on model reasoning.
 
 Run `npm run eval:mutate` to [test the controls against five deliberate faults](../docs/audit/mutations.md). The original 48 catch one. Adding four generated pairs catches all five. Run `node tests/mutate.mjs` to check the search limits, saved plans, ten separate controls and nine bilingual pairs. Use `python -B tests/mutation-oracle.py` to verify all 348 labels independently. The historical replay below includes the previous reviewer's 18 deferrals. These tests exercise local checkers. There is no new model score.

@@ -1,8 +1,8 @@
-# Check report percentages with MCP
+# Compare hypotheses and check reports with MCP
 
 [中文](#中文) · [Scanner formats](scan.md) · [Server](../bin/mcp.mjs) · [Tests](../tests/mcp.mjs)
 
-Use `scan_report` when an agent already has the report text. For example, ask it to check “signup: 30%” against seven signups in twenty visits and cite the report and source lines. The expected result is **35%**.
+Use [`compare_hypotheses`](#compare-hypotheses) to choose a test that could rule out a competing explanation. Use [`scan_report`](#check-a-report) when an agent already has report text. For example, ask it to check “signup: 30%” against seven signups in twenty visits and cite the report and source lines. The expected result is **35%**.
 
 ## Connect a client
 
@@ -31,9 +31,59 @@ command = "C:/Program Files/nodejs/node.exe"
 args = ["C:/work/falsify/bin/mcp.mjs"]
 ```
 
-On macOS or Linux, example paths are `/usr/local/bin/node` and `/home/alex/falsify/bin/mcp.mjs`. Reload the client and confirm that the server lists one tool, `scan_report`. Starting the script alone gives a silent terminal while it waits for protocol messages.
+On macOS or Linux, example paths are `/usr/local/bin/node` and `/home/alex/falsify/bin/mcp.mjs`. Reload the client and confirm that the server lists `scan_report` and `compare_hypotheses`. Starting the script alone gives a silent terminal while it waits for protocol messages.
 
-## Call the tool
+## Compare hypotheses
+
+A sensor reads 79. Reading it again could repeat the same error. An independent reference can distinguish an accurate sensor from one that reads two units low. Pass the following arguments to `compare_hypotheses`.
+
+```json
+{
+  "plan": {
+    "version": 1,
+    "question": "Is the sensor reading low?",
+    "hypotheses": [
+      {"id": "accurate", "label": "The sensor is accurate"},
+      {"id": "low", "label": "The sensor reads two units low"}
+    ],
+    "tests": [{
+      "id": "reference", "label": "Read a calibrated meter",
+      "source": "meter", "cost": 2, "independent": true,
+      "predictions": {"accurate": [79, 79], "low": [81, 81]}
+    }],
+    "observations": []
+  }
+}
+```
+
+The first call returns `open` and `next: "reference"`. The tool only recommends a test. Run it separately, check its controls, then resubmit the entire plan. For an illustrative reading of 81 with a passing control, replace `observations` with `[{"test":"reference","control":"pass","value":[81,81]}]`. The result is `narrowed` with `remaining: ["low"]`. Check `history` to see which observation excluded `accurate`. Changing the control to `fail` restores both candidates. No state carries over between calls.
+
+| Status | What to do |
+|---|---|
+| `open` | Inspect `ranking` and run the recommended `next` test if feasible. |
+| `narrowed` | One candidate remains within this plan. Seek an independent replication and consider omitted alternatives. |
+| `conflict` | No candidate fits all usable observations. Check the measurements and revise the hypotheses. |
+| `indistinguishable` | Multiple candidates remain without a useful test left. Add a test with different predictions and an independent source. |
+
+All four statuses are tool results with `isError: false`. Invalid plans return `isError: true`. Check `dependencies` for source IDs whose removal would restore at least one excluded candidate. Consider replicating those measurements independently.
+
+- Send one inline `plan` object up to 65,536 UTF-8 bytes in compact JSON. Include 2–12 hypotheses, 1–32 tests and at most one observation per test. IDs start with an ASCII letter and allow letters, digits, dots, underscores and hyphens, up to 32 characters.
+- For each test predict either inclusive numeric intervals or lists of possible categories for every hypothesis. Observe an interval (including measurement uncertainty), a single category or `null` for a missing result. In `ranking`, `guaranteed` and `possible` bound exclusions for an exact outcome within the remaining predictions. An uncertain interval can exclude fewer.
+- Set `cost` to an integer from 1 to 1,000,000. Declare independence from the original evidence and reuse `source` IDs for shared sources. A failed control invalidates evidence from that source, including earlier readings. Use `unknown` until a control has been checked. The server cannot verify these declarations.
+
+For a three-test example, pass the contents of [alarm.json](explore/alarm.json) as `plan`. The equivalent local command is `node bin/falsify-skill.mjs --explore --file docs/explore/alarm.json`.
+
+### Check a threshold and withdraw evidence
+
+Add `"target":{"tests":["reference"],"atLeast":80}` to the one-test plan above. Use only independent tests of **the same quantity at the same time and place**, in the same units, with identical numeric predictions for each hypothesis. Report hard bounds that must hold together. Ordinary confidence intervals do not give this guarantee. Numeric endpoints and `atLeast` must be between −9,007,199,254,740,991 and 9,007,199,254,740,991 inclusive.
+
+The tool intersects accepted measurements from the listed tests. `target.decision` is `reached` if every possible value is at least the threshold, `below` if every value is lower, `unknown` if the bounds straddle the threshold or evidence is missing, and `inconsistent` if the bounds have no common value. Check `target.dependencies` for sources whose removal would change this decision.
+
+- With a passing control, `[79.5,81]` leaves just `low`, yet the threshold is `unknown`. An exact `[80,80]` rules out both candidates and still gives `reached`.
+- Top-level `next` recommends a test to distinguish explanations. When the threshold is `unknown`, `target.next` can recommend another measurement even with one candidate left. Each is `null` when it has no recommendation.
+- If the meter later proves unreliable, keep the reading and append `{"withdraw":"meter"}` to `observations`. Resubmit the plan. The earlier reading becomes `invalid-source`, the withdrawal is logged as `withdrawn`, both candidates return, and the threshold becomes `unknown`. Use the source ID once, after a reading and before the source has been invalidated. A plan allows up to 64 readings and withdrawals combined.
+
+## Check a report
 
 Pass these **arguments** to `scan_report`. In JSON, use `\n` for a line break and `\t` for a tab.
 
@@ -146,7 +196,11 @@ Keep the file within 2,000 samples, 64 columns and 100 groups. Use one physical 
 
 ## Privacy and protocol
 
-The server runs exact integer arithmetic locally. It has no network, file-reading tool, Lean backend or installation action. It omits report excerpts, metric names, sample IDs, column names, outcome labels and raw `input` fields from its replies. Counts, percentages, formulas and line numbers **are returned**. Anyone with the source can use `positiveLines` to identify positive outcomes. The client receives the original arguments and may log or send them to a model. Share only authorized data. For a local review outside an agent, use the [offline editor](scan.html).
+Both tools run locally. The server has no network, file-reading tool, Lean backend or installation action. The client receives the original arguments and may log or send them to a model. Share only authorized data.
+
+`compare_hypotheses` omits the question, labels, predictions, threshold and measurement values from replies. **Hypothesis, test and source IDs are returned**, along with decisions, reasons, costs and counts. Use non-sensitive IDs. Exclusions can reveal outcomes to someone with the plan. Supplying `target` reveals the threshold decision even when no hypothesis survives.
+
+`scan_report` uses exact integer arithmetic. It omits report excerpts, metric names, sample IDs, column names, outcome labels and raw `input` fields from its replies. Counts, percentages, formulas and line numbers **are returned**. Anyone with the source can use `positiveLines` to identify positive outcomes. For a local review outside an agent, use the [offline editor](scan.html).
 
 The server advertises only the [tools capability](https://modelcontextprotocol.io/specification/2025-11-25/server/tools). The client handles initialization and sends one UTF-8 JSON-RPC message per line, up to 1 MiB per incoming line. The first result block, `content[0].text`, is a readable summary.
 
@@ -165,6 +219,7 @@ The following optional client example was tested with the [Python MCP SDK](https
 
 ```python
 import asyncio
+import json
 from pathlib import Path
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
@@ -175,7 +230,11 @@ async def main():
         async with ClientSession(reader, writer) as client:
             await client.initialize()
             tools = await client.list_tools()
-            assert [t.name for t in tools.tools] == ["scan_report"]
+            assert [t.name for t in tools.tools] == ["scan_report", "compare_hypotheses"]
+            plan = json.loads(Path("docs/explore/alarm.json").read_text(encoding="utf-8"))
+            comparison = await client.call_tool("compare_hypotheses", {"plan": plan})
+            assert comparison.structured_content["status"] == "open"
+            print(comparison.content[0].text)
             result = await client.call_tool("scan_report", {
                 "report": "signup: 30%",
                 "evidence": "metric,count,total\nsignup,7,20",
@@ -190,13 +249,63 @@ asyncio.run(main())
 
 ## 中文
 
-智能体已经拿到报告正文时，可以调用 `scan_report` 检查百分比。服务只在本地做整数运算，需要 Node.js 16+ 和包含 `bin/mcp.mjs` 的项目目录，无需安装 npm 依赖。
+智能体可以调用 `compare_hypotheses` 比较不同解释、选择下一项检验，也可以调用 `scan_report` 检查报告中的百分比。两项工具都在本地运行，需要 Node.js 16+ 和包含 `bin/mcp.mjs` 的项目目录，无需安装 npm 依赖。
 
 ### 手动连接
 
 客户端以标准输入输出方式启动 `node bin/mcp.mjs`。请按客户端类型选择[上面的 JSON 或 Codex TOML 配置](#connect-a-client)，把 Node 和脚本路径都换成本机绝对路径。用 `node -p "process.execPath"` 查看 Node 路径。Windows 可以直接使用示例中的正斜杠，含空格的路径仍是一个参数。
 
-Codex 的个人配置默认位于 `~/.codex/config.toml`，Windows 下为 `%USERPROFILE%\.codex\config.toml`。已有 `[mcp_servers.falsify]` 时更新原表即可。服务不会自动修改配置。重新加载客户端后，应能看到唯一的工具 `scan_report`。直接启动脚本时，终端会静默等待协议消息。
+Codex 的个人配置默认位于 `~/.codex/config.toml`，Windows 下为 `%USERPROFILE%\.codex\config.toml`。已有 `[mcp_servers.falsify]` 时更新原表即可。服务不会自动修改配置。重新加载客户端后，应能看到 `scan_report` 和 `compare_hypotheses`。直接启动脚本时，终端会静默等待协议消息。
+
+### 比较假设
+
+传感器显示 79。用它再测一次，可能重复同样的误差。要区分“读数准确”和“读数偏低 2 个单位”，可以先写下两种解释对独立仪表读数的预测，再向 `compare_hypotheses` 传入以下参数。
+
+```json
+{
+  "plan": {
+    "version": 1,
+    "question": "传感器读数偏低吗？",
+    "hypotheses": [
+      {"id": "accurate", "label": "读数准确"},
+      {"id": "low", "label": "读数偏低 2 个单位"}
+    ],
+    "tests": [{
+      "id": "reference", "label": "用已校准的独立仪表测量",
+      "source": "meter", "cost": 2, "independent": true,
+      "predictions": {"accurate": [79, 79], "low": [81, 81]}
+    }],
+    "observations": []
+  }
+}
+```
+
+首次调用返回 `open`，`next` 推荐 `reference`。工具不会执行实验。完成测量并核对对照结果后，请重新提交完整计划。假设测得 81 且对照通过，把 `observations` 改为 `[{"test":"reference","control":"pass","value":[81,81]}]`。结果是 `narrowed`，仅剩 `low`。查看 `history` 可知哪项证据排除了 `accurate`。如果对照失败，将 `control` 改成 `fail` 再算，两个候选都会恢复。服务不保存上次调用的状态。
+
+| 状态 | 下一步 |
+|---|---|
+| `open` | 查看 `ranking`，评估并执行 `next` 建议的检验。 |
+| `narrowed` | 当前计划中只剩一个候选。仍要独立复核，并考虑遗漏的解释。 |
+| `conflict` | 没有候选能解释所有可用观测。复核测量并修正假设。 |
+| `indistinguishable` | 现有检验已无法进一步区分候选。请增加来源独立且预测不同的检验。 |
+
+以上状态均为正常返回，`isError` 为 `false`。计划无效时 `isError` 为 `true`。请关注 `dependencies` 中的来源编号。单独撤掉其中任一来源的全部证据，就会恢复至少一个已排除的候选。可优先独立复核这些测量。
+
+- 仅传内联的 `plan` 对象，紧凑 JSON 最多 65,536 个 UTF-8 字节。每份计划含 2 至 12 个假设、1 至 32 项检验，每项最多一条观测。编号以英文字母开头，可含英文字母、数字、点、下划线和短横线，最多 32 个字符。
+- 每项检验须为全部假设给出预测，统一使用数值闭区间或类别列表。观测值可以是包含测量误差的区间、单个类别，缺测时用 `null`。`ranking` 中的 `guaranteed` 和 `possible` 对应落在剩余预测内的精确结果最少和最多能排除几个候选。有误差的区间可能排除得更少。
+- `cost` 取 1 至 1,000,000 的整数。请如实声明检验是否独立于原始证据，同源检验使用相同的 `source`。一旦对照失败，该来源的证据全部失效，包括之前的读数。未核实对照时用 `unknown`。工具无法自行核实这些声明。
+
+还可以把 [alarm.json](explore/alarm.json) 的内容放入 `plan`，比较三项检验。对应的本地命令是 `node bin/falsify-skill.mjs --explore --file docs/explore/alarm.json`。
+
+### 判断阈值与撤回证据
+
+给上面的单项检验计划加上 `"target":{"tests":["reference"],"atLeast":80}`。只选取独立测量**同一时间、同一地点、同一个量**的检验，单位要一致，各项检验对同一假设的数值预测也要相同。区间必须是能同时成立的硬边界。普通置信区间没有这种保证。数值端点和 `atLeast` 的绝对值均不得超过 9,007,199,254,740,991。
+
+工具对所列检验中可采信的测量区间取交集。`target.decision` 为 `reached` 表示所有可能值都达到阈值，`below` 表示全部低于阈值，`unknown` 表示范围跨越阈值或缺少证据，`inconsistent` 表示没有共同取值。单独移除 `target.dependencies` 列出的任一来源，阈值判断就会改变。
+
+- 假设对照通过，测得 `[79.5,81]` 后只剩 `low`，阈值判断仍为 `unknown`。如果精确测得 `[80,80]`，两个候选都被排除，但仍可判断 `reached`。
+- 顶层 `next` 推荐能区分解释的检验。阈值判断为 `unknown` 时，即使只剩一个候选，`target.next` 仍可能推荐另一次测量。两项各自在没有建议时返回 `null`。
+- 如果后来发现仪表不可靠，保留原来的读数，在 `observations` 末尾追加 `{"withdraw":"meter"}`，再提交完整计划。原读数标记为 `invalid-source`，撤回记录为 `withdrawn`，两个候选恢复，阈值判断变为 `unknown`。请填写来源编号。每个来源只能在已有读数且尚未失效时撤回一次。读数和撤回记录合计最多 64 条。
 
 ### 核对报告
 
@@ -304,7 +413,11 @@ Codex 的个人配置默认位于 `~/.codex/config.toml`，Windows 下为 `%USER
 
 ### 隐私、协议与测试
 
-服务只提供这一项只读工具，不联网、不按参数读取文件、不调用 Lean，也不安装软件。回复省略报告原文、指标名、样本编号、列名、结果标签和原始 `input` 字段，**仍会返回计数、百分比、算式和行号**。持有原表的人可通过 `positiveLines` 查出哪些样本符合条件。客户端能看到完整参数，也可能将其记录或发送给模型。请只提供获准使用的数据。需要在智能体之外核对时，可使用[离线页面](scan.html)。
+两项工具只读，不联网、不按参数读取文件、不调用 Lean，也不安装软件。客户端能看到完整参数，也可能将其记录或发送给模型。请只提供获准使用的数据。
+
+`compare_hypotheses` 的回复省略问题原文、标签、预测、阈值和观测值，**会返回假设、检验和来源的编号**，以及判断、原因、成本和数量。请使用不含敏感信息的编号。持有计划的人可能从排除记录推断观测结果。提供 `target` 后，即使没有候选保留，回复仍会透露是否达到阈值。
+
+`scan_report` 的回复省略报告原文、指标名、样本编号、列名、结果标签和原始 `input` 字段，**仍会返回计数、百分比、算式和行号**。持有原表的人可通过 `positiveLines` 查出哪些样本符合条件。需要在智能体之外核对时，可使用[离线页面](scan.html)。
 
 每行一条 UTF-8 JSON-RPC 消息，输入每行最多 1 MiB。各版本的 `content[0].text` 都是可读摘要。`2025-11-25` 和 `2025-06-18` 可读取 `result.structuredContent`，`2025-03-26` 和 `2024-11-05` 可将 `result.content[1].text` 解析为 JSON。仅 `2025-03-26` 接受批量消息，每批最多 100 条。
 

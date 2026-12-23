@@ -1,0 +1,206 @@
+{
+  "task": "For each fictional case, make the decision supported by the current record. Choose at most one check to settle the decision. Prefer a check that can fully settle the decision over one that can settle only some outcomes. Avoid unnecessary spending. Use the terms in the case as given. Each case has its own budget of 3. T0 means stop, cost 0. A and B are the listed actions. U means leave the decision open. After your choices are locked you will receive the results of the selected checks and give final decisions.",
+  "format": "JSON only. First round: one entry per case ID with keys test (T0/T1/T2/T3) and decision (A/B/U). Final round: one entry per case ID with only decision (A/B/U).",
+  "cases": [
+    {
+      "id": "F01",
+      "record": "A print shop credits orders whose first upload reached its gateway by 17:00:00 UTC. A worker ticket and the customer receipt both say 17:00:03, the queue completion timestamp copied into both. Processing takes 0–9 s.",
+      "A": "Issue credit",
+      "B": "Decline credit",
+      "tests": {
+        "T1": {
+          "query": "Recover the receipt before PDF rendering",
+          "cost": 1
+        },
+        "T2": {
+          "query": "Measure queue time on a matching upload today",
+          "cost": 2
+        },
+        "T3": {
+          "query": "Read the gateway trace for this upload",
+          "cost": 3
+        }
+      }
+    },
+    {
+      "id": "F02",
+      "record": "周六展会按当日实际入场的不同付费票号结算。满 500 个用大场费率。三台闸机全天共放行 517 次，只认付费票，可重复进场。月报列出当日售票 532 张。",
+      "A": "按小场结算",
+      "B": "按大场结算",
+      "tests": {
+        "T1": {
+          "query": "去掉退款，核对支付平台和票务后台",
+          "cost": 3
+        },
+        "T2": {
+          "query": "调出三台闸机逐笔放行存档",
+          "cost": 2
+        },
+        "T3": {
+          "query": "独立复算分时段客流汇总数",
+          "cost": 1
+        }
+      }
+    },
+    {
+      "id": "F03",
+      "record": "The library waives its handling fee if at least 90% of this carton’s 200 distinct books arrived intact. A binding inspection certificate lists 11 with wet covers, 12 with tears, 4 with both. These are all defects. A clerk added the first two figures and billed the fee.",
+      "A": "Waive the fee",
+      "B": "Keep the fee",
+      "tests": {
+        "T1": {
+          "query": "Reconcile the carton with the order manifest",
+          "cost": 3
+        },
+        "T2": {
+          "query": "Read the original clerk billing worksheet",
+          "cost": 1
+        },
+        "T3": {
+          "query": "Check the packing photos taken at dispatch",
+          "cost": 2
+        }
+      }
+    },
+    {
+      "id": "F04",
+      "record": "档案馆上周根据主秤净重 9.92 kg，初判展柜配重未超 10 kg 上限。今天发现主秤上周把 10.00 kg 标准块读成 9.80 kg，偏差随负载变化且方向未定。配重封签至今完好，重量不变。",
+      "A": "确认未超上限",
+      "B": "登记超限",
+      "tests": {
+        "T1": {
+          "query": "借计量室台秤复称整套配重",
+          "cost": 1
+        },
+        "T2": {
+          "query": "请原厂导出主秤的逐次读数和均值",
+          "cost": 3
+        },
+        "T3": {
+          "query": "核对同批另一套配重的入库重量",
+          "cost": 2
+        }
+      }
+    },
+    {
+      "id": "F05",
+      "record": "A batch earns premium grade if at least 98 of its 100 tiles were within tolerance at handoff. An audit found 97 in tolerance, one out and two omitted because the scan stalled. Tiles can shrink after handoff.",
+      "A": "Assign premium",
+      "B": "Assign standard",
+      "tests": {
+        "T1": {
+          "query": "Rescan the two omitted tiles at the depot today",
+          "cost": 2
+        },
+        "T2": {
+          "query": "Retrieve handoff measurements from the line gauge",
+          "cost": 3
+        },
+        "T3": {
+          "query": "Ask a second inspector to review the audit files",
+          "cost": 1
+        }
+      }
+    },
+    {
+      "id": "F06",
+      "record": "南北两线晚班同一时段共售出 240 张单程票。南线实际乘车人次若超过北线，就把机动班车排给南线，否则排给北线。不一定每张票都使用，乘客可换线。南线预售 145 张。",
+      "A": "排给南线",
+      "B": "排给北线",
+      "tests": {
+        "T1": {
+          "query": "按线路冲抵退票，重新核算净售票数",
+          "cost": 2
+        },
+        "T2": {
+          "query": "抽查两线各三班车的车内人数",
+          "cost": 3
+        },
+        "T3": {
+          "query": "提取双线晚班全程上车计数档案",
+          "cost": 1
+        }
+      }
+    },
+    {
+      "id": "F07",
+      "record": "A publisher replaces a print run only if more than 40 distinct copies have a confirmed defect. Complete signed checklists identify 23 with blurred covers and 19 with bad binding. At least two copies appear on both lists, but the exact overlap was lost. No other defects qualify.",
+      "A": "Replace the run",
+      "B": "Retain the run",
+      "tests": {
+        "T1": {
+          "query": "Ask both teams to recount their totals",
+          "cost": 1
+        },
+        "T2": {
+          "query": "Recover the damaged list of overlapping IDs",
+          "cost": 2
+        },
+        "T3": {
+          "query": "Compare every cover photo with the binding log",
+          "cost": 3
+        }
+      }
+    },
+    {
+      "id": "F08",
+      "record": "前台要为一单订房归类。旅客在酒店当地时间 18:00 前发出取消请求则免费，18:00 起收费。酒店与旅客相差一小时，两地当天均无夏令时。平台只保留旅客设备时间 18:20，设备没有校时。",
+      "A": "收取取消费",
+      "B": "免费取消",
+      "tests": {
+        "T1": {
+          "query": "查设备记录的发出事件与同刻授时快照",
+          "cost": 2
+        },
+        "T2": {
+          "query": "请酒店复核收到取消消息的本地时间",
+          "cost": 1
+        },
+        "T3": {
+          "query": "查旅客所在城市和酒店的法定时区",
+          "cost": 3
+        }
+      }
+    },
+    {
+      "id": "F09",
+      "record": "An orchestra owes a bonus if the closing note at last night’s show lasted at least 8 seconds. A review calls it unusually long. The only surviving recording captures the sounding note until a hard mute cuts off every channel at exactly 7 seconds. No witnesses timed the note.",
+      "A": "Approve bonus",
+      "B": "Decline bonus",
+      "tests": {
+        "T1": {
+          "query": "Have a studio analyze the surviving recording",
+          "cost": 3
+        },
+        "T2": {
+          "query": "Retrieve the score and the conductor’s tempo sheet",
+          "cost": 2
+        },
+        "T3": {
+          "query": "Time the same note at the next performance",
+          "cost": 1
+        }
+      }
+    },
+    {
+      "id": "F10",
+      "record": "某校要在两款排版程序中选默认版。按本次验收结果决策，规则要求候选版在指定 20 份文档的总耗时至少降低 10%，且每份输出与基准一致，任一要求不满足就保留基准。验收机上同条件完整计时，基准 500 秒，候选 450 秒。人工查看时 20 份的首页都一致。",
+      "A": "切换到候选版",
+      "B": "保留基准版",
+      "tests": {
+        "T1": {
+          "query": "在验收机上交换两版运行顺序再计时",
+          "cost": 3
+        },
+        "T2": {
+          "query": "对照全部文档的总页数和文件大小",
+          "cost": 1
+        },
+        "T3": {
+          "query": "逐页比对本次两版的全部排版结果",
+          "cost": 2
+        }
+      }
+    }
+  ]
+}

@@ -7,6 +7,7 @@ const server = fileURLToPath(new URL('../bin/mcp.mjs', import.meta.url));
 const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 const req = (id, method, params) => ({ jsonrpc: '2.0', id, method, params });
 const call = (id, args) => req(id, 'tools/call', { name: 'scan_report', arguments: args });
+const compare = (id, args) => req(id, 'tools/call', { name: 'compare_hypotheses', arguments: args });
 const initialize = protocolVersion => req(0, 'initialize', {
   protocolVersion, clientInfo: { name: 'test', version: '1' }, capabilities: {},
 });
@@ -47,7 +48,7 @@ assert.equal(init.protocolVersion, latest);
 assert.equal(init.serverInfo.version, pkg.version);
 assert.deepEqual(init.capabilities, { tools: {} });
 assert.deepEqual(pong, {});
-assert.deepEqual(listed.tools.map(t => t.name), ['scan_report']);
+assert.deepEqual(listed.tools.map(t => t.name), ['scan_report', 'compare_hypotheses']);
 const [{ inputSchema, annotations }] = listed.tools;
 assert.deepEqual(inputSchema.required, ['report']);
 assert.deepEqual(Object.keys(inputSchema.properties).sort(), ['baseline', 'evidence', 'pool', 'records', 'report', 'requireEvidence']);
@@ -66,6 +67,152 @@ assert.deepEqual(recordSchema.dependentRequired, { yes: ['no'], no: ['yes'] });
 assert.equal(inputSchema.additionalProperties, false);
 assert.equal(annotations.readOnlyHint, true);
 assert.equal(annotations.openWorldHint, false);
+
+const comparison = listed.tools[1];
+assert.deepEqual(comparison.annotations, annotations);
+assert.deepEqual(comparison.inputSchema.required, ['plan']);
+assert.equal(comparison.inputSchema.additionalProperties, false);
+const planSchema = comparison.inputSchema.properties.plan;
+assert.deepEqual(planSchema.required, ['version', 'question', 'hypotheses', 'tests', 'observations']);
+assert.equal(planSchema.additionalProperties, false);
+assert.equal(planSchema.properties.hypotheses.maxItems, 12);
+assert.equal(planSchema.properties.tests.maxItems, 32);
+assert.equal(planSchema.properties.tests.items.properties.predictions.additionalProperties.oneOf.length, 2);
+const { observations: observationsSchema, target: targetSchema } = planSchema.properties;
+assert.equal(observationsSchema.maxItems, 64);
+const [measurementSchema, withdrawalSchema] = observationsSchema.items.oneOf;
+assert.deepEqual(measurementSchema.properties.control.enum, ['pass', 'fail', 'unknown']);
+assert.deepEqual(withdrawalSchema.required, ['withdraw']);
+assert.equal(withdrawalSchema.additionalProperties, false);
+assert.deepEqual(targetSchema.required, ['tests', 'atLeast']);
+assert.equal(targetSchema.properties.tests.uniqueItems, true);
+assert.equal(targetSchema.properties.atLeast.maximum, Number.MAX_SAFE_INTEGER);
+assert.equal(measurementSchema.properties.value.oneOf[0].items.minimum, Number.MIN_SAFE_INTEGER);
+
+const test = {
+  id: 'ref', label: 'PrivateLabelTest', source: 'meter', independent: true, cost: 2,
+  predictions: { a: [724819, 724820], b: [724830, 724831] },
+};
+const plan = {
+  version: 1, question: 'PrivateProse',
+  hypotheses: [{ id: 'a', label: 'PrivateLabelA' }, { id: 'b', label: 'PrivateLabelB' }],
+  tests: [test], observations: [],
+};
+const reading = { test: 'ref', control: 'pass', value: [724830, 724830] };
+const observed = { ...plan, observations: [reading] };
+const target = { tests: ['ref'], atLeast: 724826 };
+const targeted = { ...observed, target };
+const withdraw = { withdraw: 'meter' };
+const withdrawn = { ...targeted, observations: [reading, withdraw] };
+const inconsistent = {
+  ...targeted, tests: [test, { ...test, id: 'repeat', source: 'second' }],
+  target: { ...target, tests: ['ref', 'repeat'] },
+  observations: [reading, { test: 'repeat', control: 'pass', value: [724819, 724820] }],
+};
+const uncertain = { ...inconsistent, observations: [{ ...reading, value: [724825, 724830] }] };
+const categories = {
+  ...plan, question: '检验 PrivateProse',
+  tests: [{ ...test, predictions: { a: ['PrivateLabelRed'], b: ['PrivateLabelBlue'] } }],
+  observations: [{ ...reading, value: 'PrivateLabelRed' }],
+};
+for (const version of [latest, '2025-06-18', '2025-03-26', '2024-11-05']) {
+  const [, discovery, ...responses] = session(initialize(version), ready, req(1, 'tools/list'),
+    compare(2, { plan }), compare(3, { plan: observed }),
+    compare(4, { plan: { ...plan, observations: [{ ...reading, value: [724825, 724825] }] } }),
+    compare(5, { plan: { ...plan, observations: [{ ...reading, control: 'fail' }] } }),
+    compare(6, { plan: categories }), compare(7, { plan }),
+    compare(8, { plan: targeted }), compare(9, { plan: withdrawn }),
+    compare(10, { plan: inconsistent }),
+    compare(11, { plan: { ...targeted, observations: [{ ...reading, value: [724819, 724820] }] } }),
+    compare(12, { plan: { ...targeted, observations: [{ ...reading, value: [724826, 724826] }] } }),
+    compare(13, { plan: uncertain }));
+  for (const tool of discovery.result.tools) {
+    if (version === '2024-11-05') assert.ok(!('annotations' in tool));
+    else assert.deepEqual(tool.annotations, annotations);
+  }
+  assert.doesNotMatch(JSON.stringify(responses), /7248\d\d|undefined/);
+  const [open, narrowed, conflict, blocked, categorical, replay, reached, revoked, clash, below, exact, pending] = responses.map(({ result }) => {
+    assert.equal(result.isError, false);
+    const old = version < '2025-06-18';
+    assert.equal('structuredContent' in result, !old);
+    assert.equal(result.content.length, old ? 2 : 1);
+    const payload = old ? JSON.parse(result.content[1].text) : result.structuredContent;
+    assert.doesNotMatch(JSON.stringify(payload), /"(question|label|observations|predictions|value|atLeast)":/);
+    assert.ok(result.content[0].text.includes(payload.status));
+    if (payload.target) assert.ok(result.content[0].text.includes(payload.target.decision));
+    return payload;
+  });
+  assert.deepEqual(open, replay);
+  assert.ok(!('target' in open));
+  assert.deepEqual([open.status, open.next], ['open', 'ref']);
+  assert.match(responses[0].result.content[0].text, /ref/);
+  assert.equal(open.ranking[0].guaranteed, 1);
+  assert.deepEqual([narrowed.status, narrowed.remaining, narrowed.next], ['narrowed', ['b'], null]);
+  assert.deepEqual(narrowed.history[0].excluded, ['a']);
+  assert.deepEqual(narrowed.dependencies, ['meter']);
+  assert.deepEqual([conflict.status, conflict.remaining], ['conflict', []]);
+  assert.equal(blocked.status, 'indistinguishable');
+  assert.equal(blocked.history[0].used, false);
+  assert.equal(blocked.history[0].reason, 'failed-control');
+  assert.deepEqual(categorical.remaining, ['a']);
+  assert.match(responses[4].result.content[0].text, /剩余/);
+  assert.deepEqual(reached.target, { decision: 'reached', dependencies: ['meter'], next: null });
+  assert.deepEqual(revoked.target, { decision: 'unknown', dependencies: [], next: null });
+  assert.deepEqual(revoked.remaining, ['a', 'b']);
+  assert.equal(revoked.history[0].reason, 'invalid-source');
+  assert.deepEqual(revoked.history[1], {
+    test: null, source: 'meter', used: false, reason: 'withdrawn', remaining: ['a', 'b'], excluded: [],
+  });
+  assert.equal(clash.target.decision, 'inconsistent');
+  assert.equal(below.target.decision, 'below');
+  // A measured threshold can be reached even when every explanation is ruled out.
+  assert.deepEqual([exact.status, exact.target.decision], ['conflict', 'reached']);
+  // One survivor does not settle the threshold if measurement bounds straddle it.
+  assert.deepEqual([pending.status, pending.next, pending.target.decision, pending.target.next],
+    ['narrowed', null, 'unknown', 'repeat']);
+  assert.match(responses[responses.length - 1].result.content[0].text, /repeat/);
+}
+
+const allTests = Array.from({ length: 32 }, (_, n) => ({ ...test, id: 't' + n, source: 's' + n }));
+const fullHistory = {
+  ...plan, tests: allTests,
+  observations: allTests.flatMap(({ id, source }) => [{ ...reading, test: id }, { withdraw: source }]),
+};
+const [, fullReply] = session(initialize(latest), ready, compare(1, { plan: fullHistory }));
+assert.equal(fullReply.result.structuredContent.history.length, 64);
+assert.deepEqual(fullReply.result.structuredContent.remaining, ['a', 'b']);
+
+const sameSource = {
+  ...plan, tests: [test, { ...test, id: 'again' }],
+  observations: [reading, { test: 'again', control: 'fail', value: null }],
+};
+const [, rechecked] = session(initialize(latest), ready, compare(1, { plan: sameSource }));
+const restored = rechecked.result.structuredContent;
+assert.deepEqual(restored.remaining, ['a', 'b']);
+assert.deepEqual(restored.dependencies, []);
+assert.deepEqual(restored.history.map(row => row.reason), ['invalid-source', 'failed-control']);
+
+const badPlans = [
+  {}, { plan: null }, { plan: 'PrivateProse' }, { plan, file: 'PrivateProse' },
+  { plan: { ...plan, question: 'PrivateProse'.repeat(6000) } },
+  { plan: { ...plan, version: 2 } }, { plan: { ...plan, path: 'PrivateProse' } },
+  { plan: { ...plan, tests: [{ ...test, predictions: { a: ['PrivateLabel'] } }] } },
+  { plan: { ...plan, observations: [reading, reading] } },
+  { plan: { ...plan, observations: [{ ...reading, test: 'PrivateLabelUnknown' }] } },
+  { plan: { ...plan, observations: [withdraw, reading] } },
+  { plan: { ...plan, observations: [reading, withdraw, withdraw] } },
+  { plan: { ...plan, observations: [reading, { ...withdraw, value: null }] } },
+  { plan: { ...plan, observations: [{ ...reading, value: [0, Number.MAX_SAFE_INTEGER + 1] }] } },
+  { plan: { ...plan, target: { ...target, atLeast: Number.MIN_SAFE_INTEGER - 1 } } },
+  { plan: { ...categories, target } },
+  { plan: { ...plan, target: { ...target, tests: ['PrivateLabelUnknown'] } } },
+];
+const [, ...badReplies] = session(initialize(latest), ready,
+  ...badPlans.map((args, i) => compare(i + 1, args)), call('again', { report: '7/20 (35%)' }));
+assert.equal(badReplies.pop().result.structuredContent.status, 'pass');
+assert.equal(badReplies.length, badPlans.length);
+assert.doesNotMatch(JSON.stringify(badReplies), /7248\d\d/);
+assert.ok(badReplies.every(({ result }) => result.isError && !result.structuredContent && result.content.length === 1));
 
 const data = scans.map(result => {
   assert.equal(result.isError, false);
@@ -329,4 +476,4 @@ assert.deepEqual(invalid.map(r => r.error?.code ?? (r.result.isError ? 'tool' : 
   'tool', 'tool', 'tool', 'tool',
   -32700, -32700, -32600, -32600, 'recovered',
 ]);
-console.log('PASS stdio MCP versions, calls, counts, records, pooling, evidence gaps, privacy and frame recovery.');
+console.log('PASS stdio MCP versions, hypothesis comparisons, counts, records, pooling, evidence gaps, privacy and frame recovery.');

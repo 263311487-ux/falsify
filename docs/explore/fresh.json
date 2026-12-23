@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "question": "The first reference saw 83–84°C when the display said 79°C. Does that gap persist on a held-out trace with a displayed 75°C?",
+  "hypotheses": [
+    {
+      "id": "persistent",
+      "label": "Display reads 4–5°C low across both events"
+    },
+    {
+      "id": "transient",
+      "label": "Only the first event had an offset"
+    }
+  ],
+  "tests": [
+    {
+      "id": "heldout",
+      "label": "Check an independent reference at the new time and location",
+      "source": "lab",
+      "independent": true,
+      "cost": 2,
+      "predictions": {
+        "persistent": [79, 80],
+        "transient": [75, 75]
+      }
+    }
+  ],
+  "observations": []
+}

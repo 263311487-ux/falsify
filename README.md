@@ -1,10 +1,26 @@
 # falsify
 
-**Falsify before you believe.** Give your AI agent a [single Markdown skill](SKILL.md) for testing claims. Then test whether the checks can catch a known mistake.
+**Falsify before you believe.** Help a finite intelligence keep extending what it can know. Give your agent [one Markdown skill](SKILL.md) to find competing explanations, choose the next observation and withdraw conclusions when their evidence fails.
 
 [简体中文](README.zh-CN.md) · [Install the skill](#install-the-skill) · [Report checks](docs/report.md) · [Research](docs/research.md) · [Evaluations](evals/README.md) · [Changelog](CHANGELOG.md)
 
-**[Download the 0.13.0 preview](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)** for the audit, report checks and MCP. The default branch and npm 0.9.2 offer the coach.
+**[Download the 0.14.0 preview](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)** for the exploration lab, audits, report checks and MCP. The default branch and npm 0.9.2 offer the coach.
+
+## Both alarms passed 3/3 checks. One missed an overheat.
+
+The display reads 79°C. The alarm is silent. If the sensor is accurate, the equipment is below the 80°C threshold. If it reads two degrees low, the actual temperature is 81°C. Both worlds produce the same log.
+
+[Save the exploration lab](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/evidence-gaps/docs/explore.html) as `explore.html`, open it offline and choose **English**. Reread the sensor, then try an independent probe. Choose **Outside both**. The probe establishes that the threshold was crossed even though **both explanations failed**. Withdraw the probe and watch both judgments reopen.
+
+![Two identical displays, rival predictions and a choice of tests in the offline lab](assets/explore-en.png)
+
+[Design your own experiment](docs/explore/README.md) · [Use the agent tool](docs/mcp.md#compare-hypotheses) · [Inspect the Lean proof](docs/explore/lean.md)
+
+### Can falsify choose a useful test of itself?
+
+Run `node tests/explore-live.mjs` in the unzipped preview with Node.js 16+. The local checker limits input length. Plain ASCII cannot tell whether it counts bytes, UTF-16 units or Unicode code points. The planner selects an emoji and then a Han character. Real CLI runs leave only UTF-8 bytes. A different input passes at 65,536 bytes and exceeds the limit at 65,537. This demonstrates a known specification.
+
+**Does the protocol improve an agent's choices?** [Two small paired trials](evals/exploration/results.md) found no gain. Each arm scored 10/10 in each trial. The baseline had no room to improve.
 
 ## Would you trust a check that saw the answers?
 
@@ -74,7 +90,7 @@ The report says **50%**. The order export has five rows. Only two orders were re
 
 ![Five orders, two refunds. Select either highlighted source line to check the reported rate.](assets/scan-en.png)
 
-To try the CLI, unzip the preview and run these commands in the project directory with Node.js 16+. The first prints `0.13.0`. The second checks the corrected rate against all five orders and exits 0. No package installation is needed.
+To try the CLI, unzip the preview and run these commands in the project directory with Node.js 16+. The first prints `0.14.0`. The second checks the corrected rate against all five orders and exits 0. No package installation is needed.
 
 ```sh
 node bin/falsify-skill.mjs --version
@@ -195,7 +211,7 @@ Measurement cues · ms
 Five checks
 1. Facts · Which claims have records? Which are assumptions or hearsay?
 2. Prediction · What should happen under which conditions? Set a rejection rule first.
-3. Challenge · What is the strongest alternative? Which observation would distinguish it?
+3. Challenge · What is the strongest alternative? Which observation would distinguish it? Could the same record call for a different action?
 4. Verification · Record the test or source and result. Can it catch a known error and preserve a valid control?
 5. Decision · Keep, revise or defer the claim. Preserve failures and retest with fresh evidence.
 
@@ -265,6 +281,7 @@ These examples describe intended behavior. They are illustrations, separate from
 
 | Question | Before | With the protocol |
 |---|---|---|
+| "The alarm passed every test. Are we safe?" | Trust the score | Check whether the reference shares the sensor’s error. |
 | "Should we add Redis?" | "Redis is a great fit." | Measure the bottleneck first. Compare against the existing store under the actual workload. |
 | "Is it five times faster?" | Accept the headline | Check denominators, cache state and run conditions before generalizing. |
 | "The service is down. How long?" | Start a long diagnosis | Assess a reversible mitigation, rollback and next observation. |

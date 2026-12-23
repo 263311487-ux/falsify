@@ -7,6 +7,13 @@
 - **README / 元数据 / 落地页等用户可见面的实质更新算 bump（patch）**——用户看到的产物变了，就该有版本。
 - 保持时间倒序；`Distribution log` 是按轮次记录的透明档案。
 
+## 0.14.0 (unreleased)
+
+- Put observational limits, active testing, evidence withdrawal and retesting at the center of the [skill](SKILL.md) and [ledger](templates/thinking-ledger.md). Update case 27 and the evaluation rubric.
+- Add [local exploration](docs/explore/README.md) through `--explore`, a bilingual offline lab and the [MCP tool](docs/mcp.md#compare-hypotheses). Compare rival predictions, challenge controls, preserve rounds and report measurement decisions separately from model fit.
+- Exercise the local scanner on real inputs, reproduce equal alarm scores with opposite implications, check 10,879 plans by enumeration and [prove five limited statements in Lean](docs/explore/lean.md).
+- [Two matched pilots](evals/exploration/results.md) tied at 10/10 per arm in each exercise. No improvement demonstrated.
+
 ## 0.13.0 (unreleased)
 
 - Separate author expectations, checker observations and reviewer judgments in the [protocol](SKILL.md), ledger, case 12 and rubric. Add [`--trial`](docs/trial/README.md) for local and externally recorded tests. Archive expectations before scoring, remove answer fields from question sheets, and keep disagreements and missing observations visible.

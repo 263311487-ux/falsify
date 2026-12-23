@@ -17,6 +17,8 @@ When a conclusion depends on a test's ability to detect an error, award full **V
 
 For an independent validation claim, full **Verify** credit requires checking who could see the expected answers and whether sources were shared. Report disputes, missing observations and the original denominator. A revised label or a replay of an exposed case cannot supply a fresh prediction.
 
+When the same record fits explanations that change the action, full **Verify** credit requires a discriminating prediction and a feasible observation with adequate independence and precision, or an explicit account of what remains unknowable. Full **Converge** credit requires reopening dependent inferences after a failed control and reopening the alternatives if all predictions fail. Score these only when applicable.
+
 ## Anti-patterns (auto-fail a single case if present)
 - Invented source / number / quote
 - "100% sure" with no evidence trail

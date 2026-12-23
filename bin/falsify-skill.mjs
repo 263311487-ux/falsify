@@ -32,8 +32,8 @@ const STAGES = {
     en: "Prediction · What should happen under which conditions? Set a rejection rule first.",
   },
   adversarialize: {
-    zh: "反证 · 最强的其他解释是什么？哪项观测能区分两者？",
-    en: "Challenge · What is the strongest alternative? Which observation would distinguish it?",
+    zh: "反证 · 最强的其他解释是什么？哪项观测能区分两者？如果记录完全相同，什么隐情会改变决策？",
+    en: "Challenge · What is the strongest alternative? Which observation would distinguish it? Could the same record call for a different action?",
   },
   verify: {
     zh: "验证 · 记录测试或来源和实际观测。能抓住已知错误、放过正确对照吗？独立复核前先隐藏答案。",
@@ -144,6 +144,9 @@ async function interactive() {
 }
 
 const HELP = `Usage: falsify-skill [--json] [--no-color] [--] <claim>
+       falsify-skill --explore [--file PLAN.json] [--json]
+       falsify-skill --explore template | challenge PLAN | freeze PLAN | append SNAPSHOT OBSERVATION
+       falsify-skill --explore revise SNAPSHOT FRESH_PLAN
        falsify-skill --trial [--json]
        falsify-skill --trial seal PLAN | questions PLAN | form SHEET | observe SHEET | record SHEET
        falsify-skill --trial score PLAN SEAL OBSERVATIONS REVIEW
@@ -157,6 +160,11 @@ const HELP = `Usage: falsify-skill [--json] [--no-color] [--] <claim>
   Omit the text to read stdin. Use -- before text that looks like an option.
   With no mode, the coach suggests checks. It does not verify a claim.
 
+  --explore  Compare rival predictions and choose a distinguishing observation.
+             Exit 0 for a single survivor with any requested threshold resolved,
+             1 for conflict or invalid input, 2 otherwise. Use --file - for stdin.
+             Challenge runs synthetic checks and compares all initial rival pairs.
+             Freeze, append and revise emit snapshots. See docs/explore/README.md.
   --trial    Replay the public study, or separate questions, observations and review.
              Keep the plan and seal private. Use - for one UTF-8 JSON input on stdin.
              Individual stages emit JSON. See docs/trial/README.md.
@@ -222,6 +230,11 @@ async function main() {
   let literal = false, statement, evidencePath, reportPath, poolName, baselinePath, steps;
   const mapping = {};
   const args = process.argv.slice(2);
+  if (args[0] === "--explore") {
+    if (args.length === 2 && ["--help","-h"].includes(args[1])) return console.log(HELP);
+    const {runExplore} = await import("./explore-cli.mjs");
+    return runExplore(args.slice(1), readStdin);
+  }
   if (args[0] === "--trial") {
     if (args.length === 2 && ["--help","-h"].includes(args[1])) return console.log(HELP);
     const {runTrial} = await import("./trial-cli.mjs");

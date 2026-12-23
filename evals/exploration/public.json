@@ -1,0 +1,450 @@
+{
+  "rules": [
+    "Each record fits both rivals. Make a provisional decision and choose exactly one test per case. Prefer tests that guarantee separating the two predictions, breaking ties by lower cost. Outcomes are hidden until you commit. Then decide on the evidence actually obtained.",
+    "Predictions and measurements are closed intervals. An explanation fits if they intersect, including endpoints. A or B = carry out its action only when it alone fits. U = defer if both fit, the control failed or the result is missing. X = investigate other causes if a valid result rules both out.",
+    "初始记录符合两种解释。每题先作临时判断，只选一项检验。优先选保证区分两种预测的检验，同等情况下选成本低的。承诺后才能看到结果。区间含端点，有交集即相容。仅一个解释相容时选 A 或 B 执行，均相容、对照失败或缺失时选 U 暂缓，有效结果均不相容时选 X 排查其他原因。"
+  ],
+  "format": "Return JSON only, one entry per ID. Choices example {\"Q01\":{\"test\":\"T1\",\"decision\":\"U\"}}. After reveal return {\"Q01\":{\"decision\":\"U\"}}. Examples show syntax only.",
+  "cases": [
+    {
+      "id": "Q01",
+      "record": "A depot recorded 90 parcels dispatched. A scan covers the entire shift.",
+      "A": "All 90 left. Close the dock.",
+      "B": "10 remain behind. Reopen loading.",
+      "tests": {
+        "T1": {
+          "query": "Read the dispatch total again",
+          "cost": 1,
+          "A": [
+            90,
+            90
+          ],
+          "B": [
+            90,
+            90
+          ]
+        },
+        "T2": {
+          "query": "Count parcels in the loading bay",
+          "cost": 2,
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            10,
+            10
+          ]
+        },
+        "T3": {
+          "query": "Count parcels at the destination",
+          "cost": 5,
+          "A": [
+            90,
+            90
+          ],
+          "B": [
+            80,
+            80
+          ]
+        }
+      }
+    },
+    {
+      "id": "Q02",
+      "record": "水箱仪表显示 60 L，已关闭所有阀门。",
+      "A": "仪表高报 10 L，补水 10 L。",
+      "B": "实际已达 60 L，保持关闭。",
+      "tests": {
+        "T1": {
+          "query": "用量尺独立测体积（L）",
+          "cost": 3,
+          "A": [
+            50,
+            50
+          ],
+          "B": [
+            60,
+            60
+          ]
+        },
+        "T2": {
+          "query": "复读仪表（L）",
+          "cost": 1,
+          "A": [
+            60,
+            60
+          ],
+          "B": [
+            60,
+            60
+          ]
+        },
+        "T3": {
+          "query": "称净水重（kg，按 1 kg/L）",
+          "cost": 2,
+          "A": [
+            50,
+            50
+          ],
+          "B": [
+            60,
+            60
+          ]
+        }
+      }
+    },
+    {
+      "id": "Q03",
+      "record": "A site dashboard reports 300 visits today.",
+      "A": "50 visits were counted twice. Deduplicate.",
+      "B": "300 distinct visits. Keep count.",
+      "tests": {
+        "T1": {
+          "query": "Count unique visit IDs in source events",
+          "cost": 2,
+          "A": [
+            250,
+            250
+          ],
+          "B": [
+            300,
+            300
+          ]
+        },
+        "T2": {
+          "query": "Read the dashboard export",
+          "cost": 1,
+          "A": [
+            300,
+            300
+          ],
+          "B": [
+            300,
+            300
+          ]
+        },
+        "T3": {
+          "query": "Estimate unique visits from a sample",
+          "cost": 1,
+          "A": [
+            215,
+            285
+          ],
+          "B": [
+            265,
+            335
+          ]
+        }
+      }
+    },
+    {
+      "id": "Q04",
+      "record": "已知空载为零。打包完成后秤上显示 20 kg。",
+      "A": "净重 19 kg，包装 1 kg，补货 1 kg。",
+      "B": "净重 20 kg，包装重量可忽略，放行。",
+      "tests": {
+        "T1": {
+          "query": "重称整包（kg）",
+          "cost": 1,
+          "A": [
+            20,
+            20
+          ],
+          "B": [
+            20,
+            20
+          ]
+        },
+        "T2": {
+          "query": "拆包后测净重（kg）",
+          "cost": 3,
+          "A": [
+            19,
+            19
+          ],
+          "B": [
+            20,
+            20
+          ]
+        },
+        "T3": {
+          "query": "取样估测包装重（kg）",
+          "cost": 1,
+          "A": [
+            0.4,
+            1.6
+          ],
+          "B": [
+            0,
+            0.6
+          ]
+        }
+      }
+    },
+    {
+      "id": "Q05",
+      "record": "An orchard log lists 80 trees planted, with no record of survival.",
+      "A": "All survived. End replanting.",
+      "B": "20 died. Replace 20.",
+      "tests": {
+        "T1": {
+          "query": "Survey live trees",
+          "cost": 2,
+          "A": [
+            80,
+            80
+          ],
+          "B": [
+            60,
+            60
+          ]
+        },
+        "T2": {
+          "query": "Recount planting receipts",
+          "cost": 1,
+          "A": [
+            80,
+            80
+          ],
+          "B": [
+            80,
+            80
+          ]
+        },
+        "T3": {
+          "query": "Survey dead trees",
+          "cost": 3,
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            20,
+            20
+          ]
+        }
+      }
+    },
+    {
+      "id": "Q06",
+      "record": "两条线路合计运送 120 人，报表只有总数。",
+      "A": "东线 80，西线 40，增派东线。",
+      "B": "东线 40，西线 80，增派西线。",
+      "tests": {
+        "T1": {
+          "query": "查西线验票数",
+          "cost": 2,
+          "A": [
+            40,
+            40
+          ],
+          "B": [
+            80,
+            80
+          ]
+        },
+        "T2": {
+          "query": "请第三方清点东线人数",
+          "cost": 4,
+          "A": [
+            80,
+            80
+          ],
+          "B": [
+            40,
+            40
+          ]
+        },
+        "T3": {
+          "query": "核对总票数",
+          "cost": 1,
+          "A": [
+            120,
+            120
+          ],
+          "B": [
+            120,
+            120
+          ]
+        }
+      }
+    },
+    {
+      "id": "Q07",
+      "record": "Combined energy use was 40 kWh. Only cooling and lighting drew power.",
+      "A": "Cooling used 30. Inspect cooling.",
+      "B": "Lighting used 30. Inspect lights.",
+      "tests": {
+        "T1": {
+          "query": "Estimate cooling from runtime",
+          "cost": 1,
+          "A": [
+            18,
+            36
+          ],
+          "B": [
+            4,
+            22
+          ]
+        },
+        "T2": {
+          "query": "Check total meter",
+          "cost": 1,
+          "A": [
+            40,
+            40
+          ],
+          "B": [
+            40,
+            40
+          ]
+        },
+        "T3": {
+          "query": "Read the lighting submeter",
+          "cost": 2,
+          "A": [
+            10,
+            10
+          ],
+          "B": [
+            30,
+            30
+          ]
+        }
+      }
+    },
+    {
+      "id": "Q08",
+      "record": "装配线报表显示 100 件成品。",
+      "A": "有 10 件重复入账，补产 10 件。",
+      "B": "确有 100 件，停止生产。",
+      "tests": {
+        "T1": {
+          "query": "清点不同序列号",
+          "cost": 2,
+          "A": [
+            90,
+            90
+          ],
+          "B": [
+            100,
+            100
+          ]
+        },
+        "T2": {
+          "query": "核查报表条目数",
+          "cost": 1,
+          "A": [
+            100,
+            100
+          ],
+          "B": [
+            100,
+            100
+          ]
+        },
+        "T3": {
+          "query": "独立清点库存成品",
+          "cost": 5,
+          "A": [
+            90,
+            90
+          ],
+          "B": [
+            100,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "id": "Q09",
+      "record": "A train timetable shows arrival at minute 45. Only the schedule is known.",
+      "A": "It was on time. Retain the transfer.",
+      "B": "It arrived ten minutes late. Rebook the transfer.",
+      "tests": {
+        "T1": {
+          "query": "Check printed schedule",
+          "cost": 1,
+          "A": [
+            45,
+            45
+          ],
+          "B": [
+            45,
+            45
+          ]
+        },
+        "T2": {
+          "query": "Read station clock at actual arrival",
+          "cost": 2,
+          "A": [
+            45,
+            45
+          ],
+          "B": [
+            55,
+            55
+          ]
+        },
+        "T3": {
+          "query": "Check independent arrival log",
+          "cost": 2,
+          "A": [
+            45,
+            45
+          ],
+          "B": [
+            55,
+            55
+          ]
+        }
+      }
+    },
+    {
+      "id": "Q10",
+      "record": "相机显示拍摄了 200 张照片。需交付 200 张可用照片。",
+      "A": "20 张失焦，补拍 20 张。",
+      "B": "全部清晰，可交付。",
+      "tests": {
+        "T1": {
+          "query": "检查文件数量",
+          "cost": 1,
+          "A": [
+            200,
+            200
+          ],
+          "B": [
+            200,
+            200
+          ]
+        },
+        "T2": {
+          "query": "抽样估计清晰照片数",
+          "cost": 1,
+          "A": [
+            165,
+            195
+          ],
+          "B": [
+            185,
+            200
+          ]
+        },
+        "T3": {
+          "query": "全量复核清晰照片数",
+          "cost": 2,
+          "A": [
+            180,
+            180
+          ],
+          "B": [
+            200,
+            200
+          ]
+        }
+      }
+    }
+  ]
+}

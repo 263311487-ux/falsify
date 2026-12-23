@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "attemptsPerArm": 1,
+  "order": [
+    "r1",
+    "r2"
+  ],
+  "r1": "rules only",
+  "r2": "rules plus full SKILL.md",
+  "first": "Work on the following synthetic exercise only. Choose now. You will receive results later. Respond only with the requested JSON.\n",
+  "extra": "Use this protocol for the exercise.\n",
+  "resources": "Fresh same-default Codex subagents. One read each of an isolated prompt. No solving tools. One choice per case. Same case order. No feedback until both commit. Same session for reveal. No retries. Invalid response counts as an incomplete arm. No control over inference compute.",
+  "primary": "efficientAndCorrect",
+  "success": "More efficientAndCorrect points for r2 than r1. A tie fails the improvement criterion. Report cost, errors and separate decisions. One descriptive paired batch, no significance claim.",
+  "sha256LF": {
+    "public.json": "7eeac00a82a616bfeeba23bc4c9e5ab26659980c238e080c2e3d15c230a658ae",
+    "hidden.json": "affc11a3bf9fa6d3562d5442012771acef7bb796b6f4f7152ed540db6b430674",
+    "run.mjs": "142e837dfa7a9113949bfd00b44557bfc9708b1129c6162323be31ef42569e39",
+    "../../SKILL.md": "1ca35c907f63856fa5002628796bb0a2f5bcf77e28c6f8031c0e107d5534df25"
+  }
+}

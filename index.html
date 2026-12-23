@@ -48,7 +48,8 @@ a:hover{text-decoration:underline}
 .logo-name{font-size:17px;font-weight:700;letter-spacing:.4px}
 .logo-sub{font-size:12px;color:var(--dim)}
 .hero .en{display:block;font-size:14px;font-weight:600;letter-spacing:4px;color:var(--accent);text-transform:uppercase;margin-bottom:16px}
-.hero h1{font-size:clamp(30px,8.4vw,58px);font-weight:800;line-height:1.18;letter-spacing:-1.5px;margin-bottom:18px}
+.hero h1{text-wrap:balance;font-size:clamp(26px,7.5vw,58px);font-weight:800;line-height:1.18;letter-spacing:-1.5px;margin-bottom:18px}
+@media(max-width:600px){.hero h1 .grad{display:inline-block;max-width:10.5em;text-wrap:balance}}
 .hero h1 .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero .lead{font-size:17px;color:var(--dim);max-width:680px;margin:0 auto 30px}
 .btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
@@ -208,14 +209,14 @@ h2{font-size:clamp(24px,3.4vw,32px);font-weight:800;letter-spacing:-.5px;margin-
     </div>
   </div>
   <span class="en">Falsify before you believe</span>
-  <h1>报告说一半订单都退款了，<br><span class="grad">哪几笔？</span></h1>
-  <p class="lead">五笔订单里只有两笔退款，实际为 <b>40%</b>。打开检查页，点第 3、5 行查看原始记录，再点“修正示例”复查。</p>
+  <h1>让有限的智能，拥有<br><span class="grad">不断突破自身认知边界的能力。</span></h1>
+  <p class="lead">两台报警器都显示 <b>79°C</b>，都没有响。其中一台已经漏报。你会选择哪项检验，分清这两种情况？</p>
   <div class="btns">
-    <a class="btn btn-primary" href="docs/scan.html">检查我的报告 →</a>
-    <a class="btn btn-ghost" href="docs/case-lab.html">模型漏算了 45 个线轴</a>
+    <a class="btn btn-primary" href="docs/explore.html">打开探索实验室 →</a>
+    <a class="btn btn-ghost" href="docs/trial.html">先作答，再核对</a>
     <a class="btn btn-ghost" href="https://github.com/263311487-ux/falsify/tree/feature/evidence-gaps">查看源码 ↗</a>
   </div>
-  <p class="sec-sub">浏览器在本地验算，无需密钥。还可<a href="docs/report-demo.html">检查标记内的比较式</a>或<a href="docs/mix-lab.html">寻找渠道反例</a>。正文和数据来源仍需另行核对。</p>
+  <p class="sec-sub">本地运行，无需密钥。还可<a href="docs/audit.html">给检验方法出错题</a>、<a href="docs/scan.html">核对报告</a>、<a href="docs/case-lab.html">复测模型回答</a>或<a href="docs/mix-lab.html">寻找渠道反例</a>。</p>
 </div>
 
 <section>

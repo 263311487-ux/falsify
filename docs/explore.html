@@ -1,0 +1,936 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>探索实验室 · falsify</title>
+<style>
+:root{--ink:#112b46;--muted:#4b6276;--line:#cfdde2;--green:#006859;--mint:#90f1d5;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#f0f5f7;color:var(--ink);font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+main{width:min(92%,1080px);margin:auto;padding:15px 0 32px}
+header,.row,.brand,.buttons,footer{display:flex;align-items:center;gap:10px}
+header,footer,.row{justify-content:space-between}
+header{margin-bottom:14px}
+.brand{font:bold 23px var(--mono);letter-spacing:-1px}
+.brand svg{width:28px;height:28px}
+.brand span{font:500 14px system-ui;color:var(--muted);border-left:1px solid #bbcdd6;padding-left:12px;letter-spacing:0}
+button,input,select,textarea{font:inherit;color:inherit;background:white;border:1px solid #afc2ce;border-radius:8px;min-height:44px;padding:8px 13px;max-width:100%;min-width:0}
+button,summary{font-weight:600;cursor:pointer}
+button{font-size:14px}
+button:enabled:hover{background:#f0fcf8;border-color:var(--green)}
+button:disabled{color:#657785;background:#edf1f4;cursor:default}
+button.primary{background:var(--green);border-color:var(--green);color:white}
+button.primary:hover{background:#084e4d}
+:focus-visible{outline:3px solid #2473cb;outline-offset:3px}
+p,h1,h2,h3,figure,ol{margin:0}
+h1{font-size:clamp(26px,3.2vw,39px);line-height:1.23;text-wrap:balance;margin:10px 0 14px;letter-spacing:-.03em}
+h2{font-size:20px;line-height:1.4;text-wrap:balance}
+h3{font-size:16px;line-height:1.4}
+small,.note,footer,summary{font-size:14px;color:var(--muted)}
+small{display:block;font-weight:400}
+#scene{background:#102a46;color:white;border-radius:16px;display:grid;grid-template-columns:1.05fr 1fr;align-items:center;gap:24px;padding:26px 34px;position:relative;isolation:isolate;overflow:hidden}
+#scene::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle,#8db1c548 1px,transparent 1px) 0 0 / 16px 16px;mask-image:linear-gradient(90deg,transparent 25%,#000)}
+#scene.custom{display:block}
+#scene p{color:#d3e5f2}
+#tag{font:600 13px/1.55 var(--mono);letter-spacing:.08em;color:var(--mint)}
+#tag::before{content:"";display:inline-block;width:8px;height:8px;background:var(--mint);border-radius:50%;margin-right:9px}
+ #twins{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+figure svg{width:100%;max-height:116px;display:block}
+figcaption{text-align:center;color:#c6ddee;font-size:14px;margin-top:6px}
+figcaption strong{display:block;color:white;font-size:16px}
+figcaption b{color:var(--mint);font-family:var(--mono)}
+article,details.panel,#result{border:1px solid var(--line);border-radius:14px;background:white;padding:20px 24px}
+#result{margin:16px 0;scroll-margin-top:12px}
+#explanations{display:flex;align-items:center;gap:18px}
+#target{border-bottom:1px solid #17395729;padding-bottom:12px;margin-bottom:12px}
+#answer{font-size:18px}
+#target[data-decision=reached] #answer,#target[data-decision=below] #answer{color:var(--green)}
+#target[data-decision=inconsistent] #answer{color:#933719}
+#targetDependencies{color:#885112;font-weight:600}
+#history button{margin-top:6px}
+#auditCounts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(112px,100%),1fr));gap:8px;margin:12px 0}
+#auditCounts div{background:#f1f5f8;border-radius:8px;padding:8px 10px}
+#auditCounts dt{color:var(--muted);font-size:14px}
+#auditCounts dd{font:600 20px/1.5 var(--mono);margin:0}
+#pairs{list-style:none;padding:0}
+#pairs li{border-top:1px solid var(--line);padding:10px 0 0;margin-top:10px}
+#pairs .row{gap:4px 12px;flex-wrap:wrap}
+#pairs .row span{color:var(--green);font-size:14px;font-weight:600}
+#pairs [data-kind=blind] .row span,#pairs [data-kind=partial] .row span{color:#885112}
+#auditFailures{color:#933719;padding-left:20px;margin:0}
+#auditFailures:empty{display:none}
+#result[data-status=conflict]{background:#fff6ef;border-color:#dfb291}
+#result[data-status=narrowed]{background:#eefff8;border-color:#98cdbf}
+#count{padding-right:20px;border-right:1px solid var(--line);flex:none;text-align:center}
+#remaining{font:600 26px/1.25 var(--mono);letter-spacing:-1px}
+#verdict{font-size:18px}
+#account,#depends{margin-top:3px}
+#depends{font-weight:600;color:#885112}
+#undo{margin-left:auto;flex:none}
+.workbench{display:grid;gap:16px;grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:start}
+.step{font:600 14px var(--mono);color:var(--green);margin-right:10px}
+#tests,#predictions,#presets{display:grid;gap:9px;margin-top:14px;grid-template-columns:minmax(0,1fr)}
+#tests button{text-align:left;font-size:16px;padding:12px 14px}
+#tests .row{flex-wrap:wrap;gap:4px}
+#tests button[aria-pressed=true]{background:#e5faf4;border-color:#087966;box-shadow:inset 3px 0 0 #087966;color:#054f47}
+#tests small{margin-top:3px}
+.pill{color:#fff;background:var(--green);padding:2px 8px;border-radius:6px;font-size:12px}
+#why,#source,#hint,#empty,#advice{margin-top:10px}
+#predictions{grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0 16px}
+.prediction{background:#f1f5f8;border-radius:9px;padding:10px 14px}
+.prediction strong{display:block;font:600 21px/1.5 var(--mono)}
+.prediction.out{color:#687785}
+.prediction.out strong{text-decoration:line-through}
+#observe{padding-top:14px;border-top:1px solid var(--line)}
+#presets{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+#presets button{padding:9px 4px}
+#presets small{font:13px/1.55 var(--mono);margin-top:3px}
+#manual{margin-top:10px}
+#fields{display:flex;flex-wrap:wrap;align-items:end;gap:8px;margin-top:10px}
+#fields label{font-size:14px;flex:1 1 100px;min-width:0}
+#fields input,#fields select{display:block;margin-top:4px;width:100%;font-size:16px}
+#fields label:last-of-type{flex-basis:140px}
+#history{padding:0;list-style:none}
+#history li{margin-top:12px;padding:12px 0 0;border-top:1px solid var(--line)}
+.panel,#log{margin-top:16px}
+summary{color:var(--green);min-height:32px;line-height:32px}
+.panel summary{font-size:16px}
+.buttons,footer{flex-wrap:wrap}
+.buttons{margin-top:10px}
+textarea{display:block;width:100%;height:16em;resize:vertical;margin-top:10px;font:14px/1.4 var(--mono)}
+input[type=file]{font-size:14px;padding:8px;flex:1 1 230px}
+code{font:14px/1.5 var(--mono);color:var(--ink)}
+[role=alert]:not(:empty){margin-top:10px;color:#a02f26}
+footer{padding:16px 0 0}
+footer b{color:var(--ink)}
+@media(max-width:860px){
+ #scene{grid-template-columns:1fr 1fr;gap:14px;padding:24px}
+ .workbench{grid-template-columns:minmax(0,4fr) minmax(0,6fr)}
+ #presets{grid-template-columns:repeat(2,minmax(0,1fr))}
+ article,details.panel,#result{padding:18px}
+}
+@media(max-width:700px){
+ main{width:94%;padding-top:10px}
+ #scene,.workbench{grid-template-columns:minmax(0,1fr)}
+ #scene{padding:20px 16px}
+ #scene::before{mask-image:linear-gradient(180deg,transparent 20%,#000)}
+ h1{margin:8px 0}
+ #twins{gap:8px}
+ figcaption{font-size:13px}
+ figcaption strong{font-size:14px}
+ .brand span{display:none}
+ article,details.panel,#result{padding:15px}
+ #result{margin:12px 0}
+ #explanations{display:grid;grid-template-columns:1fr auto;gap:9px}
+ #count{border:0;display:flex;align-items:center;gap:10px;padding:0}
+ #remaining{font-size:22px}
+ #undo{grid-area:1 / 2}
+ #explanations>div:nth-child(2){grid-column:1/-1}
+ .workbench{gap:12px}
+ #tests button{padding:10px 12px}
+ .prediction{padding:10px}
+ .prediction strong{font-size:18px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="brand">
+  <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M3 3h24v26H3z" fill="#143561"/><path d="M9 10h12m-12 6h7m-7 6h5" stroke="white" stroke-width="2.5"/><path d="m16 20 4 4L31 9" stroke="#16977c" stroke-width="4"/></svg>
+  falsify <span data-en="Exploration lab">探索实验室</span>
+ </div>
+ <div class="row"><button id="reset" data-en="Reset">重置</button><button id="lang" lang="en">English</button></div>
+</header>
+<section id="scene">
+ <div>
+  <b id="tag"></b>
+  <h1 id="question"></h1>
+  <p id="context"></p>
+ </div>
+ <div id="twins">
+  <figure>
+   <svg viewBox="0 0 190 108" aria-hidden="true">
+    <g id="monitor">
+     <rect x="2" y="4" width="186" height="100" rx="14" fill="#264663" stroke="#688a9e" stroke-width="1.5"/>
+     <rect x="11" y="13" width="168" height="82" rx="8" fill="#091d31" stroke="#58758c"/>
+     <g fill="none" stroke="#93f4d5" stroke-width="6" stroke-linecap="square">
+      <path d="M40 31h26m3 4v13m0 9v15M84 31h26m3 4v13m0 9v15M84 52h26m-29-17v13m3 26h26"/>
+     </g>
+     <text x="122" y="53" font-family="monospace" font-weight="bold" font-size="23" fill="#93f4d5">°C</text>
+     <g stroke="#a4bfd0" stroke-width="2" fill="none" stroke-linecap="round">
+      <path d="M151 79h15l-2-3v-5a5.5 5.5 0 0 0-11 0v5l-2 3m6 3h3m-10-18 17 19"/>
+     </g>
+     <circle cx="22" cy="24" r="2.5" fill="#8cf0ce"/>
+    </g>
+   </svg>
+   <figcaption><strong><b>A</b> <span data-en="Accurate sensor">传感器准确</span></strong><span data-en="Actual 79°C · Silent">实际 79°C · 静默</span></figcaption>
+  </figure>
+  <figure>
+   <svg viewBox="0 0 190 108" aria-hidden="true"><use href="#monitor"/></svg>
+   <figcaption><strong><b>B</b> <span data-en="Reads 2°C low">传感器偏低 2°C</span></strong><span data-en="Actual 81°C · Silent">实际 81°C · 静默</span></figcaption>
+  </figure>
+ </div>
+</section>
+<section id="result" tabindex="-1" aria-live="polite" aria-atomic="true">
+ <div id="target" hidden>
+  <h2 id="answer"></h2><p id="basis" class="note"></p><p id="targetDependencies" class="note"></p><p id="targetNext" class="note"></p>
+ </div>
+ <div id="explanations">
+  <div id="count"><strong id="remaining"></strong><small data-en="Still possible">仍可解释</small></div>
+  <div><h2 id="verdict"></h2><p id="account" class="note"></p><p id="depends" class="note"></p></div>
+  <button id="undo" data-en="Undo">撤销上次</button>
+ </div>
+</section>
+<div class="workbench">
+ <article>
+  <h2><span class="step">01</span><span data-en="Choose a test">选择检验</span></h2>
+  <div id="tests"></div>
+  <p class="note" id="why"></p>
+ </article>
+ <article id="experiment">
+  <h2><span class="step">02</span><span data-en="Compare predictions">对照预测</span></h2>
+  <p class="note" id="source"></p>
+  <div id="predictions"></div>
+  <div id="observe">
+   <h3><span class="step">03</span><span id="prompt"></span></h3>
+   <div id="presets"></div>
+   <p class="note" id="hint"></p>
+   <details id="manual">
+    <summary data-en="Enter an observation">输入自己的观测</summary>
+    <div id="fields">
+     <label id="loLabel"><span data-en="Lower bound">下限</span><input id="lo" type="number" step="any"></label>
+     <label id="hiLabel"><span data-en="Upper bound">上限</span><input id="hi" type="number" step="any"></label>
+     <label id="categoryLabel"><span data-en="Observed category">观测类别</span><input id="category"></label>
+     <label><span data-en="Control">对照</span><select id="control"><option value="unknown" data-en="Unknown">未知</option><option value="pass" data-en="Passed">通过</option><option value="fail" data-en="Failed">失败</option></select></label>
+     <button id="record" class="primary" data-en="Record">记录</button>
+     <button id="missing" data-en="No reading">无读数</button>
+    </div>
+   </details>
+   <p id="obsError" role="alert"></p>
+  </div>
+  <p id="advice" class="note"></p>
+ </article>
+</div>
+<details class="panel" id="challenge">
+ <summary data-en="Before collecting evidence · Can the tests tell the explanations apart?">采集证据前，检验能分清这些解释吗？</summary>
+ <p class="note" data-en="This review ignores observations and compares every pair of original predictions. Synthetic checks exercise the internal rules. They cannot verify real instruments, independence or the explanations.">这里忽略已有观测，逐对比较计划中的原始预测。合成检查只检验内部规则，无法验证真实仪器、来源独立性或解释本身。</p>
+ <dl id="auditCounts">
+  <div><dt data-en="Pairs">解释组合</dt><dd id="pairCount"></dd></div>
+  <div><dt data-en="Blind pairs">无法区分</dt><dd id="blindCount"></dd></div>
+  <div><dt data-en="Partial only">仅部分可分</dt><dd id="partialCount"></dd></div>
+  <div><dt data-en="One source">仅一个来源</dt><dd id="singleCount"></dd></div>
+  <div><dt data-en="Synthetic checks">合成检查</dt><dd id="checkCount"></dd></div>
+  <div><dt data-en="Failed checks">检查失败</dt><dd id="failureCount"></dd></div>
+ </dl>
+ <p id="auditShared" class="note"></p>
+ <ul id="auditFailures"></ul>
+ <p id="auditError" role="alert"></p>
+ <ol id="pairs"></ol>
+</details>
+<article id="log">
+ <div class="row"><h2 data-en="Evidence record">观测与修正</h2><button id="export" data-en="Export JSON">导出 JSON</button></div>
+ <ol id="history"></ol>
+ <p role="alert" id="logError"></p>
+ <p id="empty" class="note" data-en="No observations yet. Predictions are fixed before each test.">尚无观测。先写下预测，再做检验。</p>
+</article>
+<details class="panel" id="editor">
+ <summary data-en="Load or revise a plan · JSON">导入或修订探索计划 · JSON</summary>
+ <p class="note" data-en="Edit the plan or open a local file (64 KiB maximum). Save the original before revising. Clear observations for a fresh test of new predictions.">编辑计划或选择本地文件（最多 64 KiB）。修订前请导出原计划。更改预测后，清空旧观测再做新检验。</p>
+ <label><span class="note" data-en="Plan and observations">探索计划及观测</span><textarea id="json" spellcheck="false" autocapitalize="off"></textarea></label>
+ <div class="buttons">
+  <input type="file" id="file" accept="application/json,.json" aria-label="选择探索计划">
+  <button id="load" class="primary" data-en="Apply JSON">应用 JSON</button>
+  <button id="fresh" data-en="Apply and clear readings">应用并清空观测</button>
+  <button id="demo" data-en="Restore demo">恢复示例</button>
+ </div>
+ <p id="error" role="alert"></p>
+ <p class="note" id="draft" hidden data-en="Unapplied edits. Export uses the active plan. Apply the draft or restore the active plan before continuing.">编辑尚未应用。导出使用当前计划。请应用草稿或恢复当前计划后继续。</p>
+ <button id="revert" hidden data-en="Restore active plan">恢复当前计划</button>
+ <p class="note" data-en="Run an exported plan locally with the falsify CLI">导出的计划也可用 falsify 命令行在本地复现</p>
+ <code>node bin/falsify-skill.mjs --explore --file plan.json</code>
+</details>
+<footer>
+ <b data-en="Help finite minds keep moving beyond what they know.">让有限的智能，拥有不断突破自身认知边界的能力。</b>
+ <span data-en="Local only · No data sent">离线运行 · 数据留在本页</span>
+</footer>
+</main>
+<script type="application/json" id="plan">{"version":1,"question":"The display reads 79°C and the alarm is silent. Is the actual temperature at least 80°C?","hypotheses":[{"id":"accurate","label":"The display is accurate"},{"id":"low","label":"The display reads 2°C low"}],"tests":[{"id":"reread","label":"Read the same display log again","source":"sensor","independent":false,"cost":1,"predictions":{"accurate":[79,79],"low":[79,79]}},{"id":"reference","label":"Check a calibrated probe at the same time and location","source":"probe","independent":true,"cost":2,"predictions":{"accurate":[79,79],"low":[81,81]}},{"id":"repeat","label":"Recover a second independent reference for that instant","source":"second","independent":true,"cost":5,"predictions":{"accurate":[79,79],"low":[81,81]}}],"observations":[],"target":{"tests":["reference","repeat"],"atLeast":80}}</script>
+<script>
+// BEGIN EXPLORE
+// A finite set of declared rivals and bounded observations. Shared verbatim
+// with the offline page. No files, model calls or device access.
+function check(condition, message) {
+  if (!condition) throw new Error(message);
+}
+function record(value, keys, label) {
+  check(value && typeof value === 'object' && !Array.isArray(value) &&
+    Object.keys(value).length === keys.length &&
+    keys.every(k => Object.prototype.hasOwnProperty.call(value, k)),
+    'Invalid fields in ' + label);
+}
+function list(value, min, max, label) {
+  check(Array.isArray(value) && value.length >= min && value.length <= max,
+    'Invalid length for ' + label);
+}
+function words(value, max) {
+  return typeof value === 'string' && value.trim().length > 0 && value.length <= max;
+}
+function identifier(value) {
+  return typeof value === 'string' && /^[A-Za-z][A-Za-z0-9_.-]{0,31}$/.test(value);
+}
+function scalar(value) {
+  return Number.isFinite(value) && Math.abs(value) <= Number.MAX_SAFE_INTEGER;
+}
+function bounds(value) {
+  return Array.isArray(value) && value.length === 2 && scalar(value[0]) &&
+    scalar(value[1]) && value[0] <= value[1];
+}
+function validate(plan) {
+  const keys = ['version','question','hypotheses','tests','observations'];
+  if (plan?.target !== undefined) keys.push('target');
+  record(plan, keys, 'plan');
+  check(plan.version === 1 && words(plan.question, 500), 'Invalid version or question');
+  list(plan.hypotheses, 2, 12, 'hypotheses');
+  list(plan.tests, 1, 32, 'tests');
+  list(plan.observations, 0, 2 * plan.tests.length, 'observations');
+  const ids = [];
+  for (const h of plan.hypotheses) {
+    record(h, ['id','label'], 'hypothesis');
+    check(identifier(h.id) && !ids.includes(h.id) && words(h.label, 240), 'Invalid or duplicate hypothesis');
+    ids.push(h.id);
+  }
+  const tests = new Map(), sources = new Map();
+  for (const t of plan.tests) {
+    record(t, ['id','label','source','independent','cost','predictions'], 'test');
+    check(identifier(t.id) && !tests.has(t.id) && words(t.label, 240), 'Invalid or duplicate test');
+    check(identifier(t.source) && typeof t.independent === 'boolean' &&
+      (!sources.has(t.source) || sources.get(t.source) === t.independent), 'Inconsistent or invalid source');
+    sources.set(t.source, t.independent);
+    check(Number.isInteger(t.cost) && t.cost >= 1 && t.cost <= 1000000, 'Invalid cost');
+    record(t.predictions, ids, 'predictions');
+    const numeric = bounds(t.predictions[ids[0]]);
+    for (const id of ids) {
+      const p = t.predictions[id];
+      list(p, 1, 32, 'prediction');
+      check(numeric ? bounds(p) : new Set(p).size === p.length && p.every(v => words(v, 120)),
+        'Inconsistent or invalid predictions');
+    }
+    tests.set(t.id, { ...t, numeric });
+  }
+  if (plan.target !== undefined) {
+    const target = plan.target;
+    record(target, ['tests','atLeast'], 'target');
+    list(target.tests, 1, plan.tests.length, 'target tests');
+    const reference = tests.get(target.tests[0]);
+    check(scalar(target.atLeast) && reference?.numeric &&
+      new Set(target.tests).size === target.tests.length, 'Invalid target');
+    for (const name of target.tests) {
+      const t = tests.get(name);
+      check(t?.numeric && t.independent &&
+        ids.every(id => t.predictions[id].every((v,i) => v === reference.predictions[id][i])),
+        'Target tests must predict the same quantity on independent channels');
+    }
+  }
+  const observed = new Set(), invalid = new Set(), seen = new Set();
+  for (const o of plan.observations) {
+    if (o?.withdraw !== undefined) {
+      record(o, ['withdraw'], 'withdrawal');
+      check(seen.has(o.withdraw) && !invalid.has(o.withdraw), 'Unknown or already invalid source');
+      invalid.add(o.withdraw);
+      continue;
+    }
+    record(o, ['test','control','value'], 'observation');
+    const t = tests.get(o.test);
+    check(t && !observed.has(o.test), 'Unknown or repeated test');
+    check(['pass','fail','unknown'].includes(o.control), 'Invalid control');
+    check(o.value === null || (t.numeric ? bounds(o.value) : words(o.value, 120)), 'Invalid observation');
+    if (o.control === 'fail') invalid.add(t.source);
+    observed.add(o.test);
+    seen.add(t.source);
+  }
+  check(new TextEncoder().encode(JSON.stringify(plan)).length <= 65536, 'Plan exceeds 65536 bytes');
+  return { ids, tests, observed, invalid };
+}
+
+function matches(p, value) {
+  return typeof value === 'string' ? p.includes(value) : p[0] <= value[1] && value[0] <= p[1];
+}
+
+// Evaluate every distinct membership pattern. Endpoints alone miss the
+// interior of [0,2] when its two rivals predict [0,0] and [2,2].
+function contrast(t, remaining) {
+  const sets = remaining.map(id => t.predictions[id]);
+  const points = [...new Set(sets.flat())];
+  const counts = [];
+  function tally(contains) {
+    const count = sets.filter(contains).length;
+    if (count > 0) counts.push(remaining.length - count);
+  }
+  if (t.numeric) {
+    points.sort((a,b) => a-b);
+    for (const [i,x] of points.entries()) {
+      tally(p => matches(p, [x,x]));
+      if (i > 0) tally(([lo,hi]) => lo <= points[i-1] && hi >= x);
+    }
+  } else {
+    for (const x of points) tally(p => matches(p, x));
+  }
+  return { guaranteed: Math.min(...counts), possible: Math.max(...counts) };
+}
+
+function explore(plan) {
+  const { ids, tests, observed, invalid } = validate(plan);
+  // A failed control retracts *every* inference using that source, including
+  // earlier ones. Recompute the full history with present knowledge.
+  let remaining = ids;
+  const accepted = [];
+  const sameQuantity = new Set(plan.target?.tests);
+  // Individual overlaps do not imply joint compatibility. For a declared
+  // common measurand every bound must hold for the same point.
+  const compatible = (id, evidence) => {
+    let lo = -Infinity, hi = Infinity;
+    for (const a of evidence) {
+      if (!a.fits(id)) return false;
+      if (sameQuantity.has(a.test)) {
+        lo = Math.max(lo, a.value[0]);
+        hi = Math.min(hi, a.value[1]);
+        if (lo > hi) return false;
+      }
+    }
+    return true;
+  };
+  const history = plan.observations.map(o => {
+    if (o.withdraw) return { test:null, source:o.withdraw, used:false, reason:'withdrawn', remaining, excluded:[] };
+    const t = tests.get(o.test);
+    const reason = !t.independent ? 'shared-source' : o.control === 'fail' ? 'failed-control' :
+      invalid.has(t.source) ? 'invalid-source' : o.control === 'unknown' ? 'unknown-control' :
+      o.value === null ? 'missing' : 'used';
+    const used = reason === 'used';
+    const before = remaining;
+    if (used) {
+      const fits = id => matches(t.predictions[id], o.value);
+      accepted.push({ source: t.source, fits, test:t.id, value:o.value });
+      remaining = before.filter(id => compatible(id, accepted));
+    }
+    return { test: t.id, used, reason, remaining, excluded: before.filter(id => !remaining.includes(id)) };
+  });
+
+  // Leave out each entire channel, even when two readings back each other up.
+  const dependencies = [...new Set(accepted.map(a => a.source))].filter(source =>
+    ids.some(id => !remaining.includes(id) && compatible(id, accepted.filter(a => a.source !== source))));
+
+  const direct = accepted.filter(a => sameQuantity.has(a.test));
+  const ranking = [];
+  for (const t of tests.values()) {
+    if (observed.has(t.id)) continue;
+    const blocked = !t.independent ? 'shared-source' : invalid.has(t.source) ? 'invalid-source' :
+      remaining.length < 2 ? 'no-contrast' : null;
+    let candidate = t;
+    if (sameQuantity.has(t.id) && direct.length) {
+      const min = Math.max(...direct.map(a => a.value[0]));
+      const max = Math.min(...direct.map(a => a.value[1]));
+      candidate = { ...t, predictions: Object.fromEntries(remaining.map(id => {
+        const [lo,hi] = t.predictions[id];
+        return [id, [Math.max(lo,min), Math.min(hi,max)]];
+      })) };
+    }
+    const { guaranteed, possible } = blocked ? { guaranteed: 0, possible: 0 } : contrast(candidate, remaining);
+    const reason = blocked || (guaranteed ? 'separates' : possible ? 'partial' : 'no-contrast');
+    ranking.push({ id: t.id, guaranteed, possible, cost: t.cost, eligible: possible > 0, reason });
+  }
+  ranking.sort((a,b) => b.guaranteed - a.guaranteed || b.possible - a.possible || a.cost - b.cost);
+  const next = ranking[0]?.eligible ? ranking[0].id : null;
+  const status = remaining.length === 0 ? 'conflict' : remaining.length === 1 ? 'narrowed' :
+    next ? 'open' : 'indistinguishable';
+  const result = { status, remaining, next, ranking, history, dependencies };
+  if (plan.target) {
+    // A decision can follow directly from the measurement even if none
+    // of our proposed explanations predicted it. Never fill in a reading
+    // from a surviving model. These are bounds for one shared quantity.
+    const { atLeast } = plan.target;
+    const decide = omitted => {
+      const values = direct.filter(a => a.source !== omitted).map(a => a.value);
+      const lo = Math.max(...values.map(v => v[0]));
+      const hi = Math.min(...values.map(v => v[1]));
+      return lo > hi ? 'inconsistent' : lo >= atLeast ? 'reached' : hi < atLeast ? 'below' : 'unknown';
+    };
+    const decision = decide();
+    const next = decision === 'unknown' ? ranking.find(r => sameQuantity.has(r.id) &&
+      !invalid.has(tests.get(r.id).source))?.id ?? null : null;
+    result.target = { decision, next, dependencies: [...new Set(direct.map(a => a.source))]
+      .filter(s => decide(s) !== decision) };
+  }
+  return result;
+}
+
+// Prospective audit. Use all initial rivals, withhold the actual observations
+// and challenge each declared channel in isolation. No external test is run.
+function challenge(plan) {
+  validate(plan);
+  const hypotheses = plan.hypotheses.map(({id}) => ({id,label:id}));
+  const ids = hypotheses.map(h => h.id);
+  const pairs = [];
+  for (const [i,left] of ids.entries()) {
+    for (const right of ids.slice(i+1)) {
+      const separating = [], partial = [], sources = new Set();
+      for (const t of plan.tests) {
+        if (!t.independent) continue;
+        const a = t.predictions[left], b = t.predictions[right];
+        const numeric = typeof a[0] === 'number';
+        const disjoint = numeric ? a[1] < b[0] || b[1] < a[0] : a.every(v => !b.includes(v));
+        const identical = numeric ? a[0] === b[0] && a[1] === b[1] :
+          a.length === b.length && a.every(v => b.includes(v));
+        if (disjoint) {
+          separating.push(t.id);
+          sources.add(t.source);
+        } else if (!identical) partial.push(t.id);
+      }
+      pairs.push({left,right,separating,partial,sources:[...sources]});
+    }
+  }
+
+  let checks = 0;
+  const failures = [];
+  for (const t of plan.tests) {
+    const predictions = Object.values(t.predictions);
+    const numeric = typeof predictions[0][0] === 'number';
+    const points = [...new Set(predictions.flat())];
+    // Include one example from outside the predictions when representable.
+    const outside = numeric ? [-1,0,1,Number.MIN_SAFE_INTEGER,Number.MAX_SAFE_INTEGER]
+      .find(x => predictions.every(([a,b]) => x < a || x > b)) :
+      Array.from({length:points.length+1},(_,i) => 'other'+i).find(x => !points.includes(x));
+    if (outside !== undefined) points.push(outside);
+    // Bound the search to the first and last points/categories of each
+    // rival plus the outside example.
+    const samples = new Set([points[0],points[points.length-1],...predictions.flatMap(p => [p[0],p[p.length-1]])]);
+    // Keep room for synthetic events even on a plan at the size limit.
+    // Categorical cases use compact aliases preserving membership.
+    const names = new Map(points.map((v,i) => [v,String(i)]));
+    const lookup = v => numeric ? v : names.get(v);
+    const reduced = Object.fromEntries(ids.map(id => [id,t.predictions[id].map(lookup)]));
+    const base = {version:1,question:'control',hypotheses,tests:[{...t,label:t.id,predictions:reduced}]};
+    const run = (value,control,expected,reason,withdraw=false) => {
+      const observations = [{test:t.id,control,value:value === null || numeric ? value : lookup(value)}];
+      if (withdraw) observations.push({withdraw:t.source});
+      const actual = explore({...base,observations});
+      checks++;
+      if (JSON.stringify(actual.remaining) !== JSON.stringify(expected) ||
+          actual.history[0].used !== (t.independent && control === 'pass' && value !== null && !withdraw))
+        failures.push({test:t.id,reason});
+    };
+    for (const x of samples) {
+      const expected = ids.filter(id => {
+        const p = t.predictions[id];
+        return !t.independent || (numeric ? p[0] <= x && x <= p[1] : p.indexOf(x) !== -1);
+      });
+      run(numeric ? [x,x] : x,'pass',expected,'point');
+    }
+    const first = numeric ? [points[0],points[0]] : points[0];
+    run(first,'fail',ids,'failed-control');
+    run(first,'unknown',ids,'unknown-control');
+    run(null,'pass',ids,'missing');
+    run(first,'pass',ids,'withdrawal',true);
+    if (numeric) run([Math.min(...points),Math.max(...points)],'pass',ids,'coarse');
+  }
+  return { pairs, checks, failures };
+}
+// END EXPLORE
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const demo = JSON.parse($('plan').textContent);
+  let plan = demo, state, selected, en = false, example = true;
+  function draft(editing) {
+    $('draft').hidden = $('revert').hidden = !editing;
+    $('reset').disabled = editing;
+    $('undo').disabled = editing || !plan.observations.length;
+    if (editing) $('editor').open = true;
+    for (const button of document.querySelectorAll('#observe button, #history button')) button.disabled = editing;
+  }
+  const t = (zh, english) => en ? english : zh;
+  const localized = [...document.querySelectorAll('[data-en]')].map(node => [node, node.textContent]);
+  const make = (tag, text, cls) => {
+    const node = document.createElement(tag);
+    if (text != null) node.textContent = text;
+    if (cls) node.className = cls;
+    return node;
+  };
+  const samePlan = p => JSON.stringify({...p, observations:[]}) === JSON.stringify({...demo, observations:[]});
+  const names = {
+    accurate:['A · 传感器准确','A · Accurate sensor'],
+    low:['B · 偏低 2°C','B · Reads 2°C low'],
+    reread:['重读原传感器记录','Reread the sensor'],
+    reference:['查独立探头记录','Check the co-located probe'],
+    repeat:['用同期另一台仪器复核','Check another device at that instant'],
+    sensor:['原传感器','Original sensor'],
+    probe:['参考探头','Reference probe'],
+    second:['第二台仪器','Second instrument']
+  };
+  const label = obj => example && names[obj.id] ? t(...names[obj.id]) : obj.label;
+  const source = id => example && names[id] ? t(...names[id]) : id;
+  const hypotheses = ids => plan.hypotheses.filter(h => ids.includes(h.id)).map(label).join(t('、',', '));
+  const testById = id => plan.tests.find(item => item.id === id);
+  const format = value => {
+    if (value == null) return t('无读数','No reading');
+    if (!Array.isArray(value)) return value;
+    if (typeof value[0] === 'string') return value.join(' / ');
+    return (value[0] === value[1] ? String(value[0]) : '[' + value.join(', ') + ']') + (example ? '°C' : '');
+  };
+  const reasons = {
+    'shared-source':['同源读数无法排除共同偏差。','A shared source cannot rule out shared bias.'],
+    'invalid-source':['同一来源的对照失败，撤回该来源的全部证据。','A failed control voids all evidence from this source.'],
+    'withdrawn':['已撤回这个来源的全部观测，并重新计算。','All readings from this source were withdrawn and the result recomputed.'],
+    'failed-control':['对照失败，同一来源的观测均不采纳。','Control failed. All observations from this source are withheld.'],
+    'unknown-control':['未确认对照结果，保留判断。','Control unverified. No update.'],
+    'missing':['缺少观测值，保留判断。','No reading available. No update.'],
+    'no-contrast':['剩余解释不足两个。','Fewer than two alternatives remain.'],
+    'overlap':['这些预测完全重合。','The predictions coincide.'],
+    'partial':['仅部分结果能区分预测。','Only some outcomes distinguish the predictions.'],
+    'separates':['预测可区分。','Predictions separate.'],
+    'used':['已纳入检验。','Included.']
+  };
+  const reason = code => code === 'no-contrast' && state.remaining.length > 1 ? t(...reasons.overlap) : reasons[code] ? t(...reasons[code]) : code;
+  const summary = {
+    open:['现有证据仍允许多种解释','Several explanations still fit'],
+    narrowed:['只剩一种已列出的解释','One listed explanation remains'],
+    conflict:['没有一种解释符合全部有效观测','No explanation fits all usable observations'],
+    indistinguishable:['现有检验无法继续区分','The available tests cannot distinguish further']
+  };
+  function describe(row) {
+    if (row.reason === 'invalid-source' && plan.observations.some(o => o.withdraw === testById(row.test).source)) {
+      return t('来源已撤回，本条不再参与判断。','Source withdrawn. This reading no longer contributes.');
+    }
+    if (!row.used) return reason(row.reason);
+    if (example && !row.excluded.length && row.remaining.length === 2) {
+      return t('区间覆盖两个预测，无法区分。','The interval covers both predictions.');
+    }
+    if (!row.excluded.length) return t('本次观测未排除更多解释。','This observation rules out no further alternatives.');
+    return t('本次排除 ','Ruled out this time · ') + hypotheses(row.excluded) + t('。','.');
+  }
+  function showTarget() {
+    $('target').hidden = !state.target;
+    if (!state.target) return;
+    const { decision, dependencies, next } = state.target;
+    const threshold = plan.target.atLeast + (example ? '°C' : '');
+    const answers = {
+      reached: t('达到或超过 ','At or above ') + threshold,
+      below: t('低于 ','Below ') + threshold,
+      unknown: t('尚不能判断是否达到 ','Unknown whether it reaches ') + threshold,
+      inconsistent: t('观测区间互不相容，无法判断','Incompatible readings prevent a decision')
+    };
+    $('target').dataset.decision = decision;
+    $('answer').textContent = t('测量判断 · ','Measurement · ') + answers[decision];
+    const readings = state.history.flatMap((row, i) =>
+      row.used && plan.target.tests.includes(row.test) ? [plan.observations[i].value] : []);
+    const common = [Math.max(...readings.map(v => v[0])), Math.min(...readings.map(v => v[1]))];
+    $('basis').textContent = !readings.length
+      ? t('尚无可用的独立测量。只用指定检验的确定上下限判断是否达到阈值。','No usable independent reading yet. Only the designated measurements with hard bounds count.')
+      : decision === 'inconsistent'
+        ? t('各次测量的确定范围没有交集，请复核仪器和测量条件。','The hard bounds do not overlap. Review the instruments and measurement conditions.')
+        : t('有效测量的共同范围为 ','The accepted hard bounds overlap at ') + format(common) +
+          t('。这个判断不依赖任何候选解释。','. This decision is independent of the proposed explanations.');
+    $('targetDependencies').textContent = dependencies.length
+      ? t('移除以下任一来源会改变测量判断 · ','Removing any of these sources changes the decision · ') + dependencies.map(source).join(' / ') : '';
+    $('targetNext').textContent = next && next !== state.next
+      ? t('直接检验阈值 · ','Measure the threshold directly · ') + label(testById(next)) : '';
+  }
+  function showResult() {
+    showTarget();
+    $('result').dataset.status = state.status;
+    $('remaining').textContent = state.remaining.length + ' / ' + plan.hypotheses.length;
+    $('undo').disabled = !$('draft').hidden || !plan.observations.length;
+    let message = '';
+    const last = state.history.at(-1);
+    if (last) {
+      const event = last.reason === 'withdrawn' ? source(last.source) : label(testById(last.test)) + ' · ' + format(plan.observations.at(-1).value);
+      message = event + ' · ' + describe(last) + ' ';
+    }
+    $('verdict').textContent = t(...summary[state.status]);
+    if (state.status === 'narrowed') {
+      $('verdict').textContent += ' · ' + hypotheses(state.remaining);
+      message += t('仍不能证明它正确。可用新来源再检验，或加入未考虑的解释。','This does not prove it true. Check a fresh source or add an overlooked explanation.');
+    } else if (state.status === 'conflict') {
+      message += t('检查测量、条件和遗漏的解释。保存记录后修订计划，用新数据检验。','Review measurements, conditions and missing alternatives. Save the record, revise the plan and collect fresh data.');
+    } else if (state.status === 'indistinguishable') {
+      message += t('修订计划，加入预测不同、来源独立的新检验。','Revise the plan with an independent test whose predictions differ.');
+    } else if (state.next) {
+      message += t('建议做「','Try “') + label(testById(state.next)) + t('」，比较各解释的预测。','” to compare competing predictions.');
+    }
+    $('account').textContent = message;
+    $('depends').textContent = state.dependencies.length
+      ? t('移除以下任一来源，候选解释会增加 · ','Removing any of these sources restores alternatives · ') + state.dependencies.map(source).join(' / ') : '';
+  }
+  function showTests() {
+    $('tests').replaceChildren();
+    for (const row of state.ranking) {
+      const test = testById(row.id);
+      const button = make('button'), line = make('span',null,'row');
+      line.append(make('span', label(test)));
+      if (state.next === row.id) line.append(make('span',t('推荐','Suggested'),'pill'));
+      else if (state.target?.next === row.id) line.append(make('span',t('检验阈值','Check threshold'),'pill'));
+      button.dataset.test = row.id;
+      button.setAttribute('aria-pressed', String(row.id === selected));
+      const detail = [test.independent ? t('独立来源','Independent') : t('同一来源','Shared source'), t('成本 ','Cost ') + row.cost];
+      if (row.eligible && state.remaining.length >= 2) {
+        const range = row.guaranteed === row.possible ? row.possible : row.guaranteed + '–' + row.possible;
+        detail.push(t('可排除 ','Rules out ') + range + t(' 项',''));
+      }
+      button.append(line, make('small',detail.join(' · ')));
+      button.onclick = () => {
+        selected = row.id;
+        for (const b of $('tests').children) b.setAttribute('aria-pressed', String(b === button));
+        showPredictions(true);
+      };
+      $('tests').append(button);
+    }
+    $('why').textContent = state.ranking.length
+      ? t('排除数按预测范围内的精确结果估算。测量有误差时，能排除的可能更少。','Counts assume exact outcomes within the predictions. Uncertainty can reduce the number excluded.')
+      : t('检验已用完。可导出记录，再修订计划。','No tests left. Export your record and revise the plan.');
+  }
+  function preset(key, zh, english, caption, value, control='pass') {
+    const button = make('button',t(zh,english));
+    button.dataset.preset = key;
+    button.disabled = !$('draft').hidden;
+    button.append(make('small',caption));
+    button.onclick = () => record(value, control);
+    $('presets').append(button);
+  }
+  function showPredictions(clear) {
+    const test = testById(selected);
+    $('predictions').replaceChildren();
+    $('observe').hidden = !test;
+    $('advice').textContent = '';
+    if (!test) {
+      $('source').textContent = t('全部观测见下方记录。撤销上次观测或重置后可重新尝试。','See the record below. Undo or reset to try again.');
+      return;
+    }
+    const row = state.ranking.find(r => r.id === selected);
+    const detail = example && selected === 'reference'
+      ? t('同一时刻、同一位置，用已校准的独立探头测量。','Use a calibrated independent probe at the same time and location.')
+      : row.reason === 'invalid-source' && plan.observations.some(o => o.withdraw === test.source)
+        ? t('这个来源已撤回。','Source withdrawn.') : reason(row.reason);
+    $('source').textContent = [source(test.source), detail].join(' · ');
+    for (const h of plan.hypotheses) {
+      const out = !state.remaining.includes(h.id);
+      const item = make('div',null,out ? 'prediction out' : 'prediction');
+      item.append(make('small',label(h) + (out ? t(' · 已排除',' · Excluded') : '')), make('strong',format(test.predictions[h.id])));
+      $('predictions').append(item);
+    }
+    const numeric = typeof test.predictions[plan.hypotheses[0].id][0] === 'number';
+    $('loLabel').hidden = $('hiLabel').hidden = !numeric;
+    $('categoryLabel').hidden = numeric;
+    $('prompt').textContent = example ? t('模拟一次观测','Simulate an observation') : t('记录一次观测','Record an observation');
+    if (clear) {
+      for (const id of ['lo','hi','category']) $(id).value = '';
+      $('control').value = 'unknown';
+      $('manual').open = !example;
+      $('obsError').textContent = '';
+    }
+    $('presets').hidden = !example;
+    $('presets').replaceChildren();
+    if (example) {
+      if (selected === 'reread') {
+        preset('low','仍是 79°C','Still 79°C','79°C',[79,79]);
+      } else {
+        preset('low','接近 79°C','Near 79°C','78.8–79.2°C',[78.8,79.2]);
+        preset('high','接近 81°C','Near 81°C','80.8–81.2°C',[80.8,81.2]);
+        preset('ambiguous','精度不足','Ambiguous','79–81°C',[79,81]);
+        preset('outside','超出预测','Outside both','83–84°C',[83,84]);
+      }
+      preset('blocked','没有读数','Unavailable','—',null);
+      preset('failed','对照失败','Control failed','81°C',[81,81],'fail');
+    }
+    $('hint').textContent = example ? t('除「对照失败」外，模拟均假定对照通过。','Simulations assume a passed control unless marked as failed.') : '';
+    $('advice').textContent = t('来源独立性由计划声明，需自行核实。','Independence is declared in the plan and needs verification.');
+  }
+  let reviewed, review;
+  function showChallenge() {
+    if (!$('challenge').open) return;
+    $('auditError').textContent = $('auditShared').textContent = '';
+    $('auditCounts').hidden = true;
+    $('pairs').replaceChildren();
+    $('auditFailures').replaceChildren();
+    try {
+      if (reviewed !== plan) {
+        review = challenge(plan);
+        reviewed = plan;
+      }
+      const {pairs, checks, failures} = review;
+      const identify = obj => label(obj) + ' (' + obj.id + ')';
+      const rival = id => identify(plan.hypotheses.find(h => h.id === id));
+      const tests = ids => ids.map(id => identify(testById(id))).join(t('、',', '));
+      const shared = plan.tests.filter(test => !test.independent).map(test => test.id);
+      $('pairCount').textContent = pairs.length;
+      $('blindCount').textContent = pairs.filter(p => !p.separating.length && !p.partial.length).length;
+      $('partialCount').textContent = pairs.filter(p => !p.separating.length && p.partial.length).length;
+      $('singleCount').textContent = pairs.filter(p => p.sources.length === 1).length;
+      $('checkCount').textContent = checks;
+      $('failureCount').textContent = failures.length;
+      $('auditCounts').hidden = false;
+      $('auditShared').textContent = t('已排除同源检验 ','Shared-source tests excluded · ') + shared.length +
+        (shared.length ? ' · ' + tests(shared) : '');
+      for (const failure of failures) {
+        $('auditFailures').append(make('li', [failure.test, failure.reason].join(' · ')));
+      }
+      for (const pair of pairs) {
+        const li = make('li'), heading = make('div',null,'row');
+        const kind = pair.separating.length ? 'separated' : pair.partial.length ? 'partial' : 'blind';
+        const titles = {
+          separated:t('有不重叠的预测','Disjoint predictions'),
+          partial:t('仅部分结果可区分','Only some outcomes distinguish'),
+          blind:t('盲区 · 无法区分','Blind pair · indistinguishable')
+        };
+        li.dataset.kind = kind;
+        heading.append(make('strong',rival(pair.left) + ' / ' + rival(pair.right)),make('span',titles[kind]));
+        li.append(heading);
+        if (pair.separating.length) {
+          li.append(make('small',t('预测不重叠 · ','Disjoint · ') + tests(pair.separating)));
+          const dependence = pair.sources.length === 1
+            ? t('区分仅依赖一个来源 · ','Separation relies on one source · ')
+            : t('可区分的来源 · ','Separating sources · ');
+          li.append(make('small',dependence + pair.sources.map(source).join(' / ')));
+        }
+        if (pair.partial.length) li.append(make('small',t('预测部分重叠 · ','Partial overlap · ') + tests(pair.partial)));
+        if (kind === 'blind') li.append(make('small',t('需要增加能给出不同预测的独立检验。','Add an independent test with different predictions.')));
+        $('pairs').append(li);
+      }
+    } catch (err) { $('auditError').textContent = err.message; }
+  }
+  $('challenge').ontoggle = showChallenge;
+  function showLog() {
+    $('history').replaceChildren();
+    $('logError').textContent = '';
+    $('empty').hidden = !!state.history.length;
+    state.history.forEach((row,i) => {
+      const li = make('li');
+      $('history').append(li);
+      if (row.reason === 'withdrawn') {
+        li.append(make('strong',[i+1,source(row.source)].join(' · ')),make('small',describe(row)));
+        return;
+      }
+      const test = testById(row.test), obs = plan.observations[i];
+      const controls = {pass:t('对照通过','Control passed'),fail:t('对照失败','Control failed'),unknown:t('对照未知','Control unknown')};
+      li.append(make('strong',[i+1,label(test),format(obs.value)].join(' · ')),
+                make('small',[source(test.source),controls[obs.control],describe(row)].join(' · ')),
+                make('p',t('保留 · ','Remaining · ') + (hypotheses(row.remaining) || t('无','None')),'note'));
+      if (row.used) {
+        const button = make('button',t('撤回此来源的全部观测 · ','Withdraw all readings from ') + source(test.source));
+        button.disabled = !$('draft').hidden;
+        button.dataset.withdraw = test.source;
+        button.onclick = () => {
+          try {
+            apply({...plan, observations:[...plan.observations,{withdraw:test.source}]});
+          } catch (err) { $('logError').textContent = err.message; }
+        };
+        li.append(button);
+      }
+    });
+  }
+  function render(clear = true) {
+    document.documentElement.lang = en ? 'en' : 'zh-CN';
+    document.title = t('探索实验室','Exploration lab') + ' · falsify';
+    for (const [node, zh] of localized) node.textContent = t(zh,node.dataset.en);
+    $('lang').textContent = t('English','中文');
+    $('lang').lang = en ? 'zh-CN' : 'en';
+    $('file').setAttribute('aria-label', t('选择探索计划','Select a plan file'));
+    $('scene').classList.toggle('custom',!example);
+    $('twins').hidden = !example;
+    $('tag').textContent = example ? t('模拟实验  /  温度报警器','SIMULATION  /  TEMPERATURE ALARM') : t('自定义探索计划','CUSTOM EXPLORATION PLAN');
+    $('question').textContent = example ? t('显示 79°C，真的低于 80°C 吗？','It reads 79°C. Could it be 80°C or more?') : plan.question;
+    $('context').textContent = example
+      ? t('显示值达到 80°C 才报警。两种情况都安静，怎样分清？','The alarm sounds when the display reaches 80°C. Both scenarios are silent. Which test can tell them apart?')
+      : t('比较解释的预测，寻找能改变判断的观测。','Compare predictions and look for an observation that could change your mind.');
+    showResult();
+    showTests();
+    showPredictions(clear);
+    showChallenge();
+    showLog();
+  }
+  const byteSize = text => new TextEncoder().encode(text).length;
+  function serialize(p) {
+    const pretty = JSON.stringify(p,null,2);
+    return byteSize(pretty) <= 65536 ? pretty : JSON.stringify(p);
+  }
+  function apply(candidate, focus = true) {
+    const nextState = explore(candidate);
+    const text = serialize(candidate);
+    if (byteSize(text) > 65536) throw Error(t('计划超过 64 KiB。','Plan exceeds 64 KiB.'));
+    state = nextState;
+    plan = candidate;
+    example = samePlan(plan);
+    selected = state.next || state.target?.next || state.ranking.find(r => r.reason !== 'invalid-source' && testById(r.id).independent)?.id || state.ranking[0]?.id;
+    $('json').value = text;
+    draft(false);
+    $('error').textContent = '';
+    render();
+    if (focus) $('result').focus();
+  }
+  function record(value, control) {
+    try {
+      const next = {test:selected, control, value};
+      apply({...plan, observations:[...plan.observations,next]});
+    } catch (err) { $('obsError').textContent = err.message; }
+  }
+  $('record').onclick = () => {
+    const numeric = !$('loLabel').hidden;
+    const value = numeric ? [$('lo').valueAsNumber,$('hi').valueAsNumber] : $('category').value;
+    if (numeric && !value.every(Number.isFinite)) {
+      $('obsError').textContent = t('请填写两个有限数值。','Enter two finite numbers.');
+      return;
+    }
+    record(value,$('control').value);
+  };
+  $('missing').onclick = () => record(null,$('control').value);
+  $('lang').onclick = () => { en = !en; render(false); };
+  $('undo').onclick = () => apply({...plan, observations:plan.observations.slice(0,-1)});
+  $('reset').onclick = () => apply({...plan, observations:[]});
+  $('demo').onclick = () => apply(demo);
+  $('revert').onclick = () => {
+    $('json').value = serialize(plan);
+    $('error').textContent = '';
+    draft(false);
+  };
+  $('json').oninput = () => draft($('json').value !== serialize(plan));
+  $('load').onclick = () => load(false);
+  $('fresh').onclick = () => load(true);
+  function load(fresh) {
+    try {
+      const text = $('json').value;
+      if (byteSize(text) > 65536) throw Error(t('计划超过 64 KiB。','Plan exceeds 64 KiB.'));
+      const candidate = JSON.parse(text);
+      if (fresh) {
+        if (!Array.isArray(candidate?.observations)) throw Error(t('缺少观测数组。','Missing observations array.'));
+        candidate.observations = [];
+      }
+      apply(candidate);
+    } catch (err) { $('error').textContent = err.message; }
+  };
+  $('file').onchange = async () => {
+    const file = $('file').files[0];
+    if (!file) return;
+    try {
+      if (file.size > 65536) throw Error(t('文件超过 64 KiB。','File exceeds 64 KiB.'));
+      $('json').value = await file.text();
+      draft(true);
+      $('error').textContent = '';
+      $('load').focus();
+    } catch (err) { $('error').textContent = err.message; }
+    $('file').value = '';
+  };
+  $('export').onclick = () => {
+    const url = URL.createObjectURL(new Blob([serialize(plan)],{type:'application/json'}));
+    const link = make('a');
+    link.href = url;
+    link.download = 'plan.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url),1000);
+  };
+  apply(demo,false);
+})();
+</script>
+</body>
+</html>

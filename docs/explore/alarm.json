@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "question": "The display reads 79°C and the alarm is silent. Is the actual temperature at least 80°C?",
+  "hypotheses": [
+    {
+      "id": "accurate",
+      "label": "The display is accurate"
+    },
+    {
+      "id": "low",
+      "label": "The display reads 2°C low"
+    }
+  ],
+  "tests": [
+    {
+      "id": "reread",
+      "label": "Read the same display log again",
+      "source": "sensor",
+      "independent": false,
+      "cost": 1,
+      "predictions": {
+        "accurate": [79, 79],
+        "low": [79, 79]
+      }
+    },
+    {
+      "id": "reference",
+      "label": "Check a calibrated probe at the same time and location",
+      "source": "probe",
+      "independent": true,
+      "cost": 2,
+      "predictions": {
+        "accurate": [79, 79],
+        "low": [81, 81]
+      }
+    },
+    {
+      "id": "repeat",
+      "label": "Recover a second independent reference for that instant",
+      "source": "second",
+      "independent": true,
+      "cost": 5,
+      "predictions": {
+        "accurate": [79, 79],
+        "low": [81, 81]
+      }
+    }
+  ],
+  "observations": [],
+  "target": {
+    "tests": [
+      "reference",
+      "repeat"
+    ],
+    "atLeast": 80
+  }
+}

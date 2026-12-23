@@ -19,6 +19,16 @@ Before the next observation, record the conditions, measurement method, toleranc
 | Leading explanation | | |
 | Strongest rival | | |
 
+### Same record, different action · 相同证据下的不同决策
+
+Which fact could change the action without changing the observed record? What is established in both worlds?
+
+| Candidate observation | Source and shared failure | Predictions for each rival | Precision and worst outcome | Cost |
+|---|---|---|---|---|
+| | | | | |
+
+Record the chosen check and why. If none can distinguish the rivals, name the missing evidence and defer the affected decision.
+
 ## 3. Counterexample · 反例
 
 What result would contradict the preferred explanation? Could selection, a common source, a changed denominator or a measurement error explain the result? Would the same standard apply in reverse?
@@ -65,7 +75,9 @@ Keep the original answer if a label is contested. Record any correction separate
 
 - Retain / revise / defer · 保留 / 修订 / 暂缓
 - Which observation or demonstrable error warranted the update?
-- Which conclusions survive if the strongest evidence is removed?
+- What does the measurement establish even if every listed explanation fails?
+- Which conclusions survive if the strongest source and all its copies are removed?
+- If a method failed, what was withdrawn? If every prediction failed, what new premise or rival is under test?
 - What is still unknown? What is the smallest next check?
 - For a decision, compare future costs and benefits. Record reversibility, stopping rule and responsible party where relevant.
 

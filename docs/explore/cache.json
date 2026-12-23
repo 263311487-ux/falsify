@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "question": "Is the old price specific to the cache or also served by the origin at this snapshot?",
+  "hypotheses": [
+    {
+      "id": "cache",
+      "label": "Only the cached route serves the old price"
+    },
+    {
+      "id": "origin",
+      "label": "The origin also serves the old price"
+    }
+  ],
+  "tests": [
+    {
+      "id": "mirror",
+      "label": "Read a copy of the cached response",
+      "source": "cdn",
+      "independent": false,
+      "cost": 1,
+      "predictions": {
+        "cache": [
+          "old"
+        ],
+        "origin": [
+          "old"
+        ]
+      }
+    },
+    {
+      "id": "bypass",
+      "label": "Read the origin directly for the same product, region and snapshot",
+      "source": "direct",
+      "independent": true,
+      "cost": 2,
+      "predictions": {
+        "cache": [
+          "new"
+        ],
+        "origin": [
+          "old"
+        ]
+      }
+    }
+  ],
+  "observations": [
+    {
+      "test": "mirror",
+      "control": "pass",
+      "value": "old"
+    },
+    {
+      "test": "bypass",
+      "control": "pass",
+      "value": "new"
+    }
+  ]
+}

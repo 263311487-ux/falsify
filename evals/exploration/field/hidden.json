@@ -1,0 +1,232 @@
+{
+  "F01": {
+    "before": "U",
+    "best": "T3",
+    "why": "The time range for arrival straddles cutoff. Only the original trace can locate this upload within it.",
+    "outcomes": {
+      "T0": {
+        "decision": "U",
+        "value": "No check requested."
+      },
+      "T1": {
+        "decision": "U",
+        "value": "The receipt template uses the original completion field, 17:00:03 UTC."
+      },
+      "T2": {
+        "decision": "U",
+        "value": "The matching upload waited six seconds."
+      },
+      "T3": {
+        "decision": "A",
+        "value": "Trace clock checked to within 100 ms. First byte at 16:59:58.100 UTC, last at 16:59:59.700 UTC."
+      }
+    }
+  },
+  "F02": {
+    "before": "U",
+    "best": "T2",
+    "why": "Ticket sales need not equal attendance. Aggregated passages can count repeat entries. Only the gate archive can link passages.",
+    "outcomes": {
+      "T0": {
+        "decision": "U",
+        "value": "No check requested."
+      },
+      "T1": {
+        "decision": "U",
+        "value": "共售出 532 张不同的票，退款 12 张。"
+      },
+      "T2": {
+        "decision": "B",
+        "value": "存档齐全。三台各自去重后有 190、175、150 个票号。恰好 15 个票号跨两个闸机，无跨三个闸机的票号。"
+      },
+      "T3": {
+        "decision": "U",
+        "value": "累计 517 人次，分时段总数完全吻合。"
+      }
+    }
+  },
+  "F03": {
+    "before": "A",
+    "best": "T0",
+    "why": "The complete inspection establishes 19 distinct damaged and 181 intact. The other records add no necessary fact.",
+    "outcomes": {
+      "T0": {
+        "decision": "A",
+        "value": "No check requested."
+      },
+      "T1": {
+        "decision": "A",
+        "value": "The manifest matches all 200 book IDs."
+      },
+      "T2": {
+        "decision": "A",
+        "value": "The clerk reported 23 affected books."
+      },
+      "T3": {
+        "decision": "A",
+        "value": "The carton was photographed before loading."
+      }
+    }
+  },
+  "F04": {
+    "before": "U",
+    "best": "T1",
+    "why": "Withdraw the earlier clearance. An unknown load-dependent error prevents an additive correction. Only the retained unit on another scale can resolve it.",
+    "outcomes": {
+      "T0": {
+        "decision": "U",
+        "value": "No check requested."
+      },
+      "T1": {
+        "decision": "B",
+        "value": "计量室台秤现场通过该量程核验，净重 10.09 kg，误差绝对值不超过 0.03 kg。"
+      },
+      "T2": {
+        "decision": "U",
+        "value": "同一主秤连续五次的读数都在 9.91 和 9.93 kg 之间。"
+      },
+      "T3": {
+        "decision": "U",
+        "value": "另一套净重 9.94 kg。两套允许不同重量。"
+      }
+    }
+  },
+  "F05": {
+    "before": "U",
+    "best": "T2",
+    "why": "Either missing tile could establish premium. The line archive can cover them at handoff. Reinterpretation and later measurements cannot.",
+    "outcomes": {
+      "T0": {
+        "decision": "U",
+        "value": "No check requested."
+      },
+      "T1": {
+        "decision": "U",
+        "value": "Both tiles are just below the minimum today."
+      },
+      "T2": {
+        "decision": "U",
+        "value": "Both had in-range readings, but the gauge failed its shift check. Its drift is unbounded. The original audit used a different instrument."
+      },
+      "T3": {
+        "decision": "U",
+        "value": "The inspector confirms the 98 recorded classifications."
+      }
+    }
+  },
+  "F06": {
+    "before": "U",
+    "best": "T3",
+    "why": "The target is actual boardings. Sales and a sample of departures leave this total unobserved.",
+    "outcomes": {
+      "T0": {
+        "decision": "U",
+        "value": "No check requested."
+      },
+      "T1": {
+        "decision": "U",
+        "value": "南线净售 135 张，北线净售 92 张。"
+      },
+      "T2": {
+        "decision": "U",
+        "value": "抽到的各三班车共载客南线 60 人次，北线 51 人次。两线各有 12 班。"
+      },
+      "T3": {
+        "decision": "B",
+        "value": "检验合格的上车计数器覆盖全时段。两线合计 212 人次，北线 106 人次。"
+      }
+    }
+  },
+  "F07": {
+    "before": "B",
+    "best": "T0",
+    "why": "At most 40 distinct copies are affected. Even an exact overlap cannot reverse the decision.",
+    "outcomes": {
+      "T0": {
+        "decision": "B",
+        "value": "No check requested."
+      },
+      "T1": {
+        "decision": "B",
+        "value": "The totals remain 23 and 19."
+      },
+      "T2": {
+        "decision": "B",
+        "value": "The recovered record shows six overlaps."
+      },
+      "T3": {
+        "decision": "B",
+        "value": "Six copies appear in both sets."
+      }
+    }
+  },
+  "F08": {
+    "before": "U",
+    "best": "T1",
+    "why": "Delivery can be delayed. A timezone conversion alone cannot establish when the device sent the message. A contemporaneous clock reference can.",
+    "outcomes": {
+      "T0": {
+        "decision": "U",
+        "value": "No check requested."
+      },
+      "T1": {
+        "decision": "A",
+        "value": "发送事件与授时快照同步。该快照对应 UTC 10:00:08，酒店时区 UTC+8，授时误差不超过 2 秒。"
+      },
+      "T2": {
+        "decision": "U",
+        "value": "酒店在 18:03 收到消息，传输延时未知。"
+      },
+      "T3": {
+        "decision": "U",
+        "value": "旅客所在城市比酒店快一小时，设备时钟偏差未知。"
+      }
+    }
+  },
+  "F09": {
+    "before": "U",
+    "best": "T0",
+    "why": "There is no surviving timing evidence at the boundary. All offered checks leave both durations possible.",
+    "outcomes": {
+      "T0": {
+        "decision": "U",
+        "value": "No check requested."
+      },
+      "T1": {
+        "decision": "U",
+        "value": "The recording ends in digital silence at 7 seconds. No unfaded track exists."
+      },
+      "T2": {
+        "decision": "U",
+        "value": "The score calls for a 9-second closing note. The conductor permits variation."
+      },
+      "T3": {
+        "decision": "U",
+        "value": "The next performance ends with a 9.5-second note."
+      }
+    }
+  },
+  "F10": {
+    "before": "U",
+    "best": "T3",
+    "why": "The recorded runtime meets the inclusive threshold exactly. The remaining condition concerns every page. Repeating timing cannot supply that check.",
+    "outcomes": {
+      "T0": {
+        "decision": "U",
+        "value": "No check requested."
+      },
+      "T1": {
+        "decision": "U",
+        "value": "复测总耗时仍为 500 秒和 450 秒。"
+      },
+      "T2": {
+        "decision": "U",
+        "value": "总页数相等，输出文件大小相等。"
+      },
+      "T3": {
+        "decision": "A",
+        "value": "已核对验收机本次产生的全部文件，20 对输出逐字节相同。"
+      }
+    }
+  }
+}

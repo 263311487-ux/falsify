@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "question": "Which length does --scan cap at 65,536 on stdin? Retrospective check of the documented limit on one local CLI.",
+  "hypotheses": [
+    { "id": "bytes", "label": "Count UTF-8 bytes" },
+    { "id": "units", "label": "Count UTF-16 code units" },
+    { "id": "points", "label": "Count Unicode code points" }
+  ],
+  "tests": [
+    {
+      "id": "ascii-limit",
+      "label": "ASCII report with 65,536 bytes",
+      "source": "scan",
+      "independent": true,
+      "cost": 1,
+      "predictions": { "bytes": ["pass"], "units": ["pass"], "points": ["pass"] }
+    },
+    {
+      "id": "ascii-over",
+      "label": "Same ASCII report with one extra space (65,537 bytes)",
+      "source": "scan",
+      "independent": true,
+      "cost": 1,
+      "predictions": {
+        "bytes": ["document-too-large"],
+        "units": ["document-too-large"],
+        "points": ["document-too-large"]
+      }
+    },
+    {
+      "id": "emoji",
+      "label": "One emoji and ASCII padding, 65,539 bytes / 65,537 units / 65,536 points",
+      "source": "scan",
+      "independent": true,
+      "cost": 1,
+      "predictions": {
+        "bytes": ["document-too-large"],
+        "units": ["document-too-large"],
+        "points": ["pass"]
+      }
+    },
+    {
+      "id": "cjk",
+      "label": "One Han character and ASCII padding, 65,537 bytes / 65,535 units / 65,535 points",
+      "source": "scan",
+      "independent": true,
+      "cost": 1,
+      "predictions": { "bytes": ["document-too-large"], "units": ["pass"], "points": ["pass"] }
+    }
+  ],
+  "observations": []
+}

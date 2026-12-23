@@ -1,11 +1,12 @@
 #!/usr/bin/env node
-// Local MCP over stdio. Only the scanner and its in-memory arithmetic are loaded.
+// Local MCP over stdio. Both tools operate on inline arguments only.
 import { once } from 'node:events';
+import { explore } from './explore.mjs';
 import { renderScan, scanReport } from './scan.mjs';
 
 const versions = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
-const serverInfo = { name: 'falsify', version: '0.13.0' };
-const tool = {
+const serverInfo = { name: 'falsify', version: '0.14.0' };
+const scanTool = {
   name: 'scan_report',
   description: 'Check displayed percentages against counts, rounded half up. ' +
     'Set requireEvidence to true to require independent sources even for inline counts. ' +
@@ -36,6 +37,69 @@ const tool = {
     },
   },
 };
+
+const identifier = { type: 'string', pattern: '^[A-Za-z][A-Za-z0-9._-]{0,31}$' };
+const nonempty = maxLength => ({ type: 'string', minLength: 1, maxLength, pattern: '\\S' });
+const label = nonempty(240);
+const category = nonempty(120);
+const boundedNumber = { type: 'number', minimum: Number.MIN_SAFE_INTEGER, maximum: Number.MAX_SAFE_INTEGER };
+const interval = {
+  type: 'array', minItems: 2, maxItems: 2, items: boundedNumber,
+  description: 'Inclusive [min, max]. Use equal endpoints for a point measurement.',
+};
+const shape = (required, optional = {}) => ({
+  type: 'object', required: Object.keys(required), additionalProperties: false, properties: { ...required, ...optional },
+});
+const compareTool = {
+  name: 'compare_hypotheses',
+  description: 'Rank tests that can distinguish competing hypotheses and replay observations against their predictions. ' +
+    'Returns remaining IDs, exclusions, reasons and a suggested next test. A survivor is provisional. ' +
+    'Withdraw unreliable sources in observations. An optional target reveals a threshold decision. ' +
+    'Inline plan only, up to 65,536 UTF-8 bytes. Use non-sensitive IDs. No test execution, file or network access.',
+  inputSchema: shape({
+    plan: shape({
+      version: { type: 'integer', enum: [1] },
+      question: nonempty(500),
+      hypotheses: { type: 'array', minItems: 2, maxItems: 12, items: shape({ id: identifier, label }) },
+      tests: {
+        type: 'array', minItems: 1, maxItems: 32,
+        items: shape({
+          id: identifier, label,
+          source: { ...identifier, description: 'Reuse the same ID for tests sharing a source.' },
+          cost: { type: 'integer', minimum: 1, maximum: 1000000 },
+          independent: { type: 'boolean', description: 'Declare independence from the original evidence.' },
+          predictions: {
+            type: 'object', minProperties: 2, maxProperties: 12, propertyNames: identifier,
+            description: 'One entry per hypothesis ID. Use intervals for all hypotheses or category lists for all.',
+            additionalProperties: { oneOf: [interval, {
+              type: 'array', minItems: 1, maxItems: 32, uniqueItems: true, items: category,
+            }] },
+          },
+        }),
+      },
+      observations: {
+        type: 'array', maxItems: 64,
+        description: 'Start with []. Resubmit the full plan each time. Allow one reading per test and one withdrawal per previously observed source.',
+        items: { oneOf: [
+          shape({
+            test: identifier,
+            control: { type: 'string', enum: ['pass', 'fail', 'unknown'] },
+            value: { oneOf: [interval, category, { type: 'null' }] },
+          }),
+          shape({ withdraw: { ...identifier, description: 'Source ID. Retract all readings from this source.' } }),
+        ] },
+      },
+    }, {
+      target: shape({
+        tests: {
+          type: 'array', minItems: 1, maxItems: 32, uniqueItems: true, items: identifier,
+          description: 'Independent test IDs with identical numeric predictions measuring the same quantity with hard bounds.',
+        },
+        atLeast: { ...boundedNumber, description: 'Inclusive threshold applied to the intersection of accepted measurements.' },
+      }),
+    }),
+  }),
+};
 const annotations = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const object = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 const text = value => ({ type: 'text', text: value });
@@ -53,7 +117,7 @@ const fields = [
 ];
 
 const nonblank = value => typeof value === 'string' && value.trim().length > 0;
-const recordKeys = Object.keys(tool.inputSchema.properties.records.properties);
+const recordKeys = Object.keys(scanTool.inputSchema.properties.records.properties);
 function validRecords(value) {
   return object(value) && nonblank(value.id) && nonblank(value.outcome) &&
     (value.yes === undefined) === (value.no === undefined) &&
@@ -66,7 +130,7 @@ function scan(args) {
       (args.evidence !== undefined && typeof args.evidence !== 'string') ||
       (args.baseline !== undefined && typeof args.baseline !== 'string') ||
       (args.pool !== undefined && !nonblank(args.pool)) ||
-      Object.keys(args).some(k => !Object.prototype.hasOwnProperty.call(tool.inputSchema.properties, k))) {
+      Object.keys(args).some(k => !Object.prototype.hasOwnProperty.call(scanTool.inputSchema.properties, k))) {
     const help = zh ? '仅支持 report、evidence、baseline、requireEvidence、pool 和 records。报告、证据和基准报告请直接传文本。若提供 pool，请填写非空的合计指标名。' :
       'Use only report, evidence, baseline, requireEvidence, pool and records. Supply report, evidence and baseline as inline strings. An optional pool must be a nonblank metric name.';
     return { isError: true, content: [text(help)] };
@@ -84,12 +148,49 @@ function scan(args) {
   // A gap only needs a scanner reason and locations. Templates can contain user labels.
   if (scanResult.gaps) scanResult.gaps = scanResult.gaps.map(({ reason, line, column, firstLine, evidenceLine, baselineLine }) =>
     ({ reason, line, column, firstLine, evidenceLine, baselineLine }));
-  const json = JSON.stringify(scanResult, fields);
-  const report = JSON.parse(json);
-  const content = [text(renderScan(report, zh))];
+  return success(JSON.stringify(scanResult, fields), report => renderScan(report, zh));
+}
+
+function success(json, render) {
+  const result = JSON.parse(json);
+  const content = [text(render(result))];
   // Older MCP versions transport the same data in a text block.
   if (version < '2025-06-18') return { isError: false, content: [...content, text(json)] };
-  return { isError: false, content, structuredContent: report };
+  return { isError: false, content, structuredContent: result };
+}
+
+// Exclude questions, labels, predictions, thresholds and measurement values from both transports.
+const comparisonFields = [
+  'status', 'remaining', 'next', 'ranking', 'id', 'guaranteed', 'possible', 'cost', 'eligible', 'reason',
+  'history', 'test', 'source', 'used', 'excluded', 'dependencies', 'target', 'decision',
+];
+function compare({ plan, ...extra }) {
+  const zh = typeof plan?.question === 'string' && /[\u4e00-\u9fff]/.test(plan.question);
+  const invalid = message => ({ isError: true, content: [text(message)] });
+  if (Object.keys(extra).length || !object(plan))
+    return invalid(zh ? '仅接受内联的 plan 对象。' : 'Supply only an inline plan object.');
+  let result;
+  try {
+    if (Buffer.byteLength(JSON.stringify(plan)) > 65536)
+      return invalid(zh ? '计划不得超过 65,536 个 UTF-8 字节。' : 'Limit the plan to 65,536 UTF-8 bytes.');
+    result = explore(plan);
+  } catch {
+    return invalid(zh ? '计划无效。请核对版本、各项编号、预测范围、观测记录、撤回事件和目标。' :
+      'Invalid plan. Check the version, IDs, predictions, observations, withdrawals and target against the tool schema.');
+  }
+  return success(JSON.stringify(result, comparisonFields), ({ status, remaining, next, target }) => {
+    const action = {
+      open: zh ? '建议下一项检验为 ' + next + '。' : 'Suggested next test is ' + next + '.',
+      narrowed: zh ? '仅剩的解释仍需独立复核。' : 'Retest the remaining hypothesis independently.',
+      conflict: zh ? '请复核测量过程和候选解释。' : 'Review the measurements and candidate hypotheses.',
+      indistinguishable: zh ? '请设计能区分剩余解释的独立检验。' : 'Design an independent test with different predictions.',
+    }[status];
+    let summary = zh ? `${status}。剩余 ${remaining.length} 个假设。${action}` :
+      `${status}. ${remaining.length} of ${plan.hypotheses.length} hypotheses remain. ${action}`;
+    if (target) summary += zh ? `阈值判断为 ${target.decision}。` : ` Threshold decision is ${target.decision}.`;
+    if (target?.next) summary += zh ? `建议用 ${target.next} 复核阈值。` : ` Check the threshold with ${target.next}.`;
+    return summary;
+  });
 }
 
 function dispatch(message) {
@@ -125,16 +226,17 @@ function dispatch(message) {
   if (!ready) return error(id, -32002, 'Initialize the session first');
   if (method === 'tools/list') {
     if (params.cursor !== undefined) return invalid('Invalid cursor');
-    return ok({ tools: [version === '2024-11-05' ? tool : { ...tool, annotations }] });
+    const tools = [scanTool, compareTool];
+    return ok({ tools: version === '2024-11-05' ? tools : tools.map(tool => ({ ...tool, annotations })) });
   }
   if (method !== 'tools/call') return error(id, -32601, 'Method not found');
-  if (params.name !== tool.name) return invalid('Unknown tool');
+  if (params.name !== scanTool.name && params.name !== compareTool.name) return invalid('Unknown tool');
   if (params.task !== undefined) return invalid('Tasks are unavailable');
   if (params.arguments !== undefined && !object(params.arguments)) return invalid('Invalid arguments');
   try {
-    return ok(scan(params.arguments ?? {}));
+    return ok(params.name === scanTool.name ? scan(params.arguments ?? {}) : compare(params.arguments ?? {}));
   } catch {
-    return error(id, -32603, 'Scan failed');
+    return error(id, -32603, params.name === scanTool.name ? 'Scan failed' : 'Comparison failed');
   }
 }
 

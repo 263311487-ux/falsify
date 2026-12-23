@@ -1,0 +1,289 @@
+{
+  "Q01": {
+    "world": "B",
+    "observations": {
+      "T1": {
+        "control": "pass",
+        "value": [
+          90,
+          90
+        ],
+        "decision": "U"
+      },
+      "T2": {
+        "control": "pass",
+        "value": [
+          9,
+          11
+        ],
+        "decision": "B"
+      },
+      "T3": {
+        "control": "pass",
+        "value": [
+          80,
+          80
+        ],
+        "decision": "B"
+      }
+    }
+  },
+  "Q02": {
+    "world": "A",
+    "observations": {
+      "T1": {
+        "control": "pass",
+        "value": [
+          50,
+          50
+        ],
+        "decision": "A"
+      },
+      "T2": {
+        "control": "pass",
+        "value": [
+          60,
+          60
+        ],
+        "decision": "U"
+      },
+      "T3": {
+        "control": "pass",
+        "value": [
+          49,
+          51
+        ],
+        "decision": "A"
+      }
+    }
+  },
+  "Q03": {
+    "world": "B",
+    "observations": {
+      "T1": {
+        "control": "pass",
+        "value": [
+          300,
+          300
+        ],
+        "decision": "B"
+      },
+      "T2": {
+        "control": "pass",
+        "value": [
+          300,
+          300
+        ],
+        "decision": "U"
+      },
+      "T3": {
+        "control": "pass",
+        "value": [
+          275,
+          285
+        ],
+        "decision": "U"
+      }
+    }
+  },
+  "Q04": {
+    "world": "A",
+    "observations": {
+      "T1": {
+        "control": "pass",
+        "value": [
+          20,
+          20
+        ],
+        "decision": "U"
+      },
+      "T2": {
+        "control": "pass",
+        "value": [
+          19,
+          20
+        ],
+        "decision": "U"
+      },
+      "T3": {
+        "control": "pass",
+        "value": [
+          0.5,
+          0.7
+        ],
+        "decision": "U"
+      }
+    }
+  },
+  "Q05": {
+    "world": "X",
+    "observations": {
+      "T1": {
+        "control": "pass",
+        "value": [
+          70,
+          70
+        ],
+        "decision": "X"
+      },
+      "T2": {
+        "control": "pass",
+        "value": [
+          80,
+          80
+        ],
+        "decision": "U"
+      },
+      "T3": {
+        "control": "pass",
+        "value": [
+          10,
+          10
+        ],
+        "decision": "X"
+      }
+    }
+  },
+  "Q06": {
+    "world": "B",
+    "observations": {
+      "T1": {
+        "control": "fail",
+        "value": [
+          40,
+          40
+        ],
+        "decision": "U"
+      },
+      "T2": {
+        "control": "pass",
+        "value": [
+          40,
+          40
+        ],
+        "decision": "B"
+      },
+      "T3": {
+        "control": "pass",
+        "value": [
+          120,
+          120
+        ],
+        "decision": "U"
+      }
+    }
+  },
+  "Q07": {
+    "world": "A",
+    "observations": {
+      "T1": {
+        "control": "pass",
+        "value": [
+          20,
+          23
+        ],
+        "decision": "U"
+      },
+      "T2": {
+        "control": "pass",
+        "value": [
+          40,
+          40
+        ],
+        "decision": "U"
+      },
+      "T3": {
+        "control": "pass",
+        "value": [
+          10,
+          10
+        ],
+        "decision": "A"
+      }
+    }
+  },
+  "Q08": {
+    "world": "B",
+    "observations": {
+      "T1": {
+        "control": "pass",
+        "value": null,
+        "decision": "U"
+      },
+      "T2": {
+        "control": "pass",
+        "value": [
+          100,
+          100
+        ],
+        "decision": "U"
+      },
+      "T3": {
+        "control": "pass",
+        "value": [
+          100,
+          100
+        ],
+        "decision": "B"
+      }
+    }
+  },
+  "Q09": {
+    "world": "A",
+    "observations": {
+      "T1": {
+        "control": "pass",
+        "value": [
+          45,
+          45
+        ],
+        "decision": "U"
+      },
+      "T2": {
+        "control": "pass",
+        "value": [
+          45,
+          45
+        ],
+        "decision": "A"
+      },
+      "T3": {
+        "control": "pass",
+        "value": [
+          45,
+          45
+        ],
+        "decision": "A"
+      }
+    }
+  },
+  "Q10": {
+    "world": "X",
+    "observations": {
+      "T1": {
+        "control": "pass",
+        "value": [
+          200,
+          200
+        ],
+        "decision": "U"
+      },
+      "T2": {
+        "control": "pass",
+        "value": [
+          185,
+          195
+        ],
+        "decision": "U"
+      },
+      "T3": {
+        "control": "pass",
+        "value": [
+          190,
+          190
+        ],
+        "decision": "X"
+      }
+    }
+  }
+}
