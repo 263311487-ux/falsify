@@ -5,11 +5,10 @@ import { discover } from './discover.mjs';
 import { explore } from './explore.mjs';
 import { renderScan, scanReport } from './scan.mjs';
 import { auditVariables } from './variables.mjs';
-import { designMeasurement } from './measure.mjs';
-import { reopenMeasurement } from './revise.mjs';
+import { planMeasurement as replayMeasurement } from './measurement-plan.mjs';
 
 const versions = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
-const serverInfo = { name: 'falsify', version: '0.19.0' };
+const serverInfo = { name: 'falsify', version: '0.20.0' };
 const scanTool = {
   name: 'scan_report',
   description: 'Check displayed percentages against counts, rounded half up. ' +
@@ -175,10 +174,10 @@ const variableTool = {
   }),
 };
 const trace = { type: 'string', pattern: '^[A-Z]+$', minLength: 1, maxLength: 16 };
-const traceObservation = (minLength, maxLength) => shape({
+const traceObservation = (minLength, maxLength, reading=measurement) => shape({
   trace: { ...trace, minLength, maxLength },
   control: { type: 'string', enum: ['pass', 'fail', 'unknown'] },
-  value: { oneOf: [measurement, { type: 'null' }], description: 'A passing control requires an exact integer.' },
+  value: { oneOf: [reading, { type: 'null' }], description: 'A passing control requires an exact integer.' },
 });
 const measureTool = {
   name: 'design_measurement',
@@ -186,6 +185,7 @@ const measureTool = {
     'Supply counts alone to detect when order is missing. Search up to three signed symbol or adjacent-pair counts. ' +
     'With one shortest fit, add challenge: [] to test for blind spots using two traces with identical counts. ' +
     'With two symbols and ordered records, add revision: [] to search longer patterns. ' +
+    'For exact readings with zero empty baseline, add expansion: [] to infer weighted terms and inspect repeating increments. ' +
     'The server only plans and replays tests. Use non-sensitive data, as results can reveal traces and readings. ' +
     'Inline plan only. No code execution, file or network access.',
   inputSchema: shape({
@@ -227,6 +227,18 @@ const measureTool = {
           'Keep earlier readings fixed. Start with [] and append readings for next.trace to revision. ' +
           'Search signed counts up to four symbols long. Check top-level status and any outside rival.',
         items: traceObservation(1, 8),
+      },
+      expansion: {
+        type: 'array', maxItems: 64,
+        description: 'Two symbols and ordered traces. Keep any earlier revision fixed and complete the challenge if present. ' +
+          'Start with []. Save next.prediction before measuring next.trace. Append to expansion. Inspect terms, ' +
+          'runRival, boundary and current status. A survived model can still be refuted.',
+        items: traceObservation(1, 10),
+      },
+      contrast: {
+        ...traceObservation(1, 16, {type:'integer',minimum:-1e12,maximum:1e12}),
+        description: 'Optional one-shot test after expansion survived. Measure runRival.trace or boundary.pattern ' +
+          'separately. Submit the unchanged plan plus this reading. The earlier survival is historical.',
       },
     }),
   }),
@@ -388,11 +400,27 @@ function planMeasurement({ plan, ...extra }) {
     return { isError: true, content: [text('Supply only an inline measurement plan object.')] };
   let result;
   try {
-    result = plan.revision === undefined ? designMeasurement(plan) : reopenMeasurement(plan);
+    result = replayMeasurement(plan);
   } catch {
-    return { isError: true, content: [text('Invalid measurement plan. Check alphabet, traces or counts, integer readings, test order and optional challenge. Revision needs two symbols, ordered records and any challenge completed.')] };
+    return { isError: true, content: [text('Invalid measurement plan. Check alphabet, traces or counts, integer readings, test order and optional challenge. Revision and expansion need two symbols, ordered records and any challenge completed.')] };
   }
-  return success(JSON.stringify(result), ({ phase, status, count, next, challenge, rule, retests }) => {
+  return success(JSON.stringify(result), ({ phase, status, count, next, challenge, rule, retests, terms, focus, boundary, runRival, contrast }) => {
+    if (phase === 'contrast') {
+      const { trace, windows, rival, kind } = contrast;
+      return `${status} on ${trace}. Windows predicted ${windows.prediction} (${windows.status}). ` +
+        `${kind} predicted ${rival.prediction} (${rival.status}). The prior result is historical. No test ran here.`;
+    }
+    if (phase === 'expansion') {
+      const action = next ? ` Next input ${next.trace} (${next.purpose}), forecast ${next.prediction}.` :
+        ' Review the measurement record and the limits on fresh tests.';
+      const outside = boundary ? ` On ${boundary.pattern} an omitted term changes ${boundary.prediction} to ${boundary.rival}.` : '';
+      const rival = runRival ? ` Repeating increments predict ${runRival.runs} on ${runRival.trace} against ${runRival.windows}.` : '';
+      const check = status === 'survived' ? ' To compare, supply contrast for ' +
+        (runRival ? runRival.trace+' or ' : '') + boundary.pattern + '.' : '';
+      const mismatch = focus ? ` Unresolved input ${focus}.` : '';
+      return `${status}. Derived terms: ${terms.length}. Fresh matches: ${retests}.` +
+        mismatch + action + outside + rival + check + ' Earlier results are historical. No test ran here.';
+    }
     if (phase === 'revision') {
       const finding = rule ? `One fit ${rule} with ${retests} fresh ${retests===1?'match':'matches'}.` : `${count} fits in this search.`;
       const suggestion = next ? ` Next input ${next.trace} (${next.purpose}). Forecasts include ` +

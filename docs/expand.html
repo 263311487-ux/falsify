@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>从反例发现新项 · falsify</title>
+<style>
+:root{--ink:#143742;--muted:#44656b;--line:#c6dad7;--green:#006956;--ice:#e6f1ee;--mint:#a3f1d8;--orange:#9b3f13;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:#f2f7f5;color:var(--ink);font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+main{max-width:1110px;margin:auto;padding:12px 26px 36px}
+header,.row,.brand,.actions,.controls,#terms{display:flex;align-items:center;gap:10px}
+.row,header{justify-content:space-between}
+.row,.actions,#terms{flex-wrap:wrap}
+header{padding-bottom:11px;border-bottom:1px solid var(--line)}
+.brand{font:700 23px var(--mono)}
+.brand svg{width:25px;color:var(--green)}
+button{font:600 15px/1.4 system-ui,"Microsoft YaHei",sans-serif;cursor:pointer;background:#fff;border:1px solid #9bb5b2;color:var(--ink);border-radius:8px;padding:9px 14px;min-height:44px}
+button:hover{background:var(--ice);border-color:var(--green)}
+:focus-visible{outline:3px solid #286acc;outline-offset:3px}
+header button{font-size:14px;background:transparent}
+#reset{border-color:transparent}
+h1,h2,p,figure{margin:0;text-wrap:pretty}
+h1,h2{line-height:1.3;text-wrap:balance}
+h1{font-size:clamp(25px,3.4vw,38px);margin:23px 0 8px}
+h2{font-size:clamp(19px,2vw,23px)}
+p,details{color:var(--muted)}
+#samples{display:grid;grid-template-columns:repeat(3,1fr);margin:20px 0 12px;border-bottom:1px solid var(--line)}
+#samples button{background:none;border:0;border-radius:7px 7px 0 0;border-bottom:3px solid transparent;padding:9px 4px}
+#samples button:hover{background:#e7f1ef}
+#samples [aria-pressed=true]{border-bottom-color:var(--green);background:#dceee8;color:var(--green)}
+#desk{border:1px solid var(--line);border-radius:14px;display:grid;grid-template-columns:57% 43%;overflow:hidden;background:white}
+#stage,#work{padding:22px 25px;display:flex;flex-direction:column;gap:14px}
+#stage{scroll-margin-top:10px}
+#heading:focus{outline:none}
+#phase,#step{color:var(--green);font-weight:650;font-size:14px}
+#step{font-family:var(--mono)}
+#feedback{font-size:15px;line-height:1.5;border-left:3px solid var(--green);background:var(--ice);color:var(--ink);padding:10px 13px}
+#boundary{border-left:3px solid #b16d24;background:#fff6e9;color:#784114;padding:10px 13px;font-size:15px}
+#feedback.alert{color:var(--orange);background:#fff3e8;border-color:var(--orange)}
+#work{background:#edf4f2;border-left:1px solid var(--line);gap:10px}
+#work p,small,#method,#journal,#log{font-size:14px}
+#work h2{font-size:17px}
+#formula{font:700 22px/1.4 var(--mono)}
+#terms{gap:7px}
+#terms button{font:600 15px var(--mono);padding:7px 11px}
+#terms [aria-pressed=true]{border-color:var(--green);color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+#terms #live{font-family:inherit;font-size:14px}
+#plot{background:var(--ink);padding:14px 16px 12px;border-radius:9px;color:white}
+#plot small{color:#bfddd8}
+#target{font:600 17px var(--mono);color:var(--mint)}
+#slices{display:grid;gap:6px;margin:14px 0}
+.strip{display:grid;grid-template-columns:60px 13px 1fr 26px;align-items:center;gap:5px}
+.strip small{font-size:13px}
+.strip code,.strip strong{font:700 17px var(--mono)}
+.strip strong{text-align:right;color:var(--mint)}
+.tape{display:flex;gap:3px}
+.tape i{font:700 16px var(--mono);display:grid;place-items:center;height:30px;flex:1;border-radius:4px;background:#cce4fd;color:#193e60}
+.tape .B{background:#ffdda0;color:#603900}
+.tape .cut{background:none;border:1px dashed #739191}
+#equation{padding-top:10px;border-top:1px solid #54737b;font:600 17px/1.5 var(--mono);letter-spacing:.02em}
+#probe{margin-top:auto}
+#coverage{display:grid;grid-template-columns:repeat(32,1fr);gap:3px;margin-bottom:5px}
+#coverage i{height:12px;border:1px solid #87a6a3;border-radius:2px}
+#coverage i.observed{border-color:var(--green);background:var(--green)}
+#progress{color:var(--muted)}
+#trace{font:700 clamp(22px,2.5vw,30px)/1.5 var(--mono);letter-spacing:.06em}
+#prediction{font-weight:700;color:var(--green)}
+#primary{color:white;background:var(--green);border-color:var(--green)}
+#primary:hover{background:#034e42}
+#primary::after{content:"→";font:18px/1 var(--mono);margin-left:10px}
+#fault{border-color:transparent;color:var(--muted);font-size:14px}
+#forecast{margin-top:auto}
+#sample{font:600 16px/1.5 var(--mono)}
+#position{display:block;width:100%;height:34px;accent-color:var(--green);cursor:pointer;margin:0}
+#score{font:700 22px var(--mono);color:var(--green)}
+#score.alert,#error,.wrong{color:var(--orange)}
+#answer{border-top:1px solid var(--line);padding-top:10px;color:var(--ink)}
+#journal{margin:12px 0 6px;padding:9px 21px;background:white;border:1px solid var(--line);border-radius:10px}
+#method{padding:5px 0}
+summary{color:var(--green);font-size:15px;cursor:pointer;padding:8px 0;font-weight:600}
+details p{margin:6px 0}
+table{width:100%;table-layout:fixed;border-collapse:collapse;text-align:left;margin:8px 0 12px}
+th,td{border-top:1px solid var(--line);padding:8px 3px}
+tr>:first-child{width:28%}
+tr>:nth-child(2){width:18%}
+tr>:nth-child(3){width:18%}
+td:nth-child(-n+3){font:600 15px var(--mono)}
+@media(max-width:960px){
+  main{padding-inline:16px}
+  #stage,#work{padding:17px;gap:12px}
+  #plot{padding:12px}
+  .strip{grid-template-columns:50px 12px 1fr 23px;gap:4px}
+  .tape{gap:2px}
+  .tape i{height:25px;font-size:14px}
+  #fault{padding-inline:5px}
+}
+@media(max-width:800px){
+  main{max-width:670px}
+  #desk{grid-template-columns:1fr}
+  #work{border:0;border-top:1px solid var(--line)}
+  #stage .actions button{flex:1 1 auto}
+}
+@media(max-width:480px){
+  main{padding:7px 12px 22px}
+  body{font-size:15px}
+  header,.controls,.brand{gap:4px}
+  .brand{font-size:20px}
+  .brand svg{width:21px}
+  header button{padding:6px 8px}
+  h1{margin:16px 0 7px}
+  #samples{margin:12px 0}
+  #samples button{font-size:14px}
+  #stage,#work,#journal{padding:13px;gap:10px}
+  .actions{gap:5px}
+  .actions button{padding-inline:8px}
+  .strip{grid-template-columns:41px 9px 1fr 20px;gap:3px}
+  .strip small{font-size:12px;line-height:1.2}
+  .strip code,.strip strong{font-size:15px}
+  #plot{padding:11px}
+  #equation{font-size:16px}
+  #formula{font-size:19px}
+  #sample{font-size:14px}
+  #log,td:nth-child(-n+3){font-size:12px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3"><path d="M2 5h20M2 12h13M2 19h7M21 11v8h-7m4-4-4 4 4 4"/></svg>falsify</div>
+  <div class="controls"><button id="reset">重新实验</button><button id="lang" lang="en">English</button></div>
+</header>
+<h1 id="question">能从一次误判里找出新的规律吗？</h1>
+<p id="intro"></p>
+<noscript>请开启 JavaScript 来进行离线实验。 Enable JavaScript to run this offline experiment.</noscript>
+<div id="samples" role="group"><button></button><button></button><button></button></div>
+<p id="error" role="alert" hidden></p>
+<div id="desk">
+  <section id="stage" aria-labelledby="heading">
+    <div class="row"><span id="phase"></span><span id="step"></span></div>
+    <h2 id="heading" tabindex="-1"></h2>
+    <p id="why"></p>
+    <p id="feedback" role="status"></p>
+    <p id="boundary" hidden></p>
+    <div>
+      <div id="coverage" aria-hidden="true"></div>
+      <small id="progress"></small>
+    </div>
+    <div id="probe">
+      <small id="label"></small>
+      <div class="row"><code id="trace"></code><span id="prediction"></span></div>
+    </div>
+    <div id="forecast" hidden>
+      <div class="row"><label for="position" id="inspect"></label><strong id="score"></strong></div>
+      <input type="range" min="0" max="2047" value="0" id="position">
+      <div id="sample"></div>
+    </div>
+    <p id="answer" hidden></p>
+    <div class="actions">
+      <button id="primary"></button><button id="fast"></button>
+      <button id="fault"></button><button id="again" hidden></button>
+    </div>
+  </section>
+  <aside id="work">
+    <h2 id="formulaLabel"></h2>
+    <div id="formula"></div>
+    <div id="terms"></div>
+    <figure id="plot">
+      <div class="row"><small id="targetLabel"></small><strong id="target"></strong></div>
+      <div id="slices"></div>
+      <figcaption id="equation"></figcaption>
+    </figure>
+    <p id="meaning"></p>
+  </aside>
+</div>
+<details id="journal">
+  <summary id="title"></summary>
+  <p id="archive"></p>
+  <table id="log"><thead><tr></tr></thead><tbody></tbody></table>
+</details>
+<details id="method">
+  <summary id="more"></summary>
+  <p id="assumptions"></p>
+  <p id="bounds"></p>
+</details>
+</main>
+<script>
+'use strict';
+// BEGIN EXPANSION
+// Learn an integer weight for a word from the four readings that isolate it.
+// The empty trace is assumed to give zero. See docs/Expansion.lean.
+const exactKeys=(row,keys)=>row!==null && typeof row==='object' && !Array.isArray(row) &&
+  Object.keys(row).length===keys.length && keys.every(k=>Object.prototype.hasOwnProperty.call(row,k));
+const exactValue=v=>Number.isInteger(v) && Math.abs(v)<=1e9;
+
+function validateExpansion(plan,excluded) {
+  if (!exactKeys(plan,['version','alphabet','records','events']) || plan.version!==1)
+    throw Error('Supply expansion version 1, alphabet, records and events');
+  const {alphabet,records,events}=plan;
+  if (typeof alphabet!=='string' || !/^[A-Z]{2}$/.test(alphabet) || alphabet[0]===alphabet[1])
+    throw Error('Expansion requires two different uppercase symbols');
+  const trace=t=>typeof t==='string' && t.length>=1 && t.length<=16 && [...t].every(c=>alphabet.includes(c));
+  if (!Array.isArray(records) || records.length<2 || records.length>64 ||
+      !Array.isArray(events) || events.length>64 ||
+      !Array.isArray(excluded) || excluded.length>26 || !excluded.every(trace))
+    throw Error('Use 2–64 records and up to 64 expansion events');
+  for (const r of records) {
+    if (!exactKeys(r,['trace','value']) || !trace(r.trace) || !exactValue(r.value))
+      throw Error('Use ordered traces and exact integer readings');
+  }
+}
+
+function predictExpansion(terms,trace) {
+  let sum=0;
+  for (const {pattern,weight} of terms) {
+    if (!pattern) throw Error('Expected a nonempty pattern');
+    for (let i=0;i<trace.length;i++) if (trace.startsWith(pattern,i)) sum+=weight;
+  }
+  return sum;
+}
+
+const trims=w=>[w.slice(0,-1),w.slice(1),w.slice(1,-1)];
+
+// A position inside the trace contributes once to this weight, even when
+// a shorter piece occurs on both sides. Keep only forced nonzero weights.
+function derive(known) {
+  const derivations=[],terms=[];
+  for (const [pattern,value] of known) {
+    if (!pattern) continue;
+    const parts=trims(pattern);
+    if (!parts.every(t=>known.has(t))) continue;
+    const readings=[value,...parts.map(t=>known.get(t))];
+    const weight=value-readings[1]-readings[2]+readings[3];
+    if (!weight) continue;
+    derivations.push({pattern,weight,readings});
+    terms.push({pattern,weight});
+  }
+  return {terms,derivations};
+}
+
+// Every new test has length at most ten. A longer pattern absent even
+// from the original records gives a concrete rival for the entire pool.
+function hiddenPattern(alphabet,records,excluded) {
+  for (let i=0;i<2048;i++) {
+    const pattern=i.toString(2).padStart(11,'0').replace(/[01]/g,b=>alphabet[b]);
+    if (!excluded.includes(pattern) && records.every(row=>!row.trace.includes(pattern))) return pattern;
+  }
+}
+
+function contexts(t,alphabet) {
+  const masks=new Int32Array(7);
+  let bits=0;
+  for (let i=0;i<t.length;i++) {
+    bits=(bits<<1) | Number(t[i]===alphabet[1]);
+    if (i>=4) masks[0]|=1<<(bits&31);
+    if (i>=5) masks[1+((bits>>5)&1)]|=1<<(bits&31);
+    if (i>=6) masks[3+((bits>>5)&3)]|=1<<(bits&31);
+  }
+  return masks;
+}
+function ones(n) {
+  n-=(n>>>1)&0x55555555;
+  n=(n&0x33333333)+((n>>>2)&0x33333333);
+  return (((n+(n>>>4))&0x0f0f0f0f)*0x01010101)>>>24;
+}
+let poolAlphabet,pool;
+function survey(alphabet,seen,covered) {
+  if (poolAlphabet!==alphabet) {
+    poolAlphabet=alphabet;
+    pool=Array.from({length:1024},(_,i)=>{
+      const trace=i.toString(2).padStart(10,'0').replace(/[01]/g,b=>alphabet[b]);
+      return {trace,masks:contexts(trace,alphabet)};
+    });
+  }
+  // Maximize distinct unseen 5-, then 6-, then 7-symbol windows.
+  // At most six fresh windows per width. Alphabet order resolves ties.
+  let best=null,score=-1;
+  for (const {trace,masks} of pool) {
+    const five=ones(masks[0]&~covered[0]);
+    const six=ones(masks[1]&~covered[1])+ones(masks[2]&~covered[2]);
+    let value=64*five+8*six;
+    for (let k=3;k<7;k++) value+=ones(masks[k]&~covered[k]);
+    if (value>score && !seen.has(trace)) {
+      best=trace;
+      score=value;
+    }
+  }
+  return best;
+}
+
+// Only one run is kept in memory by a caller of this iterator. The public
+// CLI and MCP requests always replay their own full plan from scratch.
+function* expansionSteps(plan,excluded=[]) {
+  validateExpansion(plan,excluded);
+  const {alphabet,records}=plan;
+  const known=new Map([['',0]]),seen=new Set(excluded);
+  const covered=new Int32Array(7),history=[];
+  const accept=(trace,value)=>{
+    known.set(trace,value);
+    const masks=contexts(trace,alphabet);
+    for (let k=0;k<7;k++) covered[k]|=masks[k];
+  };
+  const hidden=hiddenPattern(alphabet,records,excluded);
+  let conflict=null,retests=0;
+  for (const [i,{trace,value}] of records.entries()) {
+    if (known.has(trace) && known.get(trace)!==value) {
+      conflict=[records.findIndex(r=>r.trace===trace)+1,i+1];
+      break;
+    }
+    seen.add(trace);
+    accept(trace,value);
+  }
+
+  for (;;) {
+    const {terms,derivations}=conflict?{terms:[],derivations:[]}:derive(known);
+    const predict=t=>predictExpansion(terms,t);
+    const coverage={five:ones(covered[0]),six:ones(covered[1])+ones(covered[2])};
+    const misses=conflict?[]:[...known].filter(([t,y])=>predict(t)!==y)
+      .map(([t])=>t).sort((a,b)=>a.length-b.length);
+    let focus=misses[0]??null,next=null,blocked=[],status;
+    if (conflict) status='same-trace-conflict';
+    else if (history.length===64) status=!focus && retests>=2?'survived':'exhausted';
+    else if (focus) {
+      // Seek the shortest discrepancy first. Shorten by two if possible.
+      // If a control blocks that path, a different discrepancy may
+      // still isolate a shared missing term.
+      for (const word of misses) {
+        const [left,right,middle]=trims(word);
+        const missing=[...new Set([middle,left,right])].filter(t=>!known.has(t));
+        const unavailable=missing.filter(t=>seen.has(t) || t.length>10);
+        if (word===focus) blocked=unavailable;
+        const trace=missing.find(t=>!unavailable.includes(t));
+        if (!trace) continue;
+        focus=word;
+        blocked=unavailable;
+        next={trace,purpose:'isolate',prediction:predict(trace)};
+        break;
+      }
+      status=next?'open':'blocked';
+    } else {
+      const trace=survey(alphabet,seen,covered);
+      const purpose=coverage.five<32?'survey':'retest';
+      next={trace,purpose,prediction:predict(trace)};
+      status=retests>=2?'survived':'pending';
+    }
+    const boundary=conflict || focus?null:{pattern:hidden,prediction:predict(hidden),rival:predict(hidden)+1};
+    const report={phase:'expansion',status,terms,derivations,focus,conflict,blocked,coverage,
+      boundary,retests,history:history.map(h=>({...h})),next:next && {...next}};
+    // A duplicate, skipped or out-of-order measurement cannot be replayed.
+    const event=yield report;
+    if (!next || !exactKeys(event,['trace','control','value']) || event.trace!==next.trace ||
+        !['pass','fail','unknown'].includes(event.control) ||
+        !(exactValue(event.value) || (event.control!=='pass' && event.value===null)))
+      throw Error('Expansion event '+(history.length+1)+' needs the next fresh trace, a control and a reading');
+    const {trace,control,value}=event,used=control==='pass';
+    seen.add(trace);
+    if (used) {
+      accept(trace,value);
+      retests=next.purpose==='retest' && value===next.prediction ? retests+1 : 0;
+    }
+    history.push({...next,control,value,used});
+  }
+}
+
+function expandMeasurement(plan,excluded=[]) {
+  const steps=expansionSteps(plan,excluded);
+  let report=steps.next().value;
+  for (const event of plan.events) report=steps.next(event).value;
+  return report;
+}
+// END EXPANSION
+
+// Three synthetic instruments. Only start, advance and verify request readings.
+const initial=['AB','BA','A','AA','BB','ABBAAB','AAABBABB','AABAABBB'];
+const instruments=[
+  {
+    traces:[...initial,'ABABAAAA','ABABAB','AAAAABAB','ABABBBAA','AAAABBABA'],
+    read:s=>[...s.matchAll(/A/g),...s.matchAll(/(?=ABABA)/g)].length,
+    formula:'+A+ABABA'
+  },
+  {
+    traces:[...initial,'AAAABA','BBBABBB'],
+    read:s=>[...s.matchAll(/A/g)].length+2*[...s.matchAll(/(?=AAAABA)/g)].length-3*[...s.matchAll(/(?=BBBABBB)/g)].length,
+    formula:'+A+2×AAAABA−3×BBBABBB'
+  },
+  {
+    traces:initial,
+    read:s=>[...s.matchAll(/A/g),...s.matchAll(/(?=AAAAAAAAAAA)/g)].length,
+    formula:'+A+AAAAAAAAAAA'
+  }
+];
+
+function start(traces,read) {
+  const records=traces.map(trace=>({trace,value:read(trace)}));
+  const plan={version:1,alphabet:'AB',records,events:[]};
+  return {plan,report:expandMeasurement(plan)};
+}
+
+function advance(session,read,fail=false) {
+  const {report,plan}=session;
+  if(!report.next || session.batch) throw Error('No fresh measurement');
+  const {trace}=report.next;
+  const event=fail?{trace,value:null,control:'fail'}:{trace,value:read(trace),control:'pass'};
+  const updated={...plan,events:[...plan.events,event]};
+  const result=expandMeasurement(updated);
+  let batch;
+  if(result.status==='survived') {
+    // Lock every forecast before reading a single eleven-character outcome.
+    batch=Array.from({length:2048},(_,i)=>{
+      const t=i.toString(2).padStart(11,'0').replace(/0/g,'A').replace(/1/g,'B');
+      return {trace:t,prediction:predictExpansion(result.terms,t)};
+    });
+  }
+  return {plan:updated,report:result,batch};
+}
+
+function finish(session,read) {
+  while(!session.batch && session.report.next) session=advance(session,read);
+  return session;
+}
+
+function verify(session,read) {
+  if(!session.batch || session.test) throw Error('No untested forecasts');
+  const results=session.batch.map(row=>({...row,value:read(row.trace)}));
+  const failures=results.filter(r=>r.value!==r.prediction);
+  return {...session,test:{results,matched:results.length-failures.length,failure:failures[0]??null}};
+}
+
+// BEGIN DISPLAY
+const $=id=>document.getElementById(id);
+let english=false, index=0, current, inspect=null;
+const t=(zh,en)=>english?en:zh;
+const write=(id,zh,en)=>$(id).textContent=t(zh,en);
+function node(tag,text,style='') {
+  const el=document.createElement(tag);
+  el.textContent=text;
+  el.className=style;
+  return el;
+}
+
+function phrase({weight,pattern}) {
+  const n=Math.abs(weight);
+  return (weight<0?'−':'+')+(n===1?'':n+'×')+pattern;
+}
+
+function breakdown(pattern,readings) {
+  const labels=t(['原串','去尾','去头','取中间'],['Full','Trim R','Trim L','Middle']);
+  const cuts=pattern.length===1?[[0,0]]:[[0,0],[0,1],[1,0],[1,1]];
+  const signs=['+','−','−','+'];
+  $('target').textContent=pattern;
+  $('slices').replaceChildren(...cuts.map(([a,b],i)=>{
+    const strip=node('div','','strip');
+    const tape=node('div','','tape');
+    tape.setAttribute('aria-hidden','true');
+    for(const [k,letter] of [...pattern].entries()) {
+      const removed=k<a || k>=pattern.length-b;
+      tape.append(node('i',removed?'':letter,removed?'cut':letter));
+    }
+    const n=readings[i]??'?';
+    strip.append(node('small',labels[i]),node('code',signs[i]),tape,node('strong',n));
+    return strip;
+  }));
+  const values=readings.slice(0,cuts.length);
+  const result=values.includes(undefined)?'?':values.reduce((n,v,i)=>n+(signs[i]==='+'?v:-v),0);
+  $('equation').textContent=values.map((v,i)=>(i?' '+signs[i]+' ':'')+
+    (v<0?'('+v+')':v??'?')).join('')+' = '+result;
+}
+
+function drawTerms() {
+  const {plan,report}=current;
+  const {terms,derivations,focus}=report;
+  if(current.test?.failure) write('formulaLabel','已撤回的公式','Withdrawn formula');
+  else write('formulaLabel','当前公式','Current formula');
+  $('formula').textContent=terms.map(phrase).join(' ')||'0';
+  const target=inspect??focus??terms.at(-1)?.pattern;
+  const selected=derivations.find(d=>d.pattern===target);
+  const choices=terms.map(d=>[d.pattern,phrase(d)]);
+  if(focus) choices.unshift([focus,t('待求权重','Unsolved')]);
+  $('terms').replaceChildren(...choices.map(([pattern,label])=>{
+    const button=node('button',label);
+    if(pattern===focus) button.id='live';
+    button.setAttribute('aria-pressed',pattern===target);
+    button.onclick=()=>{inspect=pattern;drawTerms();$('terms').children[choices.findIndex(c=>c[0]===pattern)].focus();};
+    return button;
+  }));
+  $('plot').hidden=!target;
+  if(!target) return;
+  write('targetLabel','计算片段权重','Calculate weight');
+  if(selected) breakdown(target,selected.readings);
+  else {
+    const known=new Map([['',0],...plan.records.concat(plan.events.filter(e=>e.control==='pass')).map(r=>[r.trace,r.value])]);
+    breakdown(target,[target,target.slice(0,-1),target.slice(1),target.slice(1,-1)].map(w=>known.get(w)));
+  }
+  if(target.length===1) write('meaning','单个字符的读数就是它的权重。每出现一次，就加上这个权重。',
+    'For a single letter, its reading gives the weight. Add the weight every time the letter occurs.');
+  else write('meaning','减去两条短串的读数，再加回被减了两次的中间部分。余下的就是整段的权重。每次出现都计入，重叠也算。',
+    'Subtract both shorter readings, then add back the middle counted twice. The remainder gives the weight of the entire pattern. Overlaps count.');
+}
+
+function journal() {
+  const {plan,report}=current;
+  const n=plan.records.length,m=plan.events.length;
+  write('title','查看记录 · '+n+' 条旧读数，'+m+' 次新尝试','View log · '+n+' earlier readings, '+m+' new attempts');
+  write('archive','旧记录中的预测按旧公式回算。新测量先保存预测，再读取模拟值。','Old rows show the previous formula evaluated retrospectively. New forecasts are saved before taking readings.');
+  const columns=t(['输入','预测','读数','旧公式或用途'],['Input','Forecast','Value','Past rule or use']);
+  $('log').tHead.rows[0].replaceChildren(...columns.map(s=>node('th',s)));
+  const rows=plan.records.map(r=>{
+    const prediction=[...r.trace].reduce((total,s,k)=>total+(s==='A'?1:0)+
+      (index===0 && r.trace.startsWith('BABA',k)?1:0),0);
+    return {...r,prediction,label:index===0?'+A+BABA':'+A'};
+  });
+  for(const e of report.history) {
+    const label=!e.used?t('对照失败，跳过','Control failed, skipped'):
+      e.purpose==='isolate'?t('拆分','Isolate'):e.purpose==='survey'?t('覆盖检查','Coverage'):t('复测','Retest');
+    rows.push({...e,label});
+  }
+  $('log').tBodies[0].replaceChildren(...rows.map(({trace,prediction,value,label})=>{
+    const tr=node('tr','',prediction!=null && value!=null && prediction!==value?'wrong':'');
+    tr.append(...[trace,prediction??'—',value??'—',label].map(v=>node('td',v)));
+    return tr;
+  }));
+}
+
+function showSample() {
+  const {test,batch}=current;
+  const n=Number($('position').value);
+  const {trace,prediction,value}=(test?.results??batch)[n];
+  const sample=(n+1)+' / 2048 · '+trace;
+  write('sample',sample+' 预测 '+prediction+'，读数 '+(value??'—'),sample+' predicted '+prediction+', read '+(value??'—'));
+  $('sample').classList.toggle('wrong',!!test && prediction!==value);
+  $('position').setAttribute('aria-valuetext',$('sample').textContent);
+}
+
+function showBatch() {
+  const {test,report}=current;
+  const matched=test?.matched;
+  const failure=test?.failure;
+  if(test) write('phase','十一字符检验','Eleven-letter test');
+  else write('phase','新复测 · '+report.retests+' / 2','Fresh retests · '+report.retests+' / 2');
+  write('inspect','逐条查看预测','Inspect predictions');
+  $('score').textContent=test?matched+' / 2048':'2¹¹ = 2048';
+  $('score').classList.toggle('alert',!!failure);
+  showSample();
+  const {pattern,prediction,rival}=report.boundary;
+  if(!test) write('boundary','加上 +'+pattern+' 也能解释此前所有读数。输入 '+pattern+'，当前公式预测 '+prediction+'，竞争公式预测 '+rival+'。',
+    'Adding +'+pattern+' fits all previous readings equally well. On '+pattern+' the current formula predicts '+prediction+' and the rival predicts '+rival+'.');
+  else {
+    const measured=test.results.find(row=>row.trace===pattern).value;
+    write('boundary','两条公式在 '+pattern+' 上分别预测 '+prediction+' 和 '+rival+'。实测 '+measured+'，'+
+      (measured===prediction?'排除新增这一项的竞争公式。':'这次读数支持加入这一项。'),
+      'The two predictions on '+pattern+' were '+prediction+' and '+rival+'. The reading of '+measured+
+      (measured===prediction?' refutes the rival with the extra term.':' supports adding the extra term.'));
+  }
+  if(!test) {
+    write('heading','公式已锁定，换一批更长的输入','Test the fixed formula on longer inputs');
+    write('why','两次复测都吻合。全部 2,048 个十一字符输入的预测已经保存。它们的读数还没揭晓。',
+      'Both retests matched. All 2,048 forecasts for eleven-letter inputs are fixed. No outcomes have been read yet.');
+    write('primary','检验 2,048 条预测','Check 2,048 predictions');
+    return;
+  }
+  if(failure) {
+    const {trace,prediction,value}=failure;
+    write('heading','撤回公式，发现了反例','Withdraw the formula');
+    write('why',trace+' 预测 '+prediction+'，读数 '+value+'。此前所有输入最多十个字符，无法暴露这个错误。',
+      trace+' was predicted to yield '+prediction+' but returned '+value+'. No earlier input exceeded ten letters. They could all miss this error.');
+  } else {
+    write('heading','2,048 条预测全部吻合','All 2,048 forecasts matched');
+    write('why','在所有十一字符输入上都没发现反例。更长的输入还可能推翻这条公式。',
+      'Every eleven-letter input matched. Longer inputs could still refute the formula.');
+  }
+  const formula=instruments[index].formula;
+  write('answer','模拟器使用的公式是 '+formula+'。','The simulator used '+formula+'.');
+}
+
+function coverage(plan,report) {
+  const words=plan.records.concat(plan.events.filter(e=>e.control==='pass')).map(r=>r.trace);
+  const covered=report.coverage.five;
+  $('coverage').replaceChildren(...Array.from({length:32},(_,i)=>{
+    const pattern=i.toString(2).padStart(5,'0').replace(/0/g,'A').replace(/1/g,'B');
+    const observed=words.some(s=>s.includes(pattern));
+    const block=node('i','',observed?'observed':'');
+    block.title=pattern+' · '+(observed?t('已出现','seen'):t('未出现','unseen'));
+    return block;
+  }));
+  write('progress','已观察到的五字符片段 · '+covered+' / 32','Five-letter patterns seen · '+covered+' / 32');
+}
+
+function draw() {
+  const {report,plan,batch,test}=current;
+  const {history,next,focus}=report;
+  const last=history.at(-1);
+  const stopped=!batch && !next;
+  $('stage').dataset.status=test?(test.failure?'refuted':'matched'):report.status;
+  write('step','新测量 '+plan.events.length+' / 64','Attempts '+plan.events.length+' / 64');
+  $('probe').hidden=!!batch || stopped;
+  $('forecast').hidden=!batch;
+  $('boundary').hidden=!batch;
+  $('boundary').textContent='';
+  $('answer').hidden=!test;
+  $('answer').textContent='';
+  $('feedback').hidden=!!batch;
+  $('primary').hidden=!!test || stopped;
+  $('fast').hidden=!!batch || stopped;
+  $('fault').hidden=!!batch || !!last || stopped;
+  $('again').hidden=!test && !stopped;
+  write('again',index===2?'回到第一题':'下一题',index===2?'Back to first case':'Next case');
+  $('feedback').classList.toggle('alert',!!last && (!last.used || last.prediction!==last.value));
+  if(!last) write('feedback','已读入 '+plan.records.length+' 条旧记录。下面的预测还没有实测。',
+    'Loaded '+plan.records.length+' earlier readings. The next prediction is untested.');
+  else if(!last.used) write('feedback',last.trace+' 对照失败。保留记录，跳过读数。',
+    last.trace+' failed its control. The reading was withheld.');
+  else write('feedback',last.trace+' 预测 '+last.prediction+'，实测 '+last.value+'。',
+    last.trace+' was predicted to yield '+last.prediction+' and returned '+last.value+'.');
+  drawTerms();
+  coverage(plan,report);
+  journal();
+  if(batch) return showBatch();
+  if(stopped) {
+    write('phase','停止测量','Stopped');
+    write('heading','证据不足，暂缓判断','Insufficient evidence');
+    if(report.blocked.length) {
+      const missing=report.blocked.join(', ');
+      write('why',missing+' 的对照失败，无法算出 '+focus+' 的权重。本轮到此为止。重新实验可恢复对照。',
+        'A failed control on '+missing+' leaves the weight of '+focus+' unknown. Restart to restore the control.');
+    } else write('why','当前条件下无法继续。请检查对照记录，或重新实验。','Check the control history or restart the experiment.');
+    return;
+  }
+  if(next.purpose==='isolate') {
+    write('phase','寻找缺失项','Find a missing term');
+    write('heading','拆开 '+focus+'，定位误差','Isolate the error in '+focus);
+    write('why','从已知读数里找出当前公式算错的短串。去掉一端或两端再测，看看误差是否还在。',
+      'Find a short input the current formula gets wrong. Remove one or both ends and measure again to see if the error persists.');
+  } else if(next.purpose==='survey') {
+    write('phase','检查片段覆盖','Check pattern coverage');
+    write('heading','寻找还没出现过的片段','Look for unseen patterns');
+    write('why','当前公式符合已知读数。先让全部 32 种五字符片段都至少出现一次，再用两条新输入复测。覆盖了片段仍可能漏掉错误。',
+      'The formula fits so far. See each five-letter pattern at least once before two fresh retests. Coverage can still miss errors.');
+  } else {
+    write('phase','新复测 · '+report.retests+' / 2','Fresh retests · '+report.retests+' / 2');
+    write('heading','换一条新输入挑战公式','Challenge the formula on a fresh input');
+    write('why','公式符合已知读数。再用两条新输入检验它。一旦预测失败，就回到错误中寻找缺失项。',
+      'The formula fits known readings. Check two fresh predictions. A miss reopens the search for a missing term.');
+  }
+  write('label','下一条输入','Next input');
+  $('trace').textContent=next.trace;
+  write('prediction','预测 '+next.prediction,'Forecast '+next.prediction);
+  write('primary','读取模拟值','Take a reading');
+  write('fast','自动完成复测','Run through retests');
+  write('fault','模拟对照失败','Fail a control');
+}
+
+function labels() {
+  document.documentElement.lang=t('zh-CN','en');
+  document.title=t('从反例发现新项','Learn from a counterexample')+' · falsify';
+  $('lang').lang=t('en','zh-CN');
+  write('lang','English','中文');
+  write('reset','重新实验','Restart');
+  write('question','能从一次误判里找出新的规律吗？','Can a wrong prediction reveal a new rule?');
+  const introductions=[
+    ['旧公式 +A+BABA 统计 A 和 BABA 的出现次数。它对 AAAABBABA 预测 7，实际是 6。保留这次失败，重新推导公式。',
+      'Counting A and BABA predicted 7 on AAAABBABA. It returned 6. Keep that miss and rebuild the formula from the readings.'],
+    ['只数 A 会把 AAAABA 算成 5，实测却是 7。试着找出哪些片段会让读数增加或减少。',
+      'Counting A predicts 5 for AAAABA, yet the reading is 7. Find patterns that add or subtract more than one.'],
+    ['已有的读数都等于 A 的个数。要怎样才能发现藏在更长输入里的误差？',
+      'Every known reading equals the number of As. What could expose an error on longer inputs?']
+  ];
+  write('intro',...introductions[index]);
+  $('samples').setAttribute('aria-label',t('选择模拟实验','Choose a simulated experiment'));
+  [...$('samples').children].forEach((b,i)=>{
+    b.textContent=t(['旧公式误判','正负权重','检验盲区'],['Old error','Weights','Blind spot'])[i];
+    b.setAttribute('aria-pressed',i===index);
+  });
+  write('more','方法与局限','Method and limits');
+  write('assumptions','三题都使用模拟器。假设相同输入总有相同的准确整数读数，空串读数为零。用四个读数分离某个片段的权重，便能加入以前没有的项。拟合结果不能确定真实机制。',
+    'All three instruments are simulated. Assume deterministic exact integer readings and zero for the empty input. Four readings isolate a pattern weight, allowing a new term. A fit cannot identify the actual mechanism.');
+  write('bounds','旧记录和推导所用的读数都不能充当新的复测。最多新增 64 次测量，每次输入一至十个字符。最后用全体十一字符输入检验。第三题专门展示这个长度限制。',
+    'Neither earlier records nor readings used to derive a term qualify as fresh retests. Allow up to 64 new measurements with one to ten letters each. Then test all eleven-letter inputs. The third case was designed to expose the length limit.');
+}
+
+function run(action) {
+  $('error').hidden=true;
+  try {
+    const {traces,read}=instruments[index];
+    const restart=action==='reset';
+    if(restart) current=start(traces,read);
+    else if(action==='fast') current=finish(current,read);
+    else if(action==='primary' && current.batch) current=verify(current,read);
+    else if(action!=='lang') current=advance(current,read,action==='fault');
+    if(action!=='lang') {
+      inspect=null;
+      $('position').value=current.test?.failure?current.test.results.indexOf(current.test.failure):0;
+    }
+    labels();
+    draw();
+    if(!restart && action!=='lang') {
+      if($(action).hidden) $('heading').focus({preventScroll:true});
+      const top=$('stage').getBoundingClientRect().top;
+      if(top<0) $('stage').scrollIntoView();
+    }
+  } catch {
+    $('error').hidden=false;
+    write('error','实验中断，结果无效。请在现代浏览器中重新实验。','Experiment interrupted. Discard this run and restart in a modern browser.');
+    for(const id of ['primary','fast','fault']) $(id).hidden=true;
+  }
+}
+
+[...$('samples').children].forEach((b,i)=>b.onclick=()=>{index=i;run('reset');});
+$('again').onclick=()=>{index=(index+1)%instruments.length;run('reset');$('heading').focus();};
+$('lang').onclick=()=>{english=!english;run('lang');};
+$('position').oninput=showSample;
+for(const id of ['reset','primary','fast','fault']) $(id).onclick=()=>run(id);
+run('reset');
+</script>
+</body>
+</html>

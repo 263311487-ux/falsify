@@ -6,7 +6,7 @@
 
 [English](README.md) · [安装给智能体](#安装给智能体) · [周报检查](docs/report.md#中文) · [调研依据](docs/research.md) · [评测说明](evals/README.md) · [更新记录](CHANGELOG.md)
 
-**[下载 0.19.0 预览版](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)** 可使用配对实验、数列与探索实验室、自检、报告核对和 MCP。GitHub 默认分支和 npm 正式版 0.9.2 提供教练提示。
+**[下载 0.20.0 预览版](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)** 可使用配对实验、数列与探索实验室、自检、报告核对和 MCP。GitHub 默认分支和 npm 正式版 0.9.2 提供教练提示。
 
 ## 先选你用的 AI
 
@@ -15,6 +15,14 @@
 - **ChatGPT、Claude、Gemini、DeepSeek**　选择“纯聊天”，粘贴提示词，补上要检验的判断即可。
 - **智能体**　支持上传技能目录的客户端可用[纯 Markdown 技能包](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/evidence-gaps/assets/falsify-skill.zip)，也可[选择单个安装目标](docs/hosts.md#中文)。Codex 与 Hermes 已在 Windows 隔离环境实测技能发现。其他入口分开标注了文档依据、兼容路径和通用方式。
 - **本地工具**　运行 `node bin/falsify-skill.mjs --probe`，用合成输入测试五项工具。宿主实际是否调用，需要另看会话记录。
+
+## 如果正确的解释根本没在候选里呢？
+
+把[新实验室](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/evidence-gaps/docs/expand.html)保存为 `expand.html`，双击离线打开。旧公式预测 7，实测却是 6。逐步缩短输入，找到遗漏的组合。再试“检验盲区”，看看为什么预测对了 2,047 次，还是会被一个反例推翻。
+
+运行 `node bin/falsify-skill.mjs --measure segments` [实测 Unicode 分段](docs/expand.md#中文)。八个连续的地区指示符，按片段计数预测有五个字素簇，按周期增量预测有四个，Node 实测为四个。智能体可通过 [`design_measurement`](docs/mcp.md#从错例推导新项) 回放自己的实验。
+
+[1,913 次模拟试验](evals/discovery/expansion.md#中文)中，两种方法都纠正了上轮 78 个误判。新方法在 128 道六字符题里答对 114 道，但在依赖首尾关系的题里比穷举组多错 5 道。
 
 ## 一条错的公式，能再通过两次复测吗？
 
@@ -146,7 +154,7 @@ node bin/falsify-skill.mjs --review --file docs/review/refunds.txt
 
 ![报告写着退款率 50%，原始订单只有 2/5 退款，检查页显示 40% 并可跳回第 3、5 行](assets/scan-zh.png)
 
-想用命令行，解压后进入项目目录，用 Node.js 16+ 运行下面两条命令，无需安装依赖。第一条显示 `0.19.0`，第二条用五笔订单核对修订后的 40%，通过时返回 0。
+想用命令行，解压后进入项目目录，用 Node.js 16+ 运行下面两条命令，无需安装依赖。第一条显示 `0.20.0`，第二条用五笔订单核对修订后的 40%，通过时返回 0。
 
 ```sh
 node bin/falsify-skill.mjs --version

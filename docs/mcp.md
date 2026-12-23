@@ -79,6 +79,12 @@ For **two** symbols with ordered records, add `"revision":[]` to the original pl
 
 Inspect `phase: "revision"`, the current top-level `status` and `next`. The old replay is in `prior`. A single fit is pending until two new matches. An optional `next.boundary` exhibits a rival outside the search that also fits every accepted observation. It does not count toward `count`. The [search limits and examples](revise.md) explain why even a successful retest can mislead. A tool call alone never measures the suggested trace.
 
+### Expand a model
+
+With two symbols, exact integer readings and a zero baseline for an empty trace, add `"expansion":[]` to an ordered plan. Retain all earlier attempts, including any completed pair and revision. Try the [thirteen-record example](expand.json). Record `next.prediction` before measuring `next.trace`, then append the controlled reading to `expansion`. Check the top-level status, derived terms, fresh retests and alternatives. A call only plans or replays a test.
+
+After `survived`, freeze the plan to compare a rival. Supply one separate `contrast` record for `boundary.pattern` or the optional `runRival.trace`. Check `contrast.windows` and `contrast.rival` independently. Both predictions can fail. Earlier results remain under `prior`. See [the worked example, limits and Unicode demonstration](expand.md).
+
 ## Audit variables
 
 Call `audit_variables` on exact integer observations with [this plan](variables.md#minimal-example). The tool returns column names, one-based row numbers and counts. `status` describes the original records only. Inspect `solutions[].retest` separately. Pending means no repeated combination involved a new row. A field set can separate past collisions and still fail on the next observation.
@@ -359,6 +365,25 @@ async def main():
                 pair["revision"].append({"trace": trace, "control": "pass", "value": value})
             assert data["rule"] == "+BB+BBB" and data["retests"] == 2
             assert data["prior"]["status"] == "family-refuted"
+            study = json.loads(Path("docs/expand.json").read_text(encoding="utf-8"))
+            for _ in range(65):
+                result = await client.call_tool("design_measurement", {"plan": study})
+                data = result.structured_content
+                if data["status"] == "survived" or data["next"] is None:
+                    break
+                trace = data["next"]["trace"]
+                print(trace, "prediction", data["next"]["prediction"], flush=True)
+                value = sum(trace.startswith(w, i) for w in ("A", "ABABA") for i in range(len(trace)))
+                study["expansion"].append({"trace": trace, "control": "pass", "value": value})
+            assert data["status"] == "survived" and data["retests"] == 2
+            assert data["terms"] == [{"pattern":"A","weight":1},{"pattern":"ABABA","weight":1}]
+            trace = data["boundary"]["pattern"]
+            print(data["boundary"], flush=True)
+            value = sum(trace.startswith(w, i) for w in ("A", "ABABA") for i in range(len(trace)))
+            study["contrast"] = {"trace": trace, "control": "pass", "value": value}
+            result = await client.call_tool("design_measurement", {"plan": study})
+            assert result.structured_content["status"] == "windows-matched"
+            print(result.content[0].text)
             demo = json.loads(Path("docs/discover/demo.json").read_text(encoding="utf-8"))
             rules = await client.call_tool("discover_rules", {"plan": demo})
             assert rules.structured_content["next"] == 6
@@ -408,6 +433,12 @@ Codex 的个人配置默认位于 `~/.codex/config.toml`，Windows 下为 `%USER
 ### 重新寻找测法
 
 有序记录只含两种符号时，向原计划加入 `"revision":[]`。若已发起配对挑战，先完成两次记录。把[示例](revise.json)作为 `plan` 提交，保留旧的 `records`、`events` 和 `challenge`。新测量按 `next.trace` 的顺序追加到 `revision`，最多 12 次。新搜索的结论见最外层 `status`，原结果保留在 `prior`。只剩一条公式还要重新复测两次。`next.boundary` 可展示范围外的竞争公式。参见[检验边界和操作示例](revise.md#中文)。
+
+### 从错例推导新项
+
+如果有序输入只含两个符号，读数是可靠的整数，且空输入读数为零，可以在原计划中加入 `"expansion":[]`。保留历次尝试和已经完成的配对检验。试用[十三条记录](expand.json)，先记下 `next.prediction`，再测量 `next.trace`，把带有对照结果的读数追加到 `expansion`。工具只规划或回放检验。
+
+通过两次新复测后，可固定计划，再对 `boundary.pattern` 或 `runRival.trace` 进行一次独立测量。把读数放入 `contrast`，分别查看两个解释的结果。两种预测都可能被推翻。详见[完整示例和限制](expand.md#中文)。
 
 ### 发现数列规律
 

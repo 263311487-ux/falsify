@@ -108,7 +108,7 @@ const HELP = `Usage: falsify-skill [--json] [--no-color] [--] <claim>
        falsify-skill --host ID [--project PATH | --user] [--install | --check] [--json]
        falsify-skill --host ID --mcp | --prompt zh|en
        falsify-skill --probe [--json]
-       falsify-skill --measure (breaks | decode | --file PLAN.json) [--json]
+       falsify-skill --measure (breaks | decode | segments | --file PLAN.json) [--json]
        falsify-skill --variables (bytes | --file PLAN.json) [--json]
        falsify-skill --discover [--file PLAN.json | "1,2,4,8,16"] [--json] [--far]
        falsify-skill --discover bytes [--json] | template | append PLAN EVENT
@@ -185,7 +185,8 @@ const HELP = `Usage: falsify-skill [--json] [--no-color] [--] <claim>
              --mcp prints a snippet without editing the client. --prompt prints text.
   --measure  Design counting rules from ordered traces and suggest a new test.
              Use breaks for a line reader, decode for URL decoding with revision,
-             or --file - to replay an inline measurement plan.
+             segments for Unicode graphemes or --file - for an inline plan.
+             Add "expansion":[] to derive weighted terms. See docs/expand.md.
              Exit 0 for a completed search. See docs/measure.md.
   --variables Find equal inputs with different exact outputs. Retest minimal
              field sets on new data. Use --file - for stdin. Exit 0 for a

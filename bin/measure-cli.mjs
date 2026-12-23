@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { Readable } from 'node:stream';
 import { breakTrial,decodeTrace } from './measure-live.mjs';
-import { designMeasurement } from './measure.mjs';
-import { reopenMeasurement } from './revise.mjs';
+import { planMeasurement } from './measurement-plan.mjs';
+import { segmentTrial } from './expand-live.mjs';
 import { decoderTrial } from './revise-live.mjs';
 
 // A final ordinary character ensures the last logical line is emitted even
@@ -54,7 +54,44 @@ function describeDecode(result) {
   }
 }
 
+function describeExpansion(report,historical=false) {
+  const {prior,status,terms,retests,focus,next,boundary,runRival,coverage,blocked}=report;
+  console.log('Before expansion: '+prior.status+' · '+report.development+' accepted · '+report.excluded+' excluded');
+  console.log('Expansion: '+status+' · '+retests+' fresh matches · five-symbol coverage '+coverage.five+'/32');
+  console.log('Terms: '+(terms.map(t=>(t.weight>0?'+':'')+t.weight+' × '+t.pattern).join(' ')||'0'));
+  if (focus) console.log('Unresolved input: '+focus);
+  if (blocked.length) console.log('Unavailable readings: '+blocked.join(', '));
+  if (next && !historical) console.log('Suggested input ('+next.purpose+') · '+next.trace+' · forecast '+next.prediction);
+  if (boundary) console.log('Adding '+boundary.pattern+' changes its forecast from '+boundary.prediction+' to '+boundary.rival+'.');
+  if (runRival) console.log('Repeating increments '+JSON.stringify(runRival.cycles)+' on '+runRival.trace+
+    ' predict '+runRival.runs+' against '+runRival.windows+'.');
+}
+
+function describeSegments({report,withdrawals,check}) {
+  console.log('Intl.Segmenter · A = one regional indicator, B = x. Count grapheme clusters.');
+  if (withdrawals.length) console.log('Earlier survivors withdrawn at steps '+withdrawals.map(h=>h.step).join(', '));
+  if (!check) {
+    describeExpansion(report);
+    return console.log('No comparison qualified. Review the readings and controls.');
+  }
+  console.log('Historical snapshot before the contrast and validation grid:');
+  describeExpansion(report.prior,true);
+  console.log('Observed on '+check.contrast.trace+': '+check.contrast.value+' · '+check.contrast.status);
+  for (const key of ['windows','runs']) {
+    const {status,matched,failure}=check[key];
+    console.log(key+' · '+status+' · '+matched+'/'+check.total+' matched on length eleven.');
+    if (failure) console.log('First failure: '+JSON.stringify(failure));
+  }
+}
+
 function describe(report) {
+  if (report.phase==='contrast') {
+    const {trace,value,control,windows,rival,kind}=report.contrast;
+    console.log('Contrast: '+report.status+' · '+trace+' · control '+control+' · observed '+(value??'missing'));
+    console.log('Windows: '+windows.prediction+' · '+windows.status+' · '+kind+': '+rival.prediction+' · '+rival.status);
+    return;
+  }
+  if (report.phase==='expansion') return describeExpansion(report);
   if (report.phase==='revision') return describeRevision(report);
   if (report.challenge) {
     const c=report.challenge;
@@ -91,13 +128,15 @@ export async function runMeasure(args,readStdin) {
   const json=args[args.length-1]==='--json';
   const rest=json?args.slice(0,-1):args;
   const decode=rest.length===1 && rest[0]==='decode';
+  const segments=rest.length===1 && rest[0]==='segments';
   const live=rest.length===1 && rest[0]==='breaks';
   const file=rest.length===2 && rest[0]==='--file' && rest[1];
-  if (!live && !file && !decode) throw Error('Use --measure breaks, --measure decode or --measure --file PLAN.json, optionally followed by --json');
+  if (!live && !file && !decode && !segments) throw Error('Use --measure breaks, --measure decode, --measure segments or --measure --file PLAN.json, optionally followed by --json');
   const plan=file ? await loadPlan(file,readStdin) : null;
   const result=decode ? decoderTrial() : live ? await breakTrial(lineReader) :
-    plan?.revision!==undefined ? reopenMeasurement(plan) : designMeasurement(plan);
+    segments ? segmentTrial() : planMeasurement(plan);
   if (json) return console.log(JSON.stringify(result,null,2));
+  if (segments) return describeSegments(result);
   if (decode) return describeDecode(result);
   if (!live) return describe(result);
   console.log('Node readline · C = CR, L = LF, X = text. Count line breaks, including trailing breaks.');

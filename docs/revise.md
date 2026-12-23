@@ -1,6 +1,6 @@
 # Reopen an experiment
 
-[中文](#中文) · [Interactive lab](revise.html) · [Example](revise.json) · [MCP](mcp.md#revise-the-measurement) · [Comparison](../evals/discovery/revision.md) · [Lean](Revision.lean)
+[中文](#中文) · [Next experiment](expand.md) · [Interactive lab](revise.html) · [Example](revise.json) · [MCP](mcp.md#revise-the-measurement) · [Comparison](../evals/discovery/revision.md) · [Lean](Revision.lean)
 
 A rule that counts A passed the old matched pair. Neither input contained four consecutive As. What if a run of four contributes an extra unit? Both rules explain every old reading. The new experiment keeps the old failures and asks what to measure next.
 

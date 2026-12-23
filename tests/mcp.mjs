@@ -89,6 +89,10 @@ assert.equal(tests.items.properties.trace.maxLength, 4);
 const revision = measurementPlan.properties.revision;
 assert.deepEqual([revision.maxItems, revision.items.properties.trace.maxLength], [12,8]);
 const revise = JSON.parse(readFileSync(new URL('../docs/revise.json', import.meta.url), 'utf8'));
+const { expansion: expansionSchema, contrast } = measurementPlan.properties;
+assert.deepEqual([expansionSchema.maxItems, expansionSchema.items.properties.trace.maxLength], [64,10]);
+assert.deepEqual(contrast.required,['trace','control','value']);
+const expand = JSON.parse(readFileSync(new URL('../docs/expand.json', import.meta.url), 'utf8'));
 const auditPair = measurementPlan.properties.challenge;
 assert.equal(auditPair.maxItems, 2);
 assert.deepEqual(auditPair.items, {
@@ -185,9 +189,27 @@ for (const version of [latest, '2025-06-18', '2025-03-26', '2024-11-05']) {
   assert.deepEqual([sole.rule,sole.status,sole.retests],['+A+AAAA','pending',0]);
   assert.deepEqual([once.status,once.retests,twice.status,twice.retests],['pending',1,'survived',2]);
   assert.deepEqual([ignored.count,ignored.history[0].used],[15,false]);
+
+  const expanded={...expand,expansion:[
+    ['BABA',2],['ABABA',4],['BAB',1],['ABAB',2],['ABBBBBAAAB',4],['BBBABBAABA',4],['AAABAAABBB',6],['AABBAAAAAA',8]
+  ].map(([trace,value])=>({trace,value,control:'pass'}))};
+  const rivalTest={trace:'AAAAAAAAAAA',control:'pass',value:12};
+  const contrasts=session(initialize(version),ready,measure(1,{plan:expand}),measure(2,{plan:expanded}),
+    measure(3,{plan:{...expanded,contrast:rivalTest}}),
+    measure(4,{plan:{...expanded,contrast:{...rivalTest,control:'fail'}}})).slice(1);
+  const [begin,done,defeat,uncertain]=contrasts.map(read);
+  assert.deepEqual([begin.next.trace,begin.next.prediction,begin.boundary],['BABA',2,null]);
+  assert.deepEqual([done.status,done.retests,done.terms[1].pattern],['survived',2,'ABABA']);
+  assert.deepEqual(defeat.prior,done);
+  assert.deepEqual([defeat.status,defeat.contrast.windows.status,defeat.next],['rival-matched','refuted',null]);
+  assert.deepEqual([uncertain.status,uncertain.contrast.used],['inconclusive',false]);
+  assert.doesNotMatch(contrasts[2].result.content[0].text,/survived|undefined/);
 }
 
 const badMeasurements = [
+  ...[null,[{trace:'BABA',value:null,control:'pass'}],[{trace:'BA',control:'pass',value:2}]]
+    .map(expansion=>({plan:{...expand,expansion}})),
+  {plan:{...expand,contrast:{trace:'BABA',value:2,control:'pass'}}},
   {plan:{...ordered,revision:[]}}, {plan:{...pairPlan,revision:[]}},
   ...[null,[{trace:'PrivateProse',value:0,control:'pass'}],[{trace:'AA',value:0,control:'pass'}]]
     .map(revision=>({plan:{...revise,revision}})),

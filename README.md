@@ -4,7 +4,7 @@
 
 [简体中文](README.zh-CN.md) · [Install the skill](#install-the-skill) · [Report checks](docs/report.md) · [Research](docs/research.md) · [Evaluations](evals/README.md) · [Changelog](CHANGELOG.md)
 
-**[Download the 0.19.0 preview](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)** for the offline labs, paired experiment, audits, report checks and MCP. The default branch and npm 0.9.2 offer the coach.
+**[Download the 0.20.0 preview](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)** for the offline labs, paired experiment, audits, report checks and MCP. The default branch and npm 0.9.2 offer the coach.
 
 ## Choose your AI
 
@@ -13,6 +13,14 @@
 - **ChatGPT, Claude, Gemini or DeepSeek** — choose **Chat only**. Paste the prompt and add a claim. No local tools are required.
 - **Agents** — [download the Markdown-only skill ZIP](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/evidence-gaps/assets/falsify-skill.zip) for clients accepting a skill folder, or [choose one installation target](docs/hosts.md#profiles). Codex and Hermes passed local skill discovery on Windows. The guide distinguishes documentation-based, legacy and portable setups.
 - **Local tools** — `node bin/falsify-skill.mjs --probe` exercises five tools with example data. It does not test a client's decision to invoke them.
+
+## What if the right rule is missing?
+
+[Save the new lab](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/evidence-gaps/docs/expand.html) as `expand.html` and open it offline. Choose **English**. An old rule predicts 7 but the instrument reads 6. Trim the input to find the missing interaction. Try **Blind spot** to see why even 2,047 correct forecasts can leave a decisive counterexample.
+
+Run `node bin/falsify-skill.mjs --measure segments` to [test a real Unicode segmenter](docs/expand.md). On eight regional indicators the learned window counts predict five clusters. A repeating change predicts four. Node returns four. Agents can [replay their own tests](docs/mcp.md#expand-a-model) via `design_measurement`.
+
+[1,913 simulated trials](evals/discovery/expansion.md) include all 78 previous errors. Both methods repaired them. The new method solved 114 of 128 six-symbol tasks but made five extra mistakes on rules involving both ends of a trace.
 
 ## Can a wrong rule pass two more tests?
 
@@ -144,7 +152,7 @@ The report says **50%**. The order export has five rows. Only two orders were re
 
 ![Five orders, two refunds. Select either highlighted source line to check the reported rate.](assets/scan-en.png)
 
-To try the CLI, unzip the preview and run these commands in the project directory with Node.js 16+. The first prints `0.19.0`. The second checks the corrected rate against all five orders and exits 0. No package installation is needed.
+To try the CLI, unzip the preview and run these commands in the project directory with Node.js 16+. The first prints `0.20.0`. The second checks the corrected rate against all five orders and exits 0. No package installation is needed.
 
 ```sh
 node bin/falsify-skill.mjs --version

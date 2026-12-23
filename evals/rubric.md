@@ -31,6 +31,8 @@ When challenging a measurement, credit a proposed pair only if the inputs agree 
 
 For a revised search, full **Adversarialize** credit requires specifying the new alternative and which old observations still constrain it. Full **Converge** credit requires reporting the limits of a unique survivor and separating old evidence from new tests. If an outside rival is claimed to fit the history, check it against all accepted readings. Do not count a deferral as a recovered answer.
 
+For a new feature inferred from failures, full **Verify** credit requires checking the measurements that define the feature and the assumptions needed for the comparison. Credit a rival process only if it fits the available reliable history and yields a different forecast on a feasible test. If both predictions fail, full **Converge** credit requires withdrawing both at the tested scope.
+
 ## Anti-patterns (auto-fail a single case if present)
 - Invented source / number / quote
 - "100% sure" with no evidence trail

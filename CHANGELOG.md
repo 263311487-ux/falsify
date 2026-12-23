@@ -7,6 +7,12 @@
 - **README / 元数据 / 落地页等用户可见面的实质更新算 bump（patch）**——用户看到的产物变了，就该有版本。
 - 保持时间倒序；`Distribution log` 是按轮次记录的透明档案。
 
+## 0.20.0 (unreleased)
+
+- Derive weighted, overlapping patterns from four readings, challenge the updated formula with new tests and compare it to a repeating change or an omitted term. [CLI and MCP examples](docs/expand.md) use the existing measurement tool.
+- [Open the offline lab](docs/expand.html) to repair the previous counterexample and examine a shared blind spot. Use `--measure segments` for local Unicode grapheme measurements.
+- [Compare 1,913 trials](evals/discovery/expansion.md), including additional errors on endpoint rules. Add [six Lean theorems](docs/Expansion.lean), an independent Python check and expanded skill, evaluation and host probe coverage.
+
 ## 0.19.0 (unreleased)
 
 - [Reopen a two-symbol experiment](docs/revise.md) through the existing CLI and MCP tool. Keep the earlier observations and failed predictions, generate longer pattern counts and challenge the remaining formula with a concrete rival outside the search.
