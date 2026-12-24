@@ -201,8 +201,9 @@ export function auditChecker({ cases = [], mutations = [], checker } = {}) {
   const expectedErrors = rows.filter(sample => sample.expected === 'fail').length;
   const hasValidControl = cases.some(sample => sample.expected === 'pass');
   const hasKnownError = expectedErrors > 0;
+  const hasMutationError = mutations.some(sample => sample.expected === 'fail');
   const status = summary.missedErrors || summary.falseAlarms || summary.overreach || summary.wrongVerdicts ? 'fail' :
-    summary.unavailable || summary.unresolved || !hasValidControl || !hasKnownError ? 'incomplete' : 'pass';
+    summary.unavailable || summary.unresolved || !hasValidControl || !hasKnownError || !hasMutationError ? 'incomplete' : 'pass';
   const denominator = expectedErrors || 0;
   return { mode: 'self-audit', status, summary, rows, blindSpots,
     coverage: denominator ? summary.detectedErrors / denominator : null,

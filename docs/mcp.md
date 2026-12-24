@@ -37,7 +37,7 @@ On macOS or Linux, example paths are `/usr/local/bin/node` and `/home/alex/falsi
 
 ## Self-audit a checker
 
-Use `self_audit` when the question is whether a checker can catch the errors it is expected to catch. Freeze the expected verdicts independently, then submit at least one valid control in `cases` and one deliberate error in `mutations`. Each row uses a non-sensitive `id`, `text`, and `expected` verdict. An independent `evidence` string, `mutationType`, and `baseCase` link are optional. The inline plan accepts only `cases` and `mutations` and is limited to 65,536 UTF-8 bytes. Each text or evidence field is limited to 20,000 characters.
+Use `self_audit` when the question is whether a checker can catch the errors it is expected to catch. Freeze the expected verdicts independently, then submit at least one valid control with `expected: "pass"` in `cases` and one deliberate error with `expected: "fail"` in `mutations`. An error placed only in `cases` cannot complete the audit. Each row uses a non-sensitive `id`, `text`, and `expected` verdict. An independent `evidence` string, `mutationType`, and `baseCase` link are optional. The inline plan accepts only `cases` and `mutations` and is limited to 65,536 UTF-8 bytes. Each text or evidence field is limited to 20,000 characters.
 
 ```json
 {
@@ -453,7 +453,7 @@ asyncio.run(main())
 
 ### 检查器自审
 
-当问题变成“检查器能否发现它应该发现的错误”时，调用 `self_audit`。先独立冻结正确对照和故意错误，再把至少一条正确记录放入 `cases`，把故意错误放入 `mutations`。每条记录使用非敏感的 `text`，可以附带独立的 `evidence`，并填写预期结果和可选的 `mutationType`。
+当问题变成“检查器能否发现它应该发现的错误”时，调用 `self_audit`。先独立冻结正确对照和故意错误，再把至少一条 `expected: "pass"` 的正确记录放入 `cases`，把至少一条 `expected: "fail"` 的故意错误放入 `mutations`。只把错误放在 `cases` 里不能完成自审。每条记录使用非敏感的 `text`，可以附带独立的 `evidence`，并填写预期结果和可选的 `mutationType`。
 
 自审只把 `text` 和 `evidence` 传给检查器。`expected`、`mutationType` 和 `baseCase` 不会暴露给 checker。阅读 `summary.missedErrors`、`falseAlarms`、`unavailable` 和 `unresolved`，再判断结果。`summary.missedErrors` 是全部漏检数量，`blindSpots[].missed` 是按变异类别分组的数量。`blindSpots` 会按类别汇总漏检并建议新的对照。`pass` 只说明提供的对照和变异类别已通过，不能证明底层事实为真。
 

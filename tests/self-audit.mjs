@@ -38,6 +38,13 @@ const untypedMiss = runSelfAudit({ cases: [{ id: 'bad-control', text: 'x', expec
 assert.equal(untypedMiss.status, 'fail');
 assert.equal(untypedMiss.summary.missedErrors, 2);
 assert.equal(untypedMiss.coverage, 0);
+const misplacedError = runSelfAudit({
+  cases: [{ id: 'good-control', text: 'good', expected: 'pass' }, { id: 'error-in-cases', text: 'bad', expected: 'fail' }],
+  mutations: [{ id: 'mutation-control', text: 'unchanged', expected: 'pass' }],
+  checker: text => text === 'bad' ? 'fail' : 'pass',
+});
+assert.equal(misplacedError.status, 'incomplete');
+assert.equal(misplacedError.summary.detectedErrors, 1);
 assert.throws(() => runSelfAudit({ cases: [{ id: 'case', input: 'x', expected: 'pass' }], mutations: [{ id: 'mutation', text: 'y', expected: 'fail' }], checker: () => 'pass' }));
 assert.throws(() => runSelfAudit({ cases: [{ id: 'case', text: 'x', expected: 'pass' }], mutations: [{ id: 'mutation', text: 'y', expected: 'fail', baseCase: 'missing' }], checker: () => 'pass' }));
 
