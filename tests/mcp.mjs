@@ -11,6 +11,7 @@ const compare = (id, args) => req(id, 'tools/call', { name: 'compare_hypotheses'
 const discover = (id, args) => req(id, 'tools/call', { name: 'discover_rules', arguments: args });
 const audit = (id, args) => req(id, 'tools/call', { name: 'audit_variables', arguments: args });
 const measure = (id, args) => req(id, 'tools/call', { name: 'design_measurement', arguments: args });
+const selfAudit = (id, args) => req(id, 'tools/call', { name: 'self_audit', arguments: args });
 const initialize = protocolVersion => req(0, 'initialize', {
   protocolVersion, clientInfo: { name: 'test', version: '1' }, capabilities: {},
 });
@@ -51,7 +52,14 @@ assert.equal(init.protocolVersion, latest);
 assert.equal(init.serverInfo.version, pkg.version);
 assert.deepEqual(init.capabilities, { tools: {} });
 assert.deepEqual(pong, {});
-assert.deepEqual(listed.tools.map(t => t.name), ['scan_report', 'compare_hypotheses', 'discover_rules', 'audit_variables', 'design_measurement']);
+assert.deepEqual(listed.tools.map(t => t.name), ['scan_report', 'compare_hypotheses', 'discover_rules', 'audit_variables', 'design_measurement', 'self_audit']);
+const selfAuditPlan = { plan: { cases: [{ id: 'ok', text: 'Signup 1200 people\nSignup: 8%', evidence: 'Signup 1200/15000', expected: 'pass' }], mutations: [{ id: 'bad', text: 'Signup 999 people\nSignup: 8%', evidence: 'Signup 1200/15000', expected: 'fail', mutationType: 'unbound-body-count' }] } };
+const selfAuditReply = session(initialize(latest), ready, selfAudit(1, selfAuditPlan))[1].result.structuredContent;
+assert.equal(selfAuditReply.status, 'fail');
+assert.equal(selfAuditReply.summary.missedErrors, 1);
+assert.equal(selfAuditReply.blindSpots[0].class, 'unbound-body-count');
+const badSelfAudit = session(initialize(latest), ready, selfAudit(1, { plan: { cases: selfAuditPlan.plan.cases, mutations: selfAuditPlan.plan.mutations, extra: true } }))[1];
+assert.equal(badSelfAudit.result.isError, true);
 const [{ inputSchema, annotations }] = listed.tools;
 assert.deepEqual(inputSchema.required, ['report']);
 assert.deepEqual(Object.keys(inputSchema.properties).sort(), ['baseline', 'evidence', 'pool', 'records', 'report', 'requireEvidence']);

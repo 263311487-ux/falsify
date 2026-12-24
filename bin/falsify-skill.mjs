@@ -119,6 +119,7 @@ const HELP = `Usage: falsify-skill [--json] [--no-color] [--] <claim>
        falsify-skill --trial seal PLAN | questions PLAN | form SHEET | observe SHEET | record SHEET
        falsify-skill --trial score PLAN SEAL OBSERVATIONS REVIEW
        falsify-skill --audit [--json] [--file PLAN.json]
+       falsify-skill --self-audit --file PLAN.json [--json]
        falsify-skill --mutate [--steps N] [--json | --plan] [--file PLAN.json]
        falsify-skill --review [--json] [--file PATH | <report>]
        falsify-skill --scan [--json] [--lean] [--file PATH | <report>]
@@ -192,7 +193,7 @@ const HELP = `Usage: falsify-skill [--json] [--no-color] [--] <claim>
   --variables Find equal inputs with different exact outputs. Retest minimal
              field sets on new data. Use --file - for stdin. Exit 0 for a
              completed audit, even on conflict. See docs/variables.md.
-  --probe    Test five bundled tools locally. No AI client or model is invoked.
+  --probe    Test six bundled tools locally. No AI client or model is invoked.
   --install  With --host, install only there. Alone, install to both legacy user
              locations for Codex and Claude Code. Existing destinations are preserved.
   -v, --version  Print the installed package version
@@ -231,6 +232,41 @@ async function main() {
   if (args[0] === "--probe") {
     const {runProbe} = await import("./probe.mjs");
     return runProbe(args.slice(1));
+  }
+  if (args[0] === "--self-audit") {
+    const { runSelfAudit, renderSelfAudit } = await import("./self-audit.mjs");
+    const { scanReport } = await import("./scan.mjs");
+    const { byteLimit, readLocalFile } = await import("./evidence.mjs");
+    let file, json = false;
+    if (args.length === 2 && ["--help", "-h"].includes(args[1])) return console.log(HELP);
+    for (let i = 1; i < args.length; i++) {
+      if (args[i] === "--json" && !json) json = true;
+      else if (args[i] === "--file" && file === undefined && args[i + 1]) file = args[++i];
+      else throw Error("invalid --self-audit arguments");
+    }
+    let input = "";
+    if (file !== undefined && file !== "-") input = readLocalFile(file, 'document');
+    else if (file === "-" || !process.stdin.isTTY) input = await readStdin(byteLimit);
+    else throw Error("--self-audit requires --file or piped JSON");
+    if (input?.reason || !Buffer.isBuffer(input) || input.length > byteLimit)
+      throw Error("Cannot read the self-audit plan. Use local UTF-8 JSON up to 65,536 bytes.");
+    try { input = new TextDecoder("utf-8", { fatal:true }).decode(input); }
+    catch { throw Error("Invalid UTF-8 self-audit plan."); }
+    if (!input.trim()) throw Error("empty self-audit plan");
+    let plan;
+    try { plan = JSON.parse(input); } catch { throw Error("invalid self-audit JSON"); }
+    if (!plan || typeof plan !== "object" || Array.isArray(plan) ||
+        Object.keys(plan).some(key => !["cases", "mutations"].includes(key)) ||
+        !Array.isArray(plan.cases) || !Array.isArray(plan.mutations))
+      throw Error("self-audit JSON requires cases and mutations arrays");
+    const result = runSelfAudit({ ...plan, checker: (text, evidence) => {
+      const report = scanReport(text, undefined, evidence);
+      if (report.status === 'incomplete') return 'abstain';
+      return report.status;
+    }});
+    console.log(json ? JSON.stringify(result, null, 2) : renderSelfAudit(result));
+    process.exitCode = result.status === 'pass' ? 0 : result.status === 'fail' ? 1 : 2;
+    return;
   }
   if (args[0] === "--discover") {
     if (args.length === 2 && ["--help","-h"].includes(args[1])) return console.log(HELP);

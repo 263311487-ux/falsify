@@ -1,0 +1,20 @@
+{
+  "cases": [
+    {
+      "id": "signup-count-aligned",
+      "text": "Signup 1200 people\nSignup: 8%",
+      "evidence": "Signup 1200/15000",
+      "expected": "pass"
+    }
+  ],
+  "mutations": [
+    {
+      "id": "signup-count-substituted",
+      "text": "Signup 999 people\nSignup: 8%",
+      "evidence": "Signup 1200/15000",
+      "expected": "fail",
+      "mutationType": "unbound-body-count",
+      "baseCase": "signup-count-aligned"
+    }
+  ]
+}

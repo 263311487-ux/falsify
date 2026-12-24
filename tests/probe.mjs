@@ -25,9 +25,9 @@ assert.equal(report.ok, true);
 assert.equal(report.scope, 'local-stdio');
 assert.equal(report.hostInvoked, false);
 assert.equal(report.serverVersion, pkg.version);
-assert.deepEqual(report.tools, ['scan_report','compare_hypotheses','discover_rules','audit_variables','design_measurement']);
+assert.deepEqual(report.tools, ['scan_report','compare_hypotheses','discover_rules','audit_variables','design_measurement','self_audit']);
 assert.deepEqual(report.checks, ['initialize','tools/list','arithmetic','comparison','withdrawal',
-  'discovery','failed-control','variables','missing-order','measurement','revision','expansion','structure']);
+  'discovery','failed-control','variables','missing-order','measurement','revision','expansion','structure','self-audit']);
 const human = run();
 assert.equal(human.status, 0, human.stderr);
 assert.match(human.stdout, /No host invoked/);

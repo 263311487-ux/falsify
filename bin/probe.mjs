@@ -7,7 +7,7 @@ import { isDeepStrictEqual as equal } from 'node:util';
 const server = fileURLToPath(new URL('./mcp.mjs', import.meta.url));
 const version = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
 const protocolVersion = '2025-11-25';
-const names = ['scan_report', 'compare_hypotheses', 'discover_rules', 'audit_variables', 'design_measurement'];
+const names = ['scan_report', 'compare_hypotheses', 'discover_rules', 'audit_variables', 'design_measurement', 'self_audit'];
 const object = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 const reading = {test:'color', control:'pass', value:'red'};
 const comparison = (...observations) => ({plan:{
@@ -26,6 +26,7 @@ function call(stage, name, args, verify) {
     r.content[0].text.trim().length > 0 && object(r.structuredContent) && verify(r.structuredContent)};
 }
 const measurement = records => ({plan:{version:1, alphabet:'CLX', records, events:[]}});
+const selfAudit = {plan:{cases:[{id:'ok',text:'Signup 1200 people\nSignup: 8%',evidence:'Signup 1200/15000',expected:'pass'}],mutations:[{id:'bad',text:'Signup 999 people\nSignup: 8%',evidence:'Signup 1200/15000',expected:'fail',mutationType:'unbound-body-count'}]}};
 function separatesRules({status, count, witness, next}) {
   if (status !== 'open' || count !== 2 || !equal(witness, [1,2]) ||
       next?.purpose !== 'distinguish' || !/^[CLX]{1,4}$/.test(next.trace)) return false;
@@ -92,6 +93,8 @@ const steps = [
   }}, r => r.phase === 'structure' && r.status === 'pending' && r.retests === 0 &&
     r.model.kind === 'toggle' && r.model.weight === -1 && r.next.trace === 'BAAAAAAAAA' &&
     r.next.predictions[0].value === 0 && r.history[2].predictions.length === 5),
+  call('self-audit', 'self_audit', selfAudit, r => r.status === 'fail' && r.summary.missedErrors === 1 &&
+    r.blindSpots?.some(b => b.class === 'unbound-body-count')),
 ];
 
 // One outstanding request at a time. Do not echo server output, paths or errors.

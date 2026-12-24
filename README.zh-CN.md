@@ -6,7 +6,7 @@
 
 [English](README.md) · [安装给智能体](#安装给智能体) · [周报检查](docs/report.md#中文) · [调研依据](docs/research.md) · [评测说明](evals/README.md) · [更新记录](CHANGELOG.md)
 
-**[下载 0.21.0 预览版](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)** 可使用配对实验、数列与探索实验室、自检、报告核对和 MCP。GitHub 默认分支和 npm 正式版 0.9.2 提供教练提示。
+**[下载 0.22.0 预览版](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)** 可使用配对实验、数列与探索实验室、自检、报告核对和 MCP。GitHub 默认分支和 npm 正式版 0.9.2 提供教练提示。
 
 ## 先选你用的 AI
 
@@ -14,7 +14,7 @@
 
 - **ChatGPT、Claude、Gemini、DeepSeek**　选择“纯聊天”，粘贴提示词，补上要检验的判断即可。
 - **智能体**　支持上传技能目录的客户端可用[纯 Markdown 技能包](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/evidence-gaps/assets/falsify-skill.zip)，也可[选择单个安装目标](docs/hosts.md#中文)。Codex 与 Hermes 已在 Windows 隔离环境实测技能发现。其他入口分开标注了文档依据、兼容路径和通用方式。
-- **本地工具**　运行 `node bin/falsify-skill.mjs --probe`，用合成输入测试五项工具。宿主实际是否调用，需要另看会话记录。
+- **本地工具**　运行 `node bin/falsify-skill.mjs --probe`，用合成输入测试六项工具。宿主实际是否调用，需要另看会话记录。
 
 ## 四个字母能推翻一个看似可靠的解释吗？
 
@@ -87,6 +87,10 @@
 ![两个相同的显示值、两种不同的预测，以及可供选择的检验](assets/explore-zh.png)
 
 [设计自己的实验](docs/explore/README.md#中文) · [给智能体接入工具](docs/mcp.md#中文) · [查看 Lean 证明](docs/explore/lean.md#中文)
+
+### 百分比扫描器能发现正文里没有绑定来源的事实吗？
+
+运行 `node bin/falsify-skill.mjs --self-audit --file docs/audit/self-audit-1200-999.json`。冻结对照写着新增注册 1200 人、比例 8%，来源计数为 1200/15000。变异把正文人数改成 999，比例和来源保持不变。扫描器仍然通过，因此自审返回 **fail**，记录一次漏检，并打开 `unbound-body-count` 盲区。这是一个具体回归案例，不代表已覆盖所有情况。
 
 ### falsify 能给自己挑出有用的检验吗？
 
@@ -162,7 +166,7 @@ node bin/falsify-skill.mjs --review --file docs/review/refunds.txt
 
 ![报告写着退款率 50%，原始订单只有 2/5 退款，检查页显示 40% 并可跳回第 3、5 行](assets/scan-zh.png)
 
-想用命令行，解压后进入项目目录，用 Node.js 16+ 运行下面两条命令，无需安装依赖。第一条显示 `0.21.0`，第二条用五笔订单核对修订后的 40%，通过时返回 0。
+想用命令行，解压后进入项目目录，用 Node.js 16+ 运行下面两条命令，无需安装依赖。第一条显示 `0.22.0`，第二条用五笔订单核对修订后的 40%，通过时返回 0。
 
 ```sh
 node bin/falsify-skill.mjs --version

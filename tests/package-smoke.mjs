@@ -57,12 +57,17 @@ try {
   assert.equal(audit.broadClaim,'refuted');
   assert.equal(audit.probes.substitution.trials[1].controls[1].classification,'detected');
   run(executable,[...pre,'--audit','--file',join(installed,'docs/audit/controls.json')]);
+  const selfAuditRaw = spawnSync(executable,[...pre,'--self-audit','--file',join(installed,'docs/audit/self-audit-1200-999.json'),'--json'],{cwd:project,env,encoding:'utf8',timeout:10000});
+  assert.equal(selfAuditRaw.status,1,selfAuditRaw.stderr || selfAuditRaw.stdout);
+  const selfAudit = JSON.parse(selfAuditRaw.stdout);
+  assert.equal(selfAudit.status,'fail');
+  assert.equal(selfAudit.summary.missedErrors,1);
   const trial = JSON.parse(run(executable,[...pre,'--mutate','--json']));
   assert.deepEqual([trial.before,trial.after,trial.additions.length],[1,5,8]);
   run(executable,[...pre,'--mutate','--file',join(installed,'docs/audit/holdout.json')]);
   const replay = JSON.parse(run(executable,[...pre,'--trial','--json']));
   assert.deepEqual([replay.baseline.overreach,replay.summary.matched],[7,90]);
-  for (const test of ['audit.mjs','mutate.mjs','audit-page.mjs','trial.mjs','trial-page.mjs']) run(process.execPath,[join(installed,'tests',test)]);
+  for (const test of ['audit.mjs','self-audit.mjs','mutate.mjs','audit-page.mjs','trial.mjs','trial-page.mjs']) run(process.execPath,[join(installed,'tests',test)]);
   run(process.execPath,[join(installed,'tests/regression.mjs')]);
   run(process.execPath,[join(installed,'tests/adherence.mjs')]);
   run(process.execPath,[join(installed,'tests/paired.mjs')]);

@@ -2,7 +2,7 @@
 
 [中文](#中文) · [Scanner formats](scan.md) · [Server](../bin/mcp.mjs) · [Tests](../tests/mcp.mjs)
 
-Use [`design_measurement`](#design-a-measurement) to find counting rules for ordered traces and plan a test. Use [`audit_variables`](variables.md) to find conflicting rows and retest additional fields. Use [`discover_rules`](#discover-rules) to generate competing forecasts for an integer sequence. Use [`compare_hypotheses`](#compare-hypotheses) to choose a test that could rule out a competing explanation. Use [`scan_report`](#check-a-report) to check reported percentages against counts.
+Use [`design_measurement`](#design-a-measurement) to find counting rules for ordered traces and plan a test. Use [`audit_variables`](variables.md) to find conflicting rows and retest additional fields. Use [`discover_rules`](#discover-rules) to generate competing forecasts for an integer sequence. Use [`compare_hypotheses`](#compare-hypotheses) to choose a test that could rule out a competing explanation. Use [`scan_report`](#check-a-report) to check reported percentages against counts. Use [`self_audit`](#self-audit) to challenge the checker with frozen controls and deliberate mutations.
 
 [Choose a client](hosts.md) or open the [offline setup guide](hosts.html). Run `node bin/falsify-skill.mjs --probe` for a local protocol check with synthetic inputs.
 
@@ -33,7 +33,22 @@ command = "C:/Program Files/nodejs/node.exe"
 args = ["C:/work/falsify/bin/mcp.mjs"]
 ```
 
-On macOS or Linux, example paths are `/usr/local/bin/node` and `/home/alex/falsify/bin/mcp.mjs`. Reload the client and confirm that the server lists `scan_report`, `compare_hypotheses`, `discover_rules`, `audit_variables` and `design_measurement`. Starting the script alone gives a silent terminal while it waits for protocol messages.
+On macOS or Linux, example paths are `/usr/local/bin/node` and `/home/alex/falsify/bin/mcp.mjs`. Reload the client and confirm that the server lists `scan_report`, `compare_hypotheses`, `discover_rules`, `audit_variables` and `design_measurement`, and `self_audit`. Starting the script alone gives a silent terminal while it waits for protocol messages.
+
+## Self-audit a checker
+
+Use `self_audit` when the question is whether a checker can catch the errors it is expected to catch. Freeze the expected verdicts independently, then submit at least one valid control in `cases` and one deliberate error in `mutations`. Each row uses a non-sensitive `text`, an optional independent `evidence` string, an expected verdict, and an optional `mutationType`.
+
+```json
+{
+  "plan": {
+    "cases": [{"id":"valid","text":"Signup 1200 people\nSignup: 8%","evidence":"Signup 1200/15000","expected":"pass"}],
+    "mutations": [{"id":"count-edit","text":"Signup 999 people\nSignup: 8%","evidence":"Signup 1200/15000","expected":"fail","mutationType":"unbound-body-count"}]
+  }
+}
+```
+
+Read `summary.missedErrors`, `falseAlarms`, `unavailable` and `unresolved` before using any clean result. `blindSpots` groups missed mutations by class and proposes another control. A `pass` report covers only the supplied controls and mutation families. It does not establish that the underlying claim is true.
 
 ## Design a measurement
 
@@ -289,7 +304,7 @@ Keep the file within 2,000 samples, 64 columns and 100 groups. Use one physical 
 
 ## Privacy and protocol
 
-All five tools run locally. The server has no network, file-reading tool, Lean backend or installation action. The client receives the original arguments and may log or send them to a model. Share only authorized data.
+All six tools run locally. The server has no network, file-reading tool, Lean backend or installation action. The client receives the original arguments and may log or send them to a model. Share only authorized data.
 
 `design_measurement` returns the search result, including proposed traces, predictions and test history, which can reveal the supplied data. `audit_variables` returns field IDs, counts and row numbers. Use non-sensitive examples.
 
@@ -421,19 +436,26 @@ async def main():
             assert data["status"] == "fail"
             assert data["results"][0]["evidence"]["expectedPercent"] == "35%"
             print(result.content[0].text)
+            audit = await client.call_tool("self_audit", {"plan": {
+                "cases": [{"id":"valid","text":"Signup: 8%","evidence":"Signup 1200/15000","expected":"pass"}],
+                "mutations": [{"id":"count-edit","text":"Signup 999 people\nSignup: 8%","evidence":"Signup 1200/15000","expected":"fail","mutationType":"unbound-body-count"}],
+            }})
+            assert audit.structured_content["status"] == "fail"
+            assert audit.structured_content["summary"]["missedErrors"] == 1
+            print(audit.content[0].text)
 
 asyncio.run(main())
 ```
 
 ## 中文
 
-智能体可以用 [`design_measurement`](#设计新测法) 从有序记录里寻找计数规律，设计下一次检验。也可以调用 [`audit_variables`](variables.md#中文) 检查同一组输入有不同输出时还缺哪些字段。也可以调用 `discover_rules` 为整数数列提出不同规律，调用 `compare_hypotheses` 比较解释、选择下一项检验，也可以调用 `scan_report` 检查报告中的百分比。五项工具都在本地运行，需要 Node.js 16+ 和包含 `bin/mcp.mjs` 的项目目录，无需安装 npm 依赖。
+智能体可以用 [`design_measurement`](#设计新测法) 从有序记录里寻找计数规律，设计下一次检验。也可以调用 [`audit_variables`](variables.md#中文) 检查同一组输入有不同输出时还缺哪些字段。也可以调用 `discover_rules` 为整数数列提出不同规律，调用 `compare_hypotheses` 比较解释、选择下一项检验，也可以调用 `scan_report` 检查报告中的百分比。六项工具都在本地运行，需要 Node.js 16+ 和包含 `bin/mcp.mjs` 的项目目录，无需安装 npm 依赖。
 
 ### 手动连接
 
 客户端以标准输入输出方式启动 `node bin/mcp.mjs`。请按客户端类型选择[上面的 JSON 或 Codex TOML 配置](#connect-a-client)，把 Node 和脚本路径都换成本机绝对路径。用 `node -p "process.execPath"` 查看 Node 路径。Windows 可以直接使用示例中的正斜杠，含空格的路径仍是一个参数。
 
-Codex 的个人配置默认位于 `~/.codex/config.toml`，Windows 下为 `%USERPROFILE%\.codex\config.toml`。已有 `[mcp_servers.falsify]` 时更新原表即可。服务不会自动修改配置。重新加载客户端后，应能看到 `scan_report`、`compare_hypotheses`、`discover_rules`、`audit_variables` 和 `design_measurement`。直接启动脚本时，终端会静默等待协议消息。
+Codex 的个人配置默认位于 `~/.codex/config.toml`，Windows 下为 `%USERPROFILE%\.codex\config.toml`。已有 `[mcp_servers.falsify]` 时更新原表即可。服务不会自动修改配置。重新加载客户端后，应能看到 `scan_report`、`compare_hypotheses`、`discover_rules`、`audit_variables`、`design_measurement` 和 `self_audit`。直接启动脚本时，终端会静默等待协议消息。
 
 ### 设计新测法
 
@@ -644,7 +666,7 @@ Codex 的个人配置默认位于 `~/.codex/config.toml`，Windows 下为 `%USER
 
 ### 隐私、协议与测试
 
-五项工具只读，不联网、不按参数读取文件、不调用 Lean，也不安装软件。客户端能看到完整参数，也可能将其记录或发送给模型。请只提供获准使用的数据。
+六项工具只读，不联网、不按参数读取文件、不调用 Lean，也不安装软件。客户端能看到完整参数，也可能将其记录或发送给模型。请只提供获准使用的数据。
 
 `design_measurement` 返回建议测试的序列、预测和检验记录，可能透露原始数据。`audit_variables` 返回字段编号、计数和行号。请用非敏感样例。
 

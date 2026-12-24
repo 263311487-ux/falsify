@@ -7,9 +7,10 @@ import { renderScan, scanReport } from './scan.mjs';
 import { auditVariables } from './variables.mjs';
 import { labelStructure } from './structure.mjs';
 import { planMeasurement as replayMeasurement } from './measurement-plan.mjs';
+import { runSelfAudit, renderSelfAudit } from './self-audit.mjs';
 
 const versions = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
-const serverInfo = { name: 'falsify', version: '0.21.0' };
+const serverInfo = { name: 'falsify', version: '0.22.0' };
 const scanTool = {
   name: 'scan_report',
   description: 'Check displayed percentages against counts, rounded half up. ' +
@@ -252,12 +253,31 @@ const measureTool = {
     }),
   }),
 };
+const selfAuditTool = {
+  name: 'self_audit',
+  description: 'Audit a checker against frozen valid controls and deliberate mutations. Returns detected errors, missed errors, false alarms, unavailable results and open blind spots. This is coverage evidence for the supplied controls, never proof that a claim is true. Inline plan only, up to 65,536 UTF-8 bytes. No code execution, file or network access.',
+  inputSchema: shape({
+    plan: shape({
+      cases: { type: 'array', minItems: 1, maxItems: 50, items: shape({
+        id: identifier, text: { type: 'string', minLength: 1, maxLength: 20000 },
+        expected: { type: 'string', enum: ['pass','fail','abstain','out-of-scope'] },
+      }, { evidence: { type: 'string', maxLength: 20000 } }) },
+      mutations: { type: 'array', minItems: 1, maxItems: 50, items: shape({
+        id: identifier, text: { type: 'string', minLength: 1, maxLength: 20000 },
+        expected: { type: 'string', enum: ['pass','fail','abstain','out-of-scope'] },
+      }, {
+        evidence: { type: 'string', maxLength: 20000 }, mutationType: identifier, baseCase: identifier,
+      }) },
+    }),
+  }),
+};
 const tools = new Map([
   [scanTool.name, { schema: scanTool, run: scan, failure: 'Scan failed' }],
   [compareTool.name, { schema: compareTool, run: compare, failure: 'Comparison failed' }],
   [discoverTool.name, { schema: discoverTool, run: discoverRules, failure: 'Discovery failed' }],
   [variableTool.name, { schema: variableTool, run: checkVariables, failure: 'Variable audit failed' }],
   [measureTool.name, { schema: measureTool, run: planMeasurement, failure: 'Measurement design failed' }],
+  [selfAuditTool.name, { schema: selfAuditTool, run: selfAudit, failure: 'Self-audit failed' }],
 ]);
 const annotations = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const object = x => x !== null && typeof x === 'object' && !Array.isArray(x);
@@ -308,6 +328,60 @@ function scan(args) {
   if (scanResult.gaps) scanResult.gaps = scanResult.gaps.map(({ reason, line, column, firstLine, evidenceLine, baselineLine }) =>
     ({ reason, line, column, firstLine, evidenceLine, baselineLine }));
   return success(JSON.stringify(scanResult, fields), report => renderScan(report, zh));
+}
+
+function publicSelfAudit(report) {
+  const summary = Object.fromEntries([
+    'total', 'cases', 'mutations', 'detectedErrors', 'missedErrors', 'falseAlarms',
+    'accepted', 'correctAbstentions', 'overreach', 'unavailable', 'wrongVerdicts',
+    'unresolved', 'unchecked',
+  ].map(key => [key, report.summary[key]]));
+  return {
+    mode: report.mode,
+    status: report.status,
+    summary,
+    coverage: report.coverage,
+    blindSpotRate: report.blindSpotRate,
+    blindSpots: (report.blindSpots || []).map(({ id, class: category, missed, injected, coverage, status, proposedTest }) =>
+      ({ id, class: category, missed, injected, coverage, status, proposedTest })),
+    errorClasses: (report.errorClasses || []).map(({ mutationType, injected, detected, missed }) =>
+      ({ mutationType, injected, detected, missed })),
+    ...(report.nextTest ? {
+      nextTest: {
+        id: report.nextTest.id,
+        score: report.nextTest.score,
+        rationale: report.nextTest.rationale,
+      },
+    } : {}),
+    limitations: report.limitations,
+  };
+}
+
+function selfAudit({ plan, ...extra }) {
+  if (Object.keys(extra).length || !object(plan))
+    return { isError: true, content: [text('Supply only an inline self-audit plan object.')] };
+  let encoded;
+  try { encoded = JSON.stringify(plan); } catch { return { isError: true, content: [text('Invalid self-audit plan.')] }; }
+  if (Buffer.byteLength(encoded) > 65536)
+    return { isError: true, content: [text('Limit the self-audit plan to 65,536 UTF-8 bytes.')] };
+  if (Object.keys(plan).some(key => !['cases', 'mutations'].includes(key)) ||
+      !Array.isArray(plan.cases) || !Array.isArray(plan.mutations))
+    return { isError: true, content: [text('Self-audit requires cases and mutations arrays.')] };
+  try {
+    const result = runSelfAudit({ ...plan, checker: (text, evidence) => {
+      const report = scanReport(text, undefined, evidence);
+      return report.status === 'incomplete' ? 'abstain' : report.status;
+    }});
+    const publicResult = publicSelfAudit(result);
+    return success(JSON.stringify(publicResult), report => {
+      const s = report.summary;
+      return `${report.status}. Detected ${s.detectedErrors}, missed ${s.missedErrors}, false alarms ${s.falseAlarms}. ` +
+        `Coverage ${report.coverage}. ${report.blindSpots.length} open blind spots. ` +
+        'This is coverage evidence for the supplied controls, not proof of the underlying claim.';
+    });
+  } catch {
+    return { isError: true, content: [text('Invalid self-audit plan. Check unique IDs, expected verdicts and nonblank inputs.')] };
+  }
 }
 
 function success(json, render) {

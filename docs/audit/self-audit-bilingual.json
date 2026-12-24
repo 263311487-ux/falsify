@@ -1,0 +1,96 @@
+{
+  "cases": [
+    {
+      "id": "registrations.valid",
+      "text": "新增注册 1200人\n新增注册：8%",
+      "evidence": "metric,count,total\n新增注册,1200,15000",
+      "expected": "pass"
+    },
+    {
+      "id": "returns.valid",
+      "text": "退款 123笔\n退款：12%",
+      "evidence": "metric,count,total\n退款,123,1000",
+      "expected": "pass"
+    },
+    {
+      "id": "trials.valid",
+      "text": "Trials 300 events\nTrials: 8%",
+      "evidence": "metric,count,total\nTrials,300,4000",
+      "expected": "pass"
+    }
+  ],
+  "mutations": [
+    {
+      "id": "registrations.count",
+      "text": "新增注册 999人\n新增注册：8%",
+      "evidence": "metric,count,total\n新增注册,1200,15000",
+      "expected": "fail",
+      "baseCase": "registrations.valid",
+      "mutationType": "unbound-body-count"
+    },
+    {
+      "id": "registrations.percent",
+      "text": "新增注册 1200人\n新增注册：9%",
+      "evidence": "metric,count,total\n新增注册,1200,15000",
+      "expected": "fail",
+      "baseCase": "registrations.valid",
+      "mutationType": "percent-substitution"
+    },
+    {
+      "id": "registrations.inline",
+      "text": "新增注册：999/15000 (8%)",
+      "evidence": "metric,count,total\n新增注册,1200,15000",
+      "expected": "fail",
+      "baseCase": "registrations.valid",
+      "mutationType": "count-substitution"
+    },
+    {
+      "id": "returns.count",
+      "text": "退款 124笔\n退款：12%",
+      "evidence": "metric,count,total\n退款,123,1000",
+      "expected": "fail",
+      "baseCase": "returns.valid",
+      "mutationType": "unbound-body-count"
+    },
+    {
+      "id": "returns.percent",
+      "text": "退款 123笔\n退款：13%",
+      "evidence": "metric,count,total\n退款,123,1000",
+      "expected": "fail",
+      "baseCase": "returns.valid",
+      "mutationType": "percent-substitution"
+    },
+    {
+      "id": "returns.inline",
+      "text": "退款：124/1000 (12%)",
+      "evidence": "metric,count,total\n退款,123,1000",
+      "expected": "fail",
+      "baseCase": "returns.valid",
+      "mutationType": "count-substitution"
+    },
+    {
+      "id": "trials.count",
+      "text": "Trials 301 events\nTrials: 8%",
+      "evidence": "metric,count,total\nTrials,300,4000",
+      "expected": "fail",
+      "baseCase": "trials.valid",
+      "mutationType": "unbound-body-count"
+    },
+    {
+      "id": "trials.percent",
+      "text": "Trials 300 events\nTrials: 9%",
+      "evidence": "metric,count,total\nTrials,300,4000",
+      "expected": "fail",
+      "baseCase": "trials.valid",
+      "mutationType": "percent-substitution"
+    },
+    {
+      "id": "trials.inline",
+      "text": "Trials: 301/4000 (8%)",
+      "evidence": "metric,count,total\nTrials,300,4000",
+      "expected": "fail",
+      "baseCase": "trials.valid",
+      "mutationType": "count-substitution"
+    }
+  ]
+}

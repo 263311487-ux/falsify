@@ -4,7 +4,7 @@
 
 [简体中文](README.zh-CN.md) · [Install the skill](#install-the-skill) · [Report checks](docs/report.md) · [Research](docs/research.md) · [Evaluations](evals/README.md) · [Changelog](CHANGELOG.md)
 
-**[Download the 0.21.0 preview](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)** for the offline labs, paired experiment, audits, report checks and MCP. The default branch and npm 0.9.2 offer the coach.
+**[Download the 0.22.0 preview](https://codeload.github.com/263311487-ux/falsify/zip/refs/heads/feature/evidence-gaps)** for the offline labs, paired experiment, audits, report checks and MCP. The default branch and npm 0.9.2 offer the coach.
 
 ## Choose your AI
 
@@ -12,7 +12,7 @@
 
 - **ChatGPT, Claude, Gemini or DeepSeek** — choose **Chat only**. Paste the prompt and add a claim. No local tools are required.
 - **Agents** — [download the Markdown-only skill ZIP](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/evidence-gaps/assets/falsify-skill.zip) for clients accepting a skill folder, or [choose one installation target](docs/hosts.md#profiles). Codex and Hermes passed local skill discovery on Windows. The guide distinguishes documentation-based, legacy and portable setups.
-- **Local tools** — `node bin/falsify-skill.mjs --probe` exercises five tools with example data. It does not test a client's decision to invoke them.
+- **Local tools** — `node bin/falsify-skill.mjs --probe` exercises six tools with example data. It does not test a client's decision to invoke them.
 
 ## Can one short test rule out a convincing explanation?
 
@@ -92,6 +92,10 @@ Run `node tests/explore-live.mjs` in the unzipped preview with Node.js 16+. The 
 
 [Two earlier paired trials](evals/exploration/results.md) found no gain. Each arm scored 10/10 in each trial. The baseline had no room to improve.
 
+### Can the percentage scanner catch an unbound fact in prose?
+
+Run `node bin/falsify-skill.mjs --self-audit --file docs/audit/self-audit-1200-999.json`. The frozen control says 1,200 signups and reports 8%, with evidence of 1,200/15,000. The mutation changes the prose count to 999 while leaving the rate and source unchanged. The scanner still passes, so self-audit returns **fail**, records one missed mutation and opens the `unbound-body-count` blind spot. This is a specific regression case, not evidence of general coverage.
+
 ## Would you trust a check that saw the answers?
 
 [Save the 12-question trial](https://raw.githubusercontent.com/263311487-ux/falsify/refs/heads/feature/evidence-gaps/docs/trial.html) as `trial.html` and open it offline. Choose **English**, then **Accept**, **Reject** or **Defer**. Compare your call with the author, a separate reviewer and two versions of falsify. The original questions use both languages.
@@ -160,7 +164,7 @@ The report says **50%**. The order export has five rows. Only two orders were re
 
 ![Five orders, two refunds. Select either highlighted source line to check the reported rate.](assets/scan-en.png)
 
-To try the CLI, unzip the preview and run these commands in the project directory with Node.js 16+. The first prints `0.21.0`. The second checks the corrected rate against all five orders and exits 0. No package installation is needed.
+To try the CLI, unzip the preview and run these commands in the project directory with Node.js 16+. The first prints `0.22.0`. The second checks the corrected rate against all five orders and exits 0. No package installation is needed.
 
 ```sh
 node bin/falsify-skill.mjs --version

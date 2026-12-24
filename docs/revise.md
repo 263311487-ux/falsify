@@ -65,7 +65,7 @@ Both rules matched two fresh retests and all 512 length-nine inputs per output. 
 
 ## 中文
 
-打开[离线实验室](revise.html)，或在完整项目目录运行上面的命令。第一条只设计和回放实验，第二条在本机实测 URL 解码行为，第三条复核模拟题。五项 MCP 工具中仍用 `design_measurement`，无需改客户端配置。
+打开[离线实验室](revise.html)，或在完整项目目录运行上面的命令。第一条只设计和回放实验，第二条在本机实测 URL 解码行为，第三条复核模拟题。通过 MCP 仍可调用 `design_measurement`，无需改客户端配置。
 
 **重新检验旧结论。** 对只含两种符号的[有序实验计划](measure.md#中文)，保留原始记录、事件和配对读数，增加 `"revision":[]`。已经开始配对时，先把两次读数记录完。原有结论保存在 `prior`。包括失败在内的可信读数都用于重新筛选。对照失败或未知的读数不参与拟合，尝试过的输入不能重新算成新证据。
 
