@@ -60,6 +60,34 @@ assert.equal(selfAuditReply.summary.missedErrors, 1);
 assert.equal(selfAuditReply.blindSpots[0].class, 'unbound-body-count');
 const badSelfAudit = session(initialize(latest), ready, selfAudit(1, { plan: { cases: selfAuditPlan.plan.cases, mutations: selfAuditPlan.plan.mutations, extra: true } }))[1];
 assert.equal(badSelfAudit.result.isError, true);
+const privatePlan = {
+  cases: [{ id: 'privatecase', text: 'PrivateProse\nPrivateLabel: 50%', evidence: 'PrivateLabel 1/2', expected: 'pass' }],
+  mutations: [{ id: 'privatefault', text: 'PrivateLabel: 60%', evidence: 'PrivateLabel 1/2', expected: 'fail', baseCase: 'privatecase' }],
+};
+for (const version of [latest, '2024-11-05']) {
+  const reply = session(initialize(version), ready, selfAudit(1, { plan: privatePlan }))[1].result;
+  assert.doesNotMatch(JSON.stringify(reply), /privatecase|privatefault|expected"|baseCase|1\/2|60%/);
+  const report = reply.structuredContent ?? JSON.parse(reply.content[1].text);
+  assert.equal(report.status, 'pass');
+  assert.equal(report.coverage, 1);
+  assert.equal(report.summary.detectedErrors, 1);
+}
+const invalidPlans = [
+  { cases: [] }, { mutations: [] },
+  { cases: [{ ...privatePlan.cases[0], baseCase: 'missing' }] },
+  { cases: [{ ...privatePlan.cases[0], mutationType: 'extra' }] },
+  { cases: Array.from({length: 51}, (_, i) => ({ ...privatePlan.cases[0], id: 'c' + i })) },
+  { mutations: Array.from({length: 51}, (_, i) => ({ ...privatePlan.mutations[0], id: 'm' + i })) },
+  { cases: [{ ...privatePlan.cases[0], text: '汉'.repeat(19000), evidence: '字'.repeat(3000) }] },
+];
+const invalidAudits = session(initialize(latest), ready, ...invalidPlans.map((change, i) =>
+  selfAudit(i + 1, { plan: { ...privatePlan, ...change } })));
+for (const response of invalidAudits.slice(1)) assert.equal(response.result.isError, true);
+const noFault = { ...privatePlan, mutations: [{ ...privatePlan.mutations[0], expected: 'pass', text: 'PrivateLabel: 50%' }] };
+const noFaultReply = session(initialize(latest), ready, selfAudit(1, { plan: noFault }))[1].result;
+assert.equal(noFaultReply.structuredContent.status, 'incomplete');
+assert.equal(noFaultReply.structuredContent.coverage, null);
+assert.doesNotMatch(noFaultReply.content[0].text, /Coverage null/);
 const [{ inputSchema, annotations }] = listed.tools;
 assert.deepEqual(inputSchema.required, ['report']);
 assert.deepEqual(Object.keys(inputSchema.properties).sort(), ['baseline', 'evidence', 'pool', 'records', 'report', 'requireEvidence']);

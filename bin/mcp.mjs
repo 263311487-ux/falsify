@@ -365,7 +365,8 @@ function selfAudit({ plan, ...extra }) {
   if (Buffer.byteLength(encoded) > 65536)
     return { isError: true, content: [text('Limit the self-audit plan to 65,536 UTF-8 bytes.')] };
   if (Object.keys(plan).some(key => !['cases', 'mutations'].includes(key)) ||
-      !Array.isArray(plan.cases) || !Array.isArray(plan.mutations))
+      !Array.isArray(plan.cases) || !Array.isArray(plan.mutations) ||
+      !plan.cases.length || !plan.mutations.length || plan.cases.length > 50 || plan.mutations.length > 50)
     return { isError: true, content: [text('Self-audit requires cases and mutations arrays.')] };
   try {
     const result = runSelfAudit({ ...plan, checker: (text, evidence) => {
@@ -375,8 +376,9 @@ function selfAudit({ plan, ...extra }) {
     const publicResult = publicSelfAudit(result);
     return success(JSON.stringify(publicResult), report => {
       const s = report.summary;
+      const coverage = report.coverage === null ? 'n/a' : report.coverage;
       return `${report.status}. Detected ${s.detectedErrors}, missed ${s.missedErrors}, false alarms ${s.falseAlarms}. ` +
-        `Coverage ${report.coverage}. ${report.blindSpots.length} open blind spots. ` +
+        `Coverage ${coverage}. ${report.blindSpots.length} open blind spots. ` +
         'This is coverage evidence for the supplied controls, not proof of the underlying claim.';
     });
   } catch {

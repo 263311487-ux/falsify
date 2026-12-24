@@ -48,7 +48,7 @@ Use `self_audit` when the question is whether a checker can catch the errors it 
 }
 ```
 
-Read `summary.missedErrors`, `falseAlarms`, `unavailable` and `unresolved` before using any clean result. `blindSpots[].missed` gives the count for each open mutation class, while `summary.missedErrors` gives the total. A `pass` report covers only the supplied controls and mutation families. It does not establish that the underlying claim is true.
+Read `summary.missedErrors`, `falseAlarms`, `unavailable` and `unresolved` before using any clean result. `blindSpots[].missed` gives the count for each open mutation class, while `summary.missedErrors` gives the total. `mutationType` is a supplied label, so pair each mutation with a control and independent evidence when more than one field could have changed. A `pass` report covers only the supplied controls and mutation families. It does not establish that the underlying claim is true.
 
 ## Design a measurement
 
@@ -455,7 +455,7 @@ asyncio.run(main())
 
 当问题变成“检查器能否发现它应该发现的错误”时，调用 `self_audit`。先独立冻结正确对照和故意错误，再把至少一条 `expected: "pass"` 的正确记录放入 `cases`，把至少一条 `expected: "fail"` 的故意错误放入 `mutations`。只把错误放在 `cases` 里不能完成自审。每条记录使用非敏感的 `text`，可以附带独立的 `evidence`，并填写预期结果和可选的 `mutationType`。
 
-自审只把 `text` 和 `evidence` 传给检查器。`expected`、`mutationType` 和 `baseCase` 不会暴露给 checker。阅读 `summary.missedErrors`、`falseAlarms`、`unavailable` 和 `unresolved`，再判断结果。`summary.missedErrors` 是全部漏检数量，`blindSpots[].missed` 是按变异类别分组的数量。`blindSpots` 会按类别汇总漏检并建议新的对照。`pass` 只说明提供的对照和变异类别已通过，不能证明底层事实为真。
+自审只把 `text` 和 `evidence` 传给检查器。`expected`、`mutationType` 和 `baseCase` 不会暴露给 checker。阅读 `summary.missedErrors`、`falseAlarms`、`unavailable` 和 `unresolved`，再判断结果。`summary.missedErrors` 是全部漏检数量，`blindSpots[].missed` 是按变异类别分组的数量。`mutationType` 是提交者提供的标签，如果多个字段可能同时变化，应使用成对对照和独立证据。`blindSpots` 会按类别汇总漏检并建议新的对照。`pass` 只说明提供的对照和变异类别已通过，不能证明底层事实为真。
 
 ### 手动连接
 

@@ -137,7 +137,7 @@ function classification(expected, actual) {
 }
 
 function validateCase(sample, index, mutation = false) {
-  const allowed = new Set(['id', 'text', 'evidence', 'expected', 'mutationType', 'baseCase']);
+  const allowed = new Set(['id', 'text', 'evidence', 'expected', ...(mutation ? ['mutationType', 'baseCase'] : [])]);
   if (!isObject(sample) || Object.keys(sample).some(key => !allowed.has(key)) ||
       !identifier(sample.id) || sample.expected === undefined ||
       !VERDICTS.includes(sample.expected))
@@ -153,7 +153,9 @@ function validateCase(sample, index, mutation = false) {
 /** Audit a checker against frozen positive, negative and boundary controls. */
 export function auditChecker({ cases = [], mutations = [], checker } = {}) {
   if (typeof checker !== 'function') throw Error('checker must be a function.');
-  if (!Array.isArray(cases) || !Array.isArray(mutations)) throw Error('cases and mutations must be arrays.');
+  if (!Array.isArray(cases) || !Array.isArray(mutations) || !cases.length || !mutations.length ||
+      cases.length > 50 || mutations.length > 50)
+    throw Error('Supply 1–50 cases and 1–50 mutations.');
   const samples = [...cases.map((sample, index) => { validateCase(sample, index); return { ...sample, kind: 'case' }; }),
     ...mutations.map((sample, index) => { validateCase(sample, index, true); return { ...sample, kind: 'mutation' }; })];
   if (!samples.length || samples.length > 100) throw Error('Supply 1–100 cases and mutations in total.');
@@ -253,6 +255,8 @@ export function runSelfAudit(options = {}) {
   return { ...result, ...(nextTest ? { nextTest } : {}),
     limitations: [
       'Coverage is limited to the supplied controls and mutation families.',
+      'Mutation classes are supplied labels. A label does not prove that the mutation changed only one factor.',
+      'Use paired controls and independent evidence when multiple fields or causes could change together.',
       'A detected mutation shows checker behavior on that mutation, not truth of the underlying claim.',
       'Independent holdout cases are required before claiming transfer to new domains.',
     ] };

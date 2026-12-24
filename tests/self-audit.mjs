@@ -45,6 +45,41 @@ const misplacedError = runSelfAudit({
 });
 assert.equal(misplacedError.status, 'incomplete');
 assert.equal(misplacedError.summary.detectedErrors, 1);
+assert.equal(misplacedError.coverage, 1);
+const paired = {
+  cases: [{ id: 'control', text: '1/2 (50%)', expected: 'pass' }],
+  mutations: [{ id: 'fault', text: '1/2 (60%)', expected: 'fail', mutationType: 'percent-substitution', baseCase: 'control' }],
+};
+const seen = [];
+const isolated = runSelfAudit({ ...paired, checker(...args) {
+  seen.push(args);
+  return args[0].includes('60%') ? 'fail' : 'pass';
+} });
+assert.deepEqual(seen, [...paired.cases, ...paired.mutations].map(row => [row.text, row.evidence]));
+assert.equal(isolated.status, 'pass');
+assert.equal(isolated.coverage, 1);
+const unavailable = runSelfAudit({ ...paired, checker: text => {
+  if (text.includes('60%')) throw Error('private checker exception');
+  return 'pass';
+} });
+assert.equal(unavailable.status, 'incomplete');
+assert.equal(unavailable.summary.unavailable, 1);
+assert.equal(unavailable.coverage, 0);
+assert.equal(unavailable.blindSpotRate, 0);
+assert.doesNotMatch(JSON.stringify(unavailable), /private checker exception/);
+const deferred = runSelfAudit({ ...paired, checker: text => text.includes('60%') ? 'abstain' : 'pass' });
+assert.equal(deferred.status, 'incomplete');
+assert.equal(deferred.summary.unresolved, 1);
+assert.equal(deferred.coverage, 0);
+assert.equal(deferred.summary.missedErrors, 0);
+const alwaysReject = runSelfAudit({ ...paired, checker: () => 'fail' });
+assert.equal(alwaysReject.coverage, 1);
+assert.equal(alwaysReject.status, 'fail');
+assert.equal(alwaysReject.summary.falseAlarms, 1);
+const tooMany = Array.from({ length: 51 }, (_, i) => ({ ...paired.cases[0], id: 'c' + i }));
+for (const cases of [tooMany, [{ ...paired.cases[0], baseCase: 'missing' }], [{ ...paired.cases[0], mutationType: 'extra' }]]) {
+  assert.throws(() => runSelfAudit({ ...paired, cases, checker }), /case/i);
+}
 assert.throws(() => runSelfAudit({ cases: [{ id: 'case', input: 'x', expected: 'pass' }], mutations: [{ id: 'mutation', text: 'y', expected: 'fail' }], checker: () => 'pass' }));
 assert.throws(() => runSelfAudit({ cases: [{ id: 'case', text: 'x', expected: 'pass' }], mutations: [{ id: 'mutation', text: 'y', expected: 'fail', baseCase: 'missing' }], checker: () => 'pass' }));
 
@@ -67,5 +102,19 @@ const json = JSON.parse(cli(['--json'], 1).stdout);
 assert.equal(json.status, 'fail');
 assert.equal(json.summary.missedErrors, 1);
 assert.match(cli([], 1).stdout, /Blind spot unbound-body-count/);
+function pipe(input, code) {
+  const p = spawnSync(process.execPath, [path('bin/falsify-skill.mjs'), '--self-audit', '--json'],
+    { input, encoding: 'utf8', timeout: 10000 });
+  assert.equal(p.status, code, p.stderr || p.stdout);
+  assert.doesNotMatch(p.stdout + p.stderr, /PrivateProse|PrivateLabel|1\/2 \(/);
+  return p;
+}
+assert.equal(JSON.parse(pipe(JSON.stringify(paired), 0).stdout).status, 'pass');
+const pending = { ...paired, mutations: [{ ...paired.mutations[0], text: 'PrivateProse' }] };
+assert.equal(JSON.parse(pipe(JSON.stringify(pending), 2).stdout).summary.unresolved, 1);
+assert.match(pipe(Buffer.from([0xff]), 1).stderr, /UTF-8/);
+assert.match(pipe('汉'.repeat(22000), 1).stderr, /65,536/);
+assert.match(pipe(JSON.stringify({ ...paired, cases: tooMany }), 1).stderr, /50/);
+assert.match(pipe(JSON.stringify({ ...paired, mutations: [] }), 1).stderr, /mutations/);
 assert.equal(spawnSync(process.execPath, [path('bin/falsify-skill.mjs'), '--self-audit', '--help'], { encoding: 'utf8' }).status, 0);
 console.log('PASS self-audit detects the frozen 1200-to-999 source-binding blind spot');
