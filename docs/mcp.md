@@ -2,7 +2,7 @@
 
 [中文](#中文) · [Scanner formats](scan.md) · [Server](../bin/mcp.mjs) · [Tests](../tests/mcp.mjs)
 
-Use [`design_measurement`](#design-a-measurement) to find counting rules for ordered traces and plan a test. Use [`audit_variables`](variables.md) to find conflicting rows and retest additional fields. Use [`discover_rules`](#discover-rules) to generate competing forecasts for an integer sequence. Use [`compare_hypotheses`](#compare-hypotheses) to choose a test that could rule out a competing explanation. Use [`scan_report`](#check-a-report) to check reported percentages against counts. Use [`self_audit`](#self-audit) to challenge the checker with frozen controls and deliberate mutations.
+Use [`design_measurement`](#design-a-measurement) to find counting rules for ordered traces and plan a test. Use [`audit_variables`](variables.md) to find conflicting rows and retest additional fields. Use [`discover_rules`](#discover-rules) to generate competing forecasts for an integer sequence. Use [`compare_hypotheses`](#compare-hypotheses) to choose a test that could rule out a competing explanation. Use [`scan_report`](#check-a-report) to check reported percentages against counts. Use [`self_audit`](#self-audit-a-checker) to challenge the checker with frozen controls and deliberate mutations.
 
 [Choose a client](hosts.md) or open the [offline setup guide](hosts.html). Run `node bin/falsify-skill.mjs --probe` for a local protocol check with synthetic inputs.
 
@@ -33,11 +33,11 @@ command = "C:/Program Files/nodejs/node.exe"
 args = ["C:/work/falsify/bin/mcp.mjs"]
 ```
 
-On macOS or Linux, example paths are `/usr/local/bin/node` and `/home/alex/falsify/bin/mcp.mjs`. Reload the client and confirm that the server lists `scan_report`, `compare_hypotheses`, `discover_rules`, `audit_variables` and `design_measurement`, and `self_audit`. Starting the script alone gives a silent terminal while it waits for protocol messages.
+On macOS or Linux, example paths are `/usr/local/bin/node` and `/home/alex/falsify/bin/mcp.mjs`. Reload the client and confirm that the server lists `scan_report`, `compare_hypotheses`, `discover_rules`, `audit_variables`, `design_measurement`, and `self_audit`. Starting the script alone gives a silent terminal while it waits for protocol messages.
 
 ## Self-audit a checker
 
-Use `self_audit` when the question is whether a checker can catch the errors it is expected to catch. Freeze the expected verdicts independently, then submit at least one valid control in `cases` and one deliberate error in `mutations`. Each row uses a non-sensitive `text`, an optional independent `evidence` string, an expected verdict, and an optional `mutationType`.
+Use `self_audit` when the question is whether a checker can catch the errors it is expected to catch. Freeze the expected verdicts independently, then submit at least one valid control in `cases` and one deliberate error in `mutations`. Each row uses a non-sensitive `id`, `text`, and `expected` verdict. An independent `evidence` string, `mutationType`, and `baseCase` link are optional. The inline plan accepts only `cases` and `mutations` and is limited to 65,536 UTF-8 bytes. Each text or evidence field is limited to 20,000 characters.
 
 ```json
 {
@@ -48,7 +48,7 @@ Use `self_audit` when the question is whether a checker can catch the errors it 
 }
 ```
 
-Read `summary.missedErrors`, `falseAlarms`, `unavailable` and `unresolved` before using any clean result. `blindSpots` groups missed mutations by class and proposes another control. A `pass` report covers only the supplied controls and mutation families. It does not establish that the underlying claim is true.
+Read `summary.missedErrors`, `falseAlarms`, `unavailable` and `unresolved` before using any clean result. `blindSpots[].missed` gives the count for each open mutation class, while `summary.missedErrors` gives the total. A `pass` report covers only the supplied controls and mutation families. It does not establish that the underlying claim is true.
 
 ## Design a measurement
 
@@ -347,7 +347,7 @@ async def main():
         async with ClientSession(reader, writer) as client:
             await client.initialize()
             tools = await client.list_tools()
-            assert [t.name for t in tools.tools] == ["scan_report", "compare_hypotheses", "discover_rules", "audit_variables", "design_measurement"]
+            assert [t.name for t in tools.tools] == ["scan_report", "compare_hypotheses", "discover_rules", "audit_variables", "design_measurement", "self_audit"]
             traces = {"version": 1, "alphabet": "CLX", "events": [],
                       "records": [{"trace": t, "value": breaks(t)} for t in ["CL", "LC"]]}
             for _ in range(5):
@@ -437,7 +437,7 @@ async def main():
             assert data["results"][0]["evidence"]["expectedPercent"] == "35%"
             print(result.content[0].text)
             audit = await client.call_tool("self_audit", {"plan": {
-                "cases": [{"id":"valid","text":"Signup: 8%","evidence":"Signup 1200/15000","expected":"pass"}],
+                "cases": [{"id":"valid","text":"Signup 1200 people\nSignup: 8%","evidence":"Signup 1200/15000","expected":"pass"}],
                 "mutations": [{"id":"count-edit","text":"Signup 999 people\nSignup: 8%","evidence":"Signup 1200/15000","expected":"fail","mutationType":"unbound-body-count"}],
             }})
             assert audit.structured_content["status"] == "fail"
@@ -449,7 +449,13 @@ asyncio.run(main())
 
 ## 中文
 
-智能体可以用 [`design_measurement`](#设计新测法) 从有序记录里寻找计数规律，设计下一次检验。也可以调用 [`audit_variables`](variables.md#中文) 检查同一组输入有不同输出时还缺哪些字段。也可以调用 `discover_rules` 为整数数列提出不同规律，调用 `compare_hypotheses` 比较解释、选择下一项检验，也可以调用 `scan_report` 检查报告中的百分比。六项工具都在本地运行，需要 Node.js 16+ 和包含 `bin/mcp.mjs` 的项目目录，无需安装 npm 依赖。
+智能体可以用 [`design_measurement`](#设计新测法) 从有序记录里寻找计数规律，设计下一次检验。也可以调用 [`audit_variables`](variables.md#中文) 检查同一组输入有不同输出时还缺哪些字段。也可以调用 `discover_rules` 为整数数列提出不同规律，调用 `compare_hypotheses` 比较解释、选择下一项检验，也可以调用 `scan_report` 检查报告中的百分比。调用 `self_audit` 可以用冻结的正确对照和故意错误检查检查器本身。六项工具都在本地运行，需要 Node.js 16+ 和包含 `bin/mcp.mjs` 的项目目录，无需安装 npm 依赖。
+
+### 检查器自审
+
+当问题变成“检查器能否发现它应该发现的错误”时，调用 `self_audit`。先独立冻结正确对照和故意错误，再把至少一条正确记录放入 `cases`，把故意错误放入 `mutations`。每条记录使用非敏感的 `text`，可以附带独立的 `evidence`，并填写预期结果和可选的 `mutationType`。
+
+自审只把 `text` 和 `evidence` 传给检查器。`expected`、`mutationType` 和 `baseCase` 不会暴露给 checker。阅读 `summary.missedErrors`、`falseAlarms`、`unavailable` 和 `unresolved`，再判断结果。`summary.missedErrors` 是全部漏检数量，`blindSpots[].missed` 是按变异类别分组的数量。`blindSpots` 会按类别汇总漏检并建议新的对照。`pass` 只说明提供的对照和变异类别已通过，不能证明底层事实为真。
 
 ### 手动连接
 
